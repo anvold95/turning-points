@@ -210,7 +210,7 @@ assert s.count(a)==1
 s=s.replace(a,open('_citizens.js').read()+a)
 a='loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}'
 assert s.count(a)==1
-s=s.replace(a,a+'try{spawnCitizens()}catch(e){console.warn(e)}')
+s=s.replace(a,a+'try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}')
 a='crowdTick(dt);claimTick(T);'
 assert s.count(a)==1
 s=s.replace(a,'crowdTick(dt);citizenTick(dt);claimTick(T);')
@@ -223,7 +223,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+a)
 a='crowdTick(dt);citizenTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,a+'swayTick();lifeTick();')
@@ -235,7 +235,7 @@ assert s.count(a)==1
 s=s.replace(a,a+'if(nearCit)verbOpen(nearCit);else ')
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,swayVotes,TACT,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)

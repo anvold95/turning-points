@@ -10,5 +10,5 @@ P=$($M text-to-3d create --mode preview --prompt "$2, $STYLE" --data '{"should_r
 $M text-to-3d wait $P --timeout 1200 --save-json $W/$n.preview.json $F >/dev/null 2>&1; ok $W/$n.preview.json || { echo "$n preview FAILED"; exit 1; }
 R=$($M text-to-3d create --mode refine --preview-task-id $P --enable-pbr false --texture-resolution 2k --target-formats glb --async --workspace $W $F 2>/dev/null | tid); echo "$n refine $R"; [ -z "$R" ] && exit 1
 $M text-to-3d wait $R --timeout 1200 --save-json $W/$n.refine.json $F >/dev/null 2>&1; ok $W/$n.refine.json || { echo "$n refine FAILED"; exit 1; }
-$M download --task-json $W/$n.refine.json --asset model_urls.glb --output $W/$n.glb --workspace $W $F >/dev/null 2>&1
+$M download --task-json $W/$n.refine.json --asset model.glb --output $W/$n.glb --workspace $W $F >/dev/null 2>&1
 python3 tools/glb2m.py $W/$n.glb $n && echo "$n done"

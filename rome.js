@@ -83,10 +83,10 @@ return {key:"rome",photoWalls:["roof"],short:"Rome",chapter:"Chapter III · The 
  npcs:[{id:"lucius",who:"L",x:0,z:15,rot:Math.PI},{id:"galen",who:"G",x:-12,z:2,rot:0.6},{id:"marcus",who:"M",x:0,z:-13,rot:0},{id:"envoy",who:"V",x:16,z:-6,rot:-1.2}],
  build(H){with(H){
   const snow=mat(0xf4f7fb,0.95,{map:tex(256,(g2,S)=>{g2.fillStyle="#f4f7fb";g2.fillRect(0,0,S,S);for(let i=0;i<700;i++){g2.fillStyle=["#e6edf6","#ffffff","#dfe7f2"][i%3];g2.beginPath();g2.ellipse(Math.random()*S,Math.random()*S,rnd(4,10),rnd(2,6),Math.random()*3,0,6.3);g2.fill()}},[40,40])});
-  photo(snow,"snow",{rep:45,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),snow);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(snow,"snow",{rep:110,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),snow);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const mudM=mat(0xffffff,0.95,{map:tex(256,(g2,S)=>{g2.fillStyle="#9a8670";g2.fillRect(0,0,S,S);for(let i=0;i<900;i++){g2.fillStyle=["#8e7a64","#a3907a","#978470","#cfd3d6"][i%4==3&&Math.random()<0.6?0:i%4];g2.globalAlpha=0.55;g2.beginPath();g2.ellipse(Math.random()*S,Math.random()*S,rnd(2,7),rnd(1.5,4),Math.random()*3,0,6.3);g2.fill()}g2.globalAlpha=1;
     for(let i=0;i<40;i++){const x=S*0.3+Math.random()*S*0.4,y=Math.random()*S;g2.fillStyle="rgba(80,64,48,.55)";g2.beginPath();g2.ellipse(x,y,4,8,0.1,0,6.3);g2.fill()}},[1,12])});
-  const mud=(photo(mudM,"mud",{tint:0xffffff}),new THREE.Mesh(new THREE.PlaneGeometry(4,60),mudM));mud.rotation.x=-Math.PI/2;mud.position.set(0,0.02,0);mud.receiveShadow=true;scene.add(mud);
+  const mud=(photo(mudM,"mud",{rep:[1.6,24],tint:0xffffff}),new THREE.Mesh(new THREE.PlaneGeometry(4,60),mudM));mud.rotation.x=-Math.PI/2;mud.position.set(0,0.02,0);mud.receiveShadow=true;scene.add(mud);
   const mud2=new THREE.Mesh(new THREE.PlaneGeometry(50,4),mudM);mud2.rotation.x=-Math.PI/2;mud2.position.set(0,0.021,0);mud2.receiveShadow=true;scene.add(mud2);
   // the frozen Danube to the north and dark forest beyond
   const river=new THREE.Mesh(new THREE.PlaneGeometry(400,40),mat(0xbfe3f2,0.2,{metalness:0.1}));river.rotation.x=-Math.PI/2;river.position.set(0,0.03,-58);scene.add(river);

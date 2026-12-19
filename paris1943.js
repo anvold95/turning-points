@@ -56,7 +56,7 @@ return {key:"paris1943",photoWalls:["ashlar"],short:"Paris 1943",chapter:"Chapte
   // Saint-Germain-des-Prés as it stands: the boulevard runs east–west; on its north side the Café de Flore fills the corner of
   // rue Saint-Benoît, Les Deux Magots the next corner, facing the square and the abbey church; Brasserie Lipp is across the boulevard.
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#56585c";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(${rnd(205,225)},${rnd(2,6)}%,${rnd(36,48)}%)`;g2.beginPath();if(g2.roundRect)g2.roundRect(x*32+2+(y%2)*16,y*32+2,28,28,6);else g2.rect(x*32+2,y*32+2,28,28);g2.fill()}},[90,90])});
-  photo(cob,"cobble",{rep:75,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.85,{map:tex(256,(g2,S)=>{g2.fillStyle="#b9b4aa";g2.fillRect(0,0,S,S);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g2.fillStyle=`hsl(40,${rnd(4,9)}%,${rnd(66,74)}%)`;g2.fillRect(x*64+2+(y%2)*32,y*64+2,60,60)}},[1,1])});
   const walk=(x0,x1,z0,z1)=>{const m=flag.clone();m.map=flag.map.clone();m.map.userData={cv:flag.map.userData.cv};m.map.repeat.set((x1-x0)/2.4,(z1-z0)/2.4);m.map.needsUpdate=true;const g=mesh(new THREE.BoxGeometry(x1-x0,0.14,z1-z0),m,(x0+x1)/2,0.07,(z0+z1)/2,false,true);floors.push({minx:x0,maxx:x1,minz:z0,maxz:z1,h:0.14,ramp:0.25})};
   walk(-60,8,0,7);walk(14,30,0,7);walk(-60,60,17,22);walk(8,14,-44,-0.01);walk(30,60,-30,7);

@@ -79,7 +79,7 @@ return {key:"konigsberg",photoWalls:["brick","plaster"],short:"Königsberg 1784"
    ha4:{who:"H",t:"Your school sounds like it argues with its founders. Then I belong there.",act:"follow:hamann",exit:true},ha9:{who:"H",t:"Reason needs language, and language is never pure. Tell Kant I said so.",exit:true}}}],
  build(H){with(H){
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8e8a82";g2.fillRect(0,0,S,S);for(let y=0;y<10;y++)for(let x=0;x<10;x++){g2.fillStyle=`hsl(${rnd(20,40)},${rnd(5,12)}%,${rnd(52,66)}%)`;g2.beginPath();g2.ellipse(x*25.6+12.8+(y%2)*12.8,y*25.6+12.8,10.5,10,0,0,6.3);g2.fill()}},[120,120])});
-  photo(cob,"cobble",{rep:75,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // the Pregel along the south, a grassy embankment with lime trees (the "philosophers' walk")
   const river=new THREE.Mesh(new THREE.PlaneGeometry(300,14),M.water);river.rotation.x=-Math.PI/2;river.position.set(0,-0.25,-27);scene.add(river);
   const bankG=new THREE.Mesh(new THREE.PlaneGeometry(300,6),M.grass);bankG.rotation.x=-Math.PI/2;bankG.position.set(0,0.01,-17);bankG.receiveShadow=true;scene.add(bankG);

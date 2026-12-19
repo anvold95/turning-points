@@ -8,7 +8,7 @@ function photoTexLin(f){return photoLoad(f).then(im=>{const t=new THREE.Texture(
 function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin(f+"_h"),photoTexLin(f+"_n")]).then(([im,ht,nt])=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
   const t=new THREE.CanvasTexture(cv);t.userData.cv=cv;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
   try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}
-  const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);if(o.rep)t.repeat.set(o.rep,o.rep);
+  const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);if(o.rep)Array.isArray(o.rep)?t.repeat.set(o.rep[0],o.rep[1]):t.repeat.set(o.rep,o.rep);
   m.map=t;if(o.tint!=null)m.color.set(o.tint);
   // a real height map (computed offline from the photo) drives parallax and, on subdivided ground, true displacement;
   // its tangent-space normal map gives the bump. Without them, fall back to a normal map derived from the photo.
@@ -19,5 +19,5 @@ function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin
 function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;const c=new THREE.Color(col);
   if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25))return m}
   const soft=new THREE.Color(0xffffff).lerp(c,0.35);
-  const P={plaster:{k:0.55,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft}}[kind];
+  const P={plaster:{k:1.25,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft}}[kind];
   if(P)photo(m,kind,P);return m}

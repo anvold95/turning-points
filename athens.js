@@ -212,7 +212,7 @@ return {key:"athens",photoWalls:["plaster","roof"],short:"Athens",chapter:"Chapt
  npcs:[{id:"socrates",who:"S",x:-13.2,z:-11.2,rot:0.3},{id:"euthyphro",who:"E",x:24,z:-13,hidden:true},{id:"guard",who:"A",x:8.2,z:7.6,rot:2.6},{id:"woman",who:"W",x:17.2,z:13.4,rot:-2.2}],
  build(H){with(H){
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
- photo(M.plaza,"paving",{rep:9,tint:0xffffff,disp:0.06,dbias:-0.005,ns:1.3});const p=new THREE.Mesh(new THREE.RingGeometry(0.02,31,240,170),M.plaza);p.rotation.x=-Math.PI/2;p.position.y=0.015;p.receiveShadow=true;scene.add(p);
+ photo(M.plaza,"paving",{rep:14,tint:0xffffff,disp:0.06,dbias:-0.005,ns:1.3});const p=new THREE.Mesh(new THREE.RingGeometry(0.02,31,240,170),M.plaza);{const px=new THREE.Mesh(new THREE.CircleGeometry(31,64),M.plaza);p.raycast=(rc,res)=>{px.matrixWorld.copy(p.matrixWorld);const n=res.length;px.raycast(rc,res);for(let i=n;i<res.length;i++)res[i].object=p}}p.rotation.x=-Math.PI/2;p.position.y=0.015;p.receiveShadow=true;scene.add(p);
  const road=new THREE.Mesh(new THREE.PlaneGeometry(5,120),M.path);road.rotation.x=-Math.PI/2;road.rotation.z=-0.72;road.position.set(6,0.02,6);road.receiveShadow=true;scene.add(road)}
 stoa({x:-14,z:-14,len:14,depth:6,n:6});                      // the King's porch
 stoa({x:15,z:-20,len:26,depth:7,n:11,wall:M.sky});           // the Painted Stoa

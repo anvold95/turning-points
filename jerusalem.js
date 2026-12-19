@@ -57,7 +57,7 @@ return {key:"jerusalem",photoWalls:["ashlar","plaster"],short:"Jerusalem 1961",c
  build(H){with(H){
   const lime=0xe9dcc0;
   const pav=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#d9c9a6";g2.fillRect(0,0,S,S);for(let y=0;y<6;y++)for(let x=0;x<4;x++){g2.fillStyle=`hsl(${rnd(36,44)},${rnd(25,38)}%,${rnd(76,84)}%)`;g2.fillRect(x*64+2+(y%2)*32,y*43+2,60,39)}},[24,24])});
-  photo(pav,"paving",{rep:40,tint:0xf0e6d4});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),pav);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(pav,"paving",{rep:62,tint:0xf0e6d4});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),pav);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // Beit Ha'am: a modern hall clad in pale Jerusalem stone
   {const x=0,z=-18;mesh(new THREE.BoxGeometry(26,8,10),ashlar(lime,{rows:8,cols:3}),x,4,z);addBox(x-13,x+13,z-5,z+5);
    for(let k=0;k<9;k++)mesh(rbox(0.6,7.6,0.4,0.1),mat(0xf3ead6,0.8),x-12+k*3,3.8,z+5.1);

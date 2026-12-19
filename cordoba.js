@@ -28,7 +28,7 @@ const NODES={
  b12:{who:"I",t:"Exactly. Every library is a school without walls. I’ll come to yours. Bring Aristotle.",act:"follow:ibnrushd",final:true},
  b30:{who:"I",t:"In Latin they will call me ‘the Commentator’. I quite like that.",exit:true}};
 const GOALS=["Talk to the scribe","Find Ibn Rushd in the orange courtyard","Answer Abu Bakr by the fountain","Return to Ibn Rushd"];
-return {key:"cordoba",photoWalls:["plaster"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
+return {key:"cordoba",photoWalls:["plaster","roof"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
  start:[0,20,0],plot:{x:14,z:14},need:2,intro:"i1",dustColor:0xfff2d8,hills:0xb0a070,leaf:0x4f7f3a,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{yusuf:{file:"euthyphro_chibi",h:1.42,who:"Y",hue:60},ibnrushd:{file:"c_galen",h:1.45,who:"I",hue:35},abubakr:{file:"socrates_chibi",h:1.4,who:"Q",hue:120}},
@@ -68,7 +68,7 @@ return {key:"cordoba",photoWalls:["plaster"],short:"Córdoba 1180",chapter:"Chap
    winTitle:"Ibn Rushd nods",winText:"“Good. Use persuasion for crowds, debate for colleagues, and proof when you need to be sure. Just never confuse the three.”",loseText:"“Ask: does this follow necessarily, or does it just move me?”"}],
  build(H){with(H){
   const pav=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#cdb58c";g2.fillRect(0,0,S,S);for(let y=0;y<16;y++)for(let x=0;x<16;x++){g2.fillStyle=`hsl(${rnd(28,40)},${rnd(25,40)}%,${rnd(55,70)}%)`;g2.beginPath();g2.ellipse(x*16+8+(y%2)*8,y*16+8,6.5,6.5,0,0,6.3);g2.fill()}},[90,90])});
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),pav);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(pav,"paving",{rep:40,tint:0xfff0d8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),pav);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // the Great Mosque: a long arcade of horseshoe arches with red-and-white voussoirs
   const vous=mat(0xffffff,0.75,{map:tex(256,(g2,S)=>{for(let i=0;i<16;i++){g2.fillStyle=i%2?"#b8402e":"#efe2c8";g2.beginPath();g2.moveTo(S/2,S);g2.arc(S/2,S,S,Math.PI+i/16*Math.PI,Math.PI+(i+1)/16*Math.PI);g2.fill()}})});vous.userData.keepUV=true;
   const wallM=plaster(0xefe3cc,{tile:3}),stoneM=ashlar(0xd2b48a,{rows:4,cols:2});

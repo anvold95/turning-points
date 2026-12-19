@@ -16,5 +16,8 @@ function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin
   if(nt){nt.repeat.copy(t.repeat);nt.offset.copy(t.offset);nt.rotation=t.rotation;nt.center.copy(t.center);m.normalMap=nt;m.normalScale=new THREE.Vector2(o.ns||1.1,o.ns||1.1)}
   else if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
   if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
-function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;
-  const c=new THREE.Color(col);photo(m,kind,{k:kind==="ashlar"?0.7:0.55,tint:c.clone().multiplyScalar(kind==="plaster"?1.12:1.05),n:kind==="plaster"?1.8:2.6});return m}
+function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;const c=new THREE.Color(col);
+  if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25))return m}
+  const soft=new THREE.Color(0xffffff).lerp(c,0.35);
+  const P={plaster:{k:0.55,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft}}[kind];
+  if(P)photo(m,kind,P);return m}

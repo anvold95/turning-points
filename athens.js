@@ -146,7 +146,7 @@ const LOOKS={
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
 const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
-return {key:"athens",photoWalls:["plaster"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+return {key:"athens",photoWalls:["plaster","roof"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
  note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[2,20,0],plot:{x:-3,z:26},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
   {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is obviously wrong.", "Because Zeus also punished his father, so it’s only one story."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",

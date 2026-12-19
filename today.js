@@ -59,7 +59,7 @@ return {key:"today",short:"Today",chapter:"Chapter IX · The Carrier Bag",sub:"A
   const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const p=new THREE.Mesh(new THREE.CircleGeometry(14,48),M.plaza);p.rotation.x=-Math.PI/2;p.position.y=0.01;p.receiveShadow=true;scene.add(p);
   // ring road with cars just outside the park, a cycle lane through it
-  const road=new THREE.Mesh(new THREE.RingGeometry(35,42,64),mat(0x4a4e57,0.9));road.rotation.x=-Math.PI/2;road.position.y=0.02;road.receiveShadow=true;scene.add(road);
+  const road=new THREE.Mesh(new THREE.RingGeometry(35,42,64),(()=>{const m=mat(0xffffff,0.9,{map:tex(64,(g,S)=>{g.fillStyle="#4a4e57";g.fillRect(0,0,S,S)})});photo(m,"asphalt",{rep:24,tint:0xb8bcc4});return m})());road.rotation.x=-Math.PI/2;road.position.y=0.02;road.receiveShadow=true;scene.add(road);
   for(let i=0;i<48;i++){const a=i/48*Math.PI*2;const d=mesh(new THREE.PlaneGeometry(0.25,1.6),mat(0xffffff,0.6),Math.cos(a)*38.5,0.03,Math.sin(a)*38.5,false,false);d.rotation.x=-Math.PI/2;d.rotation.z=-a}
   const lane=new THREE.Mesh(new THREE.PlaneGeometry(2.4,64),mat(0x5fb5a0,0.9));lane.rotation.x=-Math.PI/2;lane.rotation.z=0.9;lane.position.set(4,0.015,0);lane.receiveShadow=true;scene.add(lane);
   {const b=mesh(rbox(2.6,0.18,0.7,0.08),mat(0xf2c14e,0.7),13.6,0.09,-7.6);b.rotation.y=0.9-Math.PI/2;for(let i=0;i<3;i++){const s=mesh(new THREE.PlaneGeometry(0.4,0.6),mat(0x2b2b30,0.6),13.6+Math.cos(0.9)*(i-1)*0.8,0.19,-7.6-Math.sin(0.9)*(i-1)*0.8,false,false);s.rotation.x=-Math.PI/2}}

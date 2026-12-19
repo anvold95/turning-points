@@ -30,7 +30,7 @@ const NODES={
  k13:{who:"K",t:"I have never travelled more than a few miles from Königsberg. But I will visit your school, in thought. And in person, if it’s on my walk.",act:"follow:kant",final:true},
  k30:{who:"K",t:"Half past three. Always half past three.",exit:true}};
 const GOALS=["Talk to the clockmaker","Find Kant under the lime trees","Wake Johann up at the bridge","Go back to Kant"];
-return {key:"konigsberg",short:"Königsberg 1784",chapter:"Chapter V · Dare to Think",sub:"Königsberg, 1784",where:"Königsberg, 1784",note:"About 12 minutes · Kant, the Enlightenment and seven bridges",stepIn:"Step into Königsberg",
+return {key:"konigsberg",photoWalls:["brick","plaster"],short:"Königsberg 1784",chapter:"Chapter V · Dare to Think",sub:"Königsberg, 1784",where:"Königsberg, 1784",note:"About 12 minutes · Kant, the Enlightenment and seven bridges",stepIn:"Step into Königsberg",
  start:[0,20,0],plot:{x:-14,z:14},need:2,intro:"i1",dustColor:0xfff0d0,hills:0x7a9a58,leaf:0x5e8e40,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{clock:{file:"c_galen",h:1.42,who:"C",hue:200},kant:{file:"c_journalist",h:1.38,who:"K",hue:280},johann:{file:"c_waiter",h:1.45,who:"J",hue:120}},

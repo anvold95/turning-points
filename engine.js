@@ -316,6 +316,19 @@ function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))r
   if(P)photo(m,file,P);return m}
 // surfaces every era shares: grass ground, marble, wood, gravel paths
 function photoGlobals(){if(ERA.noPhotoGlobals)return;photo(M.grass,"lawn",{rep:110});photo(M.marble,"marble",{k:1});photo(M.column,"marble",{k:1});photo(M.wood,"wood",{k:1});photo(M.path,"gravel",{k:1});if(ERA.key!=="athens")photo(M.plaza,"paving",{k:1.6,tint:0xffffff})}
+
+// every flat (untextured) surface left after the build gets the photo that fits its colour: browns become wood, greys rock, creams marble
+function photoAuto(){if(ERA.noPhotoGlobals)return;const seen=new Set(),h={};
+  scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+    if(!m||seen.has(m)||!m.isMeshStandardMaterial||m.map||m.transparent||m.vertexColors||m.userData.hmap||m.userData.noPhoto)return;seen.add(m);
+    if(m.metalness>0.3||m.roughness<0.3||(m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0.2))return;
+    m.color.getHSL(h);const c=m.color.clone();let f=null,k=1;
+    if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f="wood";k=1}
+    else if(h.s<0.14&&h.l>0.2&&h.l<0.75){f="rock";k=1.5}
+    else if(h.h>0.06&&h.h<0.17&&h.l>=0.6&&h.s<0.6){f="marble";k=1}
+    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85}[f];photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
+function photoHills(m,col){const c=new THREE.Color(col),hh={};c.getHSL(hh);const green=hh.h>0.17&&hh.h<0.45&&hh.s>0.15;
+  photo(m,green?"lawn":"earth",{rep:70,tint:new THREE.Color(0xffffff).multiplyScalar(green?1.9:1.5),ns:0.8})}
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
   const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
@@ -583,7 +596,7 @@ function lamp(x,z,style){LAMPS.push([x,z,style==="modern"?5.3:3.4]);const base=n
 function hills(col,inner){const g=new THREE.RingGeometry(inner||75,420,96,24);const p=g.attributes.position;const c=new Float32Array(p.count*3);const base=new THREE.Color(col);
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const r=Math.hypot(x,y),t=Math.max(0,Math.min(1,(r-(inner||75))/120));const hgt=Math.pow(t,1.4)*(28+fbm(x/60,y/60,2)*26)+fbm(x/18,y/18,5)*3*t;p.setZ(i,hgt);
     const cc=base.clone().multiplyScalar(0.8+0.3*fbm(x/25,y/25,9)+0.15*t);c[i*3]=cc.r;c[i*3+1]=cc.g;c[i*3+2]=cc.b}
-  g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,normalMap:noiseN(),normalScale:new THREE.Vector2(0.6,0.6)}));m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m)}
+  g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,normalMap:noiseN(),normalScale:new THREE.Vector2(0.6,0.6)}));m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m);try{photoHills(m.material,col)}catch(e){}}
 
 // ---- grass: curved tapered blades with a root-to-tip gradient, wind, and blades that part around the player ----
 const WIND={value:0};const PPOS={value:new THREE.Vector3(0,-99,0)};
@@ -812,7 +825,7 @@ void main() {
 function pomPass(){const seen=new Set();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||seen.has(m)||!m.isMeshStandardMaterial||!m.map||!m.map.userData||!m.map.userData.cv||m.userData.keepUV||m.transparent||m.vertexColors)return;seen.add(m);
   const tile=m.userData.tile||(m.map.repeat.x>1?300/m.map.repeat.x:2);pomify(m,Math.min(0.06,0.035/tile))})})}
 
-bflush();if(ERA.hills!==false)hills(ERA.hills||0x8a9a62,ERA.hillsFrom);try{grassField()}catch(e){console.warn("grass",e)}try{leafPass()}catch(e){console.warn("leaf",e)}surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}
+bflush();if(ERA.hills!==false)hills(ERA.hills||0x8a9a62,ERA.hillsFrom);try{grassField()}catch(e){console.warn("grass",e)}try{leafPass()}catch(e){console.warn("leaf",e)}surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}try{photoAuto()}catch(e){console.warn("photoAuto",e)}
 // sparks and floating petals
 const EM=fires.length?60:0,ePos=new Float32Array(EM*3),eVel=new Float32Array(EM*3);
 function resetE(i,start){const f=fires[i%fires.length].pos;ePos[i*3]=f.x+rnd(-.2,.2);ePos[i*3+1]=f.y+(start?Math.random()*2:0);ePos[i*3+2]=f.z+rnd(-.2,.2);eVel[i*3]=rnd(-.12,.12);eVel[i*3+1]=rnd(.4,1.1);eVel[i*3+2]=rnd(-.12,.12)}
@@ -1883,7 +1896,7 @@ function frame(now){
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+0.9-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     {let k=1;for(let q=0.12;q<=1.0;q+=0.04){const x=st.px+(tmp2.x-st.px)*q,z=st.pz+(tmp2.z-st.pz)*q;if(colliders.circ.some(c=>c[2]>0.35&&Math.hypot(x-c[0],z-c[1])<c[2]+0.2)||colliders.box.some(b=>x>b[0]-0.2&&x<b[1]+0.2&&z>b[2]-0.2&&z<b[3]+0.2)){k=Math.max(0.28,q-0.06);break}}if(k<1){tmp2.x=st.px+(tmp2.x-st.px)*k;tmp2.z=st.pz+(tmp2.z-st.pz)*k;tmp2.y=gy+0.9+(tmp2.y-gy-0.9)*k+0.35*(1-k)}}
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
-  camera.position.copy(camPos);camera.lookAt(camLook);
+  camera.position.copy(camPos);camera.lookAt(camLook);if(window.__camO){camera.position.fromArray(window.__camO[0]);camera.lookAt(window.__camO[1][0],window.__camO[1][1],window.__camO[1][2])}
   // --- fires ---
   let nearFire=0;
   const allF=fires.concat(placed.filter(p=>p.fl).map(p=>p.fl));

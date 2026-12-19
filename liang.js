@@ -96,7 +96,21 @@ return {key:"liang",photoWalls:["ashlar","plaster"],short:"Liang, 320 BC",chapte
     B(roofG,roofM,0,ry0,0,0,0,0,1,1,1,bm);B(roofG.clone().scale(0.985,0.97,0.985).translate(0,-0.12,0),mat(0x5a3a22,0.8,{side:THREE.BackSide}),0,ry0,0,0,0,0,1,1,1,bm);bbox(w-d*0.6+0.4,0.4,0.5,mat(0x2a2c30,0.5),0,ry0+rh+0.15,0,0,bm);
     for(const sx of[-1,1]){B(new THREE.ConeGeometry(0.25,0.9,6),mat(0x2a2c30,0.5),sx*(w/2-d*0.3+0.2),ry0+rh+0.6,0,0,0,sx*0.4,1,1,1,bm);for(const sz of[-1,1])B(new THREE.ConeGeometry(0.15,0.8,6),tileM,sx*W2*0.98,ry0+0.95,sz*D2*0.98,0,sz*0.6,-sx*0.6,1,1,1,bm)}
     colliders.circ.push([x,z,Math.max(w,d)*0.55+0.8])}
-  hall(0,-29,16,9,0,true);hall(-24,0,10,7,Math.PI/2);hall(24,0,10,7,-Math.PI/2);hall(-18,18,9,6,Math.PI*0.8);hall(18,18,9,6,-Math.PI*0.8);
+  hall(0,-29,16,9,0,true);
+  // the town around the palace square: courtyard houses behind rammed-earth walls, a well, carts, haystacks
+  {const wallM=mat(0xc8b48a,0.95);photo(wallM,"earth",{k:1,tint:0xe6d6b4});
+   const houses=[[-30,24,Math.PI*0.75],[-10,30,Math.PI],[10,30,Math.PI],[30,24,-Math.PI*0.75],[-34,-16,Math.PI/2],[34,-16,-Math.PI/2],[-30,-30,Math.PI/4],[30,-30,-Math.PI/4]];
+   for(const [x,z,r] of houses){hall(x,z,7,5,r,false);
+     // a courtyard wall with a gate in front of each house
+     const fx=Math.sin(r),fz=Math.cos(r),rx=Math.cos(r),rz=-Math.sin(r);for(const sd of[-1,1]){const cx=x+fx*5.2+rx*sd*3.1,cz=z+fz*5.2+rz*sd*3.1;const b=bbox(3.6,1.9,0.45,wallM,cx,0.95,cz,r);B(new THREE.BoxGeometry(3.8,0.18,0.7),M.tile||wallM,cx,1.98,cz,0,r,0,1,1,1)}
+     for(const sd of[-1,1]){const cx=x+fx*2.6+rx*sd*5,cz=z+fz*2.6+rz*sd*5;bbox(0.45,1.9,5.6,wallM,cx,0.95,cz,r)}}
+   // well
+   {const w=mesh(new THREE.CylinderGeometry(0.9,1.0,0.8,20,1,true),stoneM,-8,0.4,8);w.material=stoneM;mesh(new THREE.CircleGeometry(0.85,20),M.water,-8,0.3,8).rotation.x=-Math.PI/2;for(const sx of[-0.9,0.9])mesh(new THREE.BoxGeometry(0.12,1.8,0.12),M.wood,-8+sx,0.9,8);mesh(new THREE.CylinderGeometry(0.08,0.08,2,8),M.wood,-8,1.7,8).rotation.z=Math.PI/2;colliders.circ.push([-8,8,1.2])}
+   // haystacks and grain jars
+   for(const [x,z] of [[-22,14],[-24,16],[22,14],[25,-12]]){const h=mesh(new THREE.ConeGeometry(1.2,1.8,14),mat(0xc9a85a,0.95),x,0.9,z);colliders.circ.push([x,z,1.2])}
+   for(let i=0;i<6;i++){const x=12+i*0.9,z=-6+(i%2)*0.8;const j=mesh(ampG,mat(0x6a4a32,0.7),x,0,z);j.scale.setScalar(1.6)}
+  }
+hall(-24,0,10,7,Math.PI/2);hall(24,0,10,7,-Math.PI/2);hall(-18,18,9,6,Math.PI*0.8);hall(18,18,9,6,-Math.PI*0.8);
   // rammed-earth city wall in the distance
   {const em=mat(0xb09a72,0.95);photo(em,"earth",{k:1,tint:0xe0d2b4});for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=44;const b=bbox(7.2,6,3,em,Math.cos(a)*r,3,Math.sin(a)*r,-a+Math.PI/2)}}
   // the Hao river with a stone arch bridge, willows along it

@@ -317,6 +317,16 @@ s=s.replace(a,'const m=mat(0xffffff,0.42,{map:ctex(cv),metalness:0.35});m.userDa
 a='ERA.build({scene,M,'
 assert s.count(a)==1
 s=s.replace(a,'try{photoGlobals()}catch(e){console.warn(e)}'+a)
+a='m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m)}\n\n// ---- grass'
+assert s.count(a)==1,'hills end'
+s=s.replace(a,'m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m);try{photoHills(m.material,col)}catch(e){}}\n\n// ---- grass')
+a='surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}'
+assert s.count(a)==1
+s=s.replace(a,a+'try{photoAuto()}catch(e){console.warn("photoAuto",e)}')
+# debug: window.__camO=[[x,y,z],[lx,ly,lz]] overrides the camera (for overview screenshots in tests)
+a='  camera.position.copy(camPos);camera.lookAt(camLook);'
+assert s.count(a)==1
+s=s.replace(a,a+'if(window.__camO){camera.position.fromArray(window.__camO[0]);camera.lookAt(window.__camO[1][0],window.__camO[1][1],window.__camO[1][2])}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

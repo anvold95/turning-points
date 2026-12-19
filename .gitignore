@@ -4,3 +4,4 @@ __pycache__/
 test/*.png
 test/shots/
 meshy_output/
+test/node_modules

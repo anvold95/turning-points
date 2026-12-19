@@ -285,4 +285,8 @@ function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const 
 a="try{spawnProps()}catch(e){console.warn(e)}"
 assert s.count(a)==1
 s=s.replace(a,"try{lampLights()}catch(e){console.warn(e)}"+a)
+# conversation camera: wider over-the-shoulder so the player's head frames the edge instead of filling a third of the screen
+a='tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8)'
+assert s.count(a)==1
+s=s.replace(a,'tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+1.28,st.pz-tmp.z*1.45+rz*1.3)')
 open('engine.js','w').write(s);print('sway ok')

@@ -27,7 +27,7 @@ function lifeTalk(k,c){const t=TALK[k];if(!t||!CITCFG)return;const line=t[Math.f
 function lifeDeed(k,c){try{lifeTalk(k,c)}catch(e){}st.deeds=st.deeds||{};st.deeds[k]=(st.deeds[k]||0)+1;PROFILE.deeds=PROFILE.deeds||{};PROFILE.deeds[k]=(PROFILE.deeds[k]||0)+1}
 function lifeOp(c,d,cap){c.op=Math.max(-1,Math.min(cap==null?0.85:Math.max(cap,c.op),c.op+d));if(SW)SW.ops[c.i]=c.op}
 function lifeSeen(c,d,r,emo){let n=0;CITS.forEach((x,j)=>{if(x===c||Math.hypot(x.x-c.x,x.z-c.z)>r)return;n++;lifeOp(x,d);if(emo)setTimeout(()=>{citSay(x,emo,"emo",2.6);citFace(x,c.x,c.z,1,9);if(emo==="😱"&&x.state!=="down")citKnock(x,Math.atan2(x.x-c.x,x.z-c.z),1.6,false)},150+j*90)});return n}
-function lifeGoods(c){const g=ERA.life.goods;return g[c.i%g.length]}
+function lifeGoods(c){if(c.sell)return c.sell.g;const g=ERA.life.goods;return g[c.i%g.length]}
 function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");

@@ -285,8 +285,23 @@ function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const 
 a="try{spawnProps()}catch(e){console.warn(e)}"
 assert s.count(a)==1
 s=s.replace(a,"try{lampLights()}catch(e){console.warn(e)}"+a)
+# ---- the market: sellers behind the stalls ----
+a='function stall(x,z,rot,a,b){'
+assert s.count(a)==1
+s=s.replace(a,'var STALLS=[];'+a+'STALLS.push([x,z,rot]);')
+a='function crowdTick(dt){'
+assert s.count(a)==1
+s=s.replace(a,open('_market.js').read()+a)
+a='citizenTick(dt);'
+assert s.count(a)==1
+s=s.replace(a,'citizenTick(dt);marketTick(dt);')
+s=s.replace('window.__dbg={Snd,emote,CITS,','window.__dbg={Snd,emote,CITS,MK,',1)
+# a seller stands behind a table: look at them from above the baskets
+a='if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,'
+assert s.count(a)==1
+s=s.replace(a,'if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+(swT.sell?2.05:1.35),')
 # conversation camera: wider over-the-shoulder so the player's head frames the edge instead of filling a third of the screen
 a='tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8)'
 assert s.count(a)==1
-s=s.replace(a,'tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+1.28,st.pz-tmp.z*1.45+rz*1.3)')
+s=s.replace(a,'tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+(swm&&swT&&swT.sell?1.95:1.28),st.pz-tmp.z*1.45+rz*1.3)')
 open('engine.js','w').write(s);print('sway ok')

@@ -238,7 +238,7 @@ function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const 
 function house(x,z,w,d,h,rot){bldg({x,z,rot,w:w+1.5,d:d+1,floors:h>3.7?2:1,style:"greek",col:[0xe8dcc4,0xdcc8a8,0xe4d2b2,0xd6c3a0][Math.floor(Math.random()*4)],sides:false})}
 // market stalls with striped awnings
 const stripe=(a,b)=>mat(0xffffff,0.9,{side:THREE.DoubleSide,map:tex(64,(g,S)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?a:b;g.fillRect(i*S/8,0,S/8,S)}})});
-function stall(x,z,rot,a,b){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+var STALLS=[];function stall(x,z,rot,a,b){STALLS.push([x,z,rot]);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   for(const [px,pz] of [[-1.2,-0.8],[1.2,-0.8],[-1.2,0.8],[1.2,0.8]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.2,8),M.wood);p.position.set(px,1.1,pz);p.castShadow=true;g.add(p)}
   const cl=new THREE.Mesh(new THREE.PlaneGeometry(3,2.1),stripe(a,b));cl.rotation.x=-Math.PI/2+0.2;cl.position.y=2.25;cl.castShadow=true;g.add(cl);
   const tb=new THREE.Mesh(rbox(2.5,0.14,1.3,0.05),M.wood);tb.position.y=0.85;tb.castShadow=tb.receiveShadow=true;g.add(tb);
@@ -1208,7 +1208,7 @@ function lifeTalk(k,c){const t=TALK[k];if(!t||!CITCFG)return;const line=t[Math.f
 function lifeDeed(k,c){try{lifeTalk(k,c)}catch(e){}st.deeds=st.deeds||{};st.deeds[k]=(st.deeds[k]||0)+1;PROFILE.deeds=PROFILE.deeds||{};PROFILE.deeds[k]=(PROFILE.deeds[k]||0)+1}
 function lifeOp(c,d,cap){c.op=Math.max(-1,Math.min(cap==null?0.85:Math.max(cap,c.op),c.op+d));if(SW)SW.ops[c.i]=c.op}
 function lifeSeen(c,d,r,emo){let n=0;CITS.forEach((x,j)=>{if(x===c||Math.hypot(x.x-c.x,x.z-c.z)>r)return;n++;lifeOp(x,d);if(emo)setTimeout(()=>{citSay(x,emo,"emo",2.6);citFace(x,c.x,c.z,1,9);if(emo==="😱"&&x.state!=="down")citKnock(x,Math.atan2(x.x-c.x,x.z-c.z),1.6,false)},150+j*90)});return n}
-function lifeGoods(c){const g=ERA.life.goods;return g[c.i%g.length]}
+function lifeGoods(c){if(c.sell)return c.sell.g;const g=ERA.life.goods;return g[c.i%g.length]}
 function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");
@@ -1419,6 +1419,30 @@ function tablePlay(k){const T=TBL;if(!T)return;const {a,b,cl}=T,C=ERA.crisis,key
   else{lifeOp(a,-0.1);lifeOp(b,-0.1);citSay(a,"🤨","emo",3);citSay(b,"🤨","emo",3);out="They both look at you. “"+((C.use[k]||{}).fits||"That")+"” — that is not what they are arguing about. "+(b.name||"The other")+" had it nearer: "+((C.use[cl.weak]||{}).ask||"")}
   save();try{updateGoal()}catch(e){}const p=$("tblV");p.innerHTML="<div class='ln'>"+out+"</div><button>Leave them to it</button>";p.querySelector("button").onclick=tableClose}
 function tableClose(){if(TBL){TBL.a.wait=TBL.b.wait=rnd(3,6)}TBL=null;$("tblV").classList.add("hidden")}
+// ---- the market: citizens who keep a stall stand behind it, call out their wares and sell you what is on the table ----
+// Every stall() records itself in STALLS. Once the citizens have spawned, the nearest ones are given a stall (about one in three),
+// walk to the back of it and stay there. Their goods are the era's life.goods that are not drinks, one kind per stall.
+const MK={done:false,t:0,callT:4,sellers:[]};
+function marketAssign(){MK.done=true;const L=ERA.life;if(!L||!L.goods||!STALLS.length)return;
+  const goods=L.goods.filter(g=>g[2]==="").sort((a,b)=>/fig|fruit|olive|date|orange|apple/i.test(b[0])-/fig|fruit|olive|date|orange|apple/i.test(a[0]));if(!goods.length)return;const n=Math.min(STALLS.length,Math.max(1,Math.floor(CITS.length/3)));const free=CITS.slice();
+  STALLS.slice(0,n).forEach((s,k)=>{const [x,z,r]=s,bx=x-Math.sin(r)*1.25,bz=z-Math.cos(r)*1.25;let best=null,bd=1e9;
+    for(const c of free){const d=Math.hypot(c.x-bx,c.z-bz);if(d<bd){bd=d;best=c}}if(!best)return;free.splice(free.indexOf(best),1);
+    best.sell={x:bx,z:bz,r,g:goods[k%goods.length]};if(best.mate){best.mate.mate=null;best.mate.state="stand";best.mate=null}
+    // a seller starts at the stall, not across the square
+    best.x=bx;best.z=bz;best.g.position.set(bx,floorAt(bx,bz),bz);best.g.rotation.y=r;best.state="sell";citAct(best,"idle",0);MK.sellers.push(best)})}
+function marketCall(c){const g=c.sell.g[0],L=ERA.life,p=c.sell.g[1]+" "+(L.coin||"coins");
+  const lines=(L.calls||["Come and see! "+g[0].toUpperCase()+g.slice(1)+"!",g[0].toUpperCase()+g.slice(1)+", only "+p+"!","You there! You look like you need "+g+".","Best in the city. Ask anyone."]);
+  return lines[Math.floor(Math.random()*lines.length)]}
+function marketTick(dt){if(!CITS.length)return;if(!MK.done){if(!MK.t)MK.t=performance.now();if(performance.now()-MK.t>1200)marketAssign();return}
+  for(const c of MK.sellers){const S=c.sell;if(c.state==="down"||c.state==="greet"||c.state==="watch")continue;
+    if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+    const d=Math.hypot(c.x-S.x,c.z-S.z);
+    if(d>0.35){if(c.state!=="walk"||Math.hypot(c.tx-S.x,c.tz-S.z)>0.1){c.tx=S.x;c.tz=S.z;c.state="walk";citAct(c,"walk")}}
+    else if(c.state!=="sell"){c.state="sell";citAct(c,"idle")}
+    if(c.state==="sell"){let a=S.r-c.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));c.g.rotation.y+=a*Math.min(1,dt*3)}}
+  if(mode!=="walk")return;MK.callT-=dt;if(MK.callT>0)return;MK.callT=rnd(5,9);
+  const near=MK.sellers.filter(c=>c.state==="sell"&&Math.hypot(c.x-st.px,c.z-st.pz)<9);if(!near.length)return;
+  const c=near[Math.floor(Math.random()*near.length)];citSay(c,marketCall(c),"",3.2);citAct(c,"talk");setTimeout(()=>{if(c.state==="sell")citAct(c,"idle")},1800)}
 function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     if(p.wait>0){p.wait-=dt;g.position.y=0;g.rotation.z=Math.sin(p.t*0.9)*0.02;g.scale.y=1+Math.sin(p.t*2.1)*0.01;
       if(p.wait<=0&&!p.stay){for(let k=0;k<8;k++){const a=Math.random()*6.28,r=rnd(2,9);const tx=p.home[0]+Math.cos(a)*r,tz=p.home[1]+Math.sin(a)*r;if(!blocked(tx,tz)&&Math.hypot(tx,tz)<30){p.tx=tx;p.tz=tz;break}}}continue}
@@ -1826,7 +1850,7 @@ function frame(now){
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
   else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}
   else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
-    const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+1.28,st.pz-tmp.z*1.45+rz*1.3);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
+    const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+(swT.sell?2.05:1.35),fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+(swm&&swT&&swT.sell?1.95:1.28),st.pz-tmp.z*1.45+rz*1.3);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
     camLook.lerp(tmp2.set(fp.x,fp.y+(swm?1.22:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
   else{const dist=innerWidth<innerHeight?5.2:4.4;const cp=Math.cos(pitch);tmp.set(st.px,gy+0.9,st.pz);
@@ -1862,7 +1886,7 @@ function frame(now){
   if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
-  if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);swayTick();lifeTick();tableTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
+  if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);marketTick(dt);swayTick();lifeTick();tableTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
@@ -1934,5 +1958,5 @@ $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)loca
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();
-window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
+window.__dbg={Snd,emote,CITS,MK,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
 }

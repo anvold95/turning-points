@@ -32,6 +32,7 @@ L={
  voice=dict(hit="Someone always pays for the easy way. This time you saw their face.",steal="Somebody’s comfort, somebody else’s cost. Whose was this?",bribe="A meeting you bought is not a town deciding.",give="Small, real, and nobody had to pay for it.",push="Count everyone in the room. Even the ones in your way.",sorry="Repair counts. It always did.")),
 }
 for k,v in L.items():
+    v['goods']=[g for g in v['goods'] if g[2]!='c']+[['a hooded cloak',5,'c']]
     p=os.path.join(R,k+'.js');s=open(p).read();line=' life:'+json.dumps(v,ensure_ascii=False,separators=(',',':'))+',\n'
     if re.search(r'^ life:\{.*\},\n',s,flags=re.M):s=re.sub(r'^ life:\{.*\},\n',lambda m:line,s,flags=re.M)
     else:

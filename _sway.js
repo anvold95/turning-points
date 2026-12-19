@@ -64,19 +64,19 @@ const TACT={
  dig:{i:"🛡",n:"Digs in",say:["I’ve said what I’ve said.","It’s true because it’s true.","You won’t move me an inch."],fit:"ask",ok:"…I don’t know what would. That is an odd thing not to know.",why:"When someone digs in, a real question opens more than a push."},
  crowd:{i:"👥",n:"Plays to the crowd",say:["Ask anyone here! They all agree with me.","Everybody knows it. Look around you."],fit:"hold",ok:"…Fine. Leave them out of it.",why:"When someone hides in the crowd, bring it back to the point."},
  dodge:{i:"↩",n:"Changes the subject",say:["And what about the price of bread, eh?","Anyway, that isn’t the real problem.","You people never talk about what matters."],fit:"hold",ok:"You don’t let go, do you. All right.",why:"When someone slips away, hold the point."},
- personal:{i:"😠",n:"Gets personal",say:["And who are you to ask? A stranger!","You talk like one of them.","Easy for you to say."],fit:"room",ok:"…That was unfair of me. Go on.",why:"When it gets personal, don’t bite. Give it room and it passes."},
+ personal:{i:"😠",n:"Gets personal",say:["And who are you to ask? A stranger!","You talk like one of them.","Easy for you to say.","Take that hood off and say it to my face."],fit:"room",ok:"…That was unfair of me. Go on.",why:"When it gets personal, don’t bite. Give it room and it passes."},
  waver:{i:"…",n:"Wavers",say:["I… hm. Let me think.","That’s not— wait.","Give me a moment."],fit:"room",ok:"All right. I see it.",why:"When someone is thinking, let them. Pushing now hardens them."}};
 const STANCE={ask:{i:"❓",n:"Ask",d:"a real question",you:"What would it take to change your mind?",bad:"Another question? Answer mine first."},
  hold:{i:"✊",n:"Hold the point",d:"stay on what was said",you:"We’ll get to that. First: what you just said.",bad:"Stop pushing me!"},
  room:{i:"🤲",n:"Give room",d:"wait, let it pass",you:"(You say nothing, and wait.)",bad:"Nothing to say? Thought so."}};
 let DU=null,swD=2.6;
 function duPick(a){return a[Math.floor(Math.random()*a.length)]}
-function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local)pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
+function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local&&!lifeHooded())pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
 function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
-  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:(mem.gift?2:3)-(waySchool().k==="fist"?1:0),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
   $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
@@ -102,8 +102,8 @@ function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,c
   setTimeout(()=>{if(DU===D&&!D.done)duRender()},good?1700:3200);$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>'}
 function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
-  if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
-    D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
+  if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7+(lifeStanding()>0.2?lifeNotice()*0.06:0)){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
+    D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;lifeFame(7,true,1);citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
     const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on"}
   else{c.op=Math.max(-1,c.op-0.25);SW.ops[c.i]=c.op;D.line=duPick(["We’re done here.","Enough. I know what I know.","Go and bother someone else."]);D.log+=`<p class="no">You lost your footing. ${c.name||"They"} walks away surer than before.</p>`;Snd.sting("lose");$("swClose").textContent="Walk away"}
   $("swMove").innerHTML=won?"💡 Changes mind":"🚶 Has had enough";$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";copStyle($("swOp"),c.op);

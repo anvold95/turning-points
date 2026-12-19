@@ -1002,13 +1002,14 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+    if(walking&&dp<2.4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
       const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
         else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
-      {const m=(st.cit||{})[c.i]||{};if(m.hit&&!m.sorry)line="Stay away from me!";else if(m.wrong&&!m.sorry)line="I’m watching you.";else if(m.gift&&met[c.i])line=pick(["My friend!","Good to see you again.","Sit with me again sometime."]);else if(!met[c.i]&&PROFILE.deeds&&PROFILE.deeds.hit>1&&c.i%3===0)line="They say you settle arguments with your fists."}met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
-    if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
+      {const m=(st.cit||{})[c.i]||{};if(m.hit&&!m.sorry)line="Stay away from me!";else if(m.wrong&&!m.sorry)line="I’m watching you.";else if(m.gift&&met[c.i])line=pick(["My friend!","Good to see you again.","Sit with me again sometime."]);else if(!met[c.i]&&PROFILE.deeds&&PROFILE.deeds.hit>1&&c.i%3===0)line="They say you settle arguments with your fists."}if(typeof lifeNotice==="function"&&c.name){const f=lifeNotice(),sd=lifeStanding();if(f>=40&&sd>0.25&&!(st.cit&&st.cit[c.i]&&st.cit[c.i].wrong))line=pick(["It’s you! They talk of nothing else.","You’re the one who argues! Come, tell me I’m wrong.","Everyone says to hear you out."]);else if(f>=40&&sd<-0.25){line=pick(["It’s that one. Hold on to your purse.","Keep your distance.","We know about you."]);c.back=1}else if(lifeHooded())line=pick(["Who’s under that hood?","…Do I know you?"])}
+      met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
+    if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
       else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75;
@@ -1028,7 +1029,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
     c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass
-    if(c.head&&dp<5&&c.state!=="chat"){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
+    if(c.head&&dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
     if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
     if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");
       if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}
@@ -1098,19 +1099,19 @@ const TACT={
  dig:{i:"🛡",n:"Digs in",say:["I’ve said what I’ve said.","It’s true because it’s true.","You won’t move me an inch."],fit:"ask",ok:"…I don’t know what would. That is an odd thing not to know.",why:"When someone digs in, a real question opens more than a push."},
  crowd:{i:"👥",n:"Plays to the crowd",say:["Ask anyone here! They all agree with me.","Everybody knows it. Look around you."],fit:"hold",ok:"…Fine. Leave them out of it.",why:"When someone hides in the crowd, bring it back to the point."},
  dodge:{i:"↩",n:"Changes the subject",say:["And what about the price of bread, eh?","Anyway, that isn’t the real problem.","You people never talk about what matters."],fit:"hold",ok:"You don’t let go, do you. All right.",why:"When someone slips away, hold the point."},
- personal:{i:"😠",n:"Gets personal",say:["And who are you to ask? A stranger!","You talk like one of them.","Easy for you to say."],fit:"room",ok:"…That was unfair of me. Go on.",why:"When it gets personal, don’t bite. Give it room and it passes."},
+ personal:{i:"😠",n:"Gets personal",say:["And who are you to ask? A stranger!","You talk like one of them.","Easy for you to say.","Take that hood off and say it to my face."],fit:"room",ok:"…That was unfair of me. Go on.",why:"When it gets personal, don’t bite. Give it room and it passes."},
  waver:{i:"…",n:"Wavers",say:["I… hm. Let me think.","That’s not— wait.","Give me a moment."],fit:"room",ok:"All right. I see it.",why:"When someone is thinking, let them. Pushing now hardens them."}};
 const STANCE={ask:{i:"❓",n:"Ask",d:"a real question",you:"What would it take to change your mind?",bad:"Another question? Answer mine first."},
  hold:{i:"✊",n:"Hold the point",d:"stay on what was said",you:"We’ll get to that. First: what you just said.",bad:"Stop pushing me!"},
  room:{i:"🤲",n:"Give room",d:"wait, let it pass",you:"(You say nothing, and wait.)",bad:"Nothing to say? Thought so."}};
 let DU=null,swD=2.6;
 function duPick(a){return a[Math.floor(Math.random()*a.length)]}
-function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local)pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
+function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local&&!lifeHooded())pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
 function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
-  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:(mem.gift?2:3)-(waySchool().k==="fist"?1:0),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
   $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
@@ -1136,8 +1137,8 @@ function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,c
   setTimeout(()=>{if(DU===D&&!D.done)duRender()},good?1700:3200);$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>'}
 function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
-  if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
-    D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
+  if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7+(lifeStanding()>0.2?lifeNotice()*0.06:0)){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
+    D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;lifeFame(7,true,1);citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
     const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on"}
   else{c.op=Math.max(-1,c.op-0.25);SW.ops[c.i]=c.op;D.line=duPick(["We’re done here.","Enough. I know what I know.","Go and bother someone else."]);D.log+=`<p class="no">You lost your footing. ${c.name||"They"} walks away surer than before.</p>`;Snd.sting("lose");$("swClose").textContent="Walk away"}
   $("swMove").innerHTML=won?"💡 Changes mind":"🚶 Has had enough";$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";copStyle($("swOp"),c.op);
@@ -1170,7 +1171,7 @@ function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW
 // The person remembers it (st.cit), the era counts it (st.deeds), your profile carries it on (PROFILE.deeds),
 // and the idea of the era speaks up as an inner voice. Era config: life:{coin, goods:[[name,price,kind]], voice:{…}, voiceName, local}
 (function(){const css=document.createElement("style");css.textContent=`
-#purse{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:5;background:#120d0bcc;border:1px solid #e9c07044;border-radius:14px;padding:4px 10px;font-size:13.5px;color:var(--bone);pointer-events:none}
+#purse{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 132px);z-index:5;background:#120d0bcc;border:1px solid #e9c07044;border-radius:14px;padding:4px 10px;font-size:13.5px;color:var(--bone);pointer-events:none}
 #purse.hidden,#verbV.hidden{display:none}
 #verbV{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:60;background:#17100cf5;border:1px solid #d0703f77;border-radius:18px;padding:12px;color:var(--bone);font-family:Georgia,serif;box-shadow:0 10px 40px #000a}
 #verbV .h{display:flex;align-items:center;gap:10px;font-family:Marcellus,serif;font-size:17px;color:var(--clay2);margin-bottom:4px}#verbV .h small{color:var(--dim);font-family:Georgia,serif;font-size:14px}#verbV .h .cop{position:static;display:block;width:70px;margin-left:auto}
@@ -1185,7 +1186,7 @@ function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW
   mk("purse","","hidden");mk("verbV",'<div class="h"><span id="vbWho"></span><span class="cop"><i id="vbOp"></i></span></div><div class="say" id="vbSay"></div><div class="g" id="vbG"></div><button class="x" id="vbX">Walk on</button>',"hidden");mk("voice","");mk("sitV","")})();
 let voiceT=null;
 function lifeMem(c){st.cit=st.cit||{};return st.cit[c.i]=st.cit[c.i]||{}}
-function lifePurse(){const L=ERA.life;if(!L)return;if(st.coins==null){st.coins=8;st.items=[]}const p=$("purse");p.classList.toggle("hidden",mode!=="walk"&&mode!=="sway");const w=waySchool();p.innerHTML="🪙 "+st.coins+(st.items.length?"  🎒 "+st.items.length:"")+(st.local?"  👕":"")+(w.k?"<br><b>"+WAYS[w.k].i+" "+WAYS[w.k].n.replace("The ","")+" "+w.lv+"</b>":"")}
+function lifePurse(){const L=ERA.life;if(!L)return;if(st.coins==null){st.coins=8;st.items=[]}const p=$("purse");p.classList.toggle("hidden",mode!=="walk"&&mode!=="sway");const w=waySchool();p.innerHTML="🪙 "+st.coins+(st.items.length?"  🎒 "+st.items.length:"")+(st.local?"  👕":"")+(w.k?"<br><b>"+WAYS[w.k].i+" "+WAYS[w.k].n.replace("The ","")+" "+w.lv+"</b>":"")+(st.fame>=5?"<br><span style='color:"+(lifeStanding()<-0.2?"#e08a6a":lifeStanding()>0.2?"#b8e08a":"#e9d9c0")+"'>"+(lifeHooded()?"🧥 unknown":"★ "+(st.fame>=75?"famous":st.fame>=50?"well known":st.fame>=25?"known":"noticed")+(lifeStanding()<-0.2?" · feared":lifeStanding()>0.2?" · liked":""))+"</span>":"");const hb=$("hoodBtn");hb.classList.toggle("hidden",!(st.cloak&&mode==="walk"));hb.textContent=st.hood&&!st.blown?"🧥 Hood down":"🧥 Hood up"}
 function lifeVoice(kind){const L=ERA.life;if(!L||!L.voice[kind])return;const v=$("voice");v.innerHTML="<b>"+L.voiceName+"</b>"+L.voice[kind];v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200)}
 // what you did becomes what people say: the next few gossip bubbles are about you
 const TALK={hit:["Did you see? The stranger struck {n}.","{n} was beaten in broad daylight. By the newcomer.","Keep away from the stranger. Quick with the fists."],steal:["Purses are going missing since that stranger came.","Count your coins when the newcomer is near."],bribe:["I saw coins change hands. {n} can be bought, it seems.","The stranger is paying for voices."],give:["The stranger gave {n} a gift. For nothing.","Generous, that newcomer."],sorry:["The stranger went back and begged {n}’s pardon. Imagine.","It takes something to say sorry in front of everyone."],push:["Shoving people about, that one."],play:["{n} lost at the table to the stranger.","The newcomer plays. Sit down with them if you dare."]};
@@ -1203,7 +1204,7 @@ function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
   else{if(can)B.push(["argue","⚔ Argue with "+(c.name||"them"),"","main"]);
     B.push(["chat","💬 Chat","what’s the talk?"]);if(L.game&&c.i%2===0)B.push(["game","🎲 Play "+L.game,"stake 2 "+L.coin]);
-    if(g[2]==="d")B.push(["sit","☕ Sit down together",g[0]+" · "+g[1]+" "+L.coin]);else B.push(["buy","🛒 Buy "+g[0],g[1]+" "+L.coin+(g[2]==="w"?" · wear it":"")]);
+    if(g[2]==="d")B.push(["sit","☕ Sit down together",g[0]+" · "+lifePrice(g[1])+" "+L.coin]);else if(!(g[2]==="w"&&st.local)&&!(g[2]==="c"&&st.cloak))B.push(["buy","🛒 Buy "+g[0],lifePrice(g[1])+" "+L.coin+(g[2]==="w"?" · wear it":g[2]==="c"?" · hides your face":"")]);
     if(st.items.length)B.push(["give","🎁 Give "+st.items[st.items.length-1],"a gift"]);
     if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
@@ -1214,24 +1215,25 @@ function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=
 function lifeWant(c){if(c.i%3!==1)return null;const g=ERA.life.goods.filter(x=>x[2]===""),own=lifeGoods(c)[0];const w=g[(c.i*7+3)%g.length][0];return w===own?g[(c.i*7+4)%g.length][0]:w}
 function verbClose(){const c=swT;$("verbV").classList.add("hidden");if(DU)return;swT=null;camera.clearViewOffset();if(player)player.g.visible=true;if(c&&c.state==="greet")c.gT=1;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");save();if(SW)swayHud();updateGoal()}
 function verbSay(c,t,cls){$("vbSay").textContent=(c.name||"They")+": “"+t+"”";citAct(c,cls==="con"?"angry":"talk")}
-function lifeWear(){if(!player||!st.local)return;player.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&m.material.map.image&&!m.userData.worn){m.userData.worn=1;m.material=m.material.clone();m.material.map=redye(m.material.map,({athens:25,liang:-40,rome:-10,cordoba:150,konigsberg:200,paris1791:-25,paris1943:210,jerusalem:60,today:110})[ERA.key]||40,0.9)}})}
+function lifeWear(){GARB&&(GARB.for=null)}
 function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;
   if(v==="game"){gameOpen(c);return}
   if(v==="fav"){const want=lifeWant(c),k=st.items.indexOf(want);if(k<0){verbSay(c,"If you come across "+want+", think of me. I’d be in your debt.");m.asked=1;save();return}
-    st.items.splice(k,1);m.fav=1;m.gift=1;lifeOp(c,0.45,0.5);lifeDeed("give",c);wayAdd("bene",3);st.coins+=2;verbSay(c,"You remembered! Here, take this for your trouble. And if anyone asks, I’ll speak for you.");citSay(c,"💛","emo",3);Snd.sting("card");lifeVoice("give");save();if(SW)swayHud();verbDraw(c);return}
+    st.items.splice(k,1);m.fav=1;m.gift=1;lifeOp(c,0.45,0.5);lifeDeed("give",c);wayAdd("bene",3);lifeFame(5,true,1);st.coins+=2;verbSay(c,"You remembered! Here, take this for your trouble. And if anyone asks, I’ll speak for you.");citSay(c,"💛","emo",3);Snd.sting("card");lifeVoice("give");save();if(SW)swayHud();verbDraw(c);return}
   if(v==="argue"){$("verbV").classList.add("hidden");mode="walk";swayOpen(c);return}
   if(v==="chat"){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=pick(pool);verbSay(c,l?l[0]:"Nothing new.");if(l)(st.heard=st.heard||{})[l[0]]=1;if(!m.chat){m.chat=1;lifeOp(c,0.05)}}
-  else if(v==="buy"||v==="sit"){if(st.coins<g[1]){verbSay(c,"You can’t pay for that, friend.");return}st.coins-=g[1];if(!m.cust){m.cust=1;lifeOp(c,0.05)}Snd.chime(0);
+  else if(v==="buy"||v==="sit"){{const pr=lifePrice(g[1]);if(st.coins<pr){verbSay(c,pr>g[1]?"For you? "+pr+". And I’ll see the coins first.":"You can’t pay for that, friend.");return}st.coins-=pr}if(!m.cust){m.cust=1;lifeOp(c,0.05)}Snd.chime(0);
     if(v==="sit"){wayAdd("bene",1);const s=$("sitV");s.classList.add("on");setTimeout(()=>s.classList.remove("on"),2600);const l=pick(CITCFG.gossip);(st.heard=st.heard||{})[l[0]]=1;m.gift=1;lifeOp(c,0.12,0.2);
       $("vbSay").textContent="You sit down with "+(c.name||"them")+" over "+g[0]+". No hurry. After a while: “"+l[0]+"”";flash("☕ "+(c.name||"They")+" will hear you out next time")}
+    else if(g[2]==="c"){st.cloak=1;st.hood=0;lifeWear();verbSay(c,"Pull the hood up and your own mother would walk past you.");flash("🧥 A hooded cloak: tap “Hood up” to go unrecognised")}
     else if(g[2]==="w"){st.local=1;lifeWear();verbSay(c,"It suits you. Now you look like you belong here.");flash("👕 Dressed like a local: nobody calls you a stranger")}
     else{st.items.push(g[0]);verbSay(c,pick(["A pleasure.","Good choice.","Come again."]))}}
-  else if(v==="give"){const it=st.items.pop();m.gift=1;lifeOp(c,waySchool().k==="bene"?0.3:0.15,0.3);lifeDeed("give",c);wayAdd("bene",2);verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
-  else if(v==="bribe"){st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
-  else if(v==="sorry"){wayAdd("bene",2);m.sorry=1;m.hit=0;m.hits=0;m.wrong=0;lifeOp(c,0.3,0);lifeDeed("sorry",c);verbSay(c,"…All right. It took something to say that.");lifeVoice("sorry");Snd.chime(0)}
+  else if(v==="give"){const it=st.items.pop();m.gift=1;lifeOp(c,waySchool().k==="bene"?0.3:0.15,0.3);lifeDeed("give",c);wayAdd("bene",2);lifeFame(3,true,1);verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
+  else if(v==="bribe"){st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");lifeFame(5,false,n);verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
+  else if(v==="sorry"){wayAdd("bene",2);m.sorry=1;m.hit=0;m.hits=0;m.wrong=0;lifeOp(c,0.3,0);lifeDeed("sorry",c);lifeFame(3,true,1);verbSay(c,"…All right. It took something to say that.");lifeVoice("sorry");Snd.chime(0)}
   else if(v==="push"){wayAdd("fist",1);m.wrong=1;lifeDeed("push",c);lifeOp(c,-0.25);lifeSeen(c,-0.05,6,"😯");const a=Math.atan2(c.x-st.px,c.z-st.pz),nx=c.x+Math.sin(a)*1.1,nz=c.z+Math.cos(a)*1.1;if(!blocked(nx,nz)){c.x=nx;c.z=nz}citSay(c,"Hey!","con",2.5);citAct(c,"angry");Snd.thud();lifeVoice("push");close=true}
   else if(v==="steal"){if(m.robbed){$("vbSay").textContent="Their purse is already light.";return}let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<5);
-    lifeDeed("steal",null);wayAdd("shadow",1);if(Math.random()<(seen?0.6:0.3)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash("Caught.")}
+    lifeDeed("steal",null);wayAdd("shadow",1);if(Math.random()<(seen?0.6:0.3)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash("Caught.");lifeFame(8,false,1)}
     else{m.robbed=1;st.coins+=3;flash("+3 "+L.coin+". Nobody saw.")}lifeVoice("steal");close=true}
   else if(v==="hit"){verbClose();lifeHit(c);return}
   save();if(SW)swayHud();if(close)setTimeout(verbClose,350);else verbDraw(c)}
@@ -1242,20 +1244,20 @@ function lifeTick(){if(!ERA.life||!CITS.length)return;{const d=Math.hypot(st.px-
     if(dp<0.62&&dp>0.01&&plMove>0.5){const nx=st.px+(c.x-st.px)/dp*0.64,nz=st.pz+(c.z-st.pz)/dp*0.64;if(!blocked(nx,nz)){c.x=nx;c.z=nz}
       if(bumpT<=0&&c.state!=="greet"){bumpT=1.6;if(plMove>3.5){const m=lifeMem(c);m.wrong=1;lifeDeed("push",c);wayAdd("fist",1);lifeOp(c,-0.15);lifeSeen(c,-0.04,6,"😯");citSay(c,["Hey! Watch it!","Oof!","Are you blind?"][c.i%3],"con",2.2);citAct(c,"angry");Snd.thud();c.state="greet";c.prev="stand";c.gT=1.6;if(!st.toldBump){st.toldBump=1;lifeVoice("push")}save();if(SW)swayHud()}else citSay(c,["Careful.","Mind yourself.","Easy, friend."][c.i%3],"",1.6)}}
     if(dp<1.7&&c.state!=="greet"&&lifeSneak(c)&&!lifeMem(c).robbed&&(!sneakCit||dp<sneakCit._d)){c._d=dp;sneakCit=c}}
-  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk"||mode==="sway";if(p.classList.contains("hidden")===show)lifePurse();if(st.local&&player&&!player.worn){player.worn=1;lifeWear()}}
+  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk"||mode==="sway";if(p.classList.contains("hidden")===show)lifePurse();lifeGarbTick();if(performance.now()-(lifeTick.t||0)>900){lifeTick.t=performance.now();lifeNotice();lifePurse()}}
 // ---------- touch: bump, double-tap, sneak ----------
 let plSp=0,plVx=0,plVz=0,lifeTapT=0,lifeTapC=null,lifeTapTimer=null,sneakCit=null,bumpT=0,lpx=0,lpz=0,plMove=0;
 (function(){const b=document.createElement("button");b.id="act2";b.className="hidden";b.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 222px);transform:translateX(-50%);z-index:6;min-height:44px;padding:8px 20px;border-radius:24px;background:#2a1d16;border:1px solid #e9c07088;color:#f2d28a;font-size:16px";document.body.appendChild(b);
   const c=document.createElement("style");c.textContent="#act2.hidden,#gameV.hidden{display:none}#purse b{color:#f2d28a;font-weight:normal}";document.head.appendChild(c);
   b.onclick=()=>{if(sneakCit&&mode==="walk")lifePick(sneakCit)}})();
 function lifeBehind(c){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>2.0}
-function lifeSneak(c){return lifeBehind(c)&&plMove<2.6}
+function lifeSneak(c){return lifeBehind(c)&&plMove<2.6&&lifeNotice()<35}
 function lifePick(c){const L=ERA.life,m=lifeMem(c);if(m.robbed){flash("Their purse is already light.");return}const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<4&&!lifeBehind(x));lifeDeed("steal",null);wayAdd("shadow",1);
-  if(Math.random()<(waySchool().k==="shadow"?0.05:0.12)+(seen?0.3:0)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");c.state="greet";c.prev="stand";c.gT=3;citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash(seen?"Someone saw your hand.":"Caught.")}
+  if(Math.random()<(waySchool().k==="shadow"?0.05:0.12)+(seen?0.3:0)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");c.state="greet";c.prev="stand";c.gT=3;citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash(seen?"Someone saw your hand.":"Caught.");lifeFame(8,false,1)}
   else{m.robbed=1;const n=2+Math.floor(Math.random()*4);st.coins+=n;Snd.chime(0);flash("+"+n+" "+L.coin+". They never felt it.")}lifeVoice("steal");save();if(SW)swayHud();lifePurse()}
 function lifeHit(c){const m=lifeMem(c),first=!m.hit;m.hit=(m.hits=(m.hits||0)+1);m.wrong=1;m.sorry=0;lifeDeed("hit",c);wayAdd("fist",2);c.op=Math.max(-1,c.op-0.5);if(SW){SW.ops[c.i]=c.op;if(first&&swayOn()&&SW.clock>0)SW.clock--}
   const a=Math.atan2(c.x-st.px,c.z-st.pz),nx=c.x+Math.sin(a)*0.7,nz=c.z+Math.cos(a)*0.7;if(!blocked(nx,nz)){c.x=nx;c.z=nz}facing=a;if(player)emotePl();
-  const n=lifeSeen(c,m.hits>=3?-0.25:-0.15,m.hits>=3?14:9,"😱");c.state="greet";c.prev="stand";c.gT=1.2;citSay(c,["Aah!","Stop it!","Help! Help!"][Math.min(2,m.hits-1)],"con",2);citAct(c,"angry");Snd.thud();const f=$("swFlash");f.className="b";void f.offsetWidth;f.classList.add("on");
+  const n=lifeSeen(c,m.hits>=3?-0.25:-0.15,m.hits>=3?14:9,"😱");lifeFame(10,false,n);c.state="greet";c.prev="stand";c.gT=1.2;citSay(c,["Aah!","Stop it!","Help! Help!"][Math.min(2,m.hits-1)],"con",2);citAct(c,"angry");Snd.thud();const f=$("swFlash");f.className="b";void f.offsetWidth;f.classList.add("on");
   if(first)lifeVoice("hit");if(m.hits===3)flash("The whole square saw it.");else if(first)flash(n?n+" people saw you do it":"Nobody saw. You did.");
   if(m.hits>=2)setTimeout(()=>{c.state="stand";c.wait=0;c.spd=2.2;if(c.acts.walk)c.acts.walk.timeScale=2;citTarget(c)},500);save();if(SW)swayHud();updateGoal()}
 function emotePl(){try{player.g.position.y+=0.0}catch(e){}}
@@ -1280,28 +1282,64 @@ function gameDraw(msg){const G=GM,L=ERA.life,c=G.c,sum=G.roll[0]+G.roll[1];$("vb
   $("vbG").innerHTML=`<button data-g="keep" class="main">Keep ${sum}</button>`+(G.re?"":`<button data-g="re" style="grid-column:1/3;text-align:center">🎲 Throw again<small>you must keep the new throw</small></button>`);
   $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.g==="re"){G.re=1;G.roll=gameDice();Snd.tick();gameDraw()}else gameKeep()})}
 function gameKeep(){const G=GM,L=ERA.life,c=G.c,a=G.roll[0]+G.roll[1],b=G.th[0]+G.th[1];if(a>b)G.me++;else if(b>a)G.them++;const res=(c.name||"They")+" throws "+gameFace(G.th)+" = "+b+". "+(a>b?"Your round.":b>a?"Their round.":"A tie.");
-  if(G.me>=2||G.them>=2||G.r>=3){const won=G.me>G.them,tie=G.me===G.them,m=lifeMem(c);let gain=0;if(won){gain=G.stake*2+(waySchool().k==="merch"?1:0);st.coins+=gain;wayAdd("merch",2);Snd.sting("card");citAct(c,"angry")}else if(tie){st.coins+=G.stake}else{Snd.thud();citAct(c,"cheer")}
+  if(G.me>=2||G.them>=2||G.r>=3){const won=G.me>G.them,tie=G.me===G.them,m=lifeMem(c);let gain=0;if(won){lifeFame(2,true,1);gain=G.stake*2+(waySchool().k==="merch"?1:0);st.coins+=gain;wayAdd("merch",2);Snd.sting("card");citAct(c,"angry")}else if(tie){st.coins+=G.stake}else{Snd.thud();citAct(c,"cheer")}
     if(!m.played){m.played=1;lifeOp(c,0.08,0.2)}lifeDeed("play",c);GM=null;lifePurse();save();
     $("vbSay").innerHTML=res+"<br><b style='font-style:normal;color:"+(won?"#b8e08a":"#e9c9a0")+"'>"+(won?"You win "+gain+" "+L.coin+".":tie?"Honours even. You take your stake back.":"You lose your "+G.stake+" "+L.coin+".")+"</b> “"+(won?"Beginner’s luck. Again sometime.":"Ha! Sit down again whenever you like.")+"”";verbDraw(c,1);return}
   $("vbSay").innerHTML=res;$("vbG").innerHTML='<button data-g="n" class="main">Next round</button>';$("vbG").querySelector("button").onclick=gameRound}
+// ---------- fame and disguise ----------
+// Deeds that are seen make you known here (st.fame 0..100) and well or ill spoken of (st.good / st.bad).
+// Known faces are noticed from farther off and cannot sneak. A hood hides the face: fame counts as zero while it is up.
+function lifeHooded(){return !!(st.cloak&&st.hood&&!st.blown)}
+function lifeNotice(){if(st.fame==null){st.fame=Math.min(30,Math.round((PROFILE.fame||0)*0.2));st.good=st.bad=0}return lifeHooded()?0:st.fame}
+function lifeStanding(){return ((st.good||0)-(st.bad||0))/((st.good||0)+(st.bad||0)+6)}
+function lifeFame(n,good,seen){lifeNotice();if(seen===0)n=Math.ceil(n/4);if(lifeHooded()){if(good)return;if(seen){st.blown=1;setTimeout(()=>flash("Your hood is pulled back. Everyone here knows your face now."),900);lifeGarb()}else return}
+  const b=st.fame;st.fame=Math.min(100,st.fame+n);if(good)st.good+=n;else st.bad+=n;PROFILE.fame=(PROFILE.fame||0)+n*0.25;if(Math.floor(b/25)!==Math.floor(st.fame/25)&&st.fame>=25)setTimeout(()=>flash(["","People here have begun to know your face.","Half the town knows who you are.","Everyone knows who you are.","You are the talk of the whole city."][Math.floor(st.fame/25)]),2600);lifePurse()}
+function lifePrice(p){const f=lifeNotice(),s=lifeStanding();return f>40&&s<-0.2?p*2:f>55&&s>0.3?Math.max(1,p-1):p}
+// ---------- what you wear shows on you ----------
+// hat of the place (local clothes), a cloak down the back, a hood when it is up; all built in code and pinned to the bones each frame
+const HATS={athens:[0xd9c489,"brim"],liang:[0xc9b070,"cone"],rome:[0x8a5a3a,"cap"],cordoba:[0xf2efe6,"turban"],konigsberg:[0x1d1a18,"tricorn"],paris1791:[0xb0231c,"phrygian"],paris1943:[0x23252b,"beret"],jerusalem:[0xb9a06a,"cone"],today:[0x2f6f8a,"cap"]};
+const CLOAKC={athens:0x6b4a2f,liang:0x3d4a5a,rome:0x7a2f24,cordoba:0x3a3550,konigsberg:0x2a2c33,paris1791:0x3b2a22,paris1943:0x34383f,jerusalem:0x5a5345,today:0x2b3440};
+let GARB=null;
+function lifeGarb(){if(!player||!player.c)return;const o=player.c,head=o.getObjectByName("Head"),top=o.getObjectByName("head_end"),sp=o.getObjectByName("Spine02")||o.getObjectByName("Spine01");if(!head||!top||!sp)return;
+  if(GARB){player.g.remove(GARB.hat,GARB.cloak,GARB.hood)}const mk=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0,envMapIntensity:0.05,side:THREE.DoubleSide});
+  const hat=new THREE.Group(),H=HATS[ERA.key]||[0x886644,"cap"],hm=mk(H[0]),add=(g,x,y,z,rx)=>{const m=new THREE.Mesh(g,hm);m.position.set(x||0,y||0,z||0);if(rx)m.rotation.x=rx;m.castShadow=true;hat.add(m);return m};
+  // unit: 1 = head radius
+  if(H[1]==="brim"){add(new THREE.CylinderGeometry(1.5,1.55,0.08,28),0,0.55);add(new THREE.SphereGeometry(0.72,20,10,0,6.3,0,1.6),0,0.5)}
+  else if(H[1]==="cone"){add(new THREE.ConeGeometry(1.45,0.75,28,1,true),0,0.95)}
+  else if(H[1]==="turban"){add(new THREE.SphereGeometry(1.02,22,12,0,6.3,0,1.5),0,0.25).scale.y=0.8;add(new THREE.TorusGeometry(0.92,0.3,10,26),0,0.35,0,Math.PI/2)}
+  else if(H[1]==="tricorn"){add(new THREE.CylinderGeometry(1.5,1.5,0.14,3),0,0.62).rotation.y=Math.PI;add(new THREE.SphereGeometry(0.8,18,10,0,6.3,0,1.6),0,0.5).scale.y=0.7}
+  else if(H[1]==="phrygian"){add(new THREE.SphereGeometry(1.0,20,12,0,6.3,0,1.6),0,0.3);add(new THREE.ConeGeometry(0.6,0.9,16),0,1.15,0.35,0.9)}
+  else if(H[1]==="beret"){const b=add(new THREE.SphereGeometry(1.15,22,12),0.2,0.78);b.scale.y=0.3;b.rotation.z=-0.25}
+  else{add(new THREE.SphereGeometry(1.02,22,12,0,6.3,0,1.55),0,0.25);add(new THREE.CylinderGeometry(0.5,0.5,0.06,20,1,false,-1,2),0,0.4,0.85)}
+  const cm=mk(CLOAKC[ERA.key]||0x333333,0.95),cloak=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1.5,3.1,22,4,true,Math.PI*0.45,Math.PI*1.1),cm);cloak.castShadow=true;
+  const hood=new THREE.Mesh(new THREE.SphereGeometry(1.1,22,14,Math.PI*0.62,Math.PI*1.76,0,2.25),cm);hood.castShadow=true;
+  player.g.add(hat,cloak,hood);GARB={hat,cloak,hood,head,top,sp,v:new THREE.Vector3(),w:new THREE.Vector3(),sway:0}}
+function lifeGarbTick(){if(!player)return;if(!GARB||GARB.for!==player.c){if(!st.local&&!st.cloak)return;lifeGarb();if(!GARB)return;GARB.for=player.c}const G=GARB,g=player.g;g.updateMatrixWorld(true);
+  G.head.getWorldPosition(G.v);G.top.getWorldPosition(G.w);const R=Math.max(0.12,G.v.distanceTo(G.w)*0.62);g.worldToLocal(G.w);g.worldToLocal(G.v);const hooded=!!(st.cloak&&st.hood);
+  G.hat.visible=!!st.local&&!hooded;G.hat.position.copy(G.v).lerp(G.w,0.55);G.hat.scale.setScalar(R);G.hat.rotation.y=G.head.rotation.y*0.6;
+  G.hood.visible=hooded;G.hood.position.copy(G.v).lerp(G.w,0.5);G.hood.scale.set(R*1.04,R*1.1,R*1.08);
+  G.cloak.visible=!!st.cloak;G.sp.getWorldPosition(G.w);g.worldToLocal(G.w);G.sway+=((plMove>0.5?Math.min(0.5,plMove*0.09):0.04)-G.sway)*0.1;G.cloak.scale.setScalar(R*0.72);G.cloak.position.set(G.w.x,G.w.y-R*0.95,G.w.z-R*0.1);G.cloak.rotation.x=-G.sway+Math.sin(performance.now()*0.004)*0.03*(plMove>0.5?2:0.4)}
+(function(){const b=document.createElement("button");b.id="hoodBtn";b.className="hidden";b.style.cssText="position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 204px);z-index:6;min-height:36px;padding:5px 12px;border-radius:18px;background:#120d0bdd;border:1px solid #e9c07066;color:#f2d28a;font-size:14px";document.body.appendChild(b);
+  const c=document.createElement("style");c.textContent="#hoodBtn.hidden{display:none}";document.head.appendChild(c);
+  b.onclick=()=>{if(st.blown){flash("They know your face here now. The hood fools nobody.");return}st.hood=st.hood?0:1;save();Snd.click();flash(st.hood?"🧥 Hood up: nobody knows who you are. Nobody trusts a hood, either.":"Hood down: you are yourself again.");lifePurse()}})();
 // ======================= PROPS =======================
 // Meshy-made trees, houses and vehicles, scattered where the hand-built scene leaves room.
 // Era config (optional override): props:[[model,height,count,radius,zone]]  zone: "edge" (houses) | "any"
-const PROPSETS={athens:[["p_house_greek",5,3,2.6,"edge"],["p_olive",4.2,4,0.7,"any"],["p_cypress",6.5,3,0.6,"edge"],["p_cart",1.7,1,1.3,"any"]],
- liang:[["p_house_liang",5.2,3,2.8,"edge"],["p_pine_cn",5.5,4,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
+const PROPSETS={athens:[["p_house_greek",5,3,2.6,"edge"],["p_house_greek",8.5,7,2.6,"far"],["p_olive",4.2,4,0.7,"any"],["p_cypress",6.5,3,0.6,"edge"],["p_cart",1.7,1,1.3,"any"]],
+ liang:[["p_house_liang",8.84,9,2.8,"far"],["p_pine_cn",5.5,4,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
  rome:[["p_tent_roman",3.2,4,2.2,"edge"],["p_cypress",6.5,2,0.6,"edge"],["p_oak",5.5,2,0.8,"edge"],["p_cart",1.7,2,1.3,"any"]],
- cordoba:[["p_house_cordoba",5.5,3,2.7,"edge"],["p_palm",6.5,4,0.5,"any"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
- konigsberg:[["p_house_konig",6.5,3,2.7,"edge"],["p_oak",5.5,4,0.8,"any"],["p_carriage",2.4,1,1.6,"any"]],
- paris1791:[["p_house_paris",7.5,3,2.4,"edge"],["p_oak",5.5,3,0.8,"any"],["p_carriage",2.4,2,1.6,"any"],["p_cart",1.7,1,1.3,"any"]],
- paris1943:[["p_house_paris",7.5,3,2.4,"edge"],["p_oak",5.5,3,0.8,"any"],["p_car_1943",1.6,2,1.7,"any"]],
- jerusalem:[["p_house_jeru",5.5,3,2.7,"edge"],["p_palm",6.5,2,0.5,"any"],["p_cypress",6.5,2,0.6,"edge"],["p_olive",4,1,0.7,"any"],["p_car_1961",1.45,2,1.6,"any"]],
- today:[["p_house_today",7,3,2.8,"edge"],["p_oak",5.5,4,0.8,"any"],["p_car_today",1.5,3,1.6,"any"]]};
+ cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_palm",6.5,4,0.5,"any"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
+ konigsberg:[["p_house_konig",11.049999999999999,9,2.7,"far"],["p_oak",5.5,4,0.8,"any"],["p_carriage",2.4,1,1.6,"any"]],
+ paris1791:[["p_house_paris",12.75,9,2.4,"far"],["p_oak",5.5,3,0.8,"any"],["p_carriage",2.4,2,1.6,"any"],["p_cart",1.7,1,1.3,"any"]],
+ paris1943:[["p_house_paris",12.75,9,2.4,"far"],["p_car_1943",1.6,2,1.7,"any"]],
+ jerusalem:[["p_house_jeru",9.35,9,2.7,"far"],["p_palm",6.5,2,0.5,"any"],["p_cypress",6.5,2,0.6,"edge"],["p_olive",4,1,0.7,"any"],["p_car_1961",1.45,2,1.6,"any"]],
+ today:[["p_house_today",11.9,9,2.8,"far"],["p_oak",5.5,4,0.8,"any"],["p_car_today",1.5,3,1.6,"any"]]};
 const PROPS=[];
 function spawnProps(){const list=ERA.props||PROPSETS[ERA.key];if(!list)return;let seed=7+ERA.key.length*131;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const keep=[[ERA.start[0],ERA.start[1],5]];(ERA.npcs||[]).forEach(n=>keep.push([n.x,n.z,3.5]));(ERA.claims||[]).forEach(n=>keep.push([n.x,n.z,3]));(ERA.activities||[]).forEach(n=>keep.push([n.x,n.z,3]));((ERA.citizens||{}).spots||[]).forEach(p=>keep.push([p[0],p[1],2.2]));
   const free=(x,z,r)=>{if(keep.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]+r))return false;if(floorAt(x,z)!==0)return false;for(let a=0;a<6.28;a+=0.52)for(const q of [r,r*0.5])if(blocked(x+Math.cos(a)*q,z+Math.sin(a)*q)||floorAt(x+Math.cos(a)*q,z+Math.sin(a)*q)!==0)return false;return !blocked(x,z)};
-  const spots=[];list.forEach(([m,h,n,r,zone])=>{for(let i=0;i<n;i++){let ok=null;for(let t=0;t<60&&!ok;t++){let x,z;if(zone==="edge"){const a=R()*6.283,d=19+R()*7;x=Math.cos(a)*d;z=Math.sin(a)*d*0.95}else{x=(R()*2-1)*17;z=(R()*2-1)*17}if(free(x,z,r))ok=[x,z]}
-      if(!ok)continue;keep.push([ok[0],ok[1],r+0.8]);colliders.circ.push([ok[0],ok[1],r*0.8]);spots.push([m,h,ok[0],ok[1],zone==="edge"?Math.atan2(-ok[0],-ok[1])+(R()-0.5)*0.4:R()*6.283,r])}});
+  const spots=[];list.forEach(([m,h,n,r,zone])=>{for(let i=0;i<n;i++){let ok=null;for(let t=0;t<60&&!ok;t++){let x,z;if(zone==="far"){const a=(i+R()*0.6)/n*6.283,d=46+R()*16;ok=[Math.cos(a)*d,Math.sin(a)*d];break}if(zone==="edge"){const a=R()*6.283,d=19+R()*7;x=Math.cos(a)*d;z=Math.sin(a)*d*0.95}else{x=(R()*2-1)*17;z=(R()*2-1)*17}if(free(x,z,r))ok=[x,z]}
+      if(!ok)continue;if(zone!=="far"){keep.push([ok[0],ok[1],r+0.8]);colliders.circ.push([ok[0],ok[1],r*0.8])}spots.push([m,h,ok[0],ok[1],zone!=="any"?Math.atan2(-ok[0],-ok[1])+(R()-0.5)*0.4:R()*6.283,r])}});
   spots.forEach(([m,h,x,z,ry,r])=>getModel(m).then(g=>{const o=g.scene.clone(true),bb=new THREE.Box3().setFromObject(o),s=h/Math.max(0.01,bb.max.y-bb.min.y),hold=new THREE.Group();
     o.scale.multiplyScalar(s);o.position.set(-(bb.min.x+bb.max.x)/2*s,-bb.min.y*s,-(bb.min.z+bb.max.z)/2*s);o.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;if(q.material){q.material.metalness=0;q.material.roughness=0.85}}});
     hold.add(o);hold.position.set(x,0,z);hold.rotation.y=ry;scene.add(hold);PROPS.push({m,g:hold,x,z,r})}).catch(e=>console.warn("prop",m,e)))}

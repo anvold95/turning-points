@@ -1,0 +1,3 @@
+(window.__G={local:0,cloak:1,hood:1},window.__YAW=Math.PI*0.9,window.__FAME=60,(async()=>{const D=window.__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8&&D.mode()!=="walk";i++){D.advance();await w(200)}await w(2500);const st=D.st(),G=window.__G||{local:1,cloak:1,hood:0};Object.assign(st,G);st.fame=window.__FAME||0;
+ D.tp(st.px,st.pz,(window.__YAW==null?Math.PI*0.85:window.__YAW));await w(4000);const hb=document.getElementById("hoodBtn");return "local="+st.local+" cloak="+st.cloak+" hood="+st.hood+" hoodBtn="+(!hb.classList.contains("hidden"))+" purse="+document.getElementById("purse").textContent})()
+)

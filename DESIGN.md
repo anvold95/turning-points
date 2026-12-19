@@ -104,3 +104,41 @@ Each entry: how the game solves its core mechanic → what we take → where it 
 3. **Use** ideas as powers on people and the world → doors, admissions and crowd opinion shift (Outer Wilds, Griftlands).
 4. **Face the crisis** with a clock, in a public debate with drama (Ace Attorney, Citizen Sleeper, Frostpunk).
 5. **Live with the consequence**, which follows you into later eras and grows your school (Pentiment, Hades, Animal Crossing).
+
+---
+
+## The plan we are holding to (living section — update the status column, don't drift)
+
+The brief's order is the spine. New ideas are sorted *into* it, not built in the order they are spoken.
+
+| # | Step from the brief | Status | What is still owed |
+|---|---|---|---|
+| 0 | Research note | done | — |
+| 1 | Feel: animated figures, sound per era | mostly | sound has only been measured, never listened to; recorded/HF audio not tried; textures (bump/displacement) not started |
+| 2 | Ideas as powers | done as duels | "internalising" an idea (try it on a low-stakes person before it is usable) is not built; inner voices exist only for deeds, not inside dialogue |
+| 3 | Crowd with opinions + crisis with clock | done in all nine eras | only the winning path is tested end to end |
+| 4 | Consequences between eras | started | verdict flags, deeds, school of thought and fame travel; later eras quote earlier verdicts in gossip only. Owed: thinkers who comment, the timeline board, alternative timelines |
+| 5 | Roll out + replace "talk to X" goals | half | systems are in every era; the story goals are still "talk to X" |
+| 6 | Home: the school as *your* world | not started | things and people you bring home, shop / library / café that feed back into the eras, the timeline board |
+| — | Scenery: big buildings in code, Meshy props | props done | no new code-built landmark buildings yet |
+
+### Principles (what the owner's ideas have in common)
+These are the rules new features are checked against. A suggestion like "buy a shirt" or "play backgammon" is an *instance*; build the principle.
+
+1. **Every deed has a witness.** Nothing is a private menu choice. Who saw it decides what it costs or earns. (hit, bribe, gift, theft)
+2. **Systems feed each other.** Money buys goodwill, goodwill moves votes, votes make fame, fame changes how people treat you, clothes change fame. A feature that touches only itself is not finished.
+3. **The body is the controller.** How you move means something: slow or fast, in front or behind, a tap or two taps, standing near or far. Prefer a gesture to a button, a button to a menu.
+4. **What you are shows on you.** Clothes, hat, cloak, school of thought and (later) what you carry are visible on the figure and at home, not only in a number.
+5. **True to the time.** Each era has its own coin, drink, game, garment and manners. The same system wears nine costumes.
+6. **You become what you do.** Repeated choices grow into a school of thought with perks and a look; no skill tree to click.
+7. **The idea of the era is the lens, never the lock.** You may hit, steal and bribe. The era's idea speaks as an inner voice about it; it does not forbid.
+8. **Every wrong has a road back.** Apology, a favour, a disguise, time. No state is a dead end.
+9. **The world remembers and talks.** People remember what you did to them; the town repeats it; later eras hear of it.
+10. **Understanding still wins.** Coins, fists and fame tilt a crisis. Only the right idea turns a mind. No shortcut may make listening pointless.
+11. **One thumb, a phone, short sessions.**
+
+### Fame and disguise (an example of 1–4 and 8 working together)
+- Deeds seen by others raise **fame** (how widely you are known here) with a **standing** (well or ill spoken of). A share follows you to the next era as rumour.
+- The better known you are, the farther away people notice you and turn; sneaking up on someone stops working once your face is known.
+- Well spoken of: people come over, prices drop, the crowd overhears your arguments from farther away. Ill spoken of: people step back, sellers overcharge.
+- **Local clothes** make you one of them (nobody calls you a stranger). A **hooded cloak** hides who you are: fame counts as zero while the hood is up — but a hooded stranger is trusted less in an argument, good deeds done hooded earn no name, and if you are caught at something with the hood up it is pulled back for good in that era.

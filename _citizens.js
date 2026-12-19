@@ -30,7 +30,7 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
       const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
@@ -52,7 +52,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     else if(c.state==="chat"){const m=c.mate;if(!m||m.state!=="chat"){c.mate=null;c.state="stand";c.wait=rnd(1,3)}
       else{citFace(c,m.x,m.z,dt,4);c.wait-=dt;c.chatT-=dt;
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
-          if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1}}}
+          if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
     c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass

@@ -224,6 +224,18 @@ s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
 s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+a)
+a='function floorAt(x,z){for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz)return f.h;return 0}'
+assert s.count(a)==1
+s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z){let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h}')
+a='const gy=floorAt(st.px,st.pz);'
+assert s.count(a)==1
+s=s.replace(a,'const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;')
+a='let facing=0;'
+assert s.count(a)==1
+s=s.replace(a,'let facing=0,gyS=0;')
+a='function maybeTap(x,y){'
+assert s.count(a)==1
+s=s.replace(a,a+'if(mode==="walk"&&typeof lifeTap==="function"&&lifeTap(x,y))return;')
 a='crowdTick(dt);citizenTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,a+'swayTick();lifeTick();')
@@ -233,9 +245,11 @@ s=s.replace(a,'else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.
 a='$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else '
 assert s.count(a)==1
 s=s.replace(a,a+'if(nearCit)verbOpen(nearCit);else ')
+s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;','[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;plSp=sp;plVx=vx;plVz=vz;')
+assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)

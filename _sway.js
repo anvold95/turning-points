@@ -76,10 +76,10 @@ function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
-  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:mem.gift?2:3,comp:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:(mem.gift?2:3)-(waySchool().k==="fist"?1:0),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
   $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
-  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(3-Math.max(0,D.comp))+'</i>';
+  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
   $("swMove").innerHTML=claim?"⚔ Makes the claim":T.i+" "+T.n;$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.done?D.log:"";
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
@@ -90,17 +90,17 @@ function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
 function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,cl=c.claim;let good;
   if(D.move==="claim"){good=k===cl.weak;
-    if(good){D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
-    else{D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
+    if(good){wayAdd("quest",2);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
+    else{if(waySchool().k==="quest"&&!D.free){D.free=1}else D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
     if(good&&D.conv>0){D.move="waver";D.line=duPick(TACT.waver.say)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duPick(TACT[D.move].say)}}
   else{const T=TACT[D.move],S=STANCE[sk];good=T.fit===sk;
-    if(good){D.conv--;D.log=`<p class="you"><b>You · ${S.n}</b>${D.move==="dig"?S.you:sk==="hold"?S.you:S.you}</p><p class="them"><b>${c.name||c.role}</b>${T.ok}</p>`}
+    if(good){wayAdd(sk==="ask"?"quest":"stead",1);D.conv--;D.log=`<p class="you"><b>You · ${S.n}</b>${D.move==="dig"?S.you:sk==="hold"?S.you:S.you}</p><p class="them"><b>${c.name||c.role}</b>${T.ok}</p>`}
     else{D.comp--;D.log=`<p class="you"><b>You · ${S.n}</b>${S.you}</p><p class="them"><b>${c.name||c.role}</b>${S.bad}</p><p class="no">${T.why}</p>`}
     if(D.conv>0){D.move="claim";D.line=cl.t}}
   duFx(good);swayCrowd(c,good);if(good){Snd.chime(1);citAct(c,"talk")}else{Snd.thud();citAct(c,"angry");citSay(c,"😠","emo",1.5)}
   if(D.conv<=0)return duEnd(true);if(D.comp<=0)return duEnd(false);
   setTimeout(()=>{if(DU===D&&!D.done)duRender()},good?1700:3200);$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";
-  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(3-Math.max(0,D.comp))+'</i>'}
+  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>'}
 function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
   if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
     D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}

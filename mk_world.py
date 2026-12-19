@@ -202,3 +202,19 @@ a='function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;'
 assert s.count(a)==1
 s=s.replace(a,a+'$("hint").style.opacity=0;')
 open('engine.js','w').write(s);print('hint ok')
+
+# ---- citizens: rigged Meshy figures who walk, chat, greet and gossip ----
+s=open('engine.js').read()
+a='function crowdTick(dt){'
+assert s.count(a)==1
+s=s.replace(a,open('_citizens.js').read()+a)
+a='loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}'
+assert s.count(a)==1
+s=s.replace(a,a+'try{spawnCitizens()}catch(e){console.warn(e)}')
+a='crowdTick(dt);claimTick(T);'
+assert s.count(a)==1
+s=s.replace(a,'crowdTick(dt);citizenTick(dt);claimTick(T);')
+a='window.__dbg={Snd,emote,'
+assert s.count(a)==1
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,')
+open('engine.js','w').write(s);print('citizens ok')

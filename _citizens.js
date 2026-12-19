@@ -1,0 +1,51 @@
+// ======================= CITIZENS =======================
+// A living square: rigged Meshy figures (same skeleton, shared clips) who walk between places, stop to chat,
+// greet you, and gossip in speech bubbles. What you overhear is the "listen" layer of the game.
+// Era config:  citizens:{models:[...], n:12, hues:[...], spots:[[x,z],...], greet:[...], gossip:[[text,opinion],...]}
+// Each citizen carries an opinion in [-1,1] (used by the crowd / trial systems).
+const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
+(function(){const css=document.createElement("style");css.textContent=`
+.cbub{position:fixed;left:0;top:0;z-index:5;max-width:210px;padding:7px 11px;border-radius:14px;background:#fffaf0f2;color:#2a1d16;font:14px/1.3 Georgia,serif;box-shadow:0 4px 14px #0005;pointer-events:none;opacity:0;transition:opacity .35s;transform:translate(-50%,-100%);text-align:center}
+.cbub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0f2;border-bottom:0}
+.cbub.on{opacity:1}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
+function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
+function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
+function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
+function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return;CITCFG=C;
+  Promise.all(C.models.map(getModel)).then(gl=>{const hues=C.hues||[0,35,-25,150,80];C.spots=C.spots.filter(p=>!blocked(p[0],p[1]));
+    for(let i=0;i<C.n;i++){const g=gl[i%gl.length],o=THREE.SkeletonUtils.clone(g.scene),hue=hues[Math.floor(i/gl.length)%hues.length];
+      o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.frustumCulled=false;m.material=m.material.clone();m.material.metalness=0;m.material.roughness=0.8;if(hue&&m.material.map&&m.material.map.image)m.material.map=redye(m.material.map,hue,1)});
+      const holder=new THREE.Group();o.scale.multiplyScalar((C.scale||1)*rnd(0.93,1.07));holder.add(o);scene.add(holder);contact(holder,0.8);
+      const mixer=new THREE.AnimationMixer(o),acts={};g.animations.forEach(k=>acts[k.name]=mixer.clipAction(k));
+      const s=C.spots[i%C.spots.length];let a=Math.random()*6.28,r=rnd(0.5,2.2);for(let k=0;k<8&&blocked(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r);k++){a=Math.random()*6.28;r*=0.7}
+      const c={i,g:holder,o,mixer,acts,cur:null,x:s[0]+Math.cos(a)*r,z:s[1]+Math.sin(a)*r,spot:s,tx:0,tz:0,state:"stand",wait:rnd(0.5,6),spd:rnd(0.85,1.25),op:rnd(-1,1),mate:null,chatT:0,greetT:0,bub:null,bubT:0,stuck:0,head:o.getObjectByName("Head")};
+      if(acts.walk)acts.walk.timeScale=c.spd;holder.position.set(c.x,floorAt(c.x,c.z),c.z);holder.rotation.y=Math.random()*6.28;citAct(c,"idle",0);mixer.update(Math.random()*3);CITS.push(c)}
+  }).catch(e=>console.warn("citizens",e))}
+function citFace(c,x,z,dt,rate){const want=Math.atan2(x-c.x,z-c.z);let d=want-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*Math.min(1,dt*(rate||5));return d}
+const _cv=new THREE.Vector3();
+function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
+  for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
+    // --- you walk up to someone: they stop, turn and greet you ---
+    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=2.6;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+      citSay(c,CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],"",2.6);citAct(c,"talk")}
+    if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
+    else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
+      if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
+      else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75;
+        if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
+        if(stop){c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
+        else{c.stuck=0;c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}}
+    else if(c.state==="stand"){c.wait-=dt;
+      if(!c.mate&&c.wait>3)for(const o of CITS)if(o!==c&&o.state==="stand"&&!o.mate&&o.wait>3&&Math.hypot(o.x-c.x,o.z-c.z)<2.6){c.mate=o;o.mate=c;c.state=o.state="chat";c.chatT=0;o.chatT=rnd(2,4);c.wait=o.wait=rnd(8,18);break}
+      if(c.wait<=0)citTarget(c)}
+    else if(c.state==="chat"){const m=c.mate;if(!m||m.state!=="chat"){c.mate=null;c.state="stand";c.wait=rnd(1,3)}
+      else{citFace(c,m.x,m.z,dt,4);c.wait-=dt;c.chatT-=dt;
+        if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
+          if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1}}}
+        if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
+    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(dp<45)c.mixer.update(dt);
+    // a head that follows you when you pass
+    if(c.head&&dp<5&&c.state!=="chat"){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
+    if(c.head&&Math.abs(c.lk)>0.01)c.head.rotation.y+=c.lk;
+    if(c.bub){c.bubT-=dt;if(c.bubT<=0||!walking)c.bub.classList.remove("on");
+      if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}

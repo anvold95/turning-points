@@ -31,10 +31,13 @@ It is plain Three.js r147, loaded as UMD from cdn.jsdelivr. There is no bundler:
   - `_post.js`: bloom, ACES grading, depth of field and sun rays
   - gameplay modules: `_duel.js`, `_claims.js`, `_activity.js`, `_side.js`, `_crowd.js`
   - `_sound.js`: all sound, synthesised in WebAudio. One entry per era in `SND_ERAS` (instrument, mode, way of playing, ambience); speaker voice blips, footsteps per surface, stings, `Snd.tension()` and `Snd.crowd()`
+  - `_citizens.js`: the living square. Rigged Meshy figures (`m/cit_*.json`, clips `walk idle talk cheer angry`) walk between `spots`, pair up to chat, greet you and gossip in speech bubbles; configured per era in `citizens:{…}`. Each carries an opinion in [-1,1]
   - `_puppet.js`: skins the static chibi figures when they load (body, torso, head, two feet) so they breathe, turn their head to you, nod, shake and walk. `emote(id,kind)` plays `nod`, `no`, `jump`, `tilt`, `recoil`, `cheer`; a node can set `emo:"…"`
 - `mkpage.py` writes each era's HTML shell from `_shell_head.html`/`_shell_tail.html`.
 - `<era>.js` holds each era as one object: cards, nodes (the dialogue graph), npcs, duels, claims, activities, side thinkers, `build(H)` (the world geometry) and `startNode`.
 - `m/` holds the Meshy chibi figures as glTF JSON with base64 buffers, plus their textures. They are loaded by `loadModel` (the artifact host cannot `fetch(data:)`).
+
+New Meshy figures: generate in A-pose, rig, buy the clips, then `python3 tools/glb2m.py rigged.glb <name> walk=walking.glb idle=idle.glb …` packs them into `m/`.
 
 Rebuild:
 

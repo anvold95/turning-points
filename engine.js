@@ -296,12 +296,17 @@ function noiseN(){if(_NOISEN)return _NOISEN;const c=cvs(256,(g,S)=>{const im=g.c
 // plaster() and ashlar() materials take a photo automatically when the era lists them in ERA.photoWalls.
 var PHOTO_IMG={};
 function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src="t/"+f+".jpg"});return PHOTO_IMG[f]}
-function photo(m,f,o){o=o||{};if(!m)return;photoLoad(f).then(im=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
+function photoTexLin(f){return photoLoad(f).then(im=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}return t}).catch(()=>null)}
+function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin(f+"_h"),photoTexLin(f+"_n")]).then(([im,ht,nt])=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
   const t=new THREE.CanvasTexture(cv);t.userData.cv=cv;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
   try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}
   const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);if(o.rep)t.repeat.set(o.rep,o.rep);
   m.map=t;if(o.tint!=null)m.color.set(o.tint);
-  if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
+  // a real height map (computed offline from the photo) drives parallax and, on subdivided ground, true displacement;
+  // its tangent-space normal map gives the bump. Without them, fall back to a normal map derived from the photo.
+  if(ht){ht.repeat.copy(t.repeat);ht.offset.copy(t.offset);m.userData.hmap=ht;if(o.disp){m.displacementMap=ht;m.displacementScale=o.disp;m.displacementBias=o.dbias||0}}
+  if(nt){nt.repeat.copy(t.repeat);nt.offset.copy(t.offset);nt.rotation=t.rotation;nt.center.copy(t.center);m.normalMap=nt;m.normalScale=new THREE.Vector2(o.ns||1.1,o.ns||1.1)}
+  else if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
   if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
 function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;
   const c=new THREE.Color(col);photo(m,kind,{k:kind==="ashlar"?0.7:0.55,tint:c.clone().multiplyScalar(kind==="plaster"?1.12:1.05),n:kind==="plaster"?1.8:2.6});return m}
@@ -784,9 +789,9 @@ try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens
   const fogK=({rome:1.2,paris1943:0.85,jerusalem:0.8})[ERA.key]||1;scene.fog.density*=fogK}}catch(e){console.warn("sky",e)}
 // ---- parallax occlusion mapping: grooves and stones get real depth from the texture's height ----
 function pomify(m,depth){if(m.userData.pom)return;m.userData.pom=1;const k=depth;
-  m.onBeforeCompile=sh=>{sh.uniforms.pomH={value:k};
+  m.onBeforeCompile=sh=>{sh.uniforms.pomH={value:k};if(m.userData.hmap)sh.uniforms.pomMap={value:m.userData.hmap};
     sh.fragmentShader=sh.fragmentShader.replace("void main() {",`uniform float pomH;
-float pomh(vec2 uv,vec2 dx,vec2 dy){vec3 c=textureGrad(map,uv,dx,dy).rgb;return 1.0-clamp(dot(c,vec3(.3,.59,.11))*1.6-0.15,0.,1.);}
+${m.userData.hmap?"uniform sampler2D pomMap;\nfloat pomh(vec2 uv,vec2 dx,vec2 dy){return 1.0-textureGrad(pomMap,uv,dx,dy).r;}":"float pomh(vec2 uv,vec2 dx,vec2 dy){vec3 c=textureGrad(map,uv,dx,dy).rgb;return 1.0-clamp(dot(c,vec3(.3,.59,.11))*1.6-0.15,0.,1.);}"}
 vec2 pomUV(vec2 uv){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 N=normalize(vNormal);
  vec3 q1p=cross(q1,N),q0p=cross(N,q0);vec3 T=q1p*s0.x+q0p*s1.x;vec3 B=q1p*s0.y+q0p*s1.y;float det=max(dot(T,T),dot(B,B));if(det<=0.)return uv;float sc=inversesqrt(det);T*=sc;B*=sc;
  vec3 V=normalize(vViewPosition);vec3 Vt=vec3(dot(V,T),dot(V,B),dot(V,N));float dist=length(vViewPosition);if(dist>28.)return uv;
@@ -797,7 +802,7 @@ void main() {
  vec2 pUv=pomUV(vUv);
 #define vUv pUv
 `)}
-  m.customProgramCacheKey=()=>"pom"+k;m.needsUpdate=true}
+  m.customProgramCacheKey=()=>"pom"+k+(m.userData.hmap?"h":"");m.needsUpdate=true}
 function pomPass(){const seen=new Set();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||seen.has(m)||!m.isMeshStandardMaterial||!m.map||!m.map.userData||!m.map.userData.cv||m.userData.keepUV||m.transparent||m.vertexColors)return;seen.add(m);
   const tile=m.userData.tile||(m.map.repeat.x>1?300/m.map.repeat.x:2);pomify(m,Math.min(0.06,0.035/tile))})})}
 

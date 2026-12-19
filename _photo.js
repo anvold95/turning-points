@@ -4,12 +4,17 @@
 // plaster() and ashlar() materials take a photo automatically when the era lists them in ERA.photoWalls.
 var PHOTO_IMG={};
 function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src="t/"+f+".jpg"});return PHOTO_IMG[f]}
-function photo(m,f,o){o=o||{};if(!m)return;photoLoad(f).then(im=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
+function photoTexLin(f){return photoLoad(f).then(im=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}return t}).catch(()=>null)}
+function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin(f+"_h"),photoTexLin(f+"_n")]).then(([im,ht,nt])=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
   const t=new THREE.CanvasTexture(cv);t.userData.cv=cv;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
   try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}
   const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);if(o.rep)t.repeat.set(o.rep,o.rep);
   m.map=t;if(o.tint!=null)m.color.set(o.tint);
-  if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
+  // a real height map (computed offline from the photo) drives parallax and, on subdivided ground, true displacement;
+  // its tangent-space normal map gives the bump. Without them, fall back to a normal map derived from the photo.
+  if(ht){ht.repeat.copy(t.repeat);ht.offset.copy(t.offset);m.userData.hmap=ht;if(o.disp){m.displacementMap=ht;m.displacementScale=o.disp;m.displacementBias=o.dbias||0}}
+  if(nt){nt.repeat.copy(t.repeat);nt.offset.copy(t.offset);nt.rotation=t.rotation;nt.center.copy(t.center);m.normalMap=nt;m.normalScale=new THREE.Vector2(o.ns||1.1,o.ns||1.1)}
+  else if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
   if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
 function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;
   const c=new THREE.Color(col);photo(m,kind,{k:kind==="ashlar"?0.7:0.55,tint:c.clone().multiplyScalar(kind==="plaster"?1.12:1.05),n:kind==="plaster"?1.8:2.6});return m}

@@ -285,6 +285,16 @@ function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const 
 a="try{spawnProps()}catch(e){console.warn(e)}"
 assert s.count(a)==1
 s=s.replace(a,"try{lampLights()}catch(e){console.warn(e)}"+a)
+# ---- parallax reads a real height map when a photo brings one ----
+a='float pomh(vec2 uv,vec2 dx,vec2 dy){vec3 c=textureGrad(map,uv,dx,dy).rgb;return 1.0-clamp(dot(c,vec3(.3,.59,.11))*1.6-0.15,0.,1.);}'
+assert s.count(a)==1
+s=s.replace(a,'${m.userData.hmap?"uniform sampler2D pomMap;\\nfloat pomh(vec2 uv,vec2 dx,vec2 dy){return 1.0-textureGrad(pomMap,uv,dx,dy).r;}":"'+a+'"}')
+a='sh.uniforms.pomH={value:k};'
+assert s.count(a)==1
+s=s.replace(a,a+'if(m.userData.hmap)sh.uniforms.pomMap={value:m.userData.hmap};')
+a='m.customProgramCacheKey=()=>"pom"+k;'
+assert s.count(a)==1
+s=s.replace(a,'m.customProgramCacheKey=()=>"pom"+k+(m.userData.hmap?"h":"");')
 # ---- photo textures for walls and grounds ----
 a='function plaster(col,opt){'
 assert s.count(a)==1

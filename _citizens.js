@@ -35,7 +35,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
         else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
-      met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
+      {const m=(st.cit||{})[c.i]||{};if(m.hit&&!m.sorry)line="Stay away from me!";else if(m.wrong&&!m.sorry)line="I’m watching you.";else if(m.gift&&met[c.i])line=pick(["My friend!","Good to see you again.","Sit with me again sometime."]);else if(!met[c.i]&&PROFILE.deeds&&PROFILE.deeds.hit>1&&c.i%3===0)line="They say you settle arguments with your fists."}met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
     if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}

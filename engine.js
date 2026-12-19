@@ -1006,7 +1006,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
         else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
-      met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
+      {const m=(st.cit||{})[c.i]||{};if(m.hit&&!m.sorry)line="Stay away from me!";else if(m.wrong&&!m.sorry)line="I’m watching you.";else if(m.gift&&met[c.i])line=pick(["My friend!","Good to see you again.","Sit with me again sometime."]);else if(!met[c.i]&&PROFILE.deeds&&PROFILE.deeds.hit>1&&c.i%3===0)line="They say you settle arguments with your fists."}met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
     if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
@@ -1060,6 +1060,16 @@ let nearCit=null,SW=null,swT=null,swTold=false;
 #swayV .out p{margin:8px 0;font-size:16px;line-height:1.35}#swayV .out .you{color:#e9c9a0}#swayV .out .you b,#swayV .out .them b{font-family:Marcellus,serif;font-size:13px;display:block;color:var(--dim)}
 #swayV .out .ok{color:#9fc07a}#swayV .out .no{color:#e08a6a}
 #swayV .close{margin-top:10px;width:100%;min-height:46px;border-radius:24px;background:var(--clay);color:#1a0f0a;font-size:17px}
+#swayV .du{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:#e9c070}#swayV .du .pp{margin-left:auto;letter-spacing:1px;font-size:13px}#swayV .du .pp.me{margin-left:6px;color:#e0705a}#swayV .du .pp i{opacity:.22;font-style:normal}
+#swayV .cards.stances{flex-direction:row}#swayV .cards.stances button{flex:1;text-align:center;padding:8px 4px;min-height:74px}#swayV .cards.stances button span{display:block;font-size:22px}#swayV .cards.stances button b{font-weight:normal;font-size:14px}
+#swayV .cards.ideas button{border-color:#e9c070aa;background:linear-gradient(160deg,#3a2a1a,#2a1d16)}#swayV .cards.ideas button b{font-family:Marcellus,serif;font-weight:normal;color:#f2d28a}
+@keyframes swG{0%{transform:scale(1)}30%{transform:scale(1.025)}100%{transform:scale(1)}}@keyframes swB{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+#swayV.hitG{animation:swG .35s}#swayV.hitB{animation:swB .4s}
+#swFlash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0}#swFlash.g{background:radial-gradient(ellipse at 50% 30%,#fff6c888,#fff0 70%)}#swFlash.b{background:radial-gradient(ellipse at 50% 50%,#0000 40%,#a0201888)}@keyframes swF{0%{opacity:1}100%{opacity:0}}#swFlash.on{animation:swF .7s ease-out}
+#swWin{position:fixed;left:0;right:0;top:19%;z-index:61;text-align:center;pointer-events:none;opacity:0;font-family:Marcellus,serif;color:#fff3c4;text-shadow:0 2px 12px #000,0 0 26px #e9a030}#swWin b{display:block;font-size:25px;font-weight:normal;padding:0 16px}#swWin span{display:inline-block;margin-top:6px;font-size:19px;color:#b8e08a;background:#0009;border-radius:14px;padding:3px 12px}
+@keyframes swW{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}#swWin.on{animation:swW 3.2s ease-out forwards}
+.cbub.intent{background:#1a120df0;color:#f2d28a;border:1px solid #e9c07088;font-size:22px}.cbub.intent:after{border-top-color:#1a120df0}
+#goal.cr{white-space:normal;max-width:90vw;border-radius:14px;line-height:1.2}#goal.cr b{font-weight:normal;color:#f2d28a;font-size:14px}#goal.cr small{display:block;color:var(--dim);font-size:12.5px}
 #trialV{position:fixed;inset:0;z-index:210;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#241812f2,#070504fa);color:var(--bone);font-family:Georgia,serif;text-align:center}
 #trialV h2{font-family:Marcellus,serif;color:var(--clay2);font-size:26px;margin:0}#trialV .sub{color:var(--dim);font-size:15px;max-width:330px;line-height:1.4}
 #trialV .urns{display:flex;gap:26px;margin:8px 0}#trialV .urn{width:120px}#trialV .urn b{display:block;font-size:44px;font-family:Marcellus,serif}#trialV .urn.a b{color:#9fc07a}#trialV .urn.b b{color:#e08a6a}#trialV .urn span{font-size:13px;color:var(--dim)}
@@ -1067,7 +1077,8 @@ let nearCit=null,SW=null,swT=null,swTold=false;
 #trialV button{min-height:48px;padding:10px 28px;border-radius:26px;background:var(--clay);color:#1a0f0a;font-size:17px}#trialV button.alt{background:#2a1d16;color:var(--bone);border:1px solid #d0703f66}`;document.head.appendChild(css);
   const mk=(id,html)=>{const e=document.createElement("div");e.id=id;e.className="hidden";e.innerHTML=html;document.body.appendChild(e);return e};
   mk("sway",'<span>⚖</span><span><b id="swN">0</b><span id="swOf"></span></span><span class="bar"><i id="swBar"></i></span><span class="pips" id="swPips"></span>');
-  mk("swayV",'<div class="h"><span id="swRole"></span><span class="cop"><i id="swOp"></i></span></div><div class="claim" id="swClaim"></div><div class="q" id="swQ"></div><div class="cards" id="swCards"></div><div class="out" id="swOut"></div><button class="close" id="swClose">Walk on</button>');
+  mk("swayV",'<div class="h"><span id="swRole"></span><span class="cop"><i id="swOp"></i></span></div><div class="du"><span id="swMove"></span><span class="pp" id="swConv"></span><span class="pp me" id="swComp"></span></div><div class="claim" id="swClaim"></div><div class="q" id="swQ"></div><div class="cards" id="swCards"></div><div class="out" id="swOut"></div><button class="close" id="swClose">Walk on</button>');
+  mk("swFlash","");document.getElementById("swFlash").className="";mk("swWin","");document.getElementById("swWin").className="";
   mk("trialV",'<h2 id="trT"></h2><div class="sub" id="trS"></div><div class="urns"><div class="urn a"><b id="trA">0</b><span id="trAl"></span></div><div class="urn b"><b id="trB">0</b><span id="trBl"></span></div></div><div class="v" id="trV"></div><div class="txt" id="trX"></div><div class="hist" id="trH"></div><div id="trBtns"></div>');
   document.getElementById("sway").onclick=()=>{if(mode==="walk"&&SW&&!SW.verdict)swayTrial(true)};
 })();
@@ -1078,33 +1089,69 @@ function swayOn(){return SW&&!SW.verdict&&st.cards.some(k=>ERA.crisis.use[k])}
 function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" / "+tot+" "+C.noun+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
   $("swPips").innerHTML=Array.from({length:C.clock},(_,i)=>`<i class="${i<SW.clock?"":"off"}"></i>`).join("");Snd.tension(SW.verdict?0:SW.clock<=C.clock/2?(1-SW.clock/C.clock)*0.7:0)}
 function copStyle(el,op){el.style.width=((op+1)/2*100).toFixed(0)+"%";el.style.background=op>0.2?"#9fc07a":op>-0.3?"#e9c070":"#d0603f"}
-function swayOpen(c){const C=ERA.crisis;if(!swayOn())return;
+// ---------- the duel ----------
+// A conversation is a short duel. The citizen makes moves; the move they are about to make shows over their head.
+// Tactics (digging in, playing to the crowd, changing the subject, getting personal, wavering) are met with a stance:
+// ask, hold the point, give room. The claim itself is met with an idea from your hand. Conviction 3, your composure 3.
+const TACT={
+ dig:{i:"🛡",n:"Digs in",say:["I’ve said what I’ve said.","It’s true because it’s true.","You won’t move me an inch."],fit:"ask",ok:"…I don’t know what would. That is an odd thing not to know.",why:"When someone digs in, a real question opens more than a push."},
+ crowd:{i:"👥",n:"Plays to the crowd",say:["Ask anyone here! They all agree with me.","Everybody knows it. Look around you."],fit:"hold",ok:"…Fine. Leave them out of it.",why:"When someone hides in the crowd, bring it back to the point."},
+ dodge:{i:"↩",n:"Changes the subject",say:["And what about the price of bread, eh?","Anyway, that isn’t the real problem.","You people never talk about what matters."],fit:"hold",ok:"You don’t let go, do you. All right.",why:"When someone slips away, hold the point."},
+ personal:{i:"😠",n:"Gets personal",say:["And who are you to ask? A stranger!","You talk like one of them.","Easy for you to say."],fit:"room",ok:"…That was unfair of me. Go on.",why:"When it gets personal, don’t bite. Give it room and it passes."},
+ waver:{i:"…",n:"Wavers",say:["I… hm. Let me think.","That’s not— wait.","Give me a moment."],fit:"room",ok:"All right. I see it.",why:"When someone is thinking, let them. Pushing now hardens them."}};
+const STANCE={ask:{i:"❓",n:"Ask",d:"a real question",you:"What would it take to change your mind?",bad:"Another question? Answer mine first."},
+ hold:{i:"✊",n:"Hold the point",d:"stay on what was said",you:"We’ll get to that. First: what you just said.",bad:"Stop pushing me!"},
+ room:{i:"🤲",n:"Give room",d:"wait, let it pass",you:"(You say nothing, and wait.)",bad:"Nothing to say? Thought so."}};
+let DU=null,swD=2.6;
+function duPick(a){return a[Math.floor(Math.random()*a.length)]}
+function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local)pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
+function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
-  mode="sway";swT=c;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.22,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
-  c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");
-  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;swayGather(c);copStyle($("swOp"),c.op);$("swClaim").textContent="“"+c.claim.t+"”";$("swOut").innerHTML="";$("swClose").textContent="Walk away";
-  const hand=st.cards.filter(k=>C.use[k]),all=Object.keys(C.use).length;$("swQ").textContent="Which idea do you use?"+(hand.length<all?"  (You hold "+hand.length+" of "+all+". There is more to learn here.)":"");
-  $("swCards").innerHTML=hand.map(k=>`<button data-k="${k}">${CARDS[k].title}<small>${C.use[k].fits}</small></button>`).join("");
-  $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>swayPick(b.dataset.k,b));$("swayV").classList.remove("hidden");Snd.click()}
+  mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
+  c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:mem.gift?2:3,comp:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
+  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
+function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
+  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(3-Math.max(0,D.comp))+'</i>';
+  $("swMove").innerHTML=claim?"⚔ Makes the claim":T.i+" "+T.n;$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.done?D.log:"";
+  citSay(c,claim?"⚔":T.i,"emo intent",999);
+  if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
+  const hand=st.cards.filter(k=>C.use[k]);
+  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}</small></button>`).join("")}
+  else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
+  $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
+function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
+function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,cl=c.claim;let good;
+  if(D.move==="claim"){good=k===cl.weak;
+    if(good){D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
+    else{D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
+    if(good&&D.conv>0){D.move="waver";D.line=duPick(TACT.waver.say)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duPick(TACT[D.move].say)}}
+  else{const T=TACT[D.move],S=STANCE[sk];good=T.fit===sk;
+    if(good){D.conv--;D.log=`<p class="you"><b>You · ${S.n}</b>${D.move==="dig"?S.you:sk==="hold"?S.you:S.you}</p><p class="them"><b>${c.name||c.role}</b>${T.ok}</p>`}
+    else{D.comp--;D.log=`<p class="you"><b>You · ${S.n}</b>${S.you}</p><p class="them"><b>${c.name||c.role}</b>${S.bad}</p><p class="no">${T.why}</p>`}
+    if(D.conv>0){D.move="claim";D.line=cl.t}}
+  duFx(good);swayCrowd(c,good);if(good){Snd.chime(1);citAct(c,"talk")}else{Snd.thud();citAct(c,"angry");citSay(c,"😠","emo",1.5)}
+  if(D.conv<=0)return duEnd(true);if(D.comp<=0)return duEnd(false);
+  setTimeout(()=>{if(DU===D&&!D.done)duRender()},good?1700:3200);$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";
+  $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(3-Math.max(0,D.comp))+'</i>'}
+function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
+  if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
+    D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
+    const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on"}
+  else{c.op=Math.max(-1,c.op-0.25);SW.ops[c.i]=c.op;D.line=duPick(["We’re done here.","Enough. I know what I know.","Go and bother someone else."]);D.log+=`<p class="no">You lost your footing. ${c.name||"They"} walks away surer than before.</p>`;Snd.sting("lose");$("swClose").textContent="Walk away"}
+  $("swMove").innerHTML=won?"💡 Changes mind":"🚶 Has had enough";$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";copStyle($("swOp"),c.op);
+  $("swConv").innerHTML='<i>🛡🛡🛡</i>'.slice(0,won?99:0)||"🛡".repeat(D.conv);if(c.bub)c.bubT=won?3:0.1;if(SW.clock<=0)$("swClose").textContent=C.callBtn||"Time is up…";save();swayHud()}
 function swayGather(c){let n=0;const base=Math.atan2(st.px-c.x,st.pz-c.z);CITS.filter(x=>x!==c&&x.state!=="watch"&&Math.hypot(x.x-c.x,x.z-c.z)<9).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z)).slice(0,3).forEach(x=>{
     const a=base+[1.9,-1.9,2.7][n++],tx=c.x+Math.sin(a)*1.7,tz=c.z+Math.cos(a)*1.7;if(blocked(tx,tz))return;if(x.mate){x.mate.mate=null;x.mate.state="stand";x.mate=null}x.state="watch";x.tx=tx;x.tz=tz;x.wT=6})}
 function swayCrowd(c,good){CITS.forEach((x,j)=>{if(x.state!=="watch")return;const agree=good?x.op>-0.5:x.op<0;setTimeout(()=>{if(x.state!=="watch")return;citSay(x,good?(agree?["👏","🤔","💡"][j%3]:"😒"):(agree?"😏":"😬"),"emo",2.4);citAct(x,good&&agree?"cheer":"talk")},300+j*180)})}
-function swayPick(k,btn){const C=ERA.crisis,c=swT,cl=c.claim,o=$("swOut");if(!c||SW.clock<=0)return;SW.clock--;const before=swayVotes();
-  if(k===cl.weak){c.op=Math.min(0.85,c.op+1.15);c.used=true;SW.used[c.i]=1;let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});
-    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p><p class="them"><b>${c.name||c.role}</b>${cl.win}</p><p class="ok">✦ +${swayVotes()-before} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;
-    $("swCards").innerHTML="";$("swQ").textContent="";citAct(c,"cheer");citSay(c,"💡","emo",3);swayCrowd(c,true);Snd.sting("card");$("swClose").textContent="Walk on"}
-  else{c.op=Math.max(-1,c.op-0.2);btn.disabled=true;
-    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`;
-    citAct(c,"angry");citSay(c,"😠","emo",3);swayCrowd(c,false);Snd.thud();if(SW.clock<=0){$("swCards").innerHTML="";$("swQ").textContent=""}}
-  SW.ops[c.i]=c.op;copStyle($("swOp"),c.op);if(SW.clock<=0)$("swClose").textContent=C.callBtn||"Time is up…";save();swayHud()}
-function swayClose(){const c=swT;swT=null;if(player)player.g.visible=true;camera.clearViewOffset();$("swayV").classList.add("hidden");if(c){c.gT=1.3}mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(SW&&SW.clock<=0&&!SW.verdict)setTimeout(()=>swayTrial(false),500)}
+function swayClose(){const c=swT;swT=null;DU=null;$("swWin").className="";if(c&&c.bub)c.bubT=0;if(player)player.g.visible=true;camera.clearViewOffset();$("swayV").classList.add("hidden");if(c){c.gT=1.3}mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(SW&&SW.clock<=0&&!SW.verdict)setTimeout(()=>swayTrial(false),500)}
 document.getElementById("swClose").onclick=swayClose;
 function swayTrial(ask){const C=ERA.crisis,V=$("trialV"),tot=C.total||501;if(!SW||SW.verdict||mode!=="walk")return;mode="sway";$("act").classList.add("hidden");$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("sway").classList.add("hidden");
   $("trT").textContent=C.title;$("trV").textContent="";$("trX").textContent="";$("trH").textContent="";$("trA").textContent="0";$("trB").textContent="0";$("trAl").textContent=C.cause;$("trBl").textContent=C.against||"against";V.classList.remove("hidden");
   const run=()=>{$("trS").textContent=C.count;$("trBtns").innerHTML="";const a=swayVotes(),b=tot-a,t0=performance.now(),iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/2600),e=u*u*(3-2*u);$("trA").textContent=Math.round(a*e);$("trB").textContent=Math.round(b*e);Snd.tick();
       if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,good:r.good?1:0,votes:a,total:tot};
         const gain=r.insight==null?1:r.insight;if(gain){PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
-        $("trV").textContent=r.title;$("trX").textContent=r.text.replace("{a}",a).replace("{b}",b);$("trH").textContent=C.history||"";$("trBtns").innerHTML='<button id="trOk">Continue</button>';
+        $("trV").textContent=r.title;$("trX").textContent=r.text.replace("{a}",a).replace("{b}",b);{const d=st.deeds||{},w=[];if(d.hit)w.push("struck "+d.hit);if(d.steal)w.push("picked "+d.steal+(d.steal>1?" purses":" purse"));if(d.bribe)w.push("paid for "+d.bribe+(d.bribe>1?" voices":" voice"));if(d.give)w.push("gave "+d.give+(d.give>1?" gifts":" gift"));$("trH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"")}$("trBtns").innerHTML='<button id="trOk">Continue</button>';
         $("trOk").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();flash(gain?"✦ +"+gain+" insight":"✦")}}},60)};
   if(ask){$("trS").textContent=(C.early||"Call it now?")+" You still have "+SW.clock+" "+(SW.clock===1?"conversation":"conversations")+" left.";$("trBtns").innerHTML='<button id="trGo">'+(C.callBtn||"Call it now")+'</button> <button class="alt" id="trNo">Not yet</button>';
     $("trGo").onclick=run;$("trNo").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal()}}
@@ -1113,9 +1160,74 @@ function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW
   const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));
   if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
   nearCit=null;let best=2.3;
-  for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(on&&walking&&!c.used&&dp<best){best=dp;nearCit=c}
+  for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(walking&&dp<best){best=dp;nearCit=c}
     const show=on&&walking&&dp<11;if(show||c.cop){if(!c.cop){c.cop=document.createElement("div");c.cop.className="cop";c.cop.innerHTML="<i></i>";document.body.appendChild(c.cop)}
       if(show){_cv.set(c.x,c.g.position.y+1.5,c.z).project(camera);if(_cv.z<1){c.cop.style.display="block";c.cop.style.transform=`translate(${((_cv.x+1)/2*innerWidth-17).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px)`;if(c.copV!==c.op){c.copV=c.op;copStyle(c.cop.firstChild,c.op);c.cop.classList.toggle("won",c.used&&c.op>0.25)}}else c.cop.style.display="none"}else c.cop.style.display="none"}}}
+// ======================= LIFE =======================
+// Everything you can do to a person besides argue: chat, buy, sit down for a drink, give, slip them coins, push, steal,
+// hit, apologise. Each deed changes what that person thinks of you, what those who saw it think, and so the crisis.
+// The person remembers it (st.cit), the era counts it (st.deeds), your profile carries it on (PROFILE.deeds),
+// and the idea of the era speaks up as an inner voice. Era config: life:{coin, goods:[[name,price,kind]], voice:{…}, voiceName, local}
+(function(){const css=document.createElement("style");css.textContent=`
+#purse{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:5;background:#120d0bcc;border:1px solid #e9c07044;border-radius:14px;padding:4px 10px;font-size:13.5px;color:var(--bone);pointer-events:none}
+#purse.hidden,#verbV.hidden{display:none}
+#verbV{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:60;background:#17100cf5;border:1px solid #d0703f77;border-radius:18px;padding:12px;color:var(--bone);font-family:Georgia,serif;box-shadow:0 10px 40px #000a}
+#verbV .h{display:flex;align-items:center;gap:10px;font-family:Marcellus,serif;font-size:17px;color:var(--clay2);margin-bottom:4px}#verbV .h small{color:var(--dim);font-family:Georgia,serif;font-size:14px}#verbV .h .cop{position:static;display:block;width:70px;margin-left:auto}
+#verbV .say{font-size:15px;color:#e9d9c0;min-height:20px;margin:4px 0 8px;font-style:italic}
+#verbV .g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#verbV .g button{min-height:48px;padding:7px 9px;border-radius:12px;background:#2a1d16;border:1px solid #d0703f55;color:var(--bone);font-size:15px;text-align:left;line-height:1.15}
+#verbV .g button.main{grid-column:1/3;background:var(--clay);color:#1a0f0a;font-size:17px;text-align:center}#verbV .g button.dark{border-color:#a0403055;color:#e8b0a0}#verbV .g button small{display:block;font-size:11.5px;opacity:.7}
+#verbV .x{margin-top:8px;width:100%;min-height:42px;border-radius:22px;background:#0000;border:1px solid #fff2;color:var(--dim);font-size:15px}
+#voice{position:fixed;left:8%;right:8%;top:30%;z-index:62;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;font:italic 18px/1.4 Georgia,serif;color:#f4ead8;text-shadow:0 2px 10px #000,0 0 22px #000}#voice b{display:block;font:normal 12px Marcellus,serif;letter-spacing:2px;text-transform:uppercase;color:#e9c070;margin-bottom:5px}#voice.on{opacity:1}
+#sitV{position:fixed;inset:0;z-index:58;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}#sitV.on{opacity:.82}`;document.head.appendChild(css);
+  const mk=(id,html,cls)=>{const e=document.createElement("div");e.id=id;e.className=cls||"";e.innerHTML=html;document.body.appendChild(e)};
+  mk("purse","","hidden");mk("verbV",'<div class="h"><span id="vbWho"></span><span class="cop"><i id="vbOp"></i></span></div><div class="say" id="vbSay"></div><div class="g" id="vbG"></div><button class="x" id="vbX">Walk on</button>',"hidden");mk("voice","");mk("sitV","")})();
+let voiceT=null;
+function lifeMem(c){st.cit=st.cit||{};return st.cit[c.i]=st.cit[c.i]||{}}
+function lifePurse(){const L=ERA.life;if(!L)return;if(st.coins==null){st.coins=8;st.items=[]}const p=$("purse");p.classList.toggle("hidden",mode!=="walk"&&mode!=="sway");p.textContent="🪙 "+st.coins+(st.items.length?"  🎒 "+st.items.length:"")+(st.local?"  👕":"")}
+function lifeVoice(kind){const L=ERA.life;if(!L||!L.voice[kind])return;const v=$("voice");v.innerHTML="<b>"+L.voiceName+"</b>"+L.voice[kind];v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200)}
+function lifeDeed(k){st.deeds=st.deeds||{};st.deeds[k]=(st.deeds[k]||0)+1;PROFILE.deeds=PROFILE.deeds||{};PROFILE.deeds[k]=(PROFILE.deeds[k]||0)+1}
+function lifeOp(c,d,cap){c.op=Math.max(-1,Math.min(cap==null?0.85:Math.max(cap,c.op),c.op+d));if(SW)SW.ops[c.i]=c.op}
+function lifeSeen(c,d,r,emo){let n=0;CITS.forEach((x,j)=>{if(x===c||Math.hypot(x.x-c.x,x.z-c.z)>r)return;n++;lifeOp(x,d);if(emo)setTimeout(()=>{citSay(x,emo,"emo",2.6);citFace(x,c.x,c.z,1,9)},150+j*90)});return n}
+function lifeGoods(c){const g=ERA.life.goods;return g[c.i%g.length]}
+function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
+  $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
+  c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");
+  $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");$("vbSay").textContent="";verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
+function verbDraw(c){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
+  if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
+  else{if(can)B.push(["argue","⚔ Argue with "+(c.name||"them"),"","main"]);
+    B.push(["chat","💬 Chat","what’s the talk?"]);
+    if(g[2]==="d")B.push(["sit","☕ Sit down together",g[0]+" · "+g[1]+" "+L.coin]);else B.push(["buy","🛒 Buy "+g[0],g[1]+" "+L.coin+(g[2]==="w"?" · wear it":"")]);
+    if(st.items.length)B.push(["give","🎁 Give "+st.items[st.items.length-1],"a gift"]);
+    if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
+    if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
+    B.push(["push","✋ Push","","dark"]);B.push(["steal","🫳 Pick their purse","","dark"]);B.push(["hit","👊 Hit","","dark"])}
+  $("vbG").innerHTML=B.map(b=>`<button data-v="${b[0]}" class="${b[3]||""}">${b[1]}${b[2]?"<small>"+b[2]+"</small>":""}</button>`).join("");
+  $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>verbDo(c,b.dataset.v))}
+function verbClose(){const c=swT;$("verbV").classList.add("hidden");if(DU)return;swT=null;camera.clearViewOffset();if(player)player.g.visible=true;if(c&&c.state==="greet")c.gT=1;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");save();if(SW)swayHud();updateGoal()}
+function verbSay(c,t,cls){$("vbSay").textContent=(c.name||"They")+": “"+t+"”";citAct(c,cls==="con"?"angry":"talk")}
+function lifeWear(){if(!player||!st.local)return;player.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&m.material.map.image&&!m.userData.worn){m.userData.worn=1;m.material=m.material.clone();m.material.map=redye(m.material.map,({athens:25,liang:-40,rome:-10,cordoba:150,konigsberg:200,paris1791:-25,paris1943:210,jerusalem:60,today:110})[ERA.key]||40,0.9)}})}
+function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;
+  if(v==="argue"){$("verbV").classList.add("hidden");mode="walk";swayOpen(c);return}
+  if(v==="chat"){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=pick(pool);verbSay(c,l?l[0]:"Nothing new.");if(l)(st.heard=st.heard||{})[l[0]]=1;if(!m.chat){m.chat=1;lifeOp(c,0.05)}}
+  else if(v==="buy"||v==="sit"){if(st.coins<g[1]){verbSay(c,"You can’t pay for that, friend.");return}st.coins-=g[1];if(!m.cust){m.cust=1;lifeOp(c,0.05)}Snd.chime(0);
+    if(v==="sit"){const s=$("sitV");s.classList.add("on");setTimeout(()=>s.classList.remove("on"),2600);const l=pick(CITCFG.gossip);(st.heard=st.heard||{})[l[0]]=1;m.gift=1;lifeOp(c,0.12,0.2);
+      $("vbSay").textContent="You sit down with "+(c.name||"them")+" over "+g[0]+". No hurry. After a while: “"+l[0]+"”";flash("☕ "+(c.name||"They")+" will hear you out next time")}
+    else if(g[2]==="w"){st.local=1;lifeWear();verbSay(c,"It suits you. Now you look like you belong here.");flash("👕 Dressed like a local: nobody calls you a stranger")}
+    else{st.items.push(g[0]);verbSay(c,pick(["A pleasure.","Good choice.","Come again."]))}}
+  else if(v==="give"){const it=st.items.pop();m.gift=1;lifeOp(c,0.15,0.2);lifeDeed("give");verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
+  else if(v==="bribe"){st.coins-=3;lifeDeed("bribe");lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
+  else if(v==="sorry"){m.sorry=1;m.hit=0;m.wrong=0;lifeOp(c,0.3,0);lifeDeed("sorry");verbSay(c,"…All right. It took something to say that.");lifeVoice("sorry");Snd.chime(0)}
+  else if(v==="push"){m.wrong=1;lifeDeed("push");lifeOp(c,-0.25);lifeSeen(c,-0.05,6,"😯");const a=Math.atan2(c.x-st.px,c.z-st.pz),nx=c.x+Math.sin(a)*1.1,nz=c.z+Math.cos(a)*1.1;if(!blocked(nx,nz)){c.x=nx;c.z=nz}citSay(c,"Hey!","con",2.5);citAct(c,"angry");Snd.thud();lifeVoice("push");close=true}
+  else if(v==="steal"){if(m.robbed){$("vbSay").textContent="Their purse is already light.";return}let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<5);
+    lifeDeed("steal");if(Math.random()<(seen?0.6:0.3)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash("Caught.")}
+    else{m.robbed=1;st.coins+=3;flash("+3 "+L.coin+". Nobody saw.")}lifeVoice("steal");close=true}
+  else if(v==="hit"){m.hit=1;m.wrong=1;m.sorry=0;lifeDeed("hit");c.op=-1;if(SW){SW.ops[c.i]=-1;if(swayOn()&&SW.clock>0)SW.clock--}const n=lifeSeen(c,-0.3,10,"😱");citSay(c,"Aah!","con",2);citAct(c,"angry");Snd.thud();const f=$("swFlash");f.className="b";void f.offsetWidth;f.classList.add("on");
+    lifeVoice("hit");flash(n?n+" people saw you do it":"Nobody saw. You did.");close=true;setTimeout(()=>{c.state="stand";c.wait=0;c.spd=1.9;citTarget(c)},600)}
+  save();if(SW)swayHud();if(close)setTimeout(verbClose,350);else verbDraw(c)}
+document.getElementById("vbX").onclick=verbClose;
+function lifeTick(){if(!ERA.life||!CITS.length)return;if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk"||mode==="sway";if(p.classList.contains("hidden")===show)lifePurse();if(st.local&&player&&!player.worn){player.worn=1;lifeWear()}}
 function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     if(p.wait>0){p.wait-=dt;g.position.y=0;g.rotation.z=Math.sin(p.t*0.9)*0.02;g.scale.y=1+Math.sin(p.t*2.1)*0.01;
       if(p.wait<=0&&!p.stay){for(let k=0;k<8;k++){const a=Math.random()*6.28,r=rnd(2,9);const tx=p.home[0]+Math.cos(a)*r,tz=p.home[1]+Math.sin(a)*r;if(!blocked(tx,tz)&&Math.hypot(tx,tz)<30){p.tx=tx;p.tz=tz;break}}}continue}
@@ -1452,7 +1564,7 @@ function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;$("hin
   input.mx=input.mz=0;stick.id=null;$("stick").classList.add("hidden");$("act").classList.add("hidden");
   $("box").classList.remove("hidden");setMeter();show(s)}
 function endTalk(){mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("box").classList.add("hidden");speaking=null;focus=null;talkNpc=null;setMeter();updateGoal();save()}
-$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearCit)swayOpen(nearCit);else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct)};
+$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearCit)verbOpen(nearCit);else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct)};
 function doAct(a){
   if(!a.startsWith("follow:")&&ERA.act)ERA.act(a,st,NPC);
   if(a.startsWith("follow:")){const id=a.slice(7);st.followers=st.followers||[];if(!st.followers.includes(id)){st.followers.push(id);setTimeout(()=>{Snd.chime(0);flash("✦ "+(ERA.names[id]||id)+" joined your school")},600);regroup(false)}}
@@ -1464,7 +1576,7 @@ function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((i
   if(instant){n.walk=null;n.g.position.set(tx,floorAt(tx,tz),tz);n.g.rotation.y=Math.atan2(c.x-tx,c.z-tz)}else n.walk={pts:[[tx,tz]],i:0}});$("fol").textContent=F.length?"· school "+F.length:""}
 function goalText(){return ERA.goalText(st,NPC)}
 
-function updateGoal(){$("goalT").textContent=(goalText()||"");setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
+function updateGoal(){{const cr=typeof swayOn==="function"&&swayOn();$("goal").classList.toggle("cr",!!cr);if(cr)$("goalT").innerHTML="<b>⚖ "+(ERA.crisis.goal||ERA.crisis.title)+" · "+SW.clock+" left</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
 function goalTarget(){return ERA.goalTarget(st,NPC)}
 
 function endGame(){st.stage=ERA.endStage||2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");
@@ -1523,8 +1635,8 @@ function frame(now){
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
   else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}
   else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
-    const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*3.1+rx*1.15,gy+1.5,fp.z-tmp.z*3.1+rz*1.15);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
-    camLook.lerp(tmp2.set(fp.x,fp.y+(swm?0.85:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
+    const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
+    camLook.lerp(tmp2.set(fp.x,fp.y+(swm?1.22:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
   else{const dist=innerWidth<innerHeight?5.2:4.4;const cp=Math.cos(pitch);tmp.set(st.px,gy+0.9,st.pz);
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+0.9-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
@@ -1556,10 +1668,10 @@ function frame(now){
     n.mixer.update(dt);
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
-  if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.2)nearNpc=null;if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");
+  if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
-  if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);swayTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
+  if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);swayTick();lifeTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
@@ -1629,5 +1741,5 @@ $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)loca
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();
-window.__dbg={Snd,emote,CITS,swayVotes,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
+window.__dbg={Snd,emote,CITS,swayVotes,TACT,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
 }

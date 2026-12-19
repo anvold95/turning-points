@@ -223,22 +223,22 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+a)
 a='crowdTick(dt);citizenTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,a+'swayTick();')
+s=s.replace(a,a+'swayTick();lifeTick();')
 a='else if(nearClaim){a.textContent="Challenge: “"'
 assert s.count(a)==1
 s=s.replace(a,'else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}'+a)
 a='$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else '
 assert s.count(a)==1
-s=s.replace(a,a+'if(nearCit)swayOpen(nearCit);else ')
+s=s.replace(a,a+'if(nearCit)verbOpen(nearCit);else ')
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,swayVotes,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,swayVotes,TACT,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
-s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.2)nearNpc=null;'+a)
+s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
 a='else if(mode==="talk"&&focus&&player){const fp=focus.g.position;'
 assert s.count(a)==1
 s=s.replace(a,'else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";')
@@ -247,14 +247,14 @@ assert s.count(a)==1
 a2='camPos.lerp(tmp2,Math.min(1,dt*2.5));\n    camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth'
 assert s.count(a2)==1
 s=s.replace(a2,'camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;\n    camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth')
-s=s.replace(a,'camLook.lerp(tmp2.set(fp.x,fp.y+(swm?0.85:innerWidth<innerHeight?0.55:0.8),fp.z)')
+s=s.replace(a,'camLook.lerp(tmp2.set(fp.x,fp.y+(swm?1.22:innerWidth<innerHeight?0.55:0.8),fp.z)')
 a='fp.z),Math.min(1,dt*3));\n    const want=Math.atan2(tmp.x,tmp.z);'
 assert s.count(a)==1
 s=s.replace(a,'fp.z),Math.min(1,dt*(swm?7:3)));\n    const want=Math.atan2(tmp.x,tmp.z);')
 a='const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);'
 assert s.count(a)==1
-s=s.replace(a,'const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*3.1+rx*1.15,gy+1.5,fp.z-tmp.z*3.1+rz*1.15);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);')
+s=s.replace(a,'const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);')
 a='function updateGoal(){$("goalT").textContent=goalText()||"";'
 assert s.count(a)==1
-s=s.replace(a,'function updateGoal(){$("goalT").textContent=(goalText()||"");')
+s=s.replace(a,'function updateGoal(){{const cr=typeof swayOn==="function"&&swayOn();$("goal").classList.toggle("cr",!!cr);if(cr)$("goalT").innerHTML="<b>⚖ "+(ERA.crisis.goal||ERA.crisis.title)+" · "+SW.clock+" left</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}')
 open('engine.js','w').write(s);print('sway ok')

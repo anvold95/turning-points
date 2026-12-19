@@ -7,11 +7,13 @@ const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
 (function(){const css=document.createElement("style");css.textContent=`
 .cbub{position:fixed;left:0;top:0;z-index:5;max-width:210px;padding:7px 11px;border-radius:14px;background:#fffaf0f2;color:#2a1d16;font:14px/1.3 Georgia,serif;box-shadow:0 4px 14px #0005;pointer-events:none;opacity:0;transition:opacity .35s;transform:translate(-50%,-100%);text-align:center}
 .cbub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0f2;border-bottom:0}
-.cbub.on{opacity:1}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
+.cbub.on{opacity:1}.cbub.emo{font-size:26px;padding:4px 9px;background:#fffaf0}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
 function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
 function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
 function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
 function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return;CITCFG=C;
+  // what happened in earlier eras is still talked about here
+  if(C.echo&&PROFILE.flags&&!C.echoed){C.echoed=1;for(const k in C.echo){const f=PROFILE.flags[k];if(f)C.gossip.unshift([C.echo[k][f.good?0:1],0])}}
   Promise.all(C.models.map(m=>getModel(m).catch(e=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const hues=C.hues||[0,35,-25,150,80];// no spots given: people gather where things happen (other figures, posters, activities) and around the middle
     if(!C.spots){C.spots=[[6,0],[-6,0],[0,6],[0,-6],[0,0]];(ERA.npcs||[]).forEach(n=>{if(!n.hidden)C.spots.push([n.x,n.z])});(ERA.claims||[]).forEach(n=>C.spots.push([n.x,n.z]));(ERA.activities||[]).forEach(n=>C.spots.push([n.x,n.z]))}
     C.spots=C.spots.filter(p=>{for(let k=0;k<8;k++)if(!blocked(p[0]+Math.cos(k*0.785)*1.5,p[1]+Math.sin(k*0.785)*1.5))return true;return false});if(!C.spots.length)return;
@@ -28,8 +30,12 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=2.6;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
-      citSay(c,CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],"",2.6);citAct(c,"talk")}
+    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+      const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
+      if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
+        else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
+        else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
+      met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
     if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
@@ -37,6 +43,9 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
         if(stop){c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
         else{c.stuck=0;c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}}
+    else if(c.state==="watch"){const t=typeof swT!=="undefined"&&swT;if(!t||mode!=="sway"){c.state="stand";c.wait=rnd(2,5);citAct(c,"idle")}
+      else{const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>0.3&&c.wT>0){c.wT-=dt;const s=c.spd*1.3*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;if(blocked(nx,nz))c.wT=0;else{c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}
+        else{citFace(c,t.x,t.z,dt,5);if(c.cur==="walk")citAct(c,"idle")}}}
     else if(c.state==="stand"){c.wait-=dt;
       if(!c.mate&&c.wait>3)for(const o of CITS)if(o!==c&&o.state==="stand"&&!o.mate&&o.wait>3&&Math.hypot(o.x-c.x,o.z-c.z)<2.6){c.mate=o;o.mate=c;c.state=o.state="chat";c.chatT=0;o.chatT=rnd(2,4);c.wait=o.wait=rnd(8,18);break}
       if(c.wait<=0)citTarget(c)}
@@ -49,5 +58,5 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     // a head that follows you when you pass
     if(c.head&&dp<5&&c.state!=="chat"){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
     if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
-    if(c.bub){c.bubT-=dt;if(c.bubT<=0||!walking)c.bub.classList.remove("on");
+    if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");
       if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}

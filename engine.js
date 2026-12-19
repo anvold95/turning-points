@@ -978,11 +978,13 @@ const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
 (function(){const css=document.createElement("style");css.textContent=`
 .cbub{position:fixed;left:0;top:0;z-index:5;max-width:210px;padding:7px 11px;border-radius:14px;background:#fffaf0f2;color:#2a1d16;font:14px/1.3 Georgia,serif;box-shadow:0 4px 14px #0005;pointer-events:none;opacity:0;transition:opacity .35s;transform:translate(-50%,-100%);text-align:center}
 .cbub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0f2;border-bottom:0}
-.cbub.on{opacity:1}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
+.cbub.on{opacity:1}.cbub.emo{font-size:26px;padding:4px 9px;background:#fffaf0}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
 function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
 function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
 function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
 function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return;CITCFG=C;
+  // what happened in earlier eras is still talked about here
+  if(C.echo&&PROFILE.flags&&!C.echoed){C.echoed=1;for(const k in C.echo){const f=PROFILE.flags[k];if(f)C.gossip.unshift([C.echo[k][f.good?0:1],0])}}
   Promise.all(C.models.map(m=>getModel(m).catch(e=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const hues=C.hues||[0,35,-25,150,80];// no spots given: people gather where things happen (other figures, posters, activities) and around the middle
     if(!C.spots){C.spots=[[6,0],[-6,0],[0,6],[0,-6],[0,0]];(ERA.npcs||[]).forEach(n=>{if(!n.hidden)C.spots.push([n.x,n.z])});(ERA.claims||[]).forEach(n=>C.spots.push([n.x,n.z]));(ERA.activities||[]).forEach(n=>C.spots.push([n.x,n.z]))}
     C.spots=C.spots.filter(p=>{for(let k=0;k<8;k++)if(!blocked(p[0]+Math.cos(k*0.785)*1.5,p[1]+Math.sin(k*0.785)*1.5))return true;return false});if(!C.spots.length)return;
@@ -999,8 +1001,12 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=2.6;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
-      citSay(c,CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],"",2.6);citAct(c,"talk")}
+    if(walking&&dp<2.4&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+      const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
+      if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
+        else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
+        else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
+      met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
     if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.gT<=0||dp>4){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
@@ -1008,6 +1014,9 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
         if(stop){c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
         else{c.stuck=0;c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}}
+    else if(c.state==="watch"){const t=typeof swT!=="undefined"&&swT;if(!t||mode!=="sway"){c.state="stand";c.wait=rnd(2,5);citAct(c,"idle")}
+      else{const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>0.3&&c.wT>0){c.wT-=dt;const s=c.spd*1.3*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;if(blocked(nx,nz))c.wT=0;else{c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}
+        else{citFace(c,t.x,t.z,dt,5);if(c.cur==="walk")citAct(c,"idle")}}}
     else if(c.state==="stand"){c.wait-=dt;
       if(!c.mate&&c.wait>3)for(const o of CITS)if(o!==c&&o.state==="stand"&&!o.mate&&o.wait>3&&Math.hypot(o.x-c.x,o.z-c.z)<2.6){c.mate=o;o.mate=c;c.state=o.state="chat";c.chatT=0;o.chatT=rnd(2,4);c.wait=o.wait=rnd(8,18);break}
       if(c.wait<=0)citTarget(c)}
@@ -1020,7 +1029,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     // a head that follows you when you pass
     if(c.head&&dp<5&&c.state!=="chat"){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
     if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
-    if(c.bub){c.bubT-=dt;if(c.bubT<=0||!walking)c.bub.classList.remove("on");
+    if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");
       if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}
 // ======================= SWAY =======================
 // Ideas as powers, a crowd with opinions, a crisis with a clock.
@@ -1041,8 +1050,8 @@ let nearCit=null,SW=null,swT=null,swTold=false;
 #sway .bar{width:64px;height:7px;border-radius:4px;background:#5a2d22;overflow:hidden;position:relative}#sway .bar i{position:absolute;left:0;top:0;bottom:0;background:#9fc07a;transition:width .8s}#sway .bar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff8}
 .cop{position:fixed;left:0;top:0;z-index:4;width:34px;height:7px;border-radius:4px;background:#000a;border:1px solid #0008;overflow:hidden;pointer-events:none;display:none}
 .cop i{display:block;height:100%;transition:width .8s,background .8s}.cop.won{border-color:#f2c14e;box-shadow:0 0 6px #f2c14e}
-#swayV{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:60;background:#17100cf5;border:1px solid #d0703f77;border-radius:18px;padding:14px 14px 12px;color:var(--bone);font-family:Georgia,serif;box-shadow:0 10px 40px #000a;max-height:72vh;overflow:auto}
-#swayV .h{display:flex;align-items:center;gap:10px;font-family:Marcellus,serif;font-size:17px;color:var(--clay2)}#swayV .h .cop{position:static;display:block;width:70px;margin-left:auto}
+#swayV{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:60;background:#17100cf5;border:1px solid #d0703f77;border-radius:18px;padding:14px 14px 12px;color:var(--bone);font-family:Georgia,serif;box-shadow:0 10px 40px #000a;max-height:56vh;overflow:auto}
+#swayV .h small{color:var(--dim);font-family:Georgia,serif;font-size:14px}#swayV .h{display:flex;align-items:center;gap:10px;font-family:Marcellus,serif;font-size:17px;color:var(--clay2)}#swayV .h .cop{position:static;display:block;width:70px;margin-left:auto}
 #swayV .claim{background:#f1e6d2;color:#2a1d16;border-radius:12px;padding:10px 12px;margin:10px 0 8px;font-size:17px;line-height:1.35}
 #swayV .q{font-size:13px;color:var(--dim);margin:2px 0 6px}
 #swayV .cards{display:flex;flex-direction:column;gap:7px}
@@ -1064,33 +1073,36 @@ let nearCit=null,SW=null,swT=null,swTold=false;
 })();
 function swayVotes(){const C=ERA.crisis,m=CITS.reduce((a,c)=>a+c.op,0)/Math.max(1,CITS.length);return Math.round((C.total||501)*Math.max(0.04,Math.min(0.96,0.5+0.3*m)))}
 function swayInit(){const C=ERA.crisis;if(!C||!CITS.length)return;if(!st.sway)st.sway={clock:C.clock,ops:{},used:{},verdict:null};SW=st.sway;
-  CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+(c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3)).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.used=!!SW.used[c.i]});swayHud()}
+  CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+(c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3)).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.name=C.names&&C.names[c.i%C.names.length];c.used=!!SW.used[c.i]});swayHud()}
 function swayOn(){return SW&&!SW.verdict&&st.cards.some(k=>ERA.crisis.use[k])}
 function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" / "+tot+" "+C.noun+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
   $("swPips").innerHTML=Array.from({length:C.clock},(_,i)=>`<i class="${i<SW.clock?"":"off"}"></i>`).join("");Snd.tension(SW.verdict?0:SW.clock<=C.clock/2?(1-SW.clock/C.clock)*0.7:0)}
 function copStyle(el,op){el.style.width=((op+1)/2*100).toFixed(0)+"%";el.style.background=op>0.2?"#9fc07a":op>-0.3?"#e9c070":"#d0603f"}
 function swayOpen(c){const C=ERA.crisis;if(!swayOn())return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
-  mode="sway";swT=c;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
+  mode="sway";swT=c;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.22,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");
-  $("swRole").textContent=c.role;copStyle($("swOp"),c.op);$("swClaim").textContent="“"+c.claim.t+"”";$("swOut").innerHTML="";$("swClose").textContent="Walk away";
+  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;swayGather(c);copStyle($("swOp"),c.op);$("swClaim").textContent="“"+c.claim.t+"”";$("swOut").innerHTML="";$("swClose").textContent="Walk away";
   const hand=st.cards.filter(k=>C.use[k]),all=Object.keys(C.use).length;$("swQ").textContent="Which idea do you use?"+(hand.length<all?"  (You hold "+hand.length+" of "+all+". There is more to learn here.)":"");
   $("swCards").innerHTML=hand.map(k=>`<button data-k="${k}">${CARDS[k].title}<small>${C.use[k].fits}</small></button>`).join("");
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>swayPick(b.dataset.k,b));$("swayV").classList.remove("hidden");Snd.click()}
+function swayGather(c){let n=0;const base=Math.atan2(st.px-c.x,st.pz-c.z);CITS.filter(x=>x!==c&&x.state!=="watch"&&Math.hypot(x.x-c.x,x.z-c.z)<9).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z)).slice(0,3).forEach(x=>{
+    const a=base+[1.9,-1.9,2.7][n++],tx=c.x+Math.sin(a)*1.7,tz=c.z+Math.cos(a)*1.7;if(blocked(tx,tz))return;if(x.mate){x.mate.mate=null;x.mate.state="stand";x.mate=null}x.state="watch";x.tx=tx;x.tz=tz;x.wT=6})}
+function swayCrowd(c,good){CITS.forEach((x,j)=>{if(x.state!=="watch")return;const agree=good?x.op>-0.5:x.op<0;setTimeout(()=>{if(x.state!=="watch")return;citSay(x,good?(agree?["👏","🤔","💡"][j%3]:"😒"):(agree?"😏":"😬"),"emo",2.4);citAct(x,good&&agree?"cheer":"talk")},300+j*180)})}
 function swayPick(k,btn){const C=ERA.crisis,c=swT,cl=c.claim,o=$("swOut");if(!c||SW.clock<=0)return;SW.clock--;const before=swayVotes();
   if(k===cl.weak){c.op=Math.min(0.85,c.op+1.15);c.used=true;SW.used[c.i]=1;let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});
-    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p><p class="them"><b>${c.role}</b>${cl.win}</p><p class="ok">✦ +${swayVotes()-before} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;
-    $("swCards").innerHTML="";$("swQ").textContent="";citAct(c,"cheer");Snd.sting("card");$("swClose").textContent="Walk on"}
+    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p><p class="them"><b>${c.name||c.role}</b>${cl.win}</p><p class="ok">✦ +${swayVotes()-before} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;
+    $("swCards").innerHTML="";$("swQ").textContent="";citAct(c,"cheer");citSay(c,"💡","emo",3);swayCrowd(c,true);Snd.sting("card");$("swClose").textContent="Walk on"}
   else{c.op=Math.max(-1,c.op-0.2);btn.disabled=true;
-    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`;
-    citAct(c,"angry");Snd.thud();if(SW.clock<=0){$("swCards").innerHTML="";$("swQ").textContent=""}}
+    o.innerHTML=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`;
+    citAct(c,"angry");citSay(c,"😠","emo",3);swayCrowd(c,false);Snd.thud();if(SW.clock<=0){$("swCards").innerHTML="";$("swQ").textContent=""}}
   SW.ops[c.i]=c.op;copStyle($("swOp"),c.op);if(SW.clock<=0)$("swClose").textContent=C.callBtn||"Time is up…";save();swayHud()}
-function swayClose(){const c=swT;swT=null;$("swayV").classList.add("hidden");if(c){c.gT=1.3}mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(SW&&SW.clock<=0&&!SW.verdict)setTimeout(()=>swayTrial(false),500)}
+function swayClose(){const c=swT;swT=null;if(player)player.g.visible=true;camera.clearViewOffset();$("swayV").classList.add("hidden");if(c){c.gT=1.3}mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(SW&&SW.clock<=0&&!SW.verdict)setTimeout(()=>swayTrial(false),500)}
 document.getElementById("swClose").onclick=swayClose;
 function swayTrial(ask){const C=ERA.crisis,V=$("trialV"),tot=C.total||501;if(!SW||SW.verdict||mode!=="walk")return;mode="sway";$("act").classList.add("hidden");$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("sway").classList.add("hidden");
   $("trT").textContent=C.title;$("trV").textContent="";$("trX").textContent="";$("trH").textContent="";$("trA").textContent="0";$("trB").textContent="0";$("trAl").textContent=C.cause;$("trBl").textContent=C.against||"against";V.classList.remove("hidden");
   const run=()=>{$("trS").textContent=C.count;$("trBtns").innerHTML="";const a=swayVotes(),b=tot-a,t0=performance.now(),iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/2600),e=u*u*(3-2*u);$("trA").textContent=Math.round(a*e);$("trB").textContent=Math.round(b*e);Snd.tick();
-      if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,votes:a,total:tot};
+      if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,good:r.good?1:0,votes:a,total:tot};
         const gain=r.insight==null?1:r.insight;if(gain){PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
         $("trV").textContent=r.title;$("trX").textContent=r.text.replace("{a}",a).replace("{b}",b);$("trH").textContent=C.history||"";$("trBtns").innerHTML='<button id="trOk">Continue</button>';
         $("trOk").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();flash(gain?"✦ +"+gain+" insight":"✦")}}},60)};
@@ -1452,7 +1464,7 @@ function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((i
   if(instant){n.walk=null;n.g.position.set(tx,floorAt(tx,tz),tz);n.g.rotation.y=Math.atan2(c.x-tx,c.z-tz)}else n.walk={pts:[[tx,tz]],i:0}});$("fol").textContent=F.length?"· school "+F.length:""}
 function goalText(){return ERA.goalText(st,NPC)}
 
-function updateGoal(){$("goalT").textContent=goalText()||"";setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
+function updateGoal(){$("goalT").textContent=(goalText()||"");setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
 function goalTarget(){return ERA.goalTarget(st,NPC)}
 
 function endGame(){st.stage=ERA.endStage||2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");
@@ -1510,9 +1522,9 @@ function frame(now){
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
   else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}
-  else if(mode==="talk"&&focus&&player){const fp=focus.g.position;tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
-    const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*2.5));
-    camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));
+  else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
+    const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*3.1+rx*1.15,gy+1.5,fp.z-tmp.z*3.1+rz*1.15);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
+    camLook.lerp(tmp2.set(fp.x,fp.y+(swm?0.85:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
   else{const dist=innerWidth<innerHeight?5.2:4.4;const cp=Math.cos(pitch);tmp.set(st.px,gy+0.9,st.pz);
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+0.9-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
@@ -1544,7 +1556,7 @@ function frame(now){
     n.mixer.update(dt);
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
-  if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Persuade "+nearCit.role.replace(/^An? /,m=>m.toLowerCase());a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");
+  if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.2)nearNpc=null;if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);swayTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));

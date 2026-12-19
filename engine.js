@@ -17,37 +17,154 @@ function save(){try{localStorage.setItem("tp-"+ERA.key,JSON.stringify(st));
   localStorage.setItem("tp-profile",JSON.stringify(PROFILE))}catch(e){}}
 if(hot&&hot.snapshot)hot.snapshot(()=>JSON.parse(JSON.stringify(st)));
 
-/* ======================= AUDIO ======================= */
+/* ======================= AUDIO =======================
+   Everything is synthesised in WebAudio: no files, no licences, nothing to download.
+   Each era has its own instrument, mode, way of playing and ambience (SND_ERAS below).
+   Public API (kept from the old engine, plus new calls):
+     start() toggle() fire(a) step(run) tick(who) click() thud() chime(small)
+     sting(kind)  "win" | "lose" | "card" | "objection"
+     tension(0..1) adds a pulse under the music (for crises with a clock)
+     crowd(0..1)   scales the murmur of people (for proximity to a crowd) */
+const SND_ERAS={
+  athens:   {inst:"lyre", root:57,mode:[0,2,4,5,7,9,10],style:"phrase",bpm:76,gap:[5,10],surface:"stone", amb:{wind:.10,birds:.5,cicada:.012,murmur:.05}},
+  liang:    {inst:"guqin",root:48,mode:[0,2,4,7,9],     style:"phrase",bpm:46,gap:[6,12],surface:"gravel",amb:{wind:.13,birds:.7,water:.02}},
+  rome:     {inst:"horn", root:50,mode:[0,2,3,5,7,9,10],style:"march", bpm:66,gap:[7,14],surface:"gravel",amb:{wind:.2,anvil:1,murmur:.035}},
+  cordoba:  {inst:"oud",  root:50,mode:[0,1,4,5,7,8,10],style:"phrase",bpm:70,gap:[5,10],surface:"stone", amb:{wind:.06,birds:.5,water:.05,cicada:.008}},
+  konigsberg:{inst:"harpsi",root:55,mode:[0,2,4,5,7,9,11],style:"arp",bpm:84,gap:[7,13],prog:[[0,3,4,0],[0,5,3,4],[0,4,5,3]],surface:"stone",amb:{wind:.12,bell:[40,90,55],murmur:.03}},
+  paris1791:{inst:"harpsi",root:50,mode:[0,2,4,5,7,9,11],style:"arp",bpm:108,gap:[6,11],prog:[[0,4,0,4],[0,3,4,0],[5,3,4,0]],drum:1,surface:"stone",amb:{wind:.07,bell:[50,110,62],murmur:.09}},
+  paris1943:{inst:"piano",root:57,mode:[0,2,3,5,7,8,10],style:"arp",bpm:58,gap:[6,12],prog:[[0,3,4,0],[0,5,3,4],[3,6,0,4]],sevenths:1,surface:"wood",amb:{rain:.05,murmur:.04}},
+  jerusalem:{inst:"piano",root:50,mode:[0,1,4,5,7,8,10],style:"phrase",bpm:50,gap:[8,15],surface:"wood",amb:{typew:1,murmur:.035,hum:.03}},
+  today:    {inst:"epiano",root:60,mode:[0,2,4,7,9],    style:"pad",  bpm:60,gap:[2,5],surface:"stone", amb:{hum:.06,birds:.35,wind:.05}},
+  school:   {inst:"harp", root:60,mode:[0,2,4,5,7,9,11],style:"arp",bpm:72,gap:[7,13],prog:[[0,5,3,4],[0,3,0,4]],surface:"stone",amb:{wind:.07,birds:.7,water:.03,murmur:.04}}
+};
 const Snd=(()=>{
-  let ctx=null,master=null,on=true,lastTick=0,nb=null;
-  function noise(){if(nb)return nb;const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+0.02*w)/1.02;d[i]=l*3.5}return nb=b}
-  function white(){const b=ctx.createBuffer(1,ctx.sampleRate*0.3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-  let wb=null;
+  const KEY=(window.ERA&&ERA.key)||"athens",E=SND_ERAS[KEY]||SND_ERAS.athens;
+  let ctx=null,master=null,bus=null,rev=null,musG=null,ambG=null,sfxG=null,murG=null,on=true,sr=44100,wb=null,nb=null,wl=null;
+  let lastTick=0,lastVoice=0,fireAmt=0,tense=0,crowdAmt=1,mT=0,tT=0;
+  const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mtof=m=>440*Math.pow(2,(m-69)/12);
+  const sn=(deg,mode)=>{mode=mode||E.mode;const n=mode.length;return mode[((deg%n)+n)%n]+12*Math.floor(deg/n)};
+  function G(v,dest){const g=ctx.createGain();g.gain.value=v;g.connect(dest||bus);return g}
+  function F(type,f,q,dest){const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;if(dest)x.connect(dest);return x}
+  function src(buf,loop,dest){const s=ctx.createBufferSource();s.buffer=buf;s.loop=!!loop;if(dest)s.connect(dest);return s}
+  function pan(p,dest){if(!ctx.createStereoPanner)return dest;const x=ctx.createStereoPanner();x.pan.value=p;x.connect(dest);return x}
+  function mkBuf(sec,fn){const b=ctx.createBuffer(1,Math.floor(sr*sec),sr);fn(b.getChannelData(0));return b}
+  // ---------- instruments: rendered once per note into a buffer, then cached ----------
+  const cache={};
+  function ks(f,T60,b,soft){const N=Math.max(2,Math.round(sr/f-(1-b))),dur=Math.min(6,T60*1.15),g=Math.pow(0.001,N/(sr*T60));
+    const buf=mkBuf(dur,d=>{let l=0;for(let i=0;i<=N;i++){const w=Math.random()*2-1;l=soft?l+(w-l)*soft:w;d[i]=l}
+      for(let i=N+1;i<d.length;i++)d[i]=g*(b*d[i-N]+(1-b)*d[i-N-1]);
+      const a=Math.floor(sr*0.002),z=Math.floor(sr*0.05);for(let i=0;i<a;i++)d[i]*=i/a;for(let i=0;i<z;i++)d[d.length-1-i]*=i/z});
+    return{buf,rate:f/(sr/(N+1-b))}}
+  function add(f,parts,dur,att){const buf=mkBuf(dur,d=>{for(const [r,a,T] of parts){const w=2*Math.PI*f*r/sr;if(f*r>sr*0.45)continue;const k=Math.exp(-6.9/(T*sr));let e=a;for(let i=0;i<d.length;i++){d[i]+=Math.sin(w*i)*e;e*=k}}
+      const a=Math.floor(sr*(att||0.004)),z=Math.floor(sr*0.05);for(let i=0;i<a;i++)d[i]*=i/a;for(let i=0;i<z;i++)d[d.length-1-i]*=i/z});return{buf,rate:1}}
+  const INST={
+    lyre:f=>ks(f,2.6,0.5,0.55),harp:f=>ks(f,3.2,0.5,0.4),guqin:f=>ks(f,5,0.5,0.22),oud:f=>ks(f,1.5,0.5,0.6),harpsi:f=>ks(f,1.7,0.82,0),
+    piano:f=>{const p=[];for(let k=1;k<=8;k++)p.push([k*Math.sqrt(1+0.0004*k*k),0.5/Math.pow(k,1.5),3.2/Math.pow(k,0.6)]);return add(f,p,3.4,0.006)},
+    epiano:f=>add(f,[[1,0.5,2.6],[2,0.12,1.4],[4,0.1,0.25],[7,0.04,0.12]],2.8,0.004),
+    bell:f=>add(f,[[0.5,0.25,6],[1,0.4,5],[1.19,0.3,3.5],[1.5,0.2,2.6],[2,0.25,2.2],[2.51,0.12,1.4],[3.01,0.1,1]],6.5,0.004)
+  };
+  const GAIN={lyre:.2,harp:.2,guqin:.28,oud:.24,harpsi:.11,piano:.3,epiano:.3,bell:.22};
+  function note(inst,midi,t,vel,p,dest){if(!ctx)return;if(!INST[inst])return sus(inst,midi,t,0.5,vel);const key=inst+midi;const c=cache[key]||(cache[key]=INST[inst](mtof(midi)));
+    const s=src(c.buf);s.playbackRate.value=c.rate;const g=G((GAIN[inst]||.2)*(vel==null?0.7:vel),pan(p||0,dest||musG));s.connect(g);if(rev){const r=G(0.35,rev);g.connect(r)}s.start(t);
+    if(inst==="oud"){const s2=src(c.buf,false,g);s2.playbackRate.value=c.rate*1.004;s2.start(t+0.012)}}
+  // sustained voices (horn, reed, pad)
+  function sus(type,midi,t,dur,vel){if(!ctx)return;const f=mtof(midi),g=G(0,musG);if(rev)g.connect(G(0.5,rev));const lp=F("lowpass",type==="horn"?f*3.2:type==="pad"?f*2.2:f*5,0.7,g);
+    const a=type==="pad"?dur*0.35:0.08,v=(vel||0.6)*(type==="pad"?0.05:0.07);
+    [1,type==="pad"?1.005:0.997].forEach(dt=>{const o=ctx.createOscillator();o.type=type==="pad"?"triangle":"sawtooth";o.frequency.value=f*dt;o.connect(lp);o.start(t);o.stop(t+dur+1.2)});
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+dur);g.gain.setTargetAtTime(0,t+dur,type==="pad"?0.6:0.12)}
+  function drum(t,v,hi){if(!ctx)return;const o=ctx.createOscillator(),g=G(0,musG);if(rev)g.connect(G(0.3,rev));o.frequency.setValueAtTime(hi?190:95,t);o.frequency.exponentialRampToValueAtTime(hi?120:48,t+0.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+(hi?0.16:0.4));o.connect(g);o.start(t);o.stop(t+0.5);
+    if(hi){const s=src(wb),x=G(0,musG);x.gain.setValueAtTime(v*0.5,t);x.gain.exponentialRampToValueAtTime(0.001,t+0.09);s.connect(F("highpass",1800,0,x));s.start(t);s.stop(t+0.12)}}
+  // ---------- music: three ways of playing ----------
+  let motif=null;
+  function phrase(t){const beat=60/E.bpm,top=E.mode.length+3;let tt=t;
+    if(Math.random()<0.7)note(E.inst,E.root-12,t,0.55,-0.2);
+    let m;if(motif&&Math.random()<0.6){const sh=pick([0,0,1,2,-1]);m=motif.map(x=>[x[0]+sh,x[1]])}
+    else{m=[];let d=pick([0,2,4,E.mode.length]);const n=5+Math.floor(Math.random()*4);for(let i=0;i<n;i++){m.push([d,pick([0.5,0.5,1,1,1.5,2])]);d=Math.max(0,Math.min(top,d+pick([-2,-1,-1,1,1,2])))}motif=m}
+    const last=m.length-1;m.forEach((x,i)=>{let d=x[0];if(i===last){const n=E.mode.length;d=[0,n===5?3:4,n].reduce((a,b)=>Math.abs(b-x[0])<Math.abs(a-x[0])?b:a)}
+      const midi=E.root+sn(d);note(E.inst,midi,tt,i===last?0.8:R(0.5,0.85),R(-0.25,0.25));if(i===last&&Math.random()<0.5)note(E.inst,midi-(E.mode.length===5?5:7),tt+0.03,0.45,-0.15);tt+=x[1]*beat*R(0.96,1.06)});
+    return tt+R(E.gap[0],E.gap[1])}
+  function arp(t){const beat=60/E.bpm,prog=pick(E.prog),sw=E.inst==="piano"?0.06:0;let mel=4+Math.floor(Math.random()*3);
+    prog.forEach((r,b)=>{const t0=t+b*4*beat,ch=[r,r+2,r+4].concat(E.sevenths?[r+6]:[r+7]),lastBar=b===prog.length-1;
+      note(E.inst,E.root-12+sn(r)-(sn(r)>6?12:0),t0,0.75,-0.25);
+      if(E.drum)for(let k=0;k<4;k++){drum(t0+k*beat,0.07,k%2);if(k===3)drum(t0+k*beat+beat*0.5,0.05,1)}
+      if(lastBar){ch.slice(0,3).forEach((d,i)=>note(E.inst,E.root+sn(d),t0+i*0.05,0.6,R(-0.2,0.2)));note(E.inst,E.root+12+sn(r),t0+0.16,0.8,0.2);return}
+      for(let k=0;k<8;k++){if(E.inst==="piano"&&k%2&&Math.random()<0.45)continue;const d=ch[[0,1,2,3,2,1,2,1][k]];note(E.inst,E.root+sn(d),t0+k*beat/2+(k%2?sw:0),k%4===0?0.6:R(0.3,0.5),R(-0.2,0.2))}
+      for(let k=0;k<4;k++){if(Math.random()<0.3)continue;const tgt=pick(ch)+E.mode.length;mel+= Math.sign(tgt-mel)*pick([0,1,1,2]);note(E.inst,E.root+sn(mel),t0+k*beat+(Math.random()<0.25?beat/2:0),R(0.55,0.85),0.25)}});
+    return t+prog.length*4*beat+R(E.gap[0],E.gap[1])}
+  let padI=0;
+  function pad(t){const ch=[[0,2,4],[3,5,7],[1,3,5],[2,4,6]][padI++%4],dur=R(7,9);ch.forEach(d=>sus("pad",E.root-12+sn(d),t,dur,0.6));sus("pad",E.root-24+sn(ch[0]),t,dur,0.8);
+    const n=2+Math.floor(Math.random()*4);for(let i=0;i<n;i++)note(E.inst,E.root+sn(pick(ch)+pick([0,5,5])),t+1+i*R(0.8,1.7),R(0.4,0.8),R(-0.4,0.4));return t+dur+R(E.gap[0],E.gap[1])}
+  function march(t){const beat=60/E.bpm;for(let b=0;b<8;b++){drum(t+b*beat,b%4===0?0.16:0.08);if(b%4===2)drum(t+b*beat+beat/2,0.05)}
+    if(Math.random()<0.55){let tt=t+beat*2;[[0,2],[4,1],[7,3]].slice(0,2+Math.floor(Math.random()*2)).forEach(x=>{sus("horn",E.root-12+sn(x[0]),tt,x[1]*beat*0.9,0.7);tt+=x[1]*beat})}
+    else note("lyre",E.root+sn(pick([0,2,4])),t+beat,0.5);
+    return t+8*beat+R(E.gap[0],E.gap[1])}
+  const STYLE={phrase,arp,pad,march};
+  function sched(){if(!ctx||ctx.state!=="running")return;const now=ctx.currentTime;
+    if(mT<now)mT=now+0.2;if(mT<now+0.5)mT=STYLE[E.style](mT);
+    if(tense>0.02){if(tT<now)tT=now+0.1;const per=60/(64+56*tense);while(tT<now+0.5){drum(tT,0.1+0.14*tense);drum(tT+per*0.28,0.05+0.08*tense);tT+=per}}}
+  // ---------- ambience ----------
+  function wind(v){const g=G(v,ambG),f=F("lowpass",380,0,g),s=src(nb,true,f);const l=ctx.createOscillator();l.frequency.value=0.07;const lg=ctx.createGain();lg.gain.value=v*0.5;l.connect(lg);lg.connect(g.gain);const l2=ctx.createOscillator();l2.frequency.value=0.031;const l2g=ctx.createGain();l2g.gain.value=140;l2.connect(l2g);l2g.connect(f.frequency);s.start();l.start();l2.start()}
+  function birds(rate){setInterval(()=>{if(!ctx||ctx.state!=="running"||Math.random()>rate)return;const t=ctx.currentTime,n=2+Math.floor(Math.random()*4),base=R(2200,3800),p=pan(R(-0.8,0.8),ambG),up=Math.random()<0.6;
+      for(let k=0;k<n;k++){const o=ctx.createOscillator(),g=G(0,p),tt=t+k*R(0.1,0.16);o.frequency.setValueAtTime(base,tt);o.frequency.exponentialRampToValueAtTime(base*(up?R(1.25,1.7):R(0.6,0.85)),tt+0.08);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(0.014,tt+0.02);g.gain.linearRampToValueAtTime(0,tt+0.1);if(rev)g.connect(G(0.6,rev));o.connect(g);o.start(tt);o.stop(tt+0.12)}},1700)}
+  function cicada(v){const g=G(0,ambG),bp=F("bandpass",5200,9,g),s=src(wl,true,bp);const am=ctx.createOscillator();am.type="square";am.frequency.value=11;const ag=ctx.createGain();ag.gain.value=v*0.5;am.connect(ag);ag.connect(g.gain);g.gain.value=v*0.5;
+    const sw=ctx.createOscillator();sw.frequency.value=0.09;const sg=ctx.createGain();sg.gain.value=v*0.45;sw.connect(sg);sg.connect(g.gain);s.start();am.start();sw.start()}
+  function water(v){const g=G(v,pan(0.3,ambG));[[1300,0.8,1],[3200,1.2,0.5]].forEach(([f,q,a],i)=>{const x=G(a,g),bp=F("bandpass",f,q,x),s=src(wl,true,bp);const l=ctx.createOscillator();l.frequency.value=[3.1,7.3][i];const lg=ctx.createGain();lg.gain.value=a*0.35;l.connect(lg);lg.connect(x.gain);s.start(i*0.37);l.start()})}
+  function rain(v){const g=G(v,ambG);src(wl,true,F("highpass",2600,0,g)).start();src(nb,true,F("lowpass",500,0,G(v*4,ambG))).start(0.5);
+    setInterval(()=>{if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime+Math.random()*0.2,o=ctx.createOscillator(),dg=G(0,pan(R(-1,1),ambG));o.frequency.setValueAtTime(R(900,2200),t);o.frequency.exponentialRampToValueAtTime(R(300,600),t+0.03);dg.gain.setValueAtTime(v*0.5,t);dg.gain.exponentialRampToValueAtTime(0.0005,t+0.05);o.connect(dg);o.start(t);o.stop(t+0.06)},230)}
+  const VOW=[[730,1090],[270,2290],[570,840],[440,1020],[300,870],[530,1840],[660,1720]];
+  function murmur(v){murG=G(v*crowdAmt,ambG);murG._v=v;const lp=F("lowpass",2400,0,murG);if(rev)lp.connect(G(0.5,rev));
+    for(let i=0;i<5;i++){const f0=R(95,215),o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=f0;const vg=G(0,pan(R(-0.9,0.9),lp)),f1=F("bandpass",600,4,vg),f2=F("bandpass",1400,7,vg);o.connect(f1);o.connect(f2);o.start();
+      (function syl(){let d;if(ctx.state==="running"){const t=ctx.currentTime;if(Math.random()<0.72){const w=pick(VOW);d=R(0.11,0.27);f1.frequency.setTargetAtTime(w[0],t,0.03);f2.frequency.setTargetAtTime(w[1],t,0.03);o.frequency.setTargetAtTime(f0*R(0.88,1.18),t,0.05);vg.gain.setTargetAtTime(R(0.3,1),t,0.02);vg.gain.setTargetAtTime(0.04,t+d*0.7,0.03)}else{d=R(0.3,1.6);vg.gain.setTargetAtTime(0,t,0.05)}}else d=1;setTimeout(syl,d*1000)})()}}
+  function clack(t,p){const s=src(wb),g=G(0,p);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.035);s.connect(F("bandpass",R(2300,3000),2,g));s.start(t);s.stop(t+0.05);const o=ctx.createOscillator(),og=G(0,p);o.frequency.value=170;og.gain.setValueAtTime(0.04,t);og.gain.exponentialRampToValueAtTime(0.0005,t+0.03);o.connect(og);o.start(t);o.stop(t+0.04)}
+  function typew(){const p=pan(-0.5,ambG);
+    (function burst(){if(ctx.state==="running"){let t=ctx.currentTime+0.05;const n=3+Math.floor(Math.random()*12);for(let i=0;i<n;i++){clack(t,p);t+=R(0.09,0.17)+(Math.random()<0.12?0.25:0)}
+      if(Math.random()<0.15){const o=ctx.createOscillator(),g=G(0,p);o.frequency.value=2100;g.gain.setValueAtTime(0.02,t+0.1);g.gain.exponentialRampToValueAtTime(0.0003,t+0.9);o.connect(g);o.start(t+0.1);o.stop(t+1)}}
+      setTimeout(burst,R(1800,6500))})()}
+  function bells(lo,hi,midi){(function ring(){setTimeout(()=>{if(ctx.state==="running"){const t=ctx.currentTime+0.1,n=1+Math.floor(Math.random()*4);for(let i=0;i<n;i++)note("bell",midi,t+i*2.1,0.22,0.5,ambG)}ring()},R(lo,hi)*1000)})()}
+  function anvil(){(function go(){setTimeout(()=>{if(ctx.state==="running"){let t=ctx.currentTime+0.1;const p=pan(0.6,ambG),n=3+Math.floor(Math.random()*5);for(let i=0;i<n;i++){[2350,3140,4720].forEach((f,k)=>{const o=ctx.createOscillator(),g=G(0,p);o.frequency.value=f*R(0.995,1.005);g.gain.setValueAtTime([0.012,0.008,0.004][k],t);g.gain.exponentialRampToValueAtTime(0.0002,t+0.22);if(rev)g.connect(G(0.8,rev));o.connect(g);o.start(t);o.stop(t+0.25)});t+=i%3===2?0.75:0.42}}go()},R(6,18)*1000)})()}
+  function hum(v){src(nb,true,F("lowpass",170,0,G(v*3,ambG))).start();
+    (function car(){setTimeout(()=>{if(ctx.state==="running"){const t=ctx.currentTime,d=R(4,7),g=G(0,pan(R(-0.6,0.6),ambG)),bp=F("bandpass",300,0.6,g),s=src(nb,true,bp);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*2.5,t+d*0.5);g.gain.linearRampToValueAtTime(0,t+d);bp.frequency.setValueAtTime(260,t);bp.frequency.linearRampToValueAtTime(700,t+d*0.5);bp.frequency.linearRampToValueAtTime(240,t+d);s.start(t);s.stop(t+d+0.1)}car()},R(7,20)*1000)})()}
+  function crackle(){if(ctx&&ctx.state==="running"&&fireAmt>0.05){const t=ctx.currentTime,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((0.1*Math.random()+0.03)*fireAmt,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(F("highpass",R(1500,4500),0,g));s.start(t);s.stop(t+0.1)}setTimeout(crackle,90+Math.random()*500)}
+  // ---------- start ----------
   function start(){
-    if(ctx){if(ctx.state!=="running")ctx.resume();return}
-    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-    master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);wb=white();
-    const w=ctx.createBufferSource();w.buffer=noise();w.loop=true;const wf=ctx.createBiquadFilter();wf.type="lowpass";wf.frequency.value=380;const wg=ctx.createGain();wg.gain.value=0.14;
-    const lfo=ctx.createOscillator();lfo.frequency.value=0.07;const lg=ctx.createGain();lg.gain.value=0.07;lfo.connect(lg);lg.connect(wg.gain);w.connect(wf);wf.connect(wg);wg.connect(master);w.start();lfo.start();
-    [110,164.8,220.2].forEach((fr,i)=>{const o=ctx.createOscillator();o.frequency.value=fr;const g=ctx.createGain();g.gain.value=[0.03,0.017,0.01][i];o.connect(g);g.connect(master);o.start()});
-    // birds
-    setInterval(()=>{if(!ctx||Math.random()<0.4)return;const t=ctx.currentTime;const n=2+Math.floor(Math.random()*4),base=2200+Math.random()*1400;for(let k=0;k<n;k++){const o=ctx.createOscillator();o.type="sine";const g=ctx.createGain();const tt=t+k*0.13;o.frequency.setValueAtTime(base,tt);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*0.4),tt+0.08);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(0.012,tt+0.02);g.gain.linearRampToValueAtTime(0,tt+0.1);o.connect(g);g.connect(master);o.start(tt);o.stop(tt+0.12)}},1700);
-    lyre();
+    if(ctx){if(ctx.state!=="running"&&!document.hidden)ctx.resume();return}
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}
+    sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const mk=ctx.createGain();mk.gain.value=2.2;comp.connect(mk);mk.connect(master);bus=comp;
+    musG=G(0.85);ambG=G(1);sfxG=G(1);
+    wb=mkBuf(0.3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
+    wl=mkBuf(2.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
+    nb=mkBuf(4,d=>{let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+0.02*w)/1.02;d[i]=l*3.5}});
+    try{rev=ctx.createConvolver();const L=Math.floor(sr*2.4),ir=ctx.createBuffer(2,L,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)*(i<sr*0.01?i/(sr*0.01):1)}rev.buffer=ir;rev.connect(G(0.5))}catch(e){rev=null}
+    const A=E.amb||{};
+    if(A.wind)wind(A.wind);if(A.birds)birds(A.birds);if(A.cicada)cicada(A.cicada);if(A.water)water(A.water);if(A.rain)rain(A.rain);
+    if(A.murmur)murmur(A.murmur);if(A.typew)typew();if(A.bell)bells(A.bell[0],A.bell[1],A.bell[2]);if(A.anvil)anvil();if(A.hum)hum(A.hum);
+    mT=ctx.currentTime+2.5;setInterval(sched,200);setTimeout(crackle,500);
+    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
   }
-  let fireAmt=0;
-  function crackle(){if(!ctx)return;if(fireAmt>0.05){const t=ctx.currentTime;const s=ctx.createBufferSource();s.buffer=wb;const g=ctx.createGain();const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=1500+Math.random()*3000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((0.1*Math.random()+0.03)*fireAmt,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(hp);hp.connect(g);g.connect(master);s.start(t);s.stop(t+0.1)}setTimeout(crackle,90+Math.random()*500)}
-  const scale=[220,246.9,261.6,293.7,329.6,349.2,392,440];
-  function pluck(fr,t,v){const o=ctx.createOscillator();o.type="triangle";o.frequency.value=fr;const o2=ctx.createOscillator();o2.frequency.value=fr*2.01;const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+2.4);const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+2.5);o2.stop(t+2.5)}
-  function lyre(){if(!ctx)return;const t=ctx.currentTime+0.05;let i=Math.floor(Math.random()*5);for(let j=0,k=1+Math.floor(Math.random()*3);j<k;j++){pluck(scale[i],t+j*0.45,0.04);i=Math.max(0,Math.min(7,i+[-2,-1,1,2][Math.floor(Math.random()*4)]))}setTimeout(lyre,5000+Math.random()*7000)}
-  setTimeout(crackle,500);
+  function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+  const STEP={stone:[650,0.09,0.09],wood:[300,0.11,0.12],gravel:[1500,0.07,0.13],grass:[900,0.05,0.1]};
   return{start,
     fire(a){fireAmt=a},
     toggle(){on=!on;if(master)master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.1);return on},
-    step(){if(!ctx)return;const t=ctx.currentTime;const s=ctx.createBufferSource();s.buffer=wb;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=500+Math.random()*250;const g=ctx.createGain();g.gain.setValueAtTime(0.09,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.12)},
-    tick(){if(!ctx||!on)return;const t=ctx.currentTime;if(t-lastTick<0.07)return;lastTick=t;const o=ctx.createOscillator();o.frequency.value=1400+Math.random()*200;const g=ctx.createGain();g.gain.setValueAtTime(0.007,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.03);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.04)},
-    click(){if(ctx)pluck(329.6,ctx.currentTime,0.05)},
-    thud(){if(!ctx)return;const t=ctx.currentTime;const o=ctx.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+0.25);const g=ctx.createGain();g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.35)},
-    chime(small){if(!ctx)return;const t=ctx.currentTime;(small?[440,659.3]:[293.7,440,587.3,880]).forEach((f,i)=>pluck(f,t+i*0.12,0.06))}
+    tension(a){tense=Math.max(0,Math.min(1,a||0))},
+    crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
+    step(){if(!ctx)return;const t=ctx.currentTime,[fq,v,d]=STEP[E.surface]||STEP.stone,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(v*R(0.7,1.1),t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
+      s.connect(F(E.surface==="gravel"?"bandpass":"lowpass",fq*R(0.8,1.25),E.surface==="wood"?3:0.7,g));s.start(t);s.stop(t+d+0.03)},
+    // one blip per few letters; every speaker has a pitch of their own, the narrator only ticks
+    tick(who){if(!ctx||!on)return;const t=ctx.currentTime;
+      if(!who){if(t-lastTick<0.07)return;lastTick=t;const o=ctx.createOscillator();o.frequency.value=1400+Math.random()*200;const g=G(0,sfxG);g.gain.setValueAtTime(0.006,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.03);o.connect(g);o.start(t);o.stop(t+0.04);return}
+      if(t-lastVoice<0.082)return;lastVoice=t;const h=hash(who),f0=105+(h%13)*11,f=f0*Math.pow(2,pick([0,0,2,3,5,-2])/12),w=VOW[(h+Math.floor(Math.random()*4))%VOW.length];
+      const o=ctx.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*R(0.94,1.05),t+0.07);const g=G(0,sfxG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.11,t+0.012);g.gain.setTargetAtTime(0,t+0.045,0.018);
+      o.connect(F("bandpass",w[0],3,g));o.connect(F("bandpass",w[1],5,G(0.5,g)));o.start(t);o.stop(t+0.14)},
+    click(){if(ctx)note(E.inst,E.root+sn(4),ctx.currentTime,0.35,0,sfxG)},
+    thud(){if(!ctx)return;const t=ctx.currentTime;const o=ctx.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+0.25);const g=G(0,sfxG);g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(g);o.start(t);o.stop(t+0.35)},
+    chime(small){if(!ctx)return;const t=ctx.currentTime,n=E.mode.length;(small?[4%n+(n===5?-1:0),n]:[0,2,n===5?3:4,n]).forEach((d,i)=>note(E.inst==="horn"?"lyre":E.inst,E.root+sn(d),t+i*0.12,0.8,0,sfxG))},
+    sting(kind){if(!ctx)return;const t=ctx.currentTime,n=E.mode.length,I=E.inst==="horn"?"lyre":E.inst,fifth=n===5?3:4;
+      if(kind==="lose"){[fifth,2,0].forEach((d,i)=>note(I,E.root-12+sn(d),t+i*0.22,0.8,0,sfxG));drum(t+0.66,0.2);return}
+      if(kind==="objection"){drum(t,0.3);drum(t+0.02,0.2,1);[0,fifth,n].forEach(d=>note(I,E.root+sn(d),t+0.03,0.9,0,sfxG));return}
+      const up=kind==="win"?[0,2,fifth,n,n+2,n+fifth]:[0,fifth,n];up.forEach((d,i)=>note(I,E.root+sn(d),t+i*0.085,0.85,0,sfxG));if(kind==="win"){drum(t+up.length*0.085,0.22);[0,fifth,n].forEach(d=>note(I,E.root+sn(d),t+up.length*0.085,0.9,0,sfxG))}},
+    _dbg(){return{ctx,master,bus,E,note,musG}}
   };
 })();
 
@@ -861,9 +978,66 @@ function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     const ph=p.t*p.spd*7;g.position.y=Math.abs(Math.sin(ph))*0.05;g.rotation.z=Math.sin(ph)*0.06;g.rotation.x=0.05}}
 
 function attachRig(a,g,scale){const o=g.scene;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.isSkinnedMesh)m.frustumCulled=false;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){x.metalness=0;x.roughness=Math.max(0.7,x.roughness||0.7)}})}});
-  o.scale.setScalar(scale||1);a.g.remove(a.c);a.g.add(o);a.c=o;const mixer=new THREE.AnimationMixer(o);a.act={};g.animations.forEach(c=>a.act[c.name]=mixer.clipAction(c));if(!a.act.idle&&a.act.walk){const wc=g.animations.find(c=>c.name==="walk");a.act.idle=mixer.clipAction(THREE.AnimationUtils.subclip(wc,"idle",8,9,30))}if(!a.act.talk&&a.act.idle)a.act.talk=a.act.idle;a.rig=true;a.cur=null;a.mixer=mixer;play(a,"idle",0)}
+  o.scale.setScalar(scale||1);a.g.remove(a.c);a.g.add(o);a.c=o;const mixer=new THREE.AnimationMixer(o);a.act={};g.animations.forEach(c=>a.act[c.name]=mixer.clipAction(c));if(!a.act.idle&&a.act.walk){const wc=g.animations.find(c=>c.name==="walk");a.act.idle=mixer.clipAction(THREE.AnimationUtils.subclip(wc,"idle",8,9,30))}if(!a.act.talk&&a.act.idle)a.act.talk=a.act.idle;a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9;a.mixer={update(dt){mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);sb.rotation.x+=Math.sin(tt*1.8)*0.02;hb.rotation.y+=Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23);hb.rotation.x+=Math.sin(tt*0.9)*0.03}else sb.scale.setScalar(1)}}}}play(a,"idle",0)}
 function loadRigged(){for(const id in RIGGED){const r=RIGGED[id];getModel(r.file).then(g=>{if(NPC[id])attachRig(NPC[id],g,r.scale)}).catch(e=>console.warn("rigged",id,e))}}
-function loadCustoms(){loadRigged();if(!GL)return;for(const id in CUSTOM){const c=CUSTOM[id];loadModel(c.file).then(g=>{const w=swapModel(id,g);if(w&&c.hue)w.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});if(w){const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}}).catch(e=>console.warn("custom model",id,e))}}
+// ======================= PUPPETS =======================
+// The Meshy chibi figures are single unrigged meshes in a closed pose (arms against the body, some on a base plate, some
+// holding props), so an auto-rigger has little to hold on to. Instead we skin them ourselves when they load:
+// five bones (body, torso, head, two feet), with weights from the figure's own silhouette.
+// The head is 40% of a chibi, so a head that turns, nods and tilts carries most of the acting.
+function puppetize(a,w,c){try{
+  if(!a||!w||a.c!==w)return;w.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(w.matrixWorld).invert(),meshes=[];w.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh)meshes.push(m)});if(!meshes.length)return;
+  const geos=meshes.map(m=>{const g=m.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));return g});
+  let top=-1e9,minY=1e9,N=0;geos.forEach(g=>{const P=g.attributes.position;N+=P.count;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>top)top=y;if(y<minY)minY=y}});const h=top-minY;
+  const each=f=>geos.forEach(g=>{const P=g.attributes.position;for(let i=0;i<P.count;i++)f(P.getX(i),(P.getY(i)-minY)/h,P.getZ(i))});
+  const pct=(arr,q)=>{arr.sort((p,q)=>p-q);return arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*q))]:0};
+  // neck: the narrowest slice between chest and crown
+  let neck=c&&c.neck;if(!neck){const S=13,xs=[],zs=[];for(let i=0;i<S;i++){xs.push([]);zs.push([])}each((x,y,z)=>{const i=Math.floor((y-0.45)/0.025);if(i>=0&&i<S){xs[i].push(x);zs[i].push(z)}});
+    let best=1e9;neck=0.6;for(let i=0;i<S;i++){if(xs[i].length<20)continue;const ar=(pct(xs[i],0.95)-pct(xs[i],0.05))*(pct(zs[i],0.95)-pct(zs[i],0.05));if(ar<best){best=ar;neck=0.45+(i+0.5)*0.025}}}
+  // head axis and radius (so a spear or a jar that passes the head stays with the body)
+  const hx_=[],hz_=[],bx_=[];each((x,y,z)=>{if(y>neck+0.06){hx_.push(x);hz_.push(z)}else bx_.push(x)});const hx=pct(hx_,0.5),hz=pct(hz_,0.5),cx=pct(bx_,0.5);
+  const rr=[];each((x,y,z)=>{if(y>neck+0.06)rr.push(Math.hypot(x-hx,z-hz))});const hr=pct(rr,0.95)*1.12;
+  // feet: is there a gap between them at the ground, and how far up does it go?
+  let legTop=0;{const S=13,cnt=new Array(S).fill(0),mid=new Array(S).fill(0);each((x,y)=>{const i=Math.floor(y/0.02);if(i>=0&&i<S){cnt[i]++;if(Math.abs(x-cx)<0.022*h)mid[i]++}});
+    let i=0;while(i<S&&cnt[i]>10&&mid[i]<cnt[i]*0.012)i++;legTop=i*0.02;if(c&&c.legs===0)legTop=0}
+  const legs=legTop>=0.04,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+  const bone=(x,y,z,par)=>{const b=new THREE.Bone();b.position.set(x,y,z);if(par)par.add(b);return b};
+  const tY=minY+0.22*h,nY=minY+neck*h,lY=minY+(legTop+0.02)*h;
+  const body=bone(0,0,0),torso=bone(cx,tY,0,body),head=bone(hx-cx,nY-tY,hz,torso),legL=bone(cx-0.07*h,lY,0,body),legR=bone(cx+0.07*h,lY,0,body);head.rotation.order="YXZ";
+  const skel=new THREE.Skeleton([body,torso,head,legL,legR]);const old=w.children.slice();old.forEach(o=>w.remove(o));w.add(body);w.updateMatrixWorld(true);
+  meshes.forEach((m,mi)=>{const g=geos[mi],P=g.attributes.position,SI=new Uint16Array(P.count*4),SW=new Float32Array(P.count*4);
+    for(let i=0;i<P.count;i++){const x=P.getX(i),y=(P.getY(i)-minY)/h,z=P.getZ(i);
+      const wH=ss(neck-0.035,neck+0.035,y)*(1-ss(hr,hr*1.22,Math.hypot(x-hx,z-hz))),wL=legs?(1-ss(legTop-0.03,legTop+0.03,y)):0,rest=Math.max(0,1-wH-wL),wT=rest*ss(0.1,0.3,y),wB=rest-wT;
+      SI[i*4]=0;SI[i*4+1]=1;SI[i*4+2]=2;SI[i*4+3]=x<cx?3:4;SW[i*4]=wB;SW[i*4+1]=wT;SW[i*4+2]=wH;SW[i*4+3]=wL}
+    g.setAttribute("skinIndex",new THREE.BufferAttribute(SI,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(SW,4));
+    const sm=new THREE.SkinnedMesh(g,m.material);sm.castShadow=true;sm.receiveShadow=m.receiveShadow;sm.frustumCulled=false;w.add(sm);sm.bind(skel)});
+  w.scale.set(1,1,1);w.position.y=0;w.rotation.z=0;
+  a.pup={body,torso,head,legL,legR,legs,t:Math.random()*9,v:[0,0,0,0,0,0,0,0],gT:rnd(1,5),gY:0,em:null,neck,legTop};a.mixer={update:dt=>animPuppet(a,dt)}
+}catch(e){console.warn("puppet",a&&a.id,e)}}
+function animPuppet(a,dt){const p=a.pup;p.t+=dt;const t=p.t,s=a.walk?"walk":a.cur;
+  //      body y, body roll, torso pitch, torso roll, head yaw, head pitch, head roll, feet
+  let by=0,brz=0,trx=0,trz=0,hy=0,hx=0,hz=0,lg=0;
+  if(s==="walk"||s==="run"){const ph=t*9;by=Math.abs(Math.sin(ph))*0.05;brz=Math.sin(ph)*0.07;trx=0.07;hz=-Math.sin(ph)*0.05;lg=Math.sin(ph)*0.7}
+  else if(s==="talk"){by=Math.abs(Math.sin(t*6.5))*0.02;trx=0.05+Math.sin(t*2.1)*0.03;trz=Math.sin(t*3.1)*0.035;hx=0.03+Math.sin(t*8.5)*0.075*(0.6+0.4*Math.sin(t*1.7));hz=Math.sin(t*2.3)*0.07;hy=Math.sin(t*1.3)*0.08}
+  else{trz=Math.sin(t*0.7)*0.015;hx=Math.sin(t*0.8)*0.03;hz=Math.sin(t*0.53)*0.03;
+    if(a.listen){hz+=0.09;hx+=Math.pow(Math.max(0,Math.sin(t*1.1)),8)*0.16*Math.sin(t*9)}
+    else if(a.lookD==null){p.gT-=dt;if(p.gT<=0){p.gT=rnd(3,8);p.gY=Math.random()<0.6?rnd(-0.45,0.45):0}hy+=p.gY}}
+  if(a.lookD!=null)hy+=a.lookD;
+  const tg=[by,brz,trx,trz,hy,hx,hz,lg],v=p.v,k=Math.min(1,dt*(s==="walk"?18:7));for(let i=0;i<8;i++)v[i]+=(tg[i]-v[i])*(i===4?Math.min(1,dt*4.5):k);
+  let ey=0,ehy=0,ehx=0,ehz=0,etx=0;
+  if(p.em){const e=p.em;e.t+=dt;const u=Math.min(1,e.t/e.d),dec=1-u;
+    if(e.k==="nod")ehx=Math.sin(e.t*13)*0.26*dec;else if(e.k==="no")ehy=Math.sin(e.t*12)*0.38*dec;else if(e.k==="jump")ey=Math.sin(u*Math.PI)*0.2;
+    else if(e.k==="tilt")ehz=Math.sin(u*Math.PI)*0.2;else if(e.k==="recoil"){etx=-0.32*dec*dec;ehx=-0.3*dec;ey=Math.sin(u*Math.PI)*0.06}
+    else if(e.k==="cheer"){ey=Math.abs(Math.sin(e.t*9))*0.16*dec;ehx=-0.2*dec}
+    if(u>=1)p.em=null}
+  p.body.position.y=v[0]+ey;p.body.rotation.z=v[1];p.torso.rotation.set(v[2]+etx,0,v[3]);p.torso.scale.y=1+Math.sin(t*1.9)*0.012;
+  p.head.rotation.set(v[5]+ehx,v[4]+ehy,v[6]+ehz);if(p.legs){p.legL.rotation.x=v[7];p.legR.rotation.x=-v[7]}}
+function emote(id,kind,d){const a=typeof id==="string"?NPC[id]:id;if(a&&a.pup)a.pup.em={k:kind,t:0,d:d||0.9}}
+// small acting cues read straight from the line being spoken
+function autoEmote(n,text){const id=NPCOF[n.who];if(!id||!text)return;
+  const k=n.emo||(/^(No[,.! ]|Never|Nonsense|Not )/.test(text)?"no":/^(Yes|Exactly|Good|True|Indeed|Right|Closer|A fine)/.test(text)?"nod":/!/.test(text.slice(0,45))?"jump":/\?\s*$/.test(text)?"tilt":null);
+  if(k)emote(id,k,k==="jump"?0.45:0.9)}
+function loadCustoms(){loadRigged();if(!GL)return;for(const id in CUSTOM){const c=CUSTOM[id];loadModel(c.file).then(g=>{const w=swapModel(id,g);if(w&&c.hue)w.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});if(w){const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}if(w)puppetize(NPC[id],w,c)}).catch(e=>console.warn("custom model",id,e))}}
 // ---------- portraits for the dialogue box, rendered once from the chibi heads ----------
 function portraitOf(obj,h){try{const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.setSize(160,160);pr.outputEncoding=THREE.sRGBEncoding;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb09070,1.1));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(1,2,3);sc.add(d);sc.add(obj);
@@ -1098,8 +1272,8 @@ function show(id){
   const f=FACE[n.who];$("face").classList.toggle("hidden",!f);if(f)$("face").style.backgroundImage=`url("${f}")`;
   $("choices").innerHTML="";$("more").classList.add("hidden");
   full=st.retry?n.retry:n.t;shown=0;clearInterval(typing);
-  speaking=NPCOF[n.who]||null;
-  typing=setInterval(()=>{shown=Math.min(full.length,shown+2);$("line").textContent=full.slice(0,shown);Snd.tick();if(shown>=full.length)doneTyping()},26);
+  speaking=NPCOF[n.who]||null;autoEmote(n,full);
+  typing=setInterval(()=>{shown=Math.min(full.length,shown+2);$("line").textContent=full.slice(0,shown);Snd.tick(n.who==="N"?"":WHO[n.who]);if(shown>=full.length)doneTyping()},26);
 }
 function doneTyping(){clearInterval(typing);typing=null;$("line").textContent=full;speaking=null;
   if(cur.choices)$("choices").innerHTML=cur.choices.map((c,i)=>{const own=c[3]&&CARDS[c[3]]&&(st.cards.includes(c[3])||PROFILE.cards.includes(c[3]));return `<button data-i="${i}"${own?' style="border-color:#e9a070"':""}>${own?"✦ ":""}${c[0]}</button>`}).join("");else $("more").classList.remove("hidden")}
@@ -1127,7 +1301,7 @@ $("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};
 function startNode(id){const sd=(ERA.side||[]).find(x=>x.id===id);if(sd)return (st.followers||[]).includes(id)?sd.after:sd.start;return ERA.startNode(id,st,NPC)}
 
 let nearNpc=null,speaking=null;
-function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;walkTo=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");st.seen[n.id]=true;mode="talk";talkNpc=n;focus=n;
+function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;$("hint").style.opacity=0;walkTo=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");st.seen[n.id]=true;mode="talk";talkNpc=n;focus=n;
   input.mx=input.mz=0;stick.id=null;$("stick").classList.add("hidden");$("act").classList.add("hidden");
   $("box").classList.remove("hidden");setMeter();show(s)}
 function endTalk(){mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("box").classList.add("hidden");speaking=null;focus=null;talkNpc=null;setMeter();updateGoal();save()}
@@ -1231,7 +1405,7 @@ function frame(now){
       const near=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz)<6;
       let lookAt=null;if(mode==="talk"&&focus&&talkNpc&&(n===talkNpc||n===focus||(id==="socrates"&&talkNpc.id==="euthyphro")))lookAt=(speaking&&speaking!==id&&NPC[speaking])?NPC[speaking].g.position:tmp.set(st.px,0,st.pz);
       else if(near)lookAt=tmp.set(st.px,0,st.pz);
-      if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}
+      n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*(n.pup?1.3:2.5));n.lookD=Math.max(-0.85,Math.min(0.85,d))}else n.lookD=null}
     n.mixer.update(dt);
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
@@ -1308,5 +1482,5 @@ $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)loca
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();
-window.__dbg={R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
+window.__dbg={Snd,emote,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
 }

@@ -163,3 +163,42 @@ s=s.replace(a,"""let ALSO_T=0;function alsoTick(T){if(T-ALSO_T<0.7)return;ALSO_T
   e.textContent=parts.length?"Also here: "+parts.join(" · "):"";e.style.display=(mode==="walk"&&parts.length&&!$("goal").classList.contains("hidden"))?"block":"none"}
 """+a+"alsoTick(T);")
 open('engine.js','w').write(s);print('also ok')
+
+# ---- per-era synthesised sound (replaces the old one-size AUDIO block) ----
+s=open('engine.js').read()
+i=s.index('/* ======================= AUDIO =======================');j=s.index('/* ======================= WORLD =======================')
+s=s[:i]+open('_sound.js').read()+s[j:]
+a='$("line").textContent=full.slice(0,shown);Snd.tick();'
+assert s.count(a)==1
+s=s.replace(a,'$("line").textContent=full.slice(0,shown);Snd.tick(n.who==="N"?"":WHO[n.who]);')
+open('engine.js','w').write(s);print('sound ok')
+
+# ---- puppets: skin the static chibi figures at load time so they can act ----
+s=open('engine.js').read()
+a='function loadCustoms(){loadRigged();if(!GL)return;'
+assert s.count(a)==1
+s=s.replace(a,open('_puppet.js').read()+a)
+a='const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}'
+assert s.count(a)==1,'portrait'
+s=s.replace(a,a+'if(w)puppetize(NPC[id],w,c)')
+a='if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}'
+assert s.count(a)==1,'look'
+s=s.replace(a,'n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*(n.pup?1.3:2.5));n.lookD=Math.max(-0.85,Math.min(0.85,d))}else n.lookD=null}')
+a='speaking=NPCOF[n.who]||null;'
+assert s.count(a)==1,'speak'
+s=s.replace(a,a+'autoEmote(n,full);')
+# the rigged player: breathing and a wandering gaze on top of the clips
+a='a.rig=true;a.cur=null;a.mixer=mixer;'
+assert s.count(a)==1,'rig'
+s=s.replace(a,'a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9;a.mixer={update(dt){mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);sb.rotation.x+=Math.sin(tt*1.8)*0.02;hb.rotation.y+=Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23);hb.rotation.x+=Math.sin(tt*0.9)*0.03}else sb.scale.setScalar(1)}}}}')
+a='window.__dbg={Snd,'
+assert s.count(a)==1
+s=s.replace(a,'window.__dbg={Snd,emote,')
+open('engine.js','w').write(s);print('puppet ok')
+
+# the walk hint must not sit on top of a conversation
+s=open('engine.js').read()
+a='function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;'
+assert s.count(a)==1
+s=s.replace(a,a+'$("hint").style.opacity=0;')
+open('engine.js','w').write(s);print('hint ok')

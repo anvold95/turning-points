@@ -30,6 +30,8 @@ It is plain Three.js r147, loaded as UMD from cdn.jsdelivr. There is no bundler:
   - `_sky.js`: sky, PMREM and parallax occlusion mapping
   - `_post.js`: bloom, ACES grading, depth of field and sun rays
   - gameplay modules: `_duel.js`, `_claims.js`, `_activity.js`, `_side.js`, `_crowd.js`
+  - `_sound.js`: all sound, synthesised in WebAudio. One entry per era in `SND_ERAS` (instrument, mode, way of playing, ambience); speaker voice blips, footsteps per surface, stings, `Snd.tension()` and `Snd.crowd()`
+  - `_puppet.js`: skins the static chibi figures when they load (body, torso, head, two feet) so they breathe, turn their head to you, nod, shake and walk. `emote(id,kind)` plays `nod`, `no`, `jump`, `tilt`, `recoil`, `cheer`; a node can set `emo:"…"`
 - `mkpage.py` writes each era's HTML shell from `_shell_head.html`/`_shell_tail.html`.
 - `<era>.js` holds each era as one object: cards, nodes (the dialogue graph), npcs, duels, claims, activities, side thinkers, `build(H)` (the world geometry) and `startNode`.
 - `m/` holds the Meshy chibi figures as glTF JSON with base64 buffers, plus their textures. They are loaded by `loadModel` (the artifact host cannot `fetch(data:)`).
@@ -44,12 +46,21 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Tests
 
-The tests are Playwright scripts with headless Chrome. **The paths inside them are hard-coded to `/home/claude/tp` and `/home/claude/test`, so adjust them.**
+The tests are Playwright scripts with headless Chromium (software rendering, so a run takes a few minutes).
 
-- `test/probe.py <page> <script.js> <out.png>` loads a page, runs a script inside it and saves a screenshot.
+```
+pip install playwright
+cd test && npm i --no-save three@0.147.0 && cd ..
+python3 test/probe.py index.html test/p3.js athens_end.png
+```
+
+- `test/probe.py <page> <script.js> [out.png] [--scale 2] [--shots 3 --gap 400]` loads a page at 390×780, runs a script inside it and saves screenshots to `test/shots/`. Paths are relative to the repo; `TP_ROOT`, `TP_THREE`, `TP_CHROME`, `TP_OUT` override them.
 - `test/p3.js` is a play-through bot. It solves every duel and prints `ended=true` when the chapter is complete.
 - `test/p6.js` teleports the camera for screenshots, using `__dbg.tp(x,z,rot)`.
-- `window.__dbg` exposes the scene, camera, NPCs, `tp`, `st` and more.
+- `test/pup.js` starts a conversation with an NPC and plays an emote; it reports how each figure was skinned.
+- `test/snd.js` measures the level of the sound bus (a headless test cannot listen); `test/snd_pitch.js` checks that the instruments are in tune.
+- `window.__dbg` exposes the scene, camera, NPCs, `tp`, `st`, `Snd`, `emote` and more.
+- The other scripts in `test/` are older one-off helpers and still carry hard-coded paths.
 
 ## Save data
 

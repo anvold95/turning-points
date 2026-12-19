@@ -65,7 +65,7 @@ assert s.count(a)==1
 s=s.replace(a,'if(ERA.tick)ERA.tick(dt,T);'+a)
 open('engine.js','w').write(s);print('tick ok')
 s=open('engine.js').read()
-s=s.replace('window.__dbg={','window.__dbg={R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},',1)
+s=s.replace('window.__dbg={','window.__dbg={Snd,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},',1)
 open('engine.js','w').write(s);print('dbg ok')
 # ---- realistic light for a chibi world: IBL, filmic tone, per-era mood ----
 s=open('engine.js').read()

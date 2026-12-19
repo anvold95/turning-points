@@ -1,6 +1,6 @@
 """Load a page, run a script in it, save a screenshot.
 
-usage: python3 test/probe.py <page> <script.js> [out.png] [--scale 2] [--wait ms]
+usage: python3 test/probe.py <page> <script.js> [out.png] [--scale 2] [--wait ms] [--init setup.js]
 
 Paths are relative to the repo; override with env:
   TP_ROOT   game directory served over http (default: repo root)
@@ -54,6 +54,8 @@ async def main():
             else:
                 await r.continue_()
         await pg.route('**/*', route)
+        if opt.get('init'):
+            await pg.add_init_script(open(opt['init']).read())
         await pg.goto(f'http://localhost:{PORT}/' + page)
         await pg.wait_for_timeout(5000)
         if await pg.is_visible('#begin'):

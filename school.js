@@ -80,7 +80,19 @@ return {key:"school",short:"Your School",chapter:"✦ Your School",sub:"Outside 
  build(H){with(H){const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const p=new THREE.Mesh(new THREE.CircleGeometry(12,48),M.plaza);p.rotation.x=-Math.PI/2;p.position.y=0.01;p.receiveShadow=true;scene.add(p);
   stoa({x:0,z:-16,len:22,depth:6,n:10});
-  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const r=20+((i*7)%5);tree(Math.cos(a)*r,Math.sin(a)*r,1.1+((i*3)%4)*0.12)}
+  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const r=31+((i*7)%5);tree(Math.cos(a)*r,Math.sin(a)*r,1.1+((i*3)%4)*0.12)}
+  // the school grows: every era you brought a thinker home from raises a house in that era's style around the courtyard
+  {const ER=[["athens","greek",0xf2ead8,"Athens"],["liang","hall",0xe8dcc2,"Daliang"],["rome","greek",0xe0cfb4,"Carnuntum"],["cordoba","andalus",0xf6f1e8,"Córdoba"],["konigsberg","hansa",0xb0563a,"Königsberg"],["paris1791","paris",0xe9dfc9,"Paris 1791"],["paris1943","haussmann",0xe8dcc0,"Paris 1943"],["jerusalem","jerusalem",0xe9dcc0,"Jerusalem"],["today","modern",0xd8dde2,"Today"]];
+   const sign=(x,z,ry,txt)=>{const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#3a2a1c";g.fillRect(0,0,512,128);g.strokeStyle="#c9a25a";g.lineWidth=8;g.strokeRect(8,8,496,112);g.fillStyle="#f2e2bc";g.font="600 58px Marcellus, Georgia, serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,256,66);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+     const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.65),new THREE.MeshStandardMaterial({map:t,roughness:0.7}));m.position.set(x,1.55,z);m.rotation.y=ry;scene.add(m);for(const sx of[-1.15,1.15]){const p=mesh(new THREE.CylinderGeometry(0.06,0.07,1.9,8),M.wood,x+Math.cos(ry)*sx,0.95,z-Math.sin(ry)*sx)}colliders.circ.push([x,z,0.5])};
+   let n=0;ER.forEach((e,k)=>{if(!F(e[0]).length)return;const a=(-30+k*30)*Math.PI/180,r=21,x=Math.cos(a)*r,z=Math.sin(a)*r,face=Math.atan2(-x,-z);n++;
+     if(e[1]==="hall"){const red=mat(0x9a2a22,0.45),roofM=mat(0x4a4e52,0.6);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);
+       const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};add(new THREE.BoxGeometry(8,0.6,6),M.marble,0,0.3,0);
+       for(const px of[-3.4,-1.15,1.15,3.4])for(const pz of[-2.4,2.4])add(new THREE.CylinderGeometry(0.18,0.2,3.2,12),red,px,2.2,pz);add(new THREE.BoxGeometry(7,3,4.6),M.plaza,0,2.1,-0.2);
+       const rf=add(new THREE.ConeGeometry(6.2,2.6,4,1),roofM,0,5.0,0);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,0.72);colliders.circ.push([x,z,4.2])}
+     else bldg({x,z,rot:face,w:8,d:7,floors:e[1]==="modern"?3:2,style:e[1],col:e[2],sides:true});
+     const sx=x-Math.sin(face)*-4.6,sz=z-Math.cos(face)*-4.6;sign(x*0.74,z*0.74,face,e[3])});
+   window.__schoolHouses=n}
   for(const [x,z] of [[-14,-4],[14,-4],[-12,8],[12,8]])cypress(x,z,6);
   {mesh(new THREE.CylinderGeometry(1.8,2.0,0.6,32),M.marble,0,0.3,-2);const w=mesh(new THREE.CircleGeometry(1.6,32),M.water,0,0.61,-2,false,true);w.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.25,0.35,1.2,16),M.marble,0,0.9,-2);colliders.circ.push([0,-2,2.1])}
   for(const [x,z,r] of [[-5,4,0.3],[5,4,-0.3],[-8,-6,1.3],[8,-6,-1.3]]){const b=mesh(rbox(2.2,0.16,0.6,0.05),M.marble,x,0.5,z);b.rotation.y=r;mesh(rbox(0.3,0.45,0.5,0.05),M.marble,x,0.22,z);colliders.circ.push([x,z,0.9])}

@@ -47,6 +47,7 @@ return {key:"paris1791",short:"Paris 1791",chapter:"Chapter VI · The Rights of 
  cards:CARDS,hills:false,leaf:0x6a9a48,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{gouges:{file:"gouges_chibi",h:1.45,who:"O"},marie:{file:"woman_chibi",h:1.42,who:"F",sink:0.05}},
  names:{marie:"Marie",gouges:"Olympe de Gouges"},
+ citizens:{"models":["cit_p1791_m","cit_p1791_w"],"greet":["Citizen!","Good day, citizen.","Vive la nation!","Mind the mud, citizen."],"gossip":[["The Rights of Man. And of woman? She dares to ask.",1],["De Gouges writes plays, pamphlets, posters. She’ll write herself to the scaffold.",-1],["If a woman may mount the scaffold, she may mount the tribune. That’s her line.",1],["Condorcet wants girls taught the same as boys.",1],["Bread first. Rights after.",0],["A woman’s place is at home, the Jacobins say.",-1],["The king tried to run. Varennes! Nobody trusts anyone now.",0],["They freed us from the king. Will they free the slaves in Saint-Domingue?",0],["‘Man, are you capable of being just?’ She put it on every wall.",1]],"n":10},
  npcs:[{id:"marie",who:"F",x:9,z:8,rot:-0.8},{id:"gouges",who:"O",x:-8,z:-8,rot:0.6}],
  build(H){with(H){
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#b9b4ab";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(${rnd(30,45)},${rnd(6,14)}%,${rnd(64,76)}%)`;g2.beginPath();g2.ellipse(x*32+16+(y%2)*16,y*32+16,13,12,0,0,6.3);g2.fill()}},[110,110])});

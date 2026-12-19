@@ -51,6 +51,7 @@ return {key:"today",short:"Today",chapter:"Chapter IX · The Carrier Bag",sub:"A
  cards:CARDS,hills:false,grassH:0.7,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{leguin:{file:"leguin_chibi",h:1.42,who:"U"},latour:{file:"latour_chibi",h:1.48,who:"T"},kai:{file:"c_courier",h:1.45,who:"K"}},
  names:{kai:"Kai",leguin:"Ursula K. Le Guin",latour:"Bruno Latour"},
+ citizens:{"models":["cit_today_m","cit_today_w"],"greet":["Hey.","Hi there.","Nice day, right?","Sorry, on a call."],"gossip":[["The first tool wasn’t a spear. It was a bag. Le Guin said that.",1],["Stories about heroes. Maybe we need stories about gathering.",1],["Latour says nature isn’t out there. We’re tangled in it.",1],["Facts are built? Sounds like an excuse to ignore them.",-1],["Haraway says: stay with the trouble. Don’t wait for rescue.",1],["My feed decides what I think about before I do.",0],["Make kin, she says. With whom, exactly?",0],["Philosophy won’t fix the climate.",-1],["Who speaks for the river in that meeting?",0]],"n":10},
  npcs:[{id:"kai",who:"K",x:5,z:12,rot:-0.4},{id:"leguin",who:"U",x:-3,z:-3,rot:0.5},{id:"latour",who:"T",x:13,z:-9,rot:-0.9}],
  build(H){with(H){
   const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);

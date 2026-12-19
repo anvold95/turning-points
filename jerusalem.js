@@ -50,6 +50,7 @@ return {key:"jerusalem",short:"Jerusalem 1961",chapter:"Chapter VIII · Stop and
  cards:CARDS,hills:0xc9b68a,leaf:0x7e9462,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{arendt:{file:"arendt_chibi",h:1.45,who:"H"},dan:{file:"c_journalist",h:1.45,who:"J"}},
  names:{dan:"Dan",arendt:"Hannah Arendt"},
+ citizens:{"models":["cit_jeru_m","cit_jeru_w"],"greet":["Shalom.","Are you with the press?","The session starts soon.","Hot today."],"gossip":[["He sits in a glass booth. He looks like a clerk.",0],["I expected a monster. That’s what frightens me.",1],["Arendt says he never stopped to think. Is that an excuse?",-1],["‘I only followed orders.’ Every one of them says it.",0],["She’s writing for The New Yorker. She laughs in court, they say.",-1],["Not stupidity. Thoughtlessness. She insists on the difference.",1],["Buber says: don’t hang him. It settles nothing.",0],["My mother’s whole village. And he talks about timetables.",0],["If evil can be this ordinary, then anyone must watch himself.",1]],"n":10},
  npcs:[{id:"dan",who:"J",x:4,z:10,rot:-0.3},{id:"arendt",who:"H",x:-10,z:-4,rot:0.7}],
  build(H){with(H){
   const lime=0xe9dcc0;

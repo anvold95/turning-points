@@ -218,3 +218,22 @@ a='window.__dbg={Snd,emote,'
 assert s.count(a)==1
 s=s.replace(a,'window.__dbg={Snd,emote,CITS,')
 open('engine.js','w').write(s);print('citizens ok')
+
+# ---- sway: ideas as powers on the crowd, opinion meters, a crisis with a clock ----
+s=open('engine.js').read()
+a='function crowdTick(dt){'
+assert s.count(a)==1
+s=s.replace(a,open('_sway.js').read()+a)
+a='crowdTick(dt);citizenTick(dt);'
+assert s.count(a)==1
+s=s.replace(a,a+'swayTick();')
+a='else if(nearClaim){a.textContent="Challenge: “"'
+assert s.count(a)==1
+s=s.replace(a,'else if(nearCit){a.textContent="Persuade "+nearCit.role.replace(/^An? /,m=>m.toLowerCase());a.classList.remove("hidden")}'+a)
+a='$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else '
+assert s.count(a)==1
+s=s.replace(a,a+'if(nearCit)swayOpen(nearCit);else ')
+a='window.__dbg={Snd,emote,CITS,'
+assert s.count(a)==1
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,swayVotes,sw:()=>SW,')
+open('engine.js','w').write(s);print('sway ok')

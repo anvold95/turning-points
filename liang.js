@@ -34,6 +34,7 @@ return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at th
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{wen:{file:"woman_chibi",h:1.42,who:"O",hue:160},mengzi:{file:"socrates_chibi",h:1.42,who:"M",hue:210},bai:{file:"c_marcus",h:1.45,who:"R",hue:40}},
  names:{wen:"Lady Wen",mengzi:"Mengzi",bai:"Minister Bai"},
+ citizens:{"models":["cit_liang_m","cit_liang_w"],"greet":["Peace, traveller.","Have you eaten?","You’ve come far.","Careful, the road is muddy."],"gossip":[["Master Meng told the king: why speak of profit? Speak of what is right.",1],["A child about to fall into a well. Anyone would run to help. That’s his whole argument.",1],["Fine words. Will kindness stop Qin’s armies?",-1],["Zhuangzi dreamed he was a butterfly. Now he isn’t sure which one is dreaming.",0],["The king wants a strong state. The scholars want a good one.",0],["They say Zhuangzi turned down a minister’s seal to keep fishing.",0],["Human nature is good? He should meet my landlord.",-1],["Barley sprouts by itself, if you don’t pull at it.",1],["Every court has a wandering scholar now. And every scholar has an appetite.",-1]],"n":10},
  npcs:[{id:"wen",who:"O",x:4,z:12,rot:-0.5},{id:"mengzi",who:"M",x:-10,z:-4,rot:0.8},{id:"bai",who:"R",x:5,z:-8.6,rot:-0.4}],
  duels:{main:{who:"R",name:"Minister Bai",lives:3,rounds:[
   {claim:{id:"x1",t:"A kingdom runs on profit. If everyone pursues profit, the state grows rich."},open:"He taps his abacus.",

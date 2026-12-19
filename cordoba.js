@@ -33,6 +33,7 @@ return {key:"cordoba",short:"Córdoba 1180",chapter:"Chapter IV · Truth Does No
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{yusuf:{file:"euthyphro_chibi",h:1.42,who:"Y",hue:60},ibnrushd:{file:"c_galen",h:1.45,who:"I",hue:35},abubakr:{file:"socrates_chibi",h:1.4,who:"Q",hue:120}},
  names:{yusuf:"Yusuf",ibnrushd:"Ibn Rushd",abubakr:"Abu Bakr"},
+ citizens:{"models":["cit_cordoba_m","cit_cordoba_w"],"greet":["As-salamu alaykum.","Peace be upon you.","Welcome to Córdoba.","Looking for the library?"],"gossip":[["The qadi reads Aristotle the way others read poetry.",1],["Truth does not contradict truth, he says. Scripture and proof must agree.",1],["Too much Greek in that man’s head.",-1],["Seventy libraries in this city, they say. And still people argue from rumour.",0],["Al-Ghazali called the philosophers incoherent. Ibn Rushd wrote back: so is that book.",1],["Let scholars read what they like. But don’t confuse ordinary people.",-1],["The caliph himself asked him to explain Aristotle.",1],["The winds are changing in Marrakesh. Books burn easily.",0],["My physician studied under him. Philosophy and medicine, the same care.",1]],"n":10},
  npcs:[{id:"yusuf",who:"Y",x:5,z:12,rot:-0.5},{id:"ibnrushd",who:"I",x:-9,z:-6,rot:0.7},{id:"abubakr",who:"Q",x:8,z:-4,rot:-0.9}],
  duels:{main:{who:"Q",name:"Abu Bakr",lives:3,rounds:[
   {claim:{id:"x1",t:"Philosophy leads believers astray, so it should be forbidden."},open:"He fingers his prayer beads.",

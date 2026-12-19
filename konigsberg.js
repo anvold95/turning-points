@@ -35,6 +35,7 @@ return {key:"konigsberg",short:"Königsberg 1784",chapter:"Chapter V · Dare to 
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{clock:{file:"c_galen",h:1.42,who:"C",hue:200},kant:{file:"c_journalist",h:1.38,who:"K",hue:280},johann:{file:"c_waiter",h:1.45,who:"J",hue:120}},
  names:{clock:"Herr Lampe",kant:"Immanuel Kant",johann:"Johann"},
+ citizens:{"models":["cit_konig_m","cit_konig_w"],"greet":["Guten Tag.","Good day to you.","Fine weather for a walk.","You can set your watch by the professor."],"gossip":[["Professor Kant passes at half past three. Every day. To the minute.",0],["Dare to know! He wrote it in the Berlin monthly.",1],["Argue as much as you like, says the king. Only obey.",0],["Think for myself? I pay a pastor for that.",-1],["Hamann says reason can’t stand without language and faith.",-1],["Enlightenment is leaving the nursery you built for yourself. Something like that.",1],["He has never left Königsberg, and he tells the whole world how to think.",-1],["Act so that everyone could do the same. Try that at the fish market.",0],["My daughter reads now. She asks why. About everything.",1]],"n":10},
  npcs:[{id:"clock",who:"C",x:6,z:12,rot:-0.6},{id:"kant",who:"K",x:-12,z:-6,rot:0.8},{id:"johann",who:"J",x:10,z:-12,rot:-0.5}],
  duels:{main:{who:"J",name:"Johann",lives:3,rounds:[
   {claim:{id:"x1",t:"Thinking for myself is too hard. The pastor, the doctor and my books can think for me."},open:"He clutches his catechism.",

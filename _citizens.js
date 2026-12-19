@@ -1,7 +1,7 @@
 // ======================= CITIZENS =======================
 // A living square: rigged Meshy figures (same skeleton, shared clips) who walk between places, stop to chat,
 // greet you, and gossip in speech bubbles. What you overhear is the "listen" layer of the game.
-// Era config:  citizens:{models:[...], n:12, hues:[...], spots:[[x,z],...], greet:[...], gossip:[[text,opinion],...]}
+// Era config:  citizens:{models:[...], n:12, hues:[...], spots:[[x,z],...] (optional), greet:[...], gossip:[[text,opinion],...]}
 // Each citizen carries an opinion in [-1,1] (used by the crowd / trial systems).
 const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
 (function(){const css=document.createElement("style");css.textContent=`
@@ -12,7 +12,9 @@ function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts
 function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
 function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
 function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return;CITCFG=C;
-  Promise.all(C.models.map(getModel)).then(gl=>{const hues=C.hues||[0,35,-25,150,80];C.spots=C.spots.filter(p=>!blocked(p[0],p[1]));
+  Promise.all(C.models.map(m=>getModel(m).catch(e=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const hues=C.hues||[0,35,-25,150,80];// no spots given: people gather where things happen (other figures, posters, activities) and around the middle
+    if(!C.spots){C.spots=[[6,0],[-6,0],[0,6],[0,-6],[0,0]];(ERA.npcs||[]).forEach(n=>{if(!n.hidden)C.spots.push([n.x,n.z])});(ERA.claims||[]).forEach(n=>C.spots.push([n.x,n.z]));(ERA.activities||[]).forEach(n=>C.spots.push([n.x,n.z]))}
+    C.spots=C.spots.filter(p=>{for(let k=0;k<8;k++)if(!blocked(p[0]+Math.cos(k*0.785)*1.5,p[1]+Math.sin(k*0.785)*1.5))return true;return false});if(!C.spots.length)return;
     for(let i=0;i<C.n;i++){const g=gl[i%gl.length],o=THREE.SkeletonUtils.clone(g.scene),hue=hues[Math.floor(i/gl.length)%hues.length];
       o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.frustumCulled=false;m.material=m.material.clone();m.material.metalness=0;m.material.roughness=0.8;if(hue&&m.material.map&&m.material.map.image)m.material.map=redye(m.material.map,hue,1)});
       const holder=new THREE.Group();o.scale.multiplyScalar((C.scale||1)*rnd(0.93,1.07));holder.add(o);scene.add(holder);contact(holder,0.8);

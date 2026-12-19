@@ -48,6 +48,7 @@ return {key:"paris1943",short:"Paris 1943",chapter:"Chapter VII · No Excuses",s
  cards:CARDS,hills:false,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{beauvoir:{file:"beauvoir_chibi",h:1.45,who:"B"},waiter:{file:"c_waiter",h:1.45,who:"W"}},
  names:{waiter:"Gaston",beauvoir:"Simone de Beauvoir"},
+ citizens:{"models":["cit_p1943_m","cit_p1943_w"],"greet":["Bonsoir.","Papers? No, I’m joking.","Careful what you say here.","The coffee is only chicory today."],"gossip":[["Curfew at midnight. The last métro is a crush.",0],["That Sartre writes all day at the Flore because it has a stove.",0],["He says we are condemned to be free. Under occupation!",1],["Never were we freer than now, he says. Every gesture is a choice.",1],["Philosophers. Talking while others are shot.",-1],["Camus has a paper, they say. Not one you can buy at a kiosk.",1],["One must imagine Sisyphus happy. I must imagine butter.",0],["Beauvoir asks: who is my neighbour? The one I choose to act for.",1],["Easy to talk about choice on a full stomach.",-1]],"n":10},
  npcs:[{id:"waiter",who:"W",x:-2,z:8,rot:0.2},{id:"beauvoir",who:"B",x:-9,z:-3,rot:0.8}],
  build(H){with(H){
   const asph=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#9aa1ab";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(${rnd(210,225)},${rnd(5,12)}%,${rnd(55,66)}%)`;g2.beginPath();if(g2.roundRect)g2.roundRect(x*32+2+(y%2)*16,y*32+2,28,28,6);else g2.rect(x*32+2,y*32+2,28,28);g2.fill()}},[90,90])});

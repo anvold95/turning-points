@@ -115,10 +115,10 @@ The brief's order is the spine. New ideas are sorted *into* it, not built in the
 |---|---|---|---|
 | 0 | Research note | done | — |
 | 1 | Feel: animated figures, sound per era | mostly | sound has only been measured, never listened to; recorded/HF audio not tried; textures (bump/displacement) not started |
-| 2 | Ideas as powers | done as duels | "internalising" an idea (try it on a low-stakes person before it is usable) is not built; inner voices exist only for deeds, not inside dialogue |
+| 2 | Ideas as powers | done as duels | an idea is half-understood until used rightly once (internalised); inner voices exist only for deeds, not inside dialogue |
 | 3 | Crowd with opinions + crisis with clock | done in all nine eras | only the winning path is tested end to end |
-| 4 | Consequences between eras | started | verdict flags, deeds, school of thought and fame travel; later eras quote earlier verdicts in gossip only. Owed: thinkers who comment, the timeline board, alternative timelines |
-| 5 | Roll out + replace "talk to X" goals | half | systems are in every era; the story goals are still "talk to X" |
+| 4 | Consequences between eras | started | verdict flags, deeds, school of thought and fame travel; later eras quote earlier verdicts in gossip, and the era's thinker remarks on your verdict, deeds, fame and past. Owed: the timeline board, alternative timelines |
+| 5 | Roll out + replace "talk to X" goals | mostly | the headline goal is now listen → make the idea yours → win the crowd, with the story step as the small line; the story steps themselves are unchanged |
 | 6 | Home: the school as *your* world | not started | things and people you bring home, shop / library / café that feed back into the eras, the timeline board |
 | — | Scenery: big buildings in code, Meshy props | props done | no new code-built landmark buildings yet |
 

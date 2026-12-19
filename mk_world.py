@@ -223,7 +223,10 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+open('_quest.js').read()+a)
+a='$("box").classList.remove("hidden");setMeter();show(s)}'
+assert s.count(a)==1
+s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
 a='function floorAt(x,z){for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz)return f.h;return 0}'
 assert s.count(a)==1
 s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z){let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h}')
@@ -270,5 +273,5 @@ assert s.count(a)==1
 s=s.replace(a,'const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);')
 a='function updateGoal(){$("goalT").textContent=goalText()||"";'
 assert s.count(a)==1
-s=s.replace(a,'function updateGoal(){{const cr=typeof swayOn==="function"&&swayOn();$("goal").classList.toggle("cr",!!cr);if(cr)$("goalT").innerHTML="<b>⚖ "+(ERA.crisis.goal||ERA.crisis.title)+" · "+SW.clock+" left</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}')
+s=s.replace(a,'function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}')
 open('engine.js','w').write(s);print('sway ok')

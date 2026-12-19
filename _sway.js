@@ -84,13 +84,13 @@ function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
-  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}</small></button>`).join("")}
+  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
   else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
 function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,cl=c.claim;let good;
   if(D.move==="claim"){good=k===cl.weak;
-    if(good){wayAdd("quest",2);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
+    if(good){wayAdd("quest",2);questOwn(k);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
     else{if(waySchool().k==="quest"&&!D.free){D.free=1}else D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
     if(good&&D.conv>0){D.move="waver";D.line=duPick(TACT.waver.say)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duPick(TACT[D.move].say)}}
   else{const T=TACT[D.move],S=STANCE[sk];good=T.fit===sk;

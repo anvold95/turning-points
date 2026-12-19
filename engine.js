@@ -982,7 +982,8 @@ const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
 .cbub.on{opacity:1}.cbub.emo{font-size:26px;padding:4px 9px;background:#fffaf0}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
 function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
 function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
-function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
+function citNpc(x,z,r){for(const id in NPC){const p=NPC[id].g.position;if(NPC[id].g.visible!==false&&Math.hypot(p.x-x,p.z-z)<r)return true}return false}
+function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z)||citNpc(x,z,1.4))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
 function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return;CITCFG=C;
   // what happened in earlier eras is still talked about here
   if(C.echo&&PROFILE.flags&&!C.echoed){C.echoed=1;for(const k in C.echo){const f=PROFILE.flags[k];if(f)C.gossip.unshift([C.echo[k][f.good?0:1],0])}}
@@ -993,7 +994,7 @@ function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return
       o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.frustumCulled=false;m.material=m.material.clone();m.material.metalness=0;m.material.roughness=0.8;if(hue&&m.material.map&&m.material.map.image)m.material.map=redye(m.material.map,hue,1)});
       const holder=new THREE.Group();o.scale.multiplyScalar((C.scale||1)*rnd(0.93,1.07));holder.add(o);scene.add(holder);contact(holder,0.8);
       const mixer=new THREE.AnimationMixer(o),acts={};g.animations.forEach(k=>acts[k.name]=mixer.clipAction(k));
-      const s=C.spots[i%C.spots.length];let a=Math.random()*6.28,r=rnd(0.5,2.2);for(let k=0;k<8&&blocked(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r);k++){a=Math.random()*6.28;r*=0.7}
+      const s=C.spots[i%C.spots.length];let a=Math.random()*6.28,r=rnd(0.5,2.2);for(let k=0;k<10&&(blocked(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r)||citNpc(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r,1.3));k++){a=Math.random()*6.28;r=rnd(1.3,2.4)}
       const c={i,g:holder,o,mixer,acts,cur:null,x:s[0]+Math.cos(a)*r,z:s[1]+Math.sin(a)*r,spot:s,tx:0,tz:0,state:"stand",wait:rnd(0.5,6),spd:rnd(0.85,1.25),op:rnd(-1,1),mate:null,chatT:0,greetT:0,bub:null,bubT:0,stuck:0,head:o.getObjectByName("Head")};
       if(acts.walk)acts.walk.timeScale=c.spd;holder.position.set(c.x,floorAt(c.x,c.z),c.z);holder.rotation.y=Math.random()*6.28;citAct(c,"idle",0);mixer.update(Math.random()*3);CITS.push(c)}
   }).catch(e=>console.warn("citizens",e))}
@@ -1012,7 +1013,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
-      else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75;
+      else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
         if(stop){c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
         else{c.stuck=0;c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}}
@@ -1025,7 +1026,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     else if(c.state==="chat"){const m=c.mate;if(!m||m.state!=="chat"){c.mate=null;c.state="stand";c.wait=rnd(1,3)}
       else{citFace(c,m.x,m.z,dt,4);c.wait-=dt;c.chatT-=dt;
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
-          if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1}}}
+          if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1;if(Object.keys(st.heard).length<=2)updateGoal()}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
     c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass
@@ -1119,13 +1120,13 @@ function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
-  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}</small></button>`).join("")}
+  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
   else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
 function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,cl=c.claim;let good;
   if(D.move==="claim"){good=k===cl.weak;
-    if(good){wayAdd("quest",2);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
+    if(good){wayAdd("quest",2);questOwn(k);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
     else{if(waySchool().k==="quest"&&!D.free){D.free=1}else D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
     if(good&&D.conv>0){D.move="waver";D.line=duPick(TACT.waver.say)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duPick(TACT[D.move].say)}}
   else{const T=TACT[D.move],S=STANCE[sk];good=T.fit===sk;
@@ -1186,8 +1187,8 @@ function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW
   mk("purse","","hidden");mk("verbV",'<div class="h"><span id="vbWho"></span><span class="cop"><i id="vbOp"></i></span></div><div class="say" id="vbSay"></div><div class="g" id="vbG"></div><button class="x" id="vbX">Walk on</button>',"hidden");mk("voice","");mk("sitV","")})();
 let voiceT=null;
 function lifeMem(c){st.cit=st.cit||{};return st.cit[c.i]=st.cit[c.i]||{}}
-function lifePurse(){const L=ERA.life;if(!L)return;if(st.coins==null){st.coins=8;st.items=[]}const p=$("purse");p.classList.toggle("hidden",mode!=="walk"&&mode!=="sway");const w=waySchool();p.innerHTML="🪙 "+st.coins+(st.items.length?"  🎒 "+st.items.length:"")+(st.local?"  👕":"")+(w.k?"<br><b>"+WAYS[w.k].i+" "+WAYS[w.k].n.replace("The ","")+" "+w.lv+"</b>":"")+(st.fame>=5?"<br><span style='color:"+(lifeStanding()<-0.2?"#e08a6a":lifeStanding()>0.2?"#b8e08a":"#e9d9c0")+"'>"+(lifeHooded()?"🧥 unknown":"★ "+(st.fame>=75?"famous":st.fame>=50?"well known":st.fame>=25?"known":"noticed")+(lifeStanding()<-0.2?" · feared":lifeStanding()>0.2?" · liked":""))+"</span>":"");const hb=$("hoodBtn");hb.classList.toggle("hidden",!(st.cloak&&mode==="walk"));hb.textContent=st.hood&&!st.blown?"🧥 Hood down":"🧥 Hood up"}
-function lifeVoice(kind){const L=ERA.life;if(!L||!L.voice[kind])return;const v=$("voice");v.innerHTML="<b>"+L.voiceName+"</b>"+L.voice[kind];v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200)}
+function lifePurse(){const L=ERA.life;if(!L)return;if(st.coins==null){st.coins=8;st.items=[]}const p=$("purse");p.classList.toggle("hidden",mode!=="walk");$("goal").style.visibility=mode==="sway"?"hidden":"";const w=waySchool();p.innerHTML="🪙 "+st.coins+(st.items.length?"  🎒 "+st.items.length:"")+(st.local?"  👕":"")+(w.k?"<br><b>"+WAYS[w.k].i+" "+WAYS[w.k].n.replace("The ","")+" "+w.lv+"</b>":"")+(st.fame>=5?"<br><span style='color:"+(lifeStanding()<-0.2?"#e08a6a":lifeStanding()>0.2?"#b8e08a":"#e9d9c0")+"'>"+(lifeHooded()?"🧥 unknown":"★ "+(st.fame>=75?"famous":st.fame>=50?"well known":st.fame>=25?"known":"noticed")+(lifeStanding()<-0.2?" · feared":lifeStanding()>0.2?" · liked":""))+"</span>":"");const hb=$("hoodBtn");hb.classList.toggle("hidden",!(st.cloak&&mode==="walk"));hb.textContent=st.hood&&!st.blown?"🧥 Hood down":"🧥 Hood up"}
+function lifeVoice(kind){const L=ERA.life;if(!L||!L.voice[kind])return;const v=$("voice");v.innerHTML="<b>"+L.voiceName+"</b>"+L.voice[kind];v.style.top=mode==="sway"?"7%":"30%";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200)}
 // what you did becomes what people say: the next few gossip bubbles are about you
 const TALK={hit:["Did you see? The stranger struck {n}.","{n} was beaten in broad daylight. By the newcomer.","Keep away from the stranger. Quick with the fists."],steal:["Purses are going missing since that stranger came.","Count your coins when the newcomer is near."],bribe:["I saw coins change hands. {n} can be bought, it seems.","The stranger is paying for voices."],give:["The stranger gave {n} a gift. For nothing.","Generous, that newcomer."],sorry:["The stranger went back and begged {n}’s pardon. Imagine.","It takes something to say sorry in front of everyone."],push:["Shoving people about, that one."],play:["{n} lost at the table to the stranger.","The newcomer plays. Sit down with them if you dare."]};
 function lifeTalk(k,c){const t=TALK[k];if(!t||!CITCFG)return;const line=t[Math.floor(Math.random()*t.length)].replace("{n}",(c&&c.name)||"someone");CITCFG.gossip.unshift([line,k==="give"||k==="sorry"?1:k==="play"?0:-1]);CITCFG.hot=2;st.talk=(st.talk||[]).concat([line]).slice(-4)}
@@ -1244,7 +1245,7 @@ function lifeTick(){if(!ERA.life||!CITS.length)return;{const d=Math.hypot(st.px-
     if(dp<0.62&&dp>0.01&&plMove>0.5){const nx=st.px+(c.x-st.px)/dp*0.64,nz=st.pz+(c.z-st.pz)/dp*0.64;if(!blocked(nx,nz)){c.x=nx;c.z=nz}
       if(bumpT<=0&&c.state!=="greet"){bumpT=1.6;if(plMove>3.5){const m=lifeMem(c);m.wrong=1;lifeDeed("push",c);wayAdd("fist",1);lifeOp(c,-0.15);lifeSeen(c,-0.04,6,"😯");citSay(c,["Hey! Watch it!","Oof!","Are you blind?"][c.i%3],"con",2.2);citAct(c,"angry");Snd.thud();c.state="greet";c.prev="stand";c.gT=1.6;if(!st.toldBump){st.toldBump=1;lifeVoice("push")}save();if(SW)swayHud()}else citSay(c,["Careful.","Mind yourself.","Easy, friend."][c.i%3],"",1.6)}}
     if(dp<1.7&&c.state!=="greet"&&lifeSneak(c)&&!lifeMem(c).robbed&&(!sneakCit||dp<sneakCit._d)){c._d=dp;sneakCit=c}}
-  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk"||mode==="sway";if(p.classList.contains("hidden")===show)lifePurse();lifeGarbTick();if(performance.now()-(lifeTick.t||0)>900){lifeTick.t=performance.now();lifeNotice();lifePurse()}}
+  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk";if(p.classList.contains("hidden")===show)lifePurse();lifeGarbTick();if(performance.now()-(lifeTick.t||0)>900){lifeTick.t=performance.now();lifeNotice();lifePurse()}}
 // ---------- touch: bump, double-tap, sneak ----------
 let plSp=0,plVx=0,plVz=0,lifeTapT=0,lifeTapC=null,lifeTapTimer=null,sneakCit=null,bumpT=0,lpx=0,lpz=0,plMove=0;
 (function(){const b=document.createElement("button");b.id="act2";b.className="hidden";b.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 222px);transform:translateX(-50%);z-index:6;min-height:44px;padding:8px 20px;border-radius:24px;background:#2a1d16;border:1px solid #e9c07088;color:#f2d28a;font-size:16px";document.body.appendChild(b);
@@ -1270,7 +1271,7 @@ function lifeTap(x,y){if(!ERA.life||!CITS.length)return false;let best=null,bd=4
 const WAYS={quest:{n:"The Questioner",i:"❓",perk:"your first wrong idea in a duel costs nothing"},stead:{n:"The Steadfast",i:"🗿",perk:"a fourth heart in every duel"},bene:{n:"The Benefactor",i:"💛",perk:"gifts open people twice as far"},
  merch:{n:"The Merchant",i:"⚖",perk:"you win one coin more at the table"},fist:{n:"The Fist",i:"👊",perk:"people start afraid: one shield less, and fewer listen"},shadow:{n:"The Shadow",i:"🫳",perk:"from behind, your hand is almost never felt"}};
 function waySchool(){const w=PROFILE.ways||{};let k=null,v=0;for(const q in WAYS)if((w[q]||0)>v){v=w[q];k=q}const lv=Math.floor(Math.sqrt(v/2));return {k:lv>=1?k:null,lv,v}}
-function wayAdd(k,n){const b=waySchool();PROFILE.ways=PROFILE.ways||{};PROFILE.ways[k]=(PROFILE.ways[k]||0)+(n||1);const a=waySchool();if(a.k&&(a.k!==b.k||a.lv>b.lv)){const W=WAYS[a.k];setTimeout(()=>{const v=$("voice");v.innerHTML="<b>Your school of thought</b>"+W.i+" "+W.n+" · level "+a.lv+"<br><small>"+W.perk+"</small>";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200);Snd.sting("card")},1800)}try{lifePurse()}catch(e){}}
+function wayAdd(k,n){const b=waySchool();PROFILE.ways=PROFILE.ways||{};PROFILE.ways[k]=(PROFILE.ways[k]||0)+(n||1);const a=waySchool();if(a.k&&(a.k!==b.k||a.lv>b.lv)){const W=WAYS[a.k];setTimeout(()=>{const v=$("voice");v.innerHTML="<b>Your school of thought</b>"+W.i+" "+W.n+" · level "+a.lv+"<br><small>"+W.perk+"</small>";v.style.top=mode==="sway"?"7%":"30%";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200);Snd.sting("card")},1800)}try{lifePurse()}catch(e){}}
 // ---------- a game of the time, for money ----------
 // Three rounds of two dice. You may throw again once per round (and must keep the second throw). Best of three takes the pot.
 let GM=null;
@@ -1343,6 +1344,25 @@ function spawnProps(){const list=ERA.props||PROPSETS[ERA.key];if(!list)return;le
   spots.forEach(([m,h,x,z,ry,r])=>getModel(m).then(g=>{const o=g.scene.clone(true),bb=new THREE.Box3().setFromObject(o),s=h/Math.max(0.01,bb.max.y-bb.min.y),hold=new THREE.Group();
     o.scale.multiplyScalar(s);o.position.set(-(bb.min.x+bb.max.x)/2*s,-bb.min.y*s,-(bb.min.z+bb.max.z)/2*s);o.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;if(q.material){q.material.metalness=0;q.material.roughness=0.85}}});
     hold.add(o);hold.position.set(x,0,z);hold.rotation.y=ry;scene.add(hold);PROPS.push({m,g:hold,x,z,r})}).catch(e=>console.warn("prop",m,e)))}
+// ======================= QUEST =======================
+// The headline goal is what the systems ask of you (listen, make an idea yours, win the crowd); the story step is the small line.
+// An idea you were handed is only half understood until you have used it rightly once on someone: then it is internalised.
+// And the era's thinker has heard what you did, and says so when you next meet.
+function questRaw(){const C=ERA.crisis;if(!C)return [];st.own=st.own||{};return st.cards.filter(k=>C.use[k]&&!st.own[k])}
+function questText(){const C=ERA.crisis;if(!C||!CITS.length)return null;if(SW&&SW.verdict)return null;const heard=Object.keys(st.heard||{}).length;
+  if(!st.cards.some(k=>C.use[k])){return heard<2?"👂 Listen in on people talking ("+heard+"/2)":null}
+  const raw=questRaw();if(raw.length&&SW&&SW.clock>0)return "💭 Try “"+CARDS[raw[0]].title+"” on someone · "+SW.clock+" left";
+  return SW?"⚖ "+(C.goal||C.title)+" · "+SW.clock+" left":null}
+function questOwn(k){st.own=st.own||{};if(st.own[k])return;st.own[k]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}setTimeout(()=>{const v=$("voice");v.innerHTML="<b>Internalised</b>“"+CARDS[k].title+"” is yours now.<br><small>You have used it, not just heard it. +1 insight</small>";v.style.top=mode==="sway"?"7%":"30%";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5000)},2400);save()}
+function questRemark(n,s){try{const who=Object.keys(NPCOF)[0];if(NPCOF[who]!==n.id||!NODES[s])return s;st.rem=st.rem||{};const d=st.deeds||{},R=[];
+    if(SW&&SW.verdict&&!st.rem.v){const f=(PROFILE.flags||{})[ERA.key]||{};R.push(["v",f.good?"So it went our way. They tell me that was your doing. You changed minds one at a time; there is no other way it is ever done.":"I heard how it ended. You tried to change minds one at a time. That it was not enough does not make it wrong."])}
+    if(d.hit&&!st.rem.hit)R.push(["hit","They tell me you struck someone out there. Tell me honestly: did it prove your point?"]);
+    if(d.bribe&&!st.rem.bribe)R.push(["bribe","Coins for voices, I hear. Then whose mind did you change? Not theirs."]);
+    if(d.steal&&!st.rem.steal)R.push(["steal","A purse went missing near you. I ask nothing. Ask yourself."]);
+    if((d.sorry||d.give)&&!st.rem.kind)R.push(["kind",d.sorry?"I heard you went back and asked someone’s pardon. That is rarer than cleverness.":"You have been generous out there, I hear. Good. People listen to those who have fed them."]);
+    if((st.fame||0)>=50&&!st.rem.fame)R.push(["fame","They know your name here now. Take care what it comes to mean."]);
+    if(!st.rem.past){const P=PROFILE.flags||{},ks=Object.keys(P).filter(k=>k!==ERA.key);if(ks.length){const g=ks.filter(k=>P[k].good).length;R.push(["past",g===ks.length?"You carry yourself like someone who has seen arguments won. Good. You will need that here.":g===0?"You look like someone who has watched things end badly before. Then you know what is at stake.":"You have seen it go both ways before, I think. Then you know nothing here is decided yet."])}}
+    if(!R.length)return s;const r=R[0];st.rem[r[0]]=1;NODES.__rem={who,t:r[1],next:s};return "__rem"}catch(e){return s}}
 function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     if(p.wait>0){p.wait-=dt;g.position.y=0;g.rotation.z=Math.sin(p.t*0.9)*0.02;g.scale.y=1+Math.sin(p.t*2.1)*0.01;
       if(p.wait<=0&&!p.stay){for(let k=0;k<8;k++){const a=Math.random()*6.28,r=rnd(2,9);const tx=p.home[0]+Math.cos(a)*r,tz=p.home[1]+Math.sin(a)*r;if(!blocked(tx,tz)&&Math.hypot(tx,tz)<30){p.tx=tx;p.tz=tz;break}}}continue}
@@ -1677,7 +1697,7 @@ function startNode(id){const sd=(ERA.side||[]).find(x=>x.id===id);if(sd)return (
 let nearNpc=null,speaking=null;
 function startTalk(n){const s=startNode(n.id);if(!s||mode!=="walk")return;$("hint").style.opacity=0;walkTo=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");st.seen[n.id]=true;mode="talk";talkNpc=n;focus=n;
   input.mx=input.mz=0;stick.id=null;$("stick").classList.add("hidden");$("act").classList.add("hidden");
-  $("box").classList.remove("hidden");setMeter();show(s)}
+  $("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}
 function endTalk(){mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("box").classList.add("hidden");speaking=null;focus=null;talkNpc=null;setMeter();updateGoal();save()}
 $("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearCit)verbOpen(nearCit);else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct)};
 function doAct(a){
@@ -1691,7 +1711,7 @@ function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((i
   if(instant){n.walk=null;n.g.position.set(tx,floorAt(tx,tz),tz);n.g.rotation.y=Math.atan2(c.x-tx,c.z-tz)}else n.walk={pts:[[tx,tz]],i:0}});$("fol").textContent=F.length?"· school "+F.length:""}
 function goalText(){return ERA.goalText(st,NPC)}
 
-function updateGoal(){{const cr=typeof swayOn==="function"&&swayOn();$("goal").classList.toggle("cr",!!cr);if(cr)$("goalT").innerHTML="<b>⚖ "+(ERA.crisis.goal||ERA.crisis.title)+" · "+SW.clock+" left</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
+function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
 function goalTarget(){return ERA.goalTarget(st,NPC)}
 
 function endGame(){st.stage=ERA.endStage||2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");

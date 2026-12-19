@@ -29,7 +29,7 @@ const NODES={
  m13:{who:"M",t:"I will come to your school. A teacher should go where the sprouts are tended.",act:"follow:mengzi",final:true},
  m30:{who:"M",t:"Tend the sprouts. Every day a little.",exit:true}};
 const GOALS=["Talk to the court official","Find Mengzi under the willows","Debate Minister Bai at the bridge","Return to Mengzi"];
-return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at the Well",sub:"Daliang, state of Liang, about 320 BC",where:"Daliang, c. 320 BC",note:"About 12 minutes · Mengzi, Zhuangzi and the warring states",stepIn:"Step into Daliang",
+return {key:"liang",photoWalls:["ashlar","plaster"],short:"Liang, 320 BC",chapter:"Chapter II · The Child at the Well",sub:"Daliang, state of Liang, about 320 BC",where:"Daliang, c. 320 BC",note:"About 12 minutes · Mengzi, Zhuangzi and the warring states",stepIn:"Step into Daliang",
  start:[0,20,0],plot:{x:-14,z:14},need:2,intro:"i1",dustColor:0xfff0d8,hills:0x8a9a62,leaf:0x6a9a48,grassH:0.6,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{wen:{file:"woman_chibi",h:1.42,who:"O",hue:160},mengzi:{file:"socrates_chibi",h:1.42,who:"M",hue:210},bai:{file:"c_marcus",h:1.45,who:"R",hue:40}},
@@ -79,7 +79,7 @@ return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at th
   photo(earth,"earth",{rep:80,tint:0xd6cbb8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8c8478";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(30,${rnd(4,10)}%,${rnd(44,56)}%)`;g2.fillRect(x*32+2,y*32+2,28,28)}},[12,12])});
   {const p=new THREE.Mesh(new THREE.PlaneGeometry(26,19),flag);p.rotation.x=-Math.PI/2;p.position.set(0,0.01,-0.5);p.receiveShadow=true;scene.add(p)}
-  const red=mat(0x9a2a22,0.45),tileM=shingles(0x4a4e52,{rows:12,cols:10,round:1,tile:1.0,r:0.6}),wood=mat(0x6a4a2e,0.7),stoneM=ashlar(0x9a9488,{rows:3,cols:3}),plasterM=plaster(0xe8dcc2,{tile:3});
+  const red=mat(0x9a2a22,0.45);photo(red,"lacquer",{k:2,tint:0xffffff}),tileM=shingles(0x4a4e52,{rows:12,cols:10,round:1,tile:1.0,r:0.6}),wood=mat(0x6a4a2e,0.7),stoneM=ashlar(0x9a9488,{rows:3,cols:3}),plasterM=plaster(0xe8dcc2,{tile:3});
   const roofM=tileM.clone();roofM.side=THREE.DoubleSide;roofM.userData=Object.assign({},tileM.userData);
   const lattice=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle="#f2e6c8";x.fillRect(0,0,128,128);x.strokeStyle="#6a4a2e";x.lineWidth=5;for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=mat(0xffffff,0.8,{map:t,emissive:0x2a1a08,emissiveIntensity:0.15});m.userData.keepUV=true;return m})();
   // a timber hall: stone platform, red columns, lattice walls, hip-and-gable roof with upturned eaves
@@ -98,7 +98,7 @@ return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at th
     colliders.circ.push([x,z,Math.max(w,d)*0.55+0.8])}
   hall(0,-29,16,9,0,true);hall(-24,0,10,7,Math.PI/2);hall(24,0,10,7,-Math.PI/2);hall(-18,18,9,6,Math.PI*0.8);hall(18,18,9,6,-Math.PI*0.8);
   // rammed-earth city wall in the distance
-  {const em=mat(0xb09a72,0.95);for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=44;const b=bbox(7.2,6,3,em,Math.cos(a)*r,3,Math.sin(a)*r,-a+Math.PI/2)}}
+  {const em=mat(0xb09a72,0.95);photo(em,"earth",{k:1,tint:0xe0d2b4});for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=44;const b=bbox(7.2,6,3,em,Math.cos(a)*r,3,Math.sin(a)*r,-a+Math.PI/2)}}
   // the Hao river with a stone arch bridge, willows along it
   {const river=new THREE.Mesh(new THREE.PlaneGeometry(200,6),(()=>{const w=M.water.clone();w.color.set(0x2e5a52);w.opacity=1;w.transparent=false;w.envMapIntensity=0.35;w.roughness=0.12;return w})());river.rotation.x=-Math.PI/2;river.position.set(0,0.04,-14);river.receiveShadow=true;for(const ez of[-17.2,-10.8]){const k=new THREE.Mesh(new THREE.PlaneGeometry(200,0.5),stoneM);k.rotation.x=-Math.PI/2;k.position.set(0,0.05,ez);k.receiveShadow=true;scene.add(k)};scene.add(river);
    for(let k=-3;k<=3;k++){const t=k/3,y=0.5*(1-t*t);bbox(3.2,0.3,1.45,stoneM,2,y,-14+k*1.4,0);for(const sx of[-1.5,1.5])bbox(0.22,0.55,1.45,stoneM,2+sx,y+0.42,-14+k*1.4,0)}for(const sx of[-1.5,1.5])for(const sz of[-4.9,4.9]){B(new THREE.CylinderGeometry(0.16,0.2,1.3,8),stoneM,2+sx,0.65,-14+sz,0,0,0,1,1,1)}
@@ -110,6 +110,7 @@ return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at th
   const bam=mat(0x7a9a42,0.6);for(const [bx,bz] of [[-26,10],[26,10],[-8,22],[8,22]])for(let k=0;k<14;k++){const h=rnd(4,7);B(new THREE.CylinderGeometry(0.05,0.06,h,6),bam,bx+rnd(-1,1),h/2,bz+rnd(-1,1),0,rnd(-0.08,0.08),rnd(-0.08,0.08),1,1,1)}
   for(const [x,z] of [[-5,-8.5],[9,-8.5],[-6,6],[6,6]]){bbox(0.6,0.3,0.6,stoneM,x,0.15,z);B(new THREE.CylinderGeometry(0.12,0.15,0.9,8),stoneM,x,0.75,z,0,0,0,1,1,1);bbox(0.6,0.5,0.6,stoneM,x,1.45,z);B(new THREE.ConeGeometry(0.55,0.45,4),stoneM,x,1.95,z,Math.PI/4,0,0,1,1,1);B(new THREE.BoxGeometry(0.3,0.25,0.62),LAMPGLOW,x,1.45,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.5])}
   stall(-8,13,0.4,"#9a2a22","#f2e6c8");stall(9,14,-0.3,"#2a6a5a","#f2e6c8");
+  try{photo(flag,"paving",{k:1,tint:0xc4beb2});}catch(e){console.warn("photo",e)}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="wen"){if(st.stage===0)return "w1";return "w9"}

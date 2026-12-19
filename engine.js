@@ -309,10 +309,13 @@ function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin
   else if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
   if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
 function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;const c=new THREE.Color(col);
-  if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25))return m}
+  if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25)){if(W.includes("slate")&&h.h>0.45&&h.h<0.75&&h.s<0.4)kind="slate";else return m}}
+  const file=(ERA.photoAlias||{})[kind]||kind;
   const soft=new THREE.Color(0xffffff).lerp(c,0.35);
-  const P={plaster:{k:1.25,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft}}[kind];
-  if(P)photo(m,kind,P);return m}
+  const P={plaster:{k:1.25,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft},slate:{k:1,tint:new THREE.Color(0xffffff).lerp(c,0.2)},zinc:{k:1,tint:0xffffff}}[kind];
+  if(P)photo(m,file,P);return m}
+// surfaces every era shares: grass ground, marble, wood, gravel paths
+function photoGlobals(){if(ERA.noPhotoGlobals)return;photo(M.grass,"lawn",{rep:110});photo(M.marble,"marble",{k:1});photo(M.column,"marble",{k:1});photo(M.wood,"wood",{k:1});photo(M.path,"gravel",{k:1});if(ERA.key!=="athens")photo(M.plaza,"paving",{k:1.6,tint:0xffffff})}
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
   const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
@@ -380,7 +383,7 @@ function signMat(text,bg,fg,font){const k=text+bg+fg;if(SIGNM[k])return SIGNM[k]
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const m=mat(0xffffff,0.6,{map:t});m.userData.keepUV=true;return SIGNM[k]=m}
 function zincMat(){const cv=cvs(256,(g,S)=>{for(let i=0;i<4;i++){const x=i*64;const gr=g.createLinearGradient(x,0,x+64,0);gr.addColorStop(0,"#6f7986");gr.addColorStop(0.5,"#8a94a0");gr.addColorStop(0.93,"#78828e");gr.addColorStop(0.97,"#d0d6dc");gr.addColorStop(1,"#5e6772");g.fillStyle=gr;g.fillRect(x,0,64,S)}
   const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/30,y/30,8)*0.07;const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]*=1+n}g.putImageData(im,0,0)});
-  const m=mat(0xffffff,0.42,{map:ctex(cv),metalness:0.35});m.userData.tile=2;return m}
+  const m=mat(0xffffff,0.42,{map:ctex(cv),metalness:0.35});m.userData.tile=2;return photoWall("zinc",m,0xffffff)}
 function woodPaint(col){const c=new THREE.Color(col);const cv=cvs(128,(g,S)=>{g.fillStyle="#"+c.getHexString();g.fillRect(0,0,S,S);for(let i=0;i<40;i++){g.fillStyle="rgba(0,0,0,"+rnd(0.02,0.07)+")";g.fillRect(0,Math.random()*S,S,rnd(1,3))}});const m=mat(0xffffff,0.55,{map:ctex(cv)});m.userData.tile=1;return m}
 const STY={
  paris:    {gh:4.0,fh:3.05,bay:2.3,winW:1.05,winH:2.3,sill:0.3,doorW:1.4,doorH:3.1,doorArch:1,surround:0.15,band:1,cornice:"small",roof:"slate",shopP:0.6,balconette:1,gardecorps:1,shopArch:1},
@@ -776,7 +779,7 @@ function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wa
   for(let k=-len/2+1;k<len/2;k+=1.2)bbox(0.22,0.28,depth+0.3,M.wood,k,top+1.2,-depth/2,0,bm);
   bbox(len,0.08,depth,M.cream,0,top+1.0,-depth/2,0,bm)}
 
-ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
+try{photoGlobals()}catch(e){console.warn(e)}ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
 // ---- physical sky + sun (Preetham scattering), drives env reflections and fog colour ----
 let SKY=null;
 try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens:{turb:6,ray:1.4,mie:0.005,g:0.8},rome:{turb:14,ray:3,mie:0.02,g:0.75},paris1791:{turb:9,ray:2.2,mie:0.008,g:0.82},paris1943:{turb:12,ray:3.5,mie:0.012,g:0.85},jerusalem:{turb:4,ray:1,mie:0.004,g:0.8},today:{turb:8,ray:2.6,mie:0.006,g:0.85}})[ERA.key]||{});

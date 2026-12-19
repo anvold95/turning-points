@@ -17,7 +17,10 @@ function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoLoad(f),photoTexLin
   else if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
   if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
 function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;const c=new THREE.Color(col);
-  if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25))return m}
+  if(kind==="roof"){const h={};c.getHSL(h);if(!((h.h<0.11||h.h>0.95)&&h.s>0.25)){if(W.includes("slate")&&h.h>0.45&&h.h<0.75&&h.s<0.4)kind="slate";else return m}}
+  const file=(ERA.photoAlias||{})[kind]||kind;
   const soft=new THREE.Color(0xffffff).lerp(c,0.35);
-  const P={plaster:{k:1.25,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft}}[kind];
-  if(P)photo(m,kind,P);return m}
+  const P={plaster:{k:1.25,tint:c.clone().multiplyScalar(1.12)},ashlar:{k:0.7,tint:c.clone().multiplyScalar(1.05)},brick:{k:0.5,tint:soft},roof:{k:1,tint:soft},slate:{k:1,tint:new THREE.Color(0xffffff).lerp(c,0.2)},zinc:{k:1,tint:0xffffff}}[kind];
+  if(P)photo(m,file,P);return m}
+// surfaces every era shares: grass ground, marble, wood, gravel paths
+function photoGlobals(){if(ERA.noPhotoGlobals)return;photo(M.grass,"lawn",{rep:110});photo(M.marble,"marble",{k:1});photo(M.column,"marble",{k:1});photo(M.wood,"wood",{k:1});photo(M.path,"gravel",{k:1});if(ERA.key!=="athens")photo(M.plaza,"paving",{k:1.6,tint:0xffffff})}

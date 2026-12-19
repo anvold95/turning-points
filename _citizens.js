@@ -45,9 +45,9 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
           if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
-    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(dp<45)c.mixer.update(dt);
+    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass
     if(c.head&&dp<5&&c.state!=="chat"){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
-    if(c.head&&Math.abs(c.lk)>0.01)c.head.rotation.y+=c.lk;
+    if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
     if(c.bub){c.bubT-=dt;if(c.bubT<=0||!walking)c.bub.classList.remove("on");
       if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}

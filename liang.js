@@ -76,7 +76,7 @@ return {key:"liang",short:"Liang, 320 BC",chapter:"Chapter II · The Child at th
    zh4:{who:"Z",t:"I once dreamed I was a butterfly. Or perhaps a butterfly is now dreaming it’s me. Either way, I’ll come to your school, if I don’t wander off.",act:"follow:zhuangzi",exit:true},zh9:{who:"Z",t:"The fish are still happy. I checked.",exit:true}}}],
  build(H){with(H){
   const earth=mat(0xffffff,0.95,{map:tex(256,(g2,S)=>{g2.fillStyle="#b8a07a";g2.fillRect(0,0,S,S);for(let i=0;i<900;i++){g2.fillStyle=["#a8906a","#c4ae88","#9c8662"][i%3];g2.globalAlpha=0.6;g2.beginPath();g2.ellipse(Math.random()*S,Math.random()*S,rnd(2,8),rnd(1,4),Math.random()*3,0,6.3);g2.fill()}g2.globalAlpha=1},[60,60])});
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(earth,"earth",{rep:60,tint:0xd6cbb8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8c8478";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(30,${rnd(4,10)}%,${rnd(44,56)}%)`;g2.fillRect(x*32+2,y*32+2,28,28)}},[12,12])});
   {const p=new THREE.Mesh(new THREE.PlaneGeometry(26,19),flag);p.rotation.x=-Math.PI/2;p.position.set(0,0.01,-0.5);p.receiveShadow=true;scene.add(p)}
   const red=mat(0x9a2a22,0.45),tileM=shingles(0x4a4e52,{rows:12,cols:10,round:1,tile:1.0,r:0.6}),wood=mat(0x6a4a2e,0.7),stoneM=ashlar(0x9a9488,{rows:3,cols:3}),plasterM=plaster(0xe8dcc2,{tile:3});

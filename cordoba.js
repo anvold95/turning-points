@@ -28,7 +28,7 @@ const NODES={
  b12:{who:"I",t:"Exactly. Every library is a school without walls. I’ll come to yours. Bring Aristotle.",act:"follow:ibnrushd",final:true},
  b30:{who:"I",t:"In Latin they will call me ‘the Commentator’. I quite like that.",exit:true}};
 const GOALS=["Talk to the scribe","Find Ibn Rushd in the orange courtyard","Answer Abu Bakr by the fountain","Return to Ibn Rushd"];
-return {key:"cordoba",short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
+return {key:"cordoba",photoWalls:["plaster"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
  start:[0,20,0],plot:{x:14,z:14},need:2,intro:"i1",dustColor:0xfff2d8,hills:0xb0a070,leaf:0x4f7f3a,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{yusuf:{file:"euthyphro_chibi",h:1.42,who:"Y",hue:60},ibnrushd:{file:"c_galen",h:1.45,who:"I",hue:35},abubakr:{file:"socrates_chibi",h:1.4,who:"Q",hue:120}},

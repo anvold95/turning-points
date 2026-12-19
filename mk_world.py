@@ -285,6 +285,16 @@ function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const 
 a="try{spawnProps()}catch(e){console.warn(e)}"
 assert s.count(a)==1
 s=s.replace(a,"try{lampLights()}catch(e){console.warn(e)}"+a)
+# ---- photo textures for walls and grounds ----
+a='function plaster(col,opt){'
+assert s.count(a)==1
+s=s.replace(a,open('_photo.js').read()+a)
+a='m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return m}'
+assert s.count(a)==1
+s=s.replace(a,'m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}')
+a='m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return m}'
+assert s.count(a)==1
+s=s.replace(a,'m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return photoWall("ashlar",m,col)}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

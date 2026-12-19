@@ -290,15 +290,30 @@ function noiseN(){if(_NOISEN)return _NOISEN;const c=cvs(256,(g,S)=>{const im=g.c
   _NOISEN=nmFrom(ctex(c,null,false),1.6);return _NOISEN}
 
 // ---- realistic surface materials ----
+// ---- photo textures: generated photographs (t/*.jpg) swapped in for the procedural canvases once they load ----
+// photo(m,"name",{k,tint,n}) replaces m.map with t/name.jpg (k scales the repeat, n is the normal strength). The normal map is
+// derived from the photo itself (nmFrom), and parallax occlusion keeps reading the new map, so joints sink and stones stand up.
+// plaster() and ashlar() materials take a photo automatically when the era lists them in ERA.photoWalls.
+var PHOTO_IMG={};
+function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src="t/"+f+".jpg"});return PHOTO_IMG[f]}
+function photo(m,f,o){o=o||{};if(!m)return;photoLoad(f).then(im=>{const S=Math.min(1024,im.width),cv=document.createElement("canvas");cv.width=cv.height=S;cv.getContext("2d").drawImage(im,0,0,S,S);
+  const t=new THREE.CanvasTexture(cv);t.userData.cv=cv;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
+  try{t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}
+  const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);if(o.rep)t.repeat.set(o.rep,o.rep);
+  m.map=t;if(o.tint!=null)m.color.set(o.tint);
+  if(typeof nmFrom==="function"){const n=nmFrom(t,o.n||2.6);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.copy(t.repeat);n.offset.copy(t.offset);n.rotation=t.rotation;n.center.copy(t.center);m.normalMap=n;if(!m.normalScale||m.normalScale.x<0.6)m.normalScale=new THREE.Vector2(0.8,0.8)}
+  if(o.rough!=null)m.roughness=o.rough;m.needsUpdate=true}).catch(e=>console.warn("photo "+f,e))}
+function photoWall(kind,m,col){const W=ERA.photoWalls;if(!W||!W.includes(kind))return m;
+  const c=new THREE.Color(col);photo(m,kind,{k:kind==="ashlar"?0.7:0.55,tint:c.clone().multiplyScalar(kind==="plaster"?1.12:1.05),n:kind==="plaster"?1.8:2.6});return m}
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
-  const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return m}
+  const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
 function ashlar(col,opt){opt=opt||{};const c=new THREE.Color(col);const rows=opt.rows||6,cols=opt.cols||3;
   const cv=cvs(512,(g,S)=>{g.fillStyle="#"+c.clone().multiplyScalar(0.62).getHexString();g.fillRect(0,0,S,S);const rh=S/rows,cw=S/cols;
     for(let r=0;r<rows;r++)for(let k=-1;k<=cols;k++){const ox=(r%2)*cw/2;const cc=c.clone().offsetHSL(0,rnd(-0.03,0.03),rnd(-0.06,0.05));g.fillStyle="#"+cc.getHexString();const x=k*cw+ox+3,y=r*rh+3,w=cw-6,h=rh-6;g.fillRect(x,y,w,h);
       const gr=g.createLinearGradient(x,y,x,y+h);gr.addColorStop(0,"rgba(255,255,255,.10)");gr.addColorStop(1,"rgba(0,0,0,.10)");g.fillStyle=gr;g.fillRect(x,y,w,h)}
     const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/14,y/14,4.4)*0.07;const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
-  const m=mat(0xffffff,0.9,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return m}
+  const m=mat(0xffffff,0.9,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return photoWall("ashlar",m,col)}
 function shingles(col,opt){opt=opt||{};const c=new THREE.Color(col);
   const cv=cvs(256,(g,S)=>{g.fillStyle="#"+c.clone().multiplyScalar(0.55).getHexString();g.fillRect(0,0,S,S);const rows=opt.rows||10,cols=opt.cols||8,rh=S/rows,cw=S/cols;
     for(let r=0;r<rows;r++)for(let k=-1;k<=cols;k++){const ox=(r%2)*cw/2;const cc=c.clone().offsetHSL(0,0,rnd(-0.06,0.05));const gr=g.createLinearGradient(0,r*rh,0,r*rh+rh);gr.addColorStop(0,"#"+cc.clone().multiplyScalar(0.8).getHexString());gr.addColorStop(1,"#"+cc.getHexString());g.fillStyle=gr;

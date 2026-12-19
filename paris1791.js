@@ -53,7 +53,7 @@ return {key:"paris1791",short:"Paris 1791",chapter:"Chapter VI · The Rights of 
  npcs:[{id:"marie",who:"F",x:9,z:8,rot:-0.8},{id:"gouges",who:"O",x:-8,z:-8,rot:0.6}],
  build(H){with(H){
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#b9b4ab";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(${rnd(30,45)},${rnd(6,14)}%,${rnd(64,76)}%)`;g2.beginPath();g2.ellipse(x*32+16+(y%2)*16,y*32+16,13,12,0,0,6.3);g2.fill()}},[110,110])});
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(cob,"cobble",{rep:75,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // Parisian townhouses with slate mansard roofs around the square
   const walls=[0xf3e6cf,0xeedac0,0xf6ecdc,0xe9d7c3],slate=mat(0x6d7c91,0.7);
   function townhouse(x,z,rot,w,h){bldg({x,z,rot,w,d:7,floors:h>8.5?4:3,style:"paris",col:walls[Math.floor(Math.random()*4)],sides:false})}

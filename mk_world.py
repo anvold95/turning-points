@@ -223,7 +223,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+open('_quest.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_props.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
@@ -241,7 +241,7 @@ assert s.count(a)==1
 s=s.replace(a,a+'if(mode==="walk"&&typeof lifeTap==="function"&&lifeTap(x,y))return;')
 a='crowdTick(dt);citizenTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,a+'swayTick();lifeTick();')
+s=s.replace(a,a+'swayTick();lifeTick();tableTick();')
 a='else if(nearClaim){a.textContent="Challenge: “"'
 assert s.count(a)==1
 s=s.replace(a,'else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}'+a)

@@ -31,7 +31,7 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(c.state!=="down"&&walking&&dp<2.4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+    if(c.state!=="down"&&walking&&dp<2.4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)&&c.state!=="greet"&&c.state!=="chat"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
       const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);

@@ -1,0 +1,1 @@
+(async()=>{const D=window.__dbg;await new Promise(r=>setTimeout(r,3000));const out=[];D.scene.traverse(o=>{if(o.isMesh&&o.geometry.parameters&&o.geometry.parameters.width===200)out.push([o.position.toArray().map(v=>v.toFixed(1)).join(','),o.visible,o.material.color.getHexString()].join(' '))});out.push('n='+out.length);return out.join(' | ')})()

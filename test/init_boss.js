@@ -1,0 +1,2 @@
+localStorage.setItem("tp-athens",JSON.stringify({followers:["socrates","plato"]}));
+localStorage.setItem("tp-profile",JSON.stringify({done:{athens:1},insight:5,cards:["dilemma","counter","control"],cardDefs:{dilemma:{title:"Which comes first?",tag:"The Euthyphro dilemma",body:"x",glyph:""},counter:{title:"Test it with a case",tag:"Socrates’ method",body:"x",glyph:""},control:{title:"What is in your power",tag:"Marcus Aurelius",body:"x",glyph:""}}}));

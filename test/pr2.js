@@ -1,0 +1,1 @@
+(async()=>{const D=window.__dbg;await new Promise(r=>setTimeout(r,2500));let r;D.scene.traverse(o=>{if(o.isMesh&&o.geometry.parameters&&o.geometry.parameters.width===200)r=o});r.material=new THREE.MeshBasicMaterial({color:0xff0000});D.tp(9,-6,0.6);await new Promise(q=>setTimeout(q,2500));const c=D.camera.position;return 'cam '+[c.x,c.y,c.z].map(v=>v.toFixed(1))})()

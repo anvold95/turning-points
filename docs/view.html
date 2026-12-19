@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="1500" height="420"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const GL=new THREE.GLTFLoader();
+function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function loadModel(n){const r=await fetch("m/"+n+".json");const j=await r.json();const b=j.buffers[0];const bin=b64bytes(b.uri.slice(b.uri.indexOf(",")+1));delete b.uri;b.byteLength=bin.byteLength;
+  const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new ArrayBuffer(28+jl+bl),dv=new DataView(out),u=new Uint8Array(out);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.byteLength,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u.set(js,20);for(let i=js.length;i<jl;i++)u[20+i]=0x20;dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u.set(bin,28+jl);
+  return new Promise((res,rej)=>GL.parse(out,"m/",res,rej))}
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true});R.outputEncoding=THREE.sRGBEncoding;const S=new THREE.Scene();S.background=new THREE.Color(0xbbddee);S.add(new THREE.HemisphereLight(0xffffff,0x887766,1));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(1,2,3);S.add(d);
+const names=location.hash.slice(1).split(',');let done=0;const info=[];
+names.forEach((n,i)=>loadModel(n).then(g=>{const o=g.scene;const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());const k=1.6/Math.max(s.y,s.x);o.scale.setScalar(k);const b2=new THREE.Box3().setFromObject(o);o.position.x=(i-(names.length-1)/2)*2-(b2.min.x+b2.max.x)/2;o.position.y-=b2.min.y;S.add(o);info.push(n+' anims:'+g.animations.map(a=>a.name).join('/'));done++;fin()}).catch(e=>{info.push(n+' ERR '+e);done++;fin()}));
+function fin(){if(done<names.length)return;const cam=new THREE.PerspectiveCamera(30,1500/420,0.1,100);cam.position.set(0,1,names.length*2.3);cam.lookAt(0,0.8,0);R.render(S,cam);window.INFO=info;document.title='READY'}
+</script></body></html>

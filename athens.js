@@ -1,0 +1,237 @@
+window.ERA=(function(){
+
+const CARDS={
+  counter:{title:"Test it with a case",tag:"Socrates’ method",
+    body:"When someone offers a rule, like “courage means never retreating”, look for one clear case that fits the rule but not the idea, or the idea but not the rule. One good case can topple a definition.",
+    glyph:'<circle cx="32" cy="32" r="26" fill="none" stroke="#d0703f" stroke-width="2"/><path d="M20 44 44 20M22 22l20 20" stroke="#e9a070" stroke-width="3" stroke-linecap="round"/>'},
+  ignorance:{title:"Know what you don’t know",tag:"Socratic wisdom",
+    body:"Be honest about where your knowledge ends. Someone sure they already know can’t learn anything. Someone who knows they don’t know can start looking.",
+    glyph:'<path d="M8 32c8-12 40-12 48 0-8 12-40 12-48 0z" fill="none" stroke="#d0703f" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#e9a070"/><circle cx="32" cy="32" r="16" fill="none" stroke="#d0703f" stroke-dasharray="3 4"/>'},
+  dilemma:{title:"Which comes first?",tag:"The Euthyphro dilemma",
+    body:"Is something good because an authority approves of it, or does the authority approve because it’s good? If the first, goodness is just whatever they decide. If the second, goodness has its own reasons, and you still have to say what they are.",
+    glyph:'<path d="M32 8v48M14 22h36" stroke="#d0703f" stroke-width="2"/><path d="M14 22 6 40h16zM50 22l-8 18h16z" fill="none" stroke="#e9a070" stroke-width="2"/><path d="M6 40a8 4 0 0 0 16 0M42 40a8 4 0 0 0 16 0" fill="#e9a07055"/>'}
+};
+const WHO={N:"",Y:"You",S:"Socrates",E:"Euthyphro",A:"Scythian guard",W:"Water-carrier"};
+const FACE={S:"img/socrates_face.webp",E:"img/euthyphro_face.webp",A:"img/guard_face.webp",W:"img/woman_face.webp"};
+const NPCOF={S:"socrates",E:"euthyphro",A:"guard",W:"woman"};
+const NODES={
+ // --- the guard ---
+ g1:{who:"A",t:"Out late, boy. The market closed hours ago. Looking for trouble, or for Socrates? These days it’s the same thing.",choices:[["Why is Socrates trouble?","g2"],["Just walking.","g3"]]},
+ g2:{who:"A",t:"A man called Meletus has charged him with impiety and corrupting the young. The old man is at the King’s porch tonight, by the north-west corner, for his hearing.",next:"g4"},
+ g3:{who:"A",t:"Then walk past the King’s porch, north-west corner. The old philosopher’s there tonight. Half the city wants to see him punished, the other half wants to listen to him.",next:"g4"},
+ g4:{who:"A",t:"A word of advice, from a foreigner who has watched him for years: he’ll ask you a simple question. Don’t answer it too quickly.",exit:true},
+ g9:{who:"A",t:"The King’s porch is at the north-west corner. Follow the torches.",exit:true},
+ // --- the water-carrier ---
+ w1:{who:"W",t:"Mind the jar. You’re going to see Socrates, aren’t you? All you young ones are.",choices:[["What’s wrong with Socrates?","w2"],["Is everyone talking about him?","w3"]]},
+ w2:{who:"W",t:"He stopped my son in the street and asked him what justice is. Now the boy comes home saying he knows nothing. Twenty years I spent raising a boy who knew things!",next:"w4"},
+ w3:{who:"W",t:"Him, and Euthyphro. That one is prosecuting his own father, if you can believe it. The whole fountain’s talking.",next:"w4"},
+ w4:{who:"W",t:"Go on, then. But if he asks you anything, tell him you have to get home.",exit:true},
+ w9:{who:"W",t:"Still here? The King’s porch is that way, where the torches are.",exit:true},
+ // --- Socrates ---
+ a3:{who:"N",t:"Socrates. Seventy years old, barefoot, snub-nosed, cloak worn thin. He has been charged with impiety. If he loses, the penalty could be death.",next:"a4"},
+ a4:{who:"S",t:"You’ve been staring at me for a while, friend. Come closer. Are you here to be corrupted too?",choices:[
+   ["I want to see if you’re as clever as they say.","a5a"],
+   ["People say you make important men look like fools.","a5b"],
+   ["I want to understand why everyone’s so angry with you.","a5c"]]},
+ a5a:{who:"S",t:"Clever? I’m the least clever man you’ll meet. But maybe you’re clever. Shall we find out?",next:"b1"},
+ a5b:{who:"S",t:"I never make them look like anything. I only ask questions. Their answers do the rest. Shall I show you?",next:"b1"},
+ a5c:{who:"S",t:"So do I! Perhaps we’ll both understand by the end of the evening. Let me ask you something first.",next:"b1"},
+ b1:{who:"S",t:"You look old enough to stand in the battle line soon. So tell me: what is courage?",choices:[
+   ["Courage is standing your ground and never running from the enemy.","b2a"],
+   ["Courage is not being afraid.","b2b"],
+   ["Courage is doing the right thing even when it’s hard.","b2c"]]},
+ b2a:{who:"S",t:"A fine answer. But Scythian horsemen ride away from their enemies, then turn in the saddle and shoot as they retreat. And at Plataea the Spartans fell back on purpose, then turned and won. Were they cowards?",next:"b3a"},
+ b3a:{who:"Y",t:"No… that took nerve. And brains.",next:"b4"},
+ b2b:{who:"S",t:"Hmm. A man jumps into a deep well to show off. He can’t swim, and he isn’t the least bit afraid. Is he brave?",next:"b3b"},
+ b3b:{who:"Y",t:"No. He’s just a fool.",next:"b4"},
+ b2c:{who:"S",t:"Closer! But a thief climbing a wall at night does something hard, and keeps his nerve. Brave? If not, you’ll have to tell me what “the right thing” is, and now we’re in deep water.",next:"b3c"},
+ b3c:{who:"Y",t:"…I don’t know how to say what the right thing is.",next:"b4"},
+ b4:{who:"S",t:"Don’t look so gloomy! You gave a rule, and one clear case broke it. Now you know something you didn’t a minute ago: you didn’t know what courage is. That isn’t losing. It’s where thinking starts.",card:"counter",next:"b5"},
+ b5:{who:"S",t:"Go on. Ask me something.",choices:[["Then what is courage?","b6a"],["Why do people call you the wisest man in Athens?","b6b"]]},
+ b6a:{who:"S",t:"I don’t know! That’s my whole problem. Strangely, it’s also why they call me wise.",next:"b7"},
+ b6b:{who:"S",t:"Ah. Blame the oracle for that.",next:"b7"},
+ b7:{who:"S",t:"Years ago my friend Chaerephon went to Delphi and asked Apollo’s priestess whether anyone was wiser than Socrates. She answered: no one.",next:"b8"},
+ b8:{who:"S",t:"I was baffled, because I knew I wasn’t wise. So I went to test the god. I questioned politicians, poets, craftsmen: anyone with a reputation.",next:"b9"},
+ b9:{who:"S",t:"Each of them knew something. But each thought he knew far more than he did. So perhaps I’m wiser in one small way: what I don’t know, I don’t pretend to know.",card:"ignorance",next:"b10"},
+ b10:{who:"S",t:"And some of those men will sit on my jury. Ah, look who’s crossing the square! Euthyphro, the man who knows everything about the gods. Go and greet him, friend. Bring him here.",act:"euthArrive",exit:true},
+ s9:{who:"S",t:"Go on, greet Euthyphro. I’m curious what he’ll teach us.",exit:true},
+ // --- Euthyphro ---
+ c2:{who:"E",t:"You were talking with Socrates. What is the old man doing at the King’s porch? Surely he’s not suing anyone?",next:"c3"},
+ c3:{who:"S",t:"Not suing, Euthyphro. Being sued. A young man named Meletus says I invent new gods and corrupt the youth. And you?",next:"c4"},
+ c4:{who:"E",t:"I’m prosecuting my father. For murder.",next:"c5"},
+ c5:{who:"N",t:"A hired worker on his family’s farm killed a slave in a drunken fight. Euthyphro’s father tied the man up, threw him in a ditch and sent to Athens to ask what to do. Before word came back, the man died of cold and hunger.",next:"c6"},
+ c6:{who:"E",t:"My family says it’s impious for a son to prosecute his father. They don’t understand what the gods want. I do. Precisely.",next:"c7"},
+ c7:{who:"S",t:"Precisely! What luck. My young friend and I were just finding out how little we know. You ask him, friend. I’ll listen. If he knows what piety is, we can both learn it.",next:"c8"},
+ c8:{who:"N",meter:true,t:"Euthyphro looks at you, amused. Careful: men this sure of themselves don’t stay patient for long.",next:"dd0"},
+ dd0:{who:"S",t:"A crowd is gathering. Here is how it’s done: ask him questions, and lay his answers on the table. When two of his own answers can’t both be true, show him.",next:"dd1"},
+ dd1:{who:"N",duel:"euth",win:"d9",lose:"ddL"},
+ ddL:{who:"S",t:"The crowd is laughing at you, not at him. Never mind. Breathe, and begin again: ask before you accuse.",next:"dd1"},
+ d1:{who:"Y",t:"So… what is piety?",next:"d2"},
+ d2:{who:"E",t:"Piety is what I’m doing now: prosecuting wrongdoers, even if it’s your own father. Zeus himself punished his father, Kronos!",retry:"He’s still waiting for your question.",choices:[
+   ["That’s one example. But lots of things are pious. What do they all have in common?","d3"],
+   ["Prosecuting your own father? That’s awful.","d2h1",1],
+   ["So anything Zeus did is pious?","d2h2",1]]},
+ d2h1:{who:"E",t:"You sound like my relatives. I didn’t come here to be lectured by a boy.",next:"d2s1"},
+ d2s1:{who:"S",t:"Gently. Don’t tell him he’s wrong. Help him find out for himself.",next:"d2"},
+ d2h2:{who:"E",t:"Well… no, not everything. Don’t be clever.",next:"d2s2"},
+ d2s2:{who:"S",t:"You’re picking at his example. Ask him what every pious act shares.",next:"d2"},
+ d3:{who:"E",t:"Fine. Piety is what is dear to the gods. Impiety is what they hate.",retry:"He waits, arms folded.",choices:[
+   ["But the gods quarrel all the time. Couldn’t Zeus love something Hera hates? Then the same act would be pious and impious.","d4",0,"counter"],
+   ["How do you even know what the gods love?","d3h1",1],
+   ["How convenient. The gods just love whatever you’re doing.","d3h2",1]]},
+ d3h1:{who:"E",t:"From the stories. From the priests. Obviously.",next:"d3s1"},
+ d3s1:{who:"S",t:"A fair question, but it lets him off easily. Is his definition true? Is there a case that breaks it?",next:"d3"},
+ d3h2:{who:"E",t:"Careful, boy.",next:"d3s2"},
+ d3s2:{who:"S",t:"An accusation only makes him dig in. Find him a case instead.",next:"d3"},
+ d4:{who:"E",t:"Hm. Then piety is what all the gods love, and impiety is what they all hate. Agreed?",retry:"“Agreed?” he repeats.",choices:[
+   ["Agreed. I think you’ve got it.","d4h1"],
+   ["Do the gods love what’s pious because it’s pious? Or is it pious because they love it?","d5"],
+   ["What if all the gods agreed on something cruel?","d4h2"]]},
+ d4h1:{who:"S",t:"Have we? He’s told us the gods love piety. But what makes something pious in the first place? Which comes first?",next:"d4"},
+ d4h2:{who:"E",t:"The gods would never agree on something cruel.",next:"d4s2"},
+ d4s2:{who:"S",t:"You’re circling something big. Ask which comes first: the gods’ love, or the goodness.",next:"d4"},
+ d5:{who:"E",t:"I don’t follow.",next:"d6"},
+ d6:{who:"Y",t:"Do they love it because it’s already pious? Or does their loving it make it pious?",next:"d7"},
+ d7:{who:"E",t:"They love it because it’s pious, of course.",retry:"He frowns, waiting for your point.",choices:[
+   ["Then their love doesn’t make anything pious. It only recognises it. So you still haven’t told us what piety is.","d9"],
+   ["So the gods decide what’s pious.","d8h",1]]},
+ d8h:{who:"S",t:"Listen again: he said they love it because it’s pious. So which came first?",next:"d7"},
+ d9:{who:"N",t:"Euthyphro opens his mouth. Then closes it.",card:"dilemma",next:"d10"},
+ d10:{who:"S",t:"You see, Euthyphro? Every answer you set down gets up and walks away.",next:"d11"},
+ d11:{who:"E",t:"Another time, Socrates. I’m in a hurry, and I have to go.",next:"d12"},
+ d12:{who:"N",act:"euthLeave",meter:false,t:"He gathers his cloak and turns away.",choices:[["Wait! You’re putting your father on trial and you can’t say what piety is!","d13a"],["Let him go.","d13b"]]},
+ d13a:{who:"N",t:"He doesn’t turn around.",next:"e1"},
+ d13b:{who:"N",t:"His blue cloak disappears between the columns.",next:"e1"},
+ e1:{who:"S",t:"There goes my teacher. If he’d taught me, I could have told the jury I’m an expert on the gods now.",next:"e2"},
+ e2:{who:"S",t:"You did well tonight. You never told him he was wrong. You helped him find out. That’s all I’ve ever done. Apparently it’s a crime.",choices:[["What will you tell the jury?","e3a"],["Aren’t you afraid?","e3b"]]},
+ e3a:{who:"S",t:"The truth. Probably at too great length.",next:"e4"},
+ e3b:{who:"S",t:"Of death? I don’t know what death is. To fear it would be to think I know what I don’t. You remember that one.",next:"e4"},
+ e4:{who:"N",t:"The torches burn low. You walk home through the dark streets, arguing with yourself the whole way.",final:true},
+ // --- winning people over to your school ---
+ w20:{who:"W",t:"Back again? My son still walks around saying he knows nothing. Is that what your philosopher teaches? To be ignorant?",retry:"She shifts the jar on her hip, waiting.",choices:[
+   ["He’s right to be ashamed. Knowing nothing is a disgrace.","w21"],
+   ["Knowing that you don’t know is where learning starts. Before, he thought he knew everything, so he learned nothing.","w23",0,"ignorance"],
+   ["Socrates just likes confusing people.","w22"]]},
+ w21:{who:"W",t:"So the old man broke my boy, and you agree with him? Try again, or leave me be.",next:"w20"},
+ w22:{who:"W",t:"Then why do you keep following him around? Make up your mind.",next:"w20"},
+ w23:{who:"W",t:"…He has been asking the potter how glazes are fired. And the old sailor about the stars. He never asked anyone anything before.",next:"w24"},
+ w24:{who:"W",t:"Maybe a boy who asks is better than a boy who’s sure. Where do you and your friends meet? I’d like to listen, once the water’s home.",act:"follow:woman",exit:true},
+ w30:{who:"W",t:"My son wants to come next time. I told him he has to bring his own questions.",exit:true},
+ g20:{who:"A",t:"You again. I keep order, I don’t philosophise. A law is just because the Assembly voted for it. That’s all a guard needs to know.",retry:"He leans on his staff, waiting.",choices:[
+   ["Laws are all unjust anyway.","g21"],
+   ["Then if the Assembly voted to execute an innocent man, would that be just? Or do they vote for laws because they’re just?","g23",0,"dilemma"],
+   ["You’re right. A law is a law.","g22"]]},
+ g21:{who:"A",t:"Careful, boy. That kind of talk gets people arrested. Ask me something real.",next:"g20"},
+ g22:{who:"A",t:"Good. Then we agree, and there’s nothing more to say.",next:"g22b"},
+ g22b:{who:"N",t:"There’s nothing to say as long as you just agree. Think about which comes first.",next:"g20"},
+ g23:{who:"A",t:"…If the vote is what makes a law just, then no law could ever be unjust. But I’ve seen unjust laws. Back home, and here.",next:"g24"},
+ g24:{who:"A",t:"So there must be something the vote is trying to get right. Hm. I’d like to hear more of this, off duty. Where do your people gather?",act:"follow:guard",exit:true},
+ g30:{who:"A",t:"Off duty, I’m all questions. Don’t tell the magistrates.",exit:true},
+ s20:{who:"S",t:"I hear you’re gathering people, friend. Your own school?",choices:[
+   ["I want to teach them what you taught me.","s21"],
+   ["I want them to find things out for themselves.","s22"]]},
+ s21:{who:"S",t:"Then teach them nothing! Give them better questions instead. Answers make people stop thinking.",next:"s23"},
+ s22:{who:"S",t:"Good. Then you understand more than most of the men who will judge me.",next:"s23"},
+ s23:{who:"S",t:"I have a little time before my trial. Show me this school of yours. I promise to make a nuisance of myself.",act:"follow:socrates",exit:true},
+ s30:{who:"S",t:"Your students argue well. Annoyingly well. Keep going.",exit:true},
+ storm:{who:"E",t:"Enough. I have better things to do than be lectured by a child.",next:"storm2"},
+ storm2:{who:"S",t:"Ah. Let’s try that again, more questions and fewer verdicts. Euthyphro, humour us once more?",refill:true,next:"d1"}
+};
+const GOALS=["Find Socrates at the King’s porch","Greet Euthyphro","",""];
+
+const LOOKS={
+  socrates:{skin:"#f6c49a",hair:"bald",sides:true,hc:"#e8e4dc",beard:"long",bc:"#f2eee6",out:"robe",oc:"#a08a70",oc2:"#7d6a55",barefoot:true,eye:"#4a3020"},
+  euthyphro:{skin:"#dca274",hair:"curly",hc:"#2b1d14",beard:"short",out:"toga",oc:"#f6f1e7",oc2:"#3a64c8",shoes:"#8a5a32",acc:"scroll"},
+  guard:{skin:"#f6c49a",hair:"short",hc:"#7a4a26",beard:"long",bc:"#8a5530",out:"tunic",oc:"#c0504a",oc2:"#f2c14e",pants:"#3d4b6b",shoes:"#6b4a2e",hat:"cone",hatc:"#d9c08f",acc:"staff"},
+  woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
+};
+const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
+return {key:"athens",short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+ note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[2,20,0],plot:{x:-3,z:26},need:3,
+ duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
+  {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is obviously wrong.", "Because Zeus also punished his father, so it’s only one story."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",
+   qs:[{q:"Is prosecuting wrongdoers the only pious thing a person can do?",a:{id:"a1",t:"No. Many other things are pious too: prayers, sacrifices, honouring your parents."},say:"Of course not. There are countless pious acts."},
+       {q:"When you call all those things pious, is there something they share?",a:{id:"a2",t:"Yes. There must be one thing that makes every pious act pious."},say:"Naturally. They’re all pious for the same reason."},
+       {q:"Is your father really guilty?",a:{id:"a3",t:"He left a labourer bound in a ditch, and the man died."},say:"He let a man die. That’s all you need to know."}],
+   pairs:[["c1","a1"],["c1","a2"]],learn:["Counterexample","One example isn’t a definition. If piety is “prosecuting wrongdoers”, then prayer isn’t pious. But he says it is."],
+   hint:"Look at his claim. Does it fit everything else he calls pious?",hint0:"Ask whether his example is the only pious act there is.",scoff:"You’re confusing yourself, boy.",crack:"…Fine. Then piety is what is dear to the gods."},
+  {"why":["The gods disagree about what is good, so one act can be loved by one god and hated by another. It would be pious and impious at once.", "Because nobody can know what the gods love.", "Because Euthyphro honours all the gods, so he can’t pick sides."],claim:{id:"c2",t:"Piety is what is dear to the gods. Impiety is what they hate."},
+   qs:[{q:"Do the gods ever quarrel?",a:{id:"b1",t:"Yes. The gods quarrel. All the stories say so."},say:"Constantly. Zeus and Kronos, Hera and everyone."},
+       {q:"What do they quarrel about? The weight of things? Numbers?",a:{id:"b2",t:"No, they quarrel about right and wrong, good and bad."},say:"Not about sums. About what’s just and unjust."},
+       {q:"Do you honour all the gods?",a:{id:"b3",t:"I honour every one of the gods."},say:"Every one of them, properly."}],
+   pairs:[["c2","b2"]],learn:["Contradiction","If the gods disagree about what’s good, the same act is loved by one god and hated by another. By his own definition it would be pious and impious at once."],
+   hint:"If the gods disagree about right and wrong, what happens to his definition?",hint0:"Ask what the gods actually disagree about.",scoff:"That proves nothing.",crack:"Then… piety is what ALL the gods love. Agreed?"},
+  {"why":["If the gods love it because it is pious, their love can’t be what makes it pious. So he still hasn’t said what piety is.", "Because gods can’t love anything.", "Because sacrifices cost money, so piety can’t be about the gods."],claim:{id:"c3",t:"Piety is what all the gods love. What they all hate is impious."},
+   qs:[{q:"Do the gods love what is pious because it is pious? Or is it pious because they love it?",a:{id:"d1",t:"They love it because it is pious, of course."},say:"Because it’s pious. What a strange question."},
+       {q:"If something is ‘loved’, is it loved because someone loves it?",a:{id:"d2",t:"Yes. A thing is ‘loved’ only because someone loves it."},say:"Obviously. Being loved comes from the lover."},
+       {q:"Shouldn’t piety be about giving the gods gifts?",a:{id:"d3",t:"Pious people give the gods gifts and prayers."},say:"Sacrifice is part of it, yes."}],
+   pairs:[["d1","d2"],["c3","d1"]],learn:["The Euthyphro dilemma","If the gods love it BECAUSE it’s pious, their love doesn’t make it pious. So “loved by the gods” can’t be what piety IS. He still hasn’t said."],
+   hint:"Put his answer about WHY the gods love it next to his answer about what ‘being loved’ means.",hint0:"Ask him which comes first: the gods’ love, or the piety.",scoff:"You twist my words!"}]}},
+ claims:[{"kind": "stele", "x": 6, "z": -6, "rot": -0.7853981633974483, "label": "The stele", "text": "The gods punish every wrongdoer in this life.", "round": {"why":["‘Every’ is broken by a single wrongdoer who lived well and died in peace.", "Because the stele was paid for by the temple.", "Because Aristides was poor."],"claim": {"id": "c", "t": "The gods punish every wrongdoer in this life."}, "open": "People nearby stop to listen.", "qs": [{"q": "Did the tyrant Peisistratos suffer for seizing power?", "a": {"id": "a1", "t": "No. He ruled for years and died peacefully, old and rich."}, "say": "Peisistratos? Died in his bed, old and comfortable."}, {"q": "Who carved this stele?", "a": {"id": "a2", "t": "The temple paid the stonecutters to carve it."}, "say": "The temple paid for it."}, {"q": "Do honest men always prosper?", "a": {"id": "a3", "t": "Aristides the Just died so poor his daughters needed help from the city."}, "say": "Aristides? Poor as a mouse at the end."}], "pairs": [["c", "a1"]], "learn": ["Counterexample", "One tyrant who died rich and happy breaks the word ‘every’."], "hint": "Is there a wrongdoer who was never punished?", "hint0": "Ask about someone who did wrong and lived well.", "scoff": "That’s not the same thing at all."}}, {"kind": "poster", "x": -4, "z": 12, "rot": 2.819842099193151, "label": "Phaidon’s sign", "text": "Everyone who uses Phaidon’s olive oil lives to a great age!", "round": {"why":["One customer who used it and died young breaks ‘everyone’. And the claim comes from the seller.", "Because olive oil is bad for you.", "Because Phaidon grows his own trees."],"claim": {"id": "c", "t": "Everyone who uses Phaidon’s olive oil lives to a great age!"}, "open": "People nearby stop to listen.", "qs": [{"q": "Who says so?", "a": {"id": "a1", "t": "Phaidon himself, the man selling the oil."}, "say": "Phaidon told me. He sells it."}, {"q": "Did any of his customers die young?", "a": {"id": "a2", "t": "Old Kleon bought a jar every week and died at forty."}, "say": "Kleon bought it weekly. Died at forty, poor man."}, {"q": "Is the oil any good?", "a": {"id": "a3", "t": "It’s decent oil, from Phaidon’s own trees."}, "say": "Tastes fine."}], "pairs": [["c", "a2"]], "learn": ["Check the claim against a case", "A single customer who died young breaks ‘everyone’. And notice who’s making the claim: the seller."], "hint": "Find someone who used it and didn’t live long.", "hint0": "Ask whether any customer died young.", "scoff": "That’s not the same thing at all."}}],
+ side:[{"id": "plato", "who": "P", "name": "Plato", "file": "euthyphro_chibi", "hue": 205, "x": -4, "z": -16, "rot": 0.2, "start": "pl1", "after": "pl9", "cards": {"form": {"title": "Look for the Form", "tag": "Plato", "body": "Examples aren’t the thing itself. When Socrates asks ‘what is piety?’ he wants the one Form that every pious act shares, the pattern behind all the examples.", "glyph": "<circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"#d0703f\" stroke-width=\"2\"/><rect x=\"20\" y=\"20\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#e9a070\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#e9a070\"/>"}}, "nodes": {"pl1": {"who": "P", "t": "You were with Socrates? I follow him everywhere. My family wants me in politics. I want to understand what justice is first. Can I ask you something?", "next": "pl2"}, "pl2": {"who": "P", "t": "When you ask someone ‘what is courage?’, they always give you an example: a soldier who stands his ground. Why isn’t that enough?", "choices": [["Because one example can’t cover all the other brave acts.", "pl3"], ["Because soldiers aren’t always brave.", "pl2h"], ["It is enough. Examples are how we learn.", "pl2h"]]}, "pl2h": {"who": "P", "t": "Hm. But a sailor in a storm is brave too, and so is a man who admits he was wrong. What do they all share?", "next": "pl2"}, "pl3": {"who": "P", "t": "Yes! Every brave act shares something, a pattern, a Form. Courage itself. Socrates never says it this way, but I think that’s what he’s hunting for.", "card": "form", "next": "pl4"}, "pl4": {"who": "P", "t": "I’m going to write all this down. Every conversation. People will want to read them long after we’re gone. Take me to your school; I’ll take notes.", "act": "follow:plato", "exit": true}, "pl9": {"who": "P", "t": "I’m writing a dialogue about today. I’ve called it ‘Euthyphro’. He won’t like it.", "exit": true}}}],
+ activities:[{"x": 4, "z": 10, "label": "Test who is wise", "type": "sort", "title": "The oracle’s puzzle", "sub": "The oracle said no one is wiser than Socrates. He decided to test it. Sort each person: do they really know it, or only think they do?", "lanes": ["Really knows", "Only thinks he knows"], "seconds": 8, "need": 7, "items": [{"t": "The shoemaker explains how to cut leather for a sandal", "lane": 0, "why": "His craft: real, tested knowledge."}, {"t": "The shoemaker explains how Athens should fight Sparta", "lane": 1, "why": "Expert in one thing, so he assumes he’s expert in everything."}, {"t": "The poet recites a beautiful poem", "lane": 0, "why": "He can make it. Making isn’t the same as explaining."}, {"t": "The poet explains what his poem means, and contradicts himself", "lane": 1, "why": "Inspiration, not understanding."}, {"t": "The general says ‘courage is never retreating’", "lane": 1, "why": "Yet retreating to regroup can be brave. He hasn’t examined it."}, {"t": "The doctor sets a broken arm", "lane": 0, "why": "Real skill, checked against results."}, {"t": "Socrates says: ‘I know that I don’t know what justice is’", "lane": 0, "why": "Knowing the limits of what you know is the start of wisdom."}, {"t": "Meletus says he knows exactly what corrupts the young", "lane": 1, "why": "Certain, and never asked himself a single question."}], "winTitle": "Socrates laughs", "winText": "“Now you see why the oracle called me wise. Not because I know more, but because I know what I don’t know.”", "loseText": "“Look again at who actually tested their knowledge, and who just sounded sure.”"}],
+ cards:CARDS,hills:0xa49c6c,leaf:0x6f9550,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:LOOKS,custom:CUSTOM,
+ names:{woman:"The water-carrier",guard:"The guard",socrates:"Socrates"},
+ npcs:[{id:"socrates",who:"S",x:-13.2,z:-11.2,rot:0.3},{id:"euthyphro",who:"E",x:24,z:-13,hidden:true},{id:"guard",who:"A",x:8.2,z:7.6,rot:2.6},{id:"woman",who:"W",x:17.2,z:13.4,rot:-2.2}],
+ build(H){with(H){
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+ const p=new THREE.Mesh(new THREE.CircleGeometry(31,64),M.plaza);p.rotation.x=-Math.PI/2;p.position.y=0.01;p.receiveShadow=true;scene.add(p);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(5,120),M.path);road.rotation.x=-Math.PI/2;road.rotation.z=-0.72;road.position.set(6,0.02,6);road.receiveShadow=true;scene.add(road)}
+stoa({x:-14,z:-14,len:14,depth:6,n:6});                      // the King's porch
+stoa({x:15,z:-20,len:26,depth:7,n:11,wall:M.sky});           // the Painted Stoa
+// a cheerful mural inside the Painted Stoa
+{const c=document.createElement("canvas");c.width=1024;c.height=256;const g=c.getContext("2d");g.fillStyle="#fff4dc";g.fillRect(0,0,1024,256);
+ for(let i=0;i<26;i++){const x=20+i*39,y=150+Math.sin(i)*20;g.fillStyle=["#e8826a","#4c8fd6","#f2c14e","#5fb548"][i%4];g.beginPath();g.arc(x,y-40,14,0,6.3);g.fill();g.fillRect(x-10,y-26,20,40)}
+ g.strokeStyle="#f2c14e";g.lineWidth=10;g.strokeRect(5,5,1014,246);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ mesh(new THREE.PlaneGeometry(22,3.2),mat(0xffffff,0.9,{map:t}),15,3.1,-26.72,false,true)}
+// Tholos: round council house with a cone roof
+{const x=-24,z=8;mesh(new THREE.CylinderGeometry(6,6,4.4,40),M.cream,x,2.2,z);mesh(new THREE.CylinderGeometry(6.4,6.4,0.4,40),M.marble,x,4.6,z);mesh(new THREE.ConeGeometry(7.2,3,40),M.tile,x,6.3,z);mesh(new THREE.SphereGeometry(0.5,16,12),M.gold,x,7.9,z);
+ const d=mesh(rbox(1.8,2.8,0.3,0.25),M.sky,x+3.7,1.4,z-4.6);d.lookAt(x+3.7*2,1.4,z-4.6*2);colliders.circ.push([x,z,6.4])}
+// Fountain house with sparkling water
+{const x=19,z=12,len=8;mesh(new THREE.BoxGeometry(len,4.2,0.5),M.cream,x,2.1,z-3.2);addBox(x-len/2,x+len/2,z-3.5,z-2.9);
+ for(const sx of[-1,1]){mesh(new THREE.BoxGeometry(0.5,4.2,3.6),M.cream,x+sx*len/2,2.1,z-1.4);addBox(x+sx*len/2-0.3,x+sx*len/2+0.3,z-3.2,z+0.4)}
+ for(let i=0;i<4;i++){const cx=x-len/2+1+i*(len-2)/3;mesh(new THREE.CylinderGeometry(0.32,0.36,3.6,16),M.column,cx,1.8,z+0.2);colliders.circ.push([cx,z+0.2,0.4])}
+ mesh(rbox(len+0.4,0.5,4.2,0.1),M.marble,x,4.1,z-1.3);const rf=mesh(new THREE.BoxGeometry(len+0.8,0.24,4.8),M.tile,x,4.55,z-1.4);rf.rotation.x=0.18;
+ mesh(rbox(len-1.2,0.7,1.4,0.12),M.marble,x,0.35,z-2.1);const w=mesh(new THREE.PlaneGeometry(len-1.6,1.1),M.water,x,0.66,z-2.1,false,true);w.rotation.x=-Math.PI/2;addBox(x-len/2+0.6,x+len/2-0.6,z-2.9,z-1.3);
+ for(let i=0;i<3;i++){const sx=x-2.2+i*2.2;mesh(new THREE.SphereGeometry(0.18,12,10),M.gold,sx,1.9,z-2.85);const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,1.2,8),mat(0xbfe9ff,0.1,{transparent:true,opacity:0.7}));st.position.set(sx,1.25,z-2.7);scene.add(st)}}
+// Altar of the Twelve Gods
+{const x=3,z=-4;for(const [dx,dz,w,d] of [[0,-3,6,0.3],[-3,0,0.3,6],[3,0,0.3,6]]){mesh(rbox(w,0.9,d,0.1),M.marble,x+dx,0.45,z+dz);addBox(x+dx-w/2,x+dx+w/2,z+dz-d/2-0.1,z+dz+d/2+0.1)}
+ for(const sx of[-1.9,1.9]){mesh(rbox(2.2,0.9,0.3,0.1),M.marble,x+sx,0.45,z+3);addBox(x+sx-1.1,x+sx+1.1,z+2.8,z+3.2)}
+ mesh(rbox(1.6,1.1,1.1,0.12),M.marble,x,0.55,z-0.6);addBox(x-0.9,x+0.9,z-1.2,z)}
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2;const r=36+Math.random()*3;const x=Math.cos(a)*r,z=Math.sin(a)*r*0.95;if(z<-18&&Math.abs(x)<30)continue;house(x,z,rnd(5,7),rnd(4.5,6),rnd(3,4.2),-a-Math.PI/2)}
+stall(-6,16,0.2,"#e8826a","#fff4dc");stall(-1,19,0.05,"#4c8fd6","#fff4dc");stall(10,22,-0.3,"#5fb548","#fff4dc");stall(-12,13,0.5,"#f2c14e","#fff4dc");
+[[-5,17.2],[-5.4,17],[-4.7,16.6],[-1.4,20.1],[-0.6,20.3],[10.6,23.1],[11.1,22.6],[20.4,14.8],[17.6,14.4],[-11,14],[-17.8,-12.2],[-18.4,-12.5]].forEach(([x,z],i)=>{const m=mesh(ampG,i%4===3?M.blackclay:M.clay,x,0,z);m.scale.setScalar(rnd(1,1.4))});
+[[-30,-6,6],[-28,-12,5.5],[29,-6,6],[31,0,5],[-6,30,5.5],[-20,24,6],[26,24,5.5],[-31,20,5]].forEach(a=>cypress(...a));
+[[-26,-18,1.2],[26,-14,1.1],[-30,10,1.3],[30,14,1.2],[12,30,1.1],[-14,30,1.2],[22,-28,1.3],[-22,-26,1.1]].forEach(a=>tree(...a));
+{const fl=new THREE.InstancedMesh(new THREE.SphereGeometry(0.09,8,6),mat(0xffffff,0.6),500);const m4=new THREE.Matrix4(),col=new THREE.Color();let k=0;
+ for(let i=0;i<500;i++){const a=Math.random()*6.28,r=rnd(31.5,35);m4.makeTranslation(Math.cos(a)*r,0.12,Math.sin(a)*r);fl.setMatrixAt(k,m4);fl.setColorAt(k,col.set([0xffffff,0xf2c14e,0xe8826a,0xc05a9e,0x7aa8f0][i%5]));k++}scene.add(fl)}
+{const g=new THREE.Group();g.position.set(85,0,95);scene.add(g);
+ const rock=new THREE.IcosahedronGeometry(1,3);const p=rock.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);if(v.y>0.35)v.y=0.35+(v.y-0.35)*0.15;p.setXYZ(i,v.x,v.y,v.z)}rock.computeVertexNormals();
+ const r=new THREE.Mesh(rock,mat(0xd4b98c,0.95,{flatShading:true}));r.scale.set(48,34,28);r.position.y=2;g.add(r);
+ const gr=new THREE.Mesh(new THREE.CylinderGeometry(30,34,1,24),M.leaf2);gr.scale.z=0.58;gr.position.y=13.6;g.add(gr);
+ const P=new THREE.Group();P.position.set(-4,14.4,-2);P.rotation.y=0.6;g.add(P);
+ const pm=M.marble;const b=new THREE.Mesh(new THREE.BoxGeometry(21,1.1,9.5),pm);b.position.y=0.55;P.add(b);
+ const cg=new THREE.CylinderGeometry(0.5,0.55,6,12);for(let i=0;i<8;i++)for(const z of[-4.1,4.1]){const c=new THREE.Mesh(cg,pm);c.position.set(-9.2+i*2.63,4.1,z);P.add(c)}
+ const en=new THREE.Mesh(new THREE.BoxGeometry(21,1.4,9.5),pm);en.position.y=7.8;P.add(en);
+ const pd=new THREE.Mesh(new THREE.CylinderGeometry(0.01,5.2,21,3,1),M.tile);pd.rotation.z=Math.PI/2;pd.rotation.x=Math.PI/2;pd.scale.set(1,1,0.33);pd.position.y=9.2;P.add(pd)}
+fire(-17,-10);fire(-10.6,-9.4);fire(3,-0.3);fire(15.6,14.6,0,"torch");fire(8,-14.5,0,"torch");fire(22,-14.5,0,"torch");fire(-22,3,0,"torch");fire(9,6,0,"torch");
+ }},
+ startNode(id,st,NPC){const F=st.followers||[];
+  if(id==="guard")return F.includes("guard")?"g30":!st.seen.guard?"g1":st.cards.includes("dilemma")?"g20":"g9";
+  if(id==="woman")return F.includes("woman")?"w30":!st.seen.woman?"w1":st.cards.includes("ignorance")?"w20":"w9";
+  if(id==="socrates")return st.stage===0?"a3":st.stage===1?"s9":F.includes("socrates")?"s30":"s20";
+  if(id==="euthyphro")return st.stage===1&&!NPC.euthyphro.walk?"c2":null},
+ act(a,st,NPC){if(a==="euthArrive"){st.stage=1;const e=NPC.euthyphro;e.g.visible=true;e.g.position.set(-1,0,-12.5);e.walk={pts:[[-8.4,-10.8]],i:0}}
+  if(a==="euthLeave"){const e=NPC.euthyphro;e.walk={pts:[[0,-8],[14,-6],[30,-4]],i:0,hide:true}}},
+ restore(st,NPC){const e=NPC.euthyphro;e.walk=null;if(st.stage===1){e.g.visible=true;e.g.position.set(-8.4,0,-10.8)}else e.g.visible=false},
+ goalText(st){if(st.stage<2)return GOALS[st.stage];const F=st.followers||[];if(F.length>=3)return"";return"Win people over to your school ("+F.length+"/3)"},
+ goalTarget(st,NPC){if(st.stage===0)return NPC.socrates;if(st.stage===1)return NPC.euthyphro;const F=st.followers||[];
+  const want=["socrates","woman","guard"].filter(id=>!F.includes(id)&&NPC[id]&&(id!=="woman"||st.cards.includes("ignorance"))&&(id!=="guard"||st.cards.includes("dilemma")));
+  let best=null,bd=1e9;want.forEach(id=>{const n=NPC[id],d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(d<bd){bd=d;best=n}});return best},
+ endItems:[["Weeks later","Socrates stood before a jury of 501 Athenians. He didn’t beg. He questioned his accuser, Meletus, the same way you questioned Euthyphro."],["The verdict","Guilty, by roughly 280 votes to 221. If about 30 jurors had voted the other way, he would have walked free."],["The penalty","Asked to propose his own punishment, he suggested free meals for life, the honour Athens gave its benefactors. The jury sentenced him to death, by an even larger margin."],["A month on","His friends arranged an escape. He refused, and drank hemlock in prison, talking philosophy to the end."],["Why we know","Socrates never wrote a word. His student Plato wrote these conversations down, including this one, the <i>Euthyphro</i>."]],
+ endQ:"The question you asked tonight is still argued over: is something right because a god, a law or a boss says so? Or do they say so because it’s right?",
+ nextHTML:"<b style=\"font-family:Marcellus,serif;color:var(--clay2)\">Next · Daliang, about 320 BC</b><br>Two generations later and half a world away, a follower of Confucius asks a king why he must always talk about profit.",
+ credits:"Dialogue adapted from Plato’s <i>Euthyphro</i>, <i>Laches</i> and <i>Apology</i>. You, the guard and the water-carrier are invented; the square is a reconstruction, and the vote counts are those usually given from Plato’s account.",
+ travelTitle:"Ready to travel on",travelText:"Three people now ask better questions because of you. Time moves on: Carnuntum on the Danube, 171 AD, a frozen army camp and an emperor who writes notes to himself at night. Your ideas come with you.",
+ next:"liang.html",meterLabel:"Euthyphro’s patience"};
+})();

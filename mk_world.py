@@ -1,0 +1,165 @@
+s=open('engine.js').read()
+def R2(a,b):
+  global s
+  assert s.count(a)==1,a[:70]
+  s=s.replace(a,b)
+R2('t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t}','t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=8;t.userData.cv=c;return t}')
+i=s.index('function tree(x,z,s){');j=s.index('function cypress(');k=s.index('\n',j)
+s=s[:i]+'function tree(x,z,s){return organicTree(x,z,s)}\nfunction cypress(x,z,h){return organicCypress(x,z,h)}'+s[k:]
+W=open('_world.js').read()+'\n'+open('_car.js').read()
+R2('ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel});',
+   W+'\nERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});\n'
+   'bflush();if(ERA.hills!==false)hills(ERA.hills||0x8a9a62,ERA.hillsFrom);try{grassField()}catch(e){console.warn("grass",e)}try{leafPass()}catch(e){console.warn("leaf",e)}surfacePass();')
+POST=open('_post.js').read()
+R2('const comp={render(){R.render(scene,camera)},setSize(){},setPixelRatio(){}};',POST)
+R2('function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(DPR);R.setSize(w,h,false);','function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(DPR);R.setSize(w,h,false);comp.setPixelRatio(DPR);comp.setSize(w,h);')
+R2('if(ERA.tick)ERA.tick(dt,T);','if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);')
+R2('if(useComp)comp.render();else R.render(scene,camera);','if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}')
+open('engine.js','w').write(s);print('world ok')
+s=open('engine.js').read()
+i=s.index('function house(x,z,w,d,h,rot){');j=s.index('colliders.circ.push([x,z,Math.max(w,d)*0.55])}',i)+len('colliders.circ.push([x,z,Math.max(w,d)*0.55])}')
+s=s[:i]+'function house(x,z,w,d,h,rot){bldg({x,z,rot,w:w+1.5,d:d+1,floors:h>3.7?2:1,style:"greek",col:[0xe8dcc4,0xdcc8a8,0xe4d2b2,0xd6c3a0][Math.floor(Math.random()*4)],sides:false})}'+s[j:]
+a='const cg=new THREE.CylinderGeometry(0.42,0.5,h,20,1),capG=new THREE.CylinderGeometry(0.66,0.46,0.32,20)'
+assert s.count(a)==1
+s=s.replace(a,'const cg=lathe([[0.5,0],[0.5,h*0.25],[0.47,h*0.6],[0.42,h],[0,h]],24).translate(0,-h/2,0),capG=lathe([[0.4,-0.16],[0.44,-0.1],[0.62,0.04],[0.66,0.16],[0,0.16]],24)')
+open('engine.js','w').write(s);print('house ok')
+s=open('engine.js').read()
+def R3(a,b):
+  global s
+  assert s.count(a)==1,a[:70]
+  s=s.replace(a,b)
+R3('moonL.shadow.bias=-0.0006;moonL.shadow.normalBias=0.04;','moonL.shadow.bias=-0.0035;moonL.shadow.normalBias=0.05;moonL.shadow.radius=2;')
+i=s.index('const dust=new THREE.Points(');j=s.index(';',s.index('scene.add(dust)',i))
+s=s[:j+1]+'dust.material.map=cloudTex;dust.material.transparent=true;dust.material.depthWrite=false;dust.material.size=ERA.snow?0.14:0.07;dust.material.needsUpdate=true;if(!ERA.snow)dust.visible=false;'+s[j+1:]
+open('engine.js','w').write(s);print('fx ok')
+s=open('engine.js').read()
+assert s.count('new THREE.PerspectiveCamera(55,1,0.08,900)')==1
+s=s.replace('new THREE.PerspectiveCamera(55,1,0.08,900)','new THREE.PerspectiveCamera(55,1,0.22,800)')
+open('engine.js','w').write(s);print('cam ok')
+
+s=open('engine.js').read()
+a='bflush();if(ERA.hills!==false)'
+assert s.count(a)==1
+s=s.replace(a,open('_sky.js').read()+'\n'+a)
+a='surfacePass();'
+assert s.count(a)==1
+s=s.replace(a,'surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}')
+open('engine.js','w').write(s);print('sky ok')
+
+s=open('engine.js').read()
+i=s.index('function stoa(o){');j=s.index('// little houses all around',i)
+s=s[:i]+s[j:]
+a='\nERA.build({scene,'
+assert s.count(a)==1
+s=s.replace(a,'\n'+open('_doric.js').read()+a)
+open('engine.js','w').write(s);print('doric ok')
+
+s=open('engine.js').read()
+a='a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];'
+assert s.count(a)==1
+s=s.replace(a,'a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");')
+open('engine.js','w').write(s);print('talk ok')
+
+s=open('engine.js').read()
+a='const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n))}'
+assert s.count(a)==1
+s=s.replace(a,a+'\n'+open('_crowd.js').read())
+assert s.count('loadCustoms();')>=1
+s=s.replace('loadCustoms();','loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}',1)
+s=s.replace('worldTick(T);PPOS.value.set(st.px,0,st.pz);','worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);',1)
+open('engine.js','w').write(s);print('crowd ok')
+
+s=open('engine.js').read()
+a='function show(id){\n  const n=NODES[id];cur=n;curId=id;'
+assert s.count(a)==1
+s=s.replace(a,open('_duel.js').read()+'\n'+a+'\n  if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>show(n.win),()=>show(n.lose));return}')
+open('engine.js','w').write(s);print('duel ok')
+
+s=open('engine.js').read()
+a='function show(id){'
+assert s.count(a)==1
+s=s.replace(a,open('_claims.js').read()+'\n'+a)
+s=s.replace('loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}','loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{spawnClaims()}catch(e){console.warn("claims",e)}',1)
+s=s.replace('crowdTick(dt);','crowdTick(dt);claimTick(T);',1)
+a='a.classList.remove("hidden")}else a.classList.add("hidden");'
+assert s.count(a)==1
+s=s.replace(a,'a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else a.classList.add("hidden");')
+a='$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc)};'
+assert s.count(a)==1
+s=s.replace(a,'$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearClaim)challengeClaim(nearClaim)};')
+a='$("endV").querySelector("ol").innerHTML=ERA.endItems.map('
+assert s.count(a)==1
+s=s.replace(a,'$("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(ERA.endItems).map(')
+open('engine.js','w').write(s);print('claims ok')
+
+s=open('engine.js').read()
+s=open('_side.js').read()+s
+a='function startNode(id){return ERA.startNode(id,st,NPC)}'
+assert s.count(a)==1
+s=s.replace(a,'function startNode(id){const sd=(ERA.side||[]).find(x=>x.id===id);if(sd)return (st.followers||[]).includes(id)?sd.after:sd.start;return ERA.startNode(id,st,NPC)}')
+a='const w=swapModel(id,g);if(w){'
+assert s.count(a)==1
+s=s.replace(a,'const w=swapModel(id,g);if(w&&c.hue)w.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});if(w){')
+open('engine.js','w').write(s);print('side ok')
+
+s=open('engine.js').read()
+a='function show(id){'
+assert s.count(a)==1
+s=s.replace(a,open('_activity.js').read()+'\n'+a)
+s=s.replace('try{spawnClaims()}catch(e){console.warn("claims",e)}','try{spawnClaims()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}',1)
+s=s.replace('claimTick(T);','claimTick(T);activityTick(T);',1)
+a='}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else a.classList.add("hidden");'
+assert s.count(a)==1
+s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");')
+a='else if(nearClaim)challengeClaim(nearClaim)};'
+assert s.count(a)==1
+s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct)};')
+open('engine.js','w').write(s);print('acts ok')
+
+s=open('engine.js').read()
+a='function renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}'
+assert s.count(a)==1
+s=s.replace(a,'const UNLOCK={amphora:2,tree:3,brazier:4,lamp:5,statue:7,fountain:10};function totalInsight(){return PROFILE.insight||0}function locked(k){return (UNLOCK[k]||0)>totalInsight()}\nfunction renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>locked(k)?`<button data-k="${k}" style="opacity:.45">🔒 ${d.label} · ${UNLOCK[k]}✦</button>`:`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}')
+a='$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;buildSel=b.dataset.k;'
+assert s.count(a)==1
+s=s.replace(a,'$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(locked(b.dataset.k)){flash("Earn "+UNLOCK[b.dataset.k]+" insight to unlock this. Expose claims and finish activities.");return}buildSel=b.dataset.k;')
+# insight also counts in the profile, shown in the top bar
+s=s.replace('st.insight=(st.insight||0)+1;save();','st.insight=(st.insight||0)+1;PROFILE.insight=(PROFILE.insight||0)+1;save();updInsight();',1)
+s=s.replace('st.insight=(st.insight||0)+2;save();','st.insight=(st.insight||0)+2;PROFILE.insight=(PROFILE.insight||0)+2;save();updInsight();',1)
+s=s.replace('const CLAIMS=[];let nearClaim=null;','const CLAIMS=[];let nearClaim=null;function updInsight(){let e=$("insightN");if(!e){e=document.createElement("span");e.id="insightN";e.style.cssText="color:#e9c070;margin-left:8px";$("top").querySelector(".where").appendChild(e)}e.textContent="✦ "+(PROFILE.insight||0)}',1)
+s=s.replace('try{spawnClaims()}catch(e){console.warn("claims",e)}','try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}',1)
+open('engine.js','w').write(s);print('unlock ok')
+
+s=open('engine.js').read()
+a='if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>show(n.win),()=>show(n.lose));return}'
+assert s.count(a)==1
+s=s.replace(a,'if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>{st.duelsWon=st.duelsWon||{};if(!st.duelsWon[n.duel]){st.duelsWon[n.duel]=1;PROFILE.insight=(PROFILE.insight||0)+3;save();updInsight();flash("✦ +3 insight · duel won")}show(n.win)},()=>show(n.lose));return}')
+open('engine.js','w').write(s);print('duelins ok')
+
+s=open('engine.js').read()
+a='  for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),mat([0xf2c14e,0xe8826a,0x5fb548,0xc05a9e][i%4],0.6));f.position.set(-0.9+i*0.45,1.03,rnd(-0.3,0.3));g.add(f)}'
+assert s.count(a)==1
+s=s.replace(a,"""  {const wick=mat(0x9a7444,0.9);const fruitC=[[0xe0a030,0.06],[0x7a2a3a,0.045],[0x6a8a2a,0.05],[0xd8c070,0.055],[0x5a3a5a,0.04]];for(let i=0;i<4;i++){const bx=-0.85+i*0.56,bz=rnd(-0.25,0.2);const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.18,0.18,14,1,true),wick);bk.material.side=THREE.DoubleSide;bk.position.set(bx,1.0,bz);bk.castShadow=true;g.add(bk);
+    const fc=fruitC[i%fruitC.length];const fm=mat(fc[0],0.45);for(let k=0;k<14;k++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*0.17;const f=new THREE.Mesh(new THREE.SphereGeometry(fc[1]*rnd(0.85,1.15),8,6),fm);f.position.set(bx+Math.cos(a)*r,1.06+(0.17-r)*0.5+Math.random()*0.03,bz+Math.sin(a)*r);g.add(f)}}}""")
+open('engine.js','w').write(s);print('stall ok')
+
+s=open('engine.js').read()
+a='if(fps<22){useComp=false}'
+assert s.count(a)==1
+s=s.replace(a,'if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);')
+open('engine.js','w').write(s);print('perf ok')
+
+s=open('engine.js').read()
+a='tmp2.y=Math.max(gy+0.4,tmp2.y);\n    camPos.lerp(tmp2,Math.min(1,dt*8));'
+assert s.count(a)==1,"cam"
+s=s.replace(a,'tmp2.y=Math.max(gy+0.4,tmp2.y);\n    {let k=1;for(let q=0.12;q<=1.0;q+=0.04){const x=st.px+(tmp2.x-st.px)*q,z=st.pz+(tmp2.z-st.pz)*q;if(colliders.circ.some(c=>c[2]>0.35&&Math.hypot(x-c[0],z-c[1])<c[2]+0.2)||colliders.box.some(b=>x>b[0]-0.2&&x<b[1]+0.2&&z>b[2]-0.2&&z<b[3]+0.2)){k=Math.max(0.28,q-0.06);break}}if(k<1){tmp2.x=st.px+(tmp2.x-st.px)*k;tmp2.z=st.pz+(tmp2.z-st.pz)*k;tmp2.y=gy+0.9+(tmp2.y-gy-0.9)*k+0.35*(1-k)}}\n    camPos.lerp(tmp2,Math.min(1,dt*8));')
+open('engine.js','w').write(s);print('camcol ok')
+
+s=open('engine.js').read()
+a='function claimTick(T){nearClaim=null;'
+assert s.count(a)==1
+s=s.replace(a,"""let ALSO_T=0;function alsoTick(T){if(T-ALSO_T<0.7)return;ALSO_T=T;let e=$("also");if(!e){e=document.createElement("div");e.id="also";e.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);z-index:5;font:12px Georgia,serif;color:#e9d9b8;background:#120d0b99;border-radius:12px;padding:3px 10px;white-space:nowrap;pointer-events:none";document.body.appendChild(e)}
+  const c=(ERA.claims||[]).length-Object.keys(st.claimsDone||{}).length,a=(ERA.activities||[]).length-Object.keys(st.actsDone||{}).length,t=(ERA.side||[]).filter(s=>!(st.followers||[]).includes(s.id)).length;const parts=[];if(c>0)parts.push(c+" claim"+(c>1?"s":"")+" to challenge");if(a>0)parts.push(a+" activit"+(a>1?"ies":"y"));if(t>0)parts.push(t+" more thinker"+(t>1?"s":""));
+  e.textContent=parts.length?"Also here: "+parts.join(" · "):"";e.style.display=(mode==="walk"&&parts.length&&!$("goal").classList.contains("hidden"))?"block":"none"}
+"""+a+"alsoTick(T);")
+open('engine.js','w').write(s);print('also ok')

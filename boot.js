@@ -1,0 +1,61 @@
+/* ======================= BOOT ======================= */
+const ERA_LIST=[["athens","index.html","I · Athens, 399 BC"],["liang","liang.html","II · Daliang, 320 BC"],["rome","rome.html","III · Carnuntum, 171"],["cordoba","cordoba.html","IV · Córdoba, 1180"],["konigsberg","konigsberg.html","V · Königsberg, 1784"],["paris1791","paris1791.html","VI · Paris, 1791"],["paris1943","paris1943.html","VII · Paris, 1943"],["jerusalem","jerusalem.html","VIII · Jerusalem, 1961"],["today","today.html","IX · Today"],["school","school.html","✦ Your School"]];
+const PLAYERS=[["pl_boy","Traveller"],["pl_girl","Traveller (girl)"]];
+if(PROFILE.char&&!PROFILE.char.startsWith("pl_"))delete PROFILE.char;
+let saved=null,choice=Math.max(0,PLAYERS.findIndex(p=>p[0]===PROFILE.char));
+// the plot for your school
+{const P=ERA.plot,g=new THREE.Group();g.position.set(P.x,0,P.z);scene.add(g);
+ for(const [x,z,w,d] of [[0,-4,8,0.3],[0,4,8,0.3],[-4,0,0.3,8],[4,0,0.3,8]])mesh(rbox(w,0.16,d,0.06),M.marble,x,0.08,z,false,true,g);
+ const c=document.createElement("canvas");c.width=256;c.height=96;const x=c.getContext("2d");x.fillStyle="#fff4dc";x.fillRect(0,0,256,96);x.strokeStyle="#e8826a";x.lineWidth=8;x.strokeRect(4,4,248,88);x.fillStyle="#5a3a22";x.font="bold 30px Marcellus, Georgia, serif";x.textAlign="center";x.fillText("Your school",128,60);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;mesh(new THREE.PlaneGeometry(1.5,0.56),mat(0xffffff,0.8,{map:t,side:THREE.DoubleSide}),0,1.4,-4.2,false,false,g);
+ mesh(new THREE.CylinderGeometry(0.06,0.06,1.4,6),M.wood,0,0.7,-4.25,true,true,g)}
+function setTexts(){document.title="The Turning Points · "+ERA.short;
+  $("title").querySelector(".ch").textContent=ERA.chapter;$("title").querySelector(".sub").textContent=ERA.sub;
+  $("top").querySelector(".where").firstChild.textContent=ERA.where+" ";
+  $("endV").querySelector("ol").innerHTML=ERA.endItems.map(([a,b])=>`<li><span>${a}</span><div>${b}</div></li>`).join("");
+  $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
+  $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
+  const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
+  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;max-width:520px";$("title").appendChild(ch)}
+  ch.innerHTML=`<div style="width:100%;text-align:center;font:13px Marcellus,serif;color:#b9a88f;letter-spacing:.08em;margin-bottom:2px">OR JUMP TO ANY ERA</div>`+list.map(e=>`<a href="${e[1]}" style="font:14px Marcellus,serif;padding:8px 14px;border-radius:18px;border:1px solid #e8c9a0;background:${e[0]===ERA.key?"#e8826a;color:#fff":"#fffaf0;color:#4a2f1c"};text-decoration:none">${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
+  // in-game travel menu: jump between eras at any time
+  if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
+    const m=document.createElement("div");m.id="eraMenu";m.className="veil hidden";m.style.cssText="z-index:150";m.innerHTML=`<div class="card" style="max-width:420px;margin:auto;background:#1a120e;border:1px solid #d0703f66;border-radius:18px;padding:18px;color:#f1e6d2;font-family:Georgia,serif"><h2 style="font-family:Marcellus,serif;margin:0 0 4px;color:#e9a070">Travel through time</h2><p style="color:#b9a88f;margin:0 0 12px;font-size:14px">Your ideas and your school come with you. Progress in each era is kept.</p><div id="eraList" style="display:flex;flex-direction:column;gap:8px"></div><button id="eraClose" style="margin-top:12px;width:100%;padding:12px;border-radius:22px;border:1px solid #d0703f88;background:#120d0b;color:#f1e6d2;font:15px Georgia,serif">Stay here</button></div>`;document.body.appendChild(m);
+    b.onclick=()=>{$("eraList").innerHTML=ERA_LIST.map(e=>`<a href="${e[1]}" style="display:block;padding:12px 14px;border-radius:14px;text-decoration:none;font:16px Marcellus,serif;${e[0]===ERA.key?"background:#d0703f;color:#fff":"background:#241a15;color:#f1e6d2;border:1px solid #5a4030"}">${e[2]}${PROFILE.done[e[0]]?" <span style=\"color:#9fc07a\">✓ done</span>":""}${e[0]===ERA.key?" · you are here":""}</a>`).join("");m.classList.remove("hidden")};
+    $("eraClose").onclick=()=>m.classList.add("hidden")}}
+function ready(){
+  for(const n of ERA.npcs){NPC[n.id]=makeActor(n.id,LOOKS[n.id]?n.id:{},n.x,n.z,n.rot||0);if(n.hidden)NPC[n.id].g.visible=false;if(LOOKS[n.id])FACE[n.who]=portrait(LOOKS[n.id])}
+  loadCustoms();PLACE_Q.forEach(f=>f());setTexts();
+  $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
+  try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
+  if(saved&&saved.started&&!saved.ended)$("cont").classList.remove("hidden");
+  getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
+}
+function showCreator(){mode="creator";$("title").classList.add("hidden");$("creator").classList.remove("hidden");
+  $("creator").querySelector(".cbox").innerHTML=`<h2>Who are you?</h2><p style="text-align:center;margin:0 0 10px;color:#8a6a4a">You’ll carry this person through every era.</p><div class="chips" style="flex-wrap:wrap;justify-content:center">${PLAYERS.map((p,i)=>`<button data-i="${i}" class="${i===choice?"on":""}">${p[1]}</button>`).join("")}</div><div class="cbtns"><button class="big" id="cGo">${ERA.stepIn}</button></div>`;
+  setPreview(choice)}
+function setPreview(i){choice=i;[...$("creator").querySelectorAll("button[data-i]")].forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+  if(!preview){preview=makeActor("preview",{},2,ERA.start[1]-0.2,0);preview.g.position.x=ERA.start[0]}
+  preview.c.visible=false;getModel(PLAYERS[i][0]).then(g=>{if(choice!==i||!preview)return;attachRig(preview,g,1)}).catch(()=>{})}
+$("creator").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i!==undefined){setPreview(+b.dataset.i);Snd.click()}
+  if(b.id==="cGo"){PROFILE.char=PLAYERS[choice][0];st=freshState();$("creator").classList.add("hidden");start()}});
+function start(){
+  Snd.start();visited.clear();
+  if(preview){scene.remove(preview.g);preview=null}
+  if(player)scene.remove(player.g);player=makeActor("player",{},st.px,st.pz,0);player.c.visible=false;
+  getModel(PROFILE.char||PLAYERS[0][0]).then(g=>attachRig(player,g,1)).catch(()=>{player.c.visible=true});
+  facing=Math.PI+(st.yaw||0);
+  placed.slice().forEach(removePiece);(st.builds||[]).forEach(b=>{if(PROP[b[0]])addPiece(b[0],b[1],b[2],b[3],b[4],true)});
+  if(ERA.restore)ERA.restore(st,NPC);
+  st.followers=st.followers||[];regroup(true);
+  $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;
+  pitch=-0.2;mode="walk";updateGoal();save();
+  if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
+function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("box").classList.remove("hidden");setMeter();show(id)}
+$("begin").onclick=()=>{Snd.start();if(PROFILE.char){st=freshState();start()}else showCreator()};
+$("cont").onclick=()=>{st=Object.assign(freshState(),saved);start()};
+$("again").onclick=()=>{const b=st.builds;st=freshState();st.builds=b;start()};
+$("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)location.href=ERA.next};
+$("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
+if(hot&&hot.ready)hot.ready(()=>{});
+ready();

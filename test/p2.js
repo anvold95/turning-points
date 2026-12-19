@@ -1,0 +1,2 @@
+(async()=>{const D=window.__dbg;for(let i=0;i<6&&D.mode()!=="walk";i++){D.advance();await new Promise(r=>setTimeout(r,300))}
+for(const t of [window,document])t.dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW',bubbles:true}));await new Promise(r=>setTimeout(r,700));const p=D.pl();let arm;p.c.traverse(o=>{if(o.name==="LeftArm")arm=o});return JSON.stringify({mode:D.mode(),cur:p.cur,q:arm.quaternion.toArray().map(v=>v.toFixed(2)),pos:[D.st().px,D.st().pz]})})()

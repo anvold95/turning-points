@@ -1,0 +1,1 @@
+(async()=>{const D=window.__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8&&D.mode()!=="walk";i++){D.advance();await w(200)}const a=JSON.parse(window.__CAM||'null');if(a){D.tp(a[0],a[1],a[2])}await w(2500);return 'ok'})()

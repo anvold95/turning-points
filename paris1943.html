@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Turning Points</title>
+<meta name="claude:search" content="Time Philosophers: a cute chibi 3D story and building game for phones with realistic lighting. Travel through six eras, from Socrates in Athens and Marcus Aurelius in Rome to Olympe de Gouges, Simone de Beauvoir, Hannah Arendt, Ursula K. Le Guin and Bruno Latour. Talk with them, gather ideas as cards, recruit followers and build your own school.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--clay:#d0703f;--clay2:#e9a070;--bone:#f1e6d2;--dim:#b9a88f;--sea:#0b1626;--ok:#9fc07a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--sea);color:var(--bone);font:17px/1.5 Alegreya,Georgia,serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+h1,h2,h3,.name,button{font-family:Marcellus,Georgia,serif;font-weight:400}
+button{font-size:16px;color:var(--bone);background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--clay2);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hidden{display:none!important}
+.meander{height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 9h18V1H6v6h8V4H10' fill='none' stroke='%23d0703f' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;opacity:.85}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top),0px) + 10px) 14px 10px;pointer-events:none;z-index:5;background:linear-gradient(#000a,#0000)}
+#top .where{font-family:Marcellus,serif;font-size:14px;color:var(--dim);flex:1}
+#top button{pointer-events:auto;min-height:40px;padding:6px 12px;border:1px solid #d0703f88;border-radius:20px;background:#120d0bcc;font-size:14px}
+#goal{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;background:#120d0bcc;border:1px solid #d0703f55;border-radius:18px;padding:5px 14px 5px 8px;font-size:15px;white-space:nowrap;pointer-events:none}
+#arrow{width:22px;height:22px;transition:transform .15s linear}
+#meter{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);z-index:5;font-size:13px;color:var(--dim);background:#120d0bcc;border:1px solid #d0703f55;border-radius:16px;padding:4px 12px}
+#meter b{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:5px;background:var(--clay);vertical-align:-1px;transition:background .3s,transform .3s}
+#meter b.off{background:#3a2a22;transform:scale(.7)}
+#meter.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-46%)}75%{transform:translateX(-54%)}}
+#act{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 160px);transform:translateX(-50%);z-index:6;min-height:52px;padding:12px 26px;border-radius:30px;background:var(--clay);color:#1a0f0a;font-size:18px;box-shadow:0 6px 30px #d0703f66;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 6px 40px #d0703faa}}
+#buildBtn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 30px);z-index:6;width:68px;height:68px;border-radius:50%;background:#120d0bdd;border:2px solid var(--clay);font-size:15px;color:var(--bone)}
+#buildUI.on~#buildBtn,body.building #buildBtn{bottom:calc(env(safe-area-inset-bottom) + 132px);background:var(--clay);color:#1a0f0a}
+body.building #stickBase{display:none}
+#stickBase{position:fixed;left:22px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:130px;height:130px;border-radius:50%;border:2px solid #e9a07088;background:#120d0b88;z-index:6;touch-action:none;box-shadow:0 0 0 6px #0003}
+#sKnob{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:#e9a070cc;box-shadow:0 2px 10px #000a;pointer-events:none}
+#stickBase span{position:absolute;left:0;right:0;top:-24px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none}
+#stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #f1e6d255;background:#0004;z-index:4;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#f1e6d277}
+#hint{position:fixed;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 190px);text-align:center;z-index:4;font-size:14px;color:#4a2f1c;pointer-events:none;transition:opacity 1s;text-shadow:0 0 6px #fff,0 0 3px #fff}
+</style>
+<div id="top" class="hidden">
+  <div class="where">Athens, 399 BC <span id="fol"></span></div>
+  <button id="snd">Sound on</button>
+  <button id="ideasBtn">Ideas <span id="ideaCount">0</span></button>
+</div>
+<div id="goal" class="hidden"><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#e9a070"/></svg><span id="goalT"></span></div>
+<div id="meter" class="hidden">Euthyphro’s patience<b></b><b></b><b></b></div>
+<button id="act" class="hidden">Talk</button>
+<button id="buildBtn" class="hidden">Build</button>
+<div id="stickBase" class="hidden"><span>walk</span><div id="sKnob"></div></div>
+<div id="stick" class="hidden"><div id="knob"></div></div>
+<div id="hint" class="hidden">Use the stick to walk (push to the edge to run) · drag the scene to look · or just tap the ground to walk there</div>
+<style>
+#buildUI{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#pal{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:4px;pointer-events:auto;touch-action:pan-x;scroll-snap-type:x proximity}
+#pal button{flex:none;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #d0703f88;background:#120d0bdd;font-size:15px;white-space:nowrap}
+#pal button.on{background:var(--clay);color:#1a0f0a}
+#bRow{display:flex;gap:8px;pointer-events:auto}
+#bRow button{min-height:48px;padding:10px 18px;border-radius:24px;border:1px solid #d0703f99;background:#120d0bdd;font-size:16px}
+#bRow #bPlace{background:var(--clay);color:#1a0f0a;font-size:17px;padding:10px 26px}
+#creator{background:linear-gradient(#0000 35%,#fff7e8f2 52%);flex-direction:column;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+.cbox{width:min(560px,100%);color:#4a2f1c}.cbox h2{text-align:center;color:#4a2f1c;font-size:26px;margin:0 0 6px}
+.crow{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:8px;margin:5px 0}.crow>span{font-size:14px;color:#8a6a4a}
+.chips,.sws{display:flex;gap:6px;overflow-x:auto;padding:2px;touch-action:pan-x}.chips button{flex:none;min-height:38px;padding:6px 12px;border-radius:19px;border:2px solid #e8c9a0;background:#fffaf0;color:#4a2f1c;font-size:14px}.chips button.on{background:#e8826a;border-color:#e8826a;color:#fff}
+.sws button{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #d9c2a0}.sws button.on{box-shadow:0 0 0 3px #e8826a}
+.cbtns{display:flex;justify-content:center;gap:8px;margin-top:8px}.cbox .ghost{color:#4a2f1c;background:#fffaf0;border-color:#e8c9a0}
+#creator h2{font-size:28px;margin:0 0 4px}
+#creator p{margin:0 0 12px;color:var(--dim);font-size:15px}
+#cList{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+#cList button{min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid #d0703f99;background:#120d0bdd;font-size:15px}
+#cList button.on{background:var(--clay);color:#1a0f0a}
+</style>
+<div id="buildUI" class="hidden">
+  <div id="pal"></div>
+  <div id="bRow"><button id="bDel">Remove</button><button id="bRot">Rotate</button><button id="bPlace">Place</button></div>
+</div>
+<div id="creator" class="veil hidden">
+  <div class="cbox">
+  <h2>Who are you?</h2>
+  <div class="crow"><span>Hair</span><div id="cHair" class="chips"></div></div>
+  <div class="crow"><span>Hair colour</span><div id="cHairC" class="sws"></div></div>
+  <div class="crow"><span>Skin</span><div id="cSkin" class="sws"></div></div>
+  <div class="crow"><span>Clothes</span><div id="cOut" class="chips"></div></div>
+  <div class="crow"><span>Colour</span><div id="cOutC" class="sws"></div></div>
+  <div class="crow"><span>Trim</span><div id="cOutC2" class="sws"></div></div>
+  <div class="crow"><span>Extra</span><div id="cExtra" class="chips"></div></div>
+  <div class="cbtns"><button class="ghost" id="cRand">Surprise me</button><button class="big" id="cGo">Step into Athens</button></div>
+  </div>
+</div>
+
+<style>
+#box{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;justify-content:center}
+#panel{width:100%;max-width:680px;background:linear-gradient(#171010f2,#0e0a09f7);border:1px solid #d0703f66;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #000a}
+#panel .in{display:flex;gap:12px;padding:14px 16px 16px;min-height:112px;cursor:pointer}
+#face{width:64px;height:64px;border-radius:50%;flex:none;border:2px solid var(--clay);background:#2a1d16 center/cover no-repeat}
+#txt{flex:1}
+.name{font-size:17px;color:var(--clay2);margin-bottom:2px}
+#line{font-size:18px;line-height:1.48}
+#line.narr{font-style:italic;color:#e5d8c0}
+#more{float:right;color:var(--clay);font-size:14px;margin-top:4px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+#choices{display:grid;gap:8px;padding:0 14px 14px}
+#choices button{text-align:left;font-family:Alegreya,serif;font-size:17px;line-height:1.35;padding:11px 14px;min-height:48px;border:1px solid #d0703f88;border-radius:10px;background:#d0703f14}
+#choices button:active{background:#d0703f33}
+#choices button::before{content:"›  ";color:var(--clay)}
+#used{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translate(-50%,-10px);z-index:7;background:#120d0bee;border:1px solid var(--ok);color:var(--ok);font-family:Marcellus,serif;font-size:15px;padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}
+#used.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="box" class="hidden">
+  <div id="panel">
+    <div class="meander"></div>
+    <div class="in" id="tap"><div id="face" class="hidden"></div><div id="txt"><div class="name" id="who"></div><div id="line"></div><div id="more" class="hidden">tap ▸</div></div></div>
+    <div id="choices"></div>
+  </div>
+</div>
+<div id="used"></div>
+
+<style>
+.veil{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px)}
+#title{background:radial-gradient(ellipse at 50% 45%,#fff7e8aa 0%,#fff7e8f0 75%);flex-direction:column;text-align:center;color:#4a2f1c}
+#title .sub,#title .note{color:#8a6a4a!important}
+#title h1{font-size:clamp(38px,9vw,64px);line-height:1.05;margin:0 0 10px;color:#4a2f1c}
+#title .ch{color:#d0603f;font-family:Marcellus,serif;font-size:19px}
+#title .sub{color:var(--dim);margin:2px 0 24px}
+.big{font-size:18px;min-height:52px;padding:12px 34px;border-radius:30px;background:var(--clay);color:#1a0f0a;margin:6px;box-shadow:0 6px 30px #d0703f55}
+.big:disabled{opacity:.5}
+.ghost{font-size:16px;min-height:48px;padding:10px 26px;border-radius:30px;border:1px solid #d0703f99;background:#120d0b99;margin:6px}
+#title .note{font-size:14px;color:var(--dim);margin-top:16px;max-width:340px}
+#bar{width:200px;height:4px;background:#ffffff22;border-radius:2px;margin:14px auto 0;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
+.card{width:min(360px,100%);background:radial-gradient(ellipse at 50% 0%,#2a1a12,#120d0b 70%);border:1px solid var(--clay);border-radius:16px;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 70px #000c,0 0 0 6px #120d0b,0 0 0 7px #d0703f55;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.card .k{font-size:14px;color:var(--clay2);font-family:Marcellus,serif}
+.card h2{font-size:28px;line-height:1.1;margin:8px 0 6px}
+.card .tag{font-size:14px;color:var(--dim);font-style:italic;margin-bottom:12px}
+.card p{margin:0 0 16px;font-size:17px;text-align:left}
+.glyph{width:64px;height:64px;margin:4px auto 6px}
+#cardV{background:#05080fb3}
+#ideasV,#endV{background:#05080fe6;align-items:flex-start;overflow:auto;touch-action:pan-y}
+#ideasV .wrap,#endV .wrap{width:min(620px,100%);margin:auto;padding-bottom:30px}
+#ideasV h2,#endV h2{font-size:30px;margin:10px 0 14px}
+.mini{background:#120d0bee;border:1px solid #d0703f77;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.mini h3{margin:0 0 4px;font-size:20px;color:var(--clay2)}
+.mini p{margin:0;font-size:16px}
+#endV .k{color:var(--clay2);font-family:Marcellus,serif;font-size:16px;margin-top:20px}
+#endV ol{padding-left:0;list-style:none;margin:0 0 20px}
+#endV li{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #d0703f33;font-size:17px}
+#endV li span{font-family:Marcellus,serif;color:var(--clay);font-size:15px;min-width:5.2em;padding-top:2px}
+#endV .q{font-size:21px;line-height:1.4;border-left:3px solid var(--clay);padding:6px 0 6px 14px;margin:18px 0}
+#endV .small{font-size:14px;color:var(--dim)}
+#endV .next{background:#120d0b;border:1px dashed #d0703f99;border-radius:12px;padding:14px 16px;margin:18px 0}
+</style>
+
+<div id="title" class="veil">
+  <h1>The Turning Points</h1>
+  <div class="ch">Chapter I · The Porch of the King</div>
+  <div class="sub">Athens, spring 399 BC</div>
+  <div><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div>
+  <div id="bar"><i></i></div>
+  <div class="note" id="note">Lighting the torches…</div>
+</div>
+
+<div id="travelV" class="veil hidden" style="background:#05080fdd;flex-direction:column;text-align:center">
+  <div class="card"><div class="k">Your school</div><h2>Ready to travel on</h2>
+  <p>Three people now ask better questions because of you. In the next chapter time moves on: Rome, 170 AD, a frozen army camp on the Danube and an emperor who writes to himself at night. Your ideas, your followers and what you built will come with you.</p>
+  <button class="big" id="travelOk">Keep building in Athens</button></div>
+</div>
+<div id="cardV" class="veil hidden">
+  <div class="card">
+    <div class="k">Idea earned</div>
+    <svg class="glyph" viewBox="0 0 64 64" id="cardGlyph"></svg>
+    <h2 id="cTitle"></h2>
+    <div class="tag" id="cTag"></div>
+    <p id="cBody"></p>
+    <button class="big" id="keep">Keep it</button>
+  </div>
+</div>
+
+<div id="ideasV" class="veil hidden">
+  <div class="wrap">
+    <h2>Your ideas</h2>
+    <div id="ideasList"></div>
+    <button class="ghost" id="closeIdeas">Back to Athens</button>
+  </div>
+</div>
+
+<div id="endV" class="veil hidden">
+  <div class="wrap">
+    <h2>What happened next</h2>
+    <ol>
+      <li><span>Weeks later</span><div>Socrates stood before a jury of 501 Athenians. He didn’t beg. He questioned his accuser, Meletus, the same way you questioned Euthyphro.</div></li>
+      <li><span>The verdict</span><div>Guilty, by roughly 280 votes to 221. If about 30 jurors had voted the other way, he would have walked free.</div></li>
+      <li><span>The penalty</span><div>Asked to propose his own punishment, he suggested free meals for life, the honour Athens gave its benefactors. The jury sentenced him to death, by an even larger margin.</div></li>
+      <li><span>A month on</span><div>His friends arranged an escape. He refused, and drank hemlock in prison, talking philosophy to the end.</div></li>
+      <li><span>Why we know</span><div>Socrates never wrote a word. His student Plato wrote these conversations down, including this one, the <i>Euthyphro</i>.</div></li>
+    </ol>
+    <div class="q">The question you asked tonight is still argued over: is something right because a god, a law or a boss says so? Or do they say so because it’s right?</div>
+    <div class="k">Ideas you carry into Chapter II</div>
+    <div id="endIdeas"></div>
+    <div class="next"><b style="font-family:Marcellus,serif;color:var(--clay2)">Chapter II · Rome, 170 AD</b><br>A frozen army camp on the Danube, an emperor writing at night. Your ideas will be tested there.</div>
+    <button class="big" id="roam">Keep exploring and building</button>
+    <button class="ghost" id="again">Replay the story</button>
+    <p class="small">Dialogue adapted from Plato’s <i>Euthyphro</i>, <i>Laches</i> and <i>Apology</i>. You, the guard and the water-carrier are invented; the square is a reconstruction, and the vote counts are those usually given from Plato’s account.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Sky.js"></script>
+
+<script src="paris1943.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# The Turning Points
+
+A 3D browser game for phones in which you travel through moments when philosophy changed course. Each era is a small walkable world. In it you talk to thinkers, debate people by catching contradictions, take on claims posted around the world, play short activities and recruit thinkers to your own school.
+
+It is plain Three.js r147, loaded as UMD from cdn.jsdelivr. There is no bundler: every era is a static HTML page plus a few JS files.
+
+## Eras
+
+| # | Page | Era | Thinkers |
+|---|------|-----|----------|
+| I | `index.html` | Athens, 399 BC | Socrates, Euthyphro, Plato |
+| II | `liang.html` | Daliang, 320 BC | Mengzi, Zhuangzi (Confucius' ideas) |
+| III | `rome.html` | Carnuntum, AD 171 | Marcus Aurelius, Galen |
+| IV | `cordoba.html` | Córdoba, 1180 | Ibn Rushd |
+| V | `konigsberg.html` | Königsberg, 1784 | Kant, Hamann |
+| VI | `paris1791.html` | Paris, 1791 | Olympe de Gouges, Condorcet |
+| VII | `paris1943.html` | Paris, 1943 | Beauvoir, Sartre, Camus |
+| VIII | `jerusalem.html` | Jerusalem, 1961 | Arendt, Buber |
+| IX | `today.html` | Today | Le Guin, Latour, Haraway |
+| ✦ | `school.html` | Your School (hub) | everyone you recruited, plus the Symposium boss |
+
+## How it is built
+
+- `_engine_raw.js` + `boot.js` are the core: player, camera, dialogue, cards, building mode, saving and the era menu.
+- `mk_engine.py` builds **`engine.js`**. It applies patches, holds the per-era light presets (`LP`), and at the end runs `mk_world.py`.
+- `mk_world.py` contains many small asserted string patches. It inlines the world modules:
+  - `_world.js`: materials, the batching system `B()/bbox()/bflush()`, trees, grass, hills
+  - `_facade.js`: buildings with real window openings, via `bldg()` and the `STY` styles
+  - `_car.js`, `_doric.js`
+  - `_sky.js`: sky, PMREM and parallax occlusion mapping
+  - `_post.js`: bloom, ACES grading, depth of field and sun rays
+  - gameplay modules: `_duel.js`, `_claims.js`, `_activity.js`, `_side.js`, `_crowd.js`
+- `mkpage.py` writes each era's HTML shell from `_shell_head.html`/`_shell_tail.html`.
+- `<era>.js` holds each era as one object: cards, nodes (the dialogue graph), npcs, duels, claims, activities, side thinkers, `build(H)` (the world geometry) and `startNode`.
+- `m/` holds the Meshy chibi figures as glTF JSON with base64 buffers, plus their textures. They are loaded by `loadModel` (the artifact host cannot `fetch(data:)`).
+
+Rebuild:
+
+```
+python3 mk_engine.py
+python3 mkpage.py athens=index.html liang=liang.html rome=rome.html cordoba=cordoba.html konigsberg=konigsberg.html paris1791=paris1791.html paris1943=paris1943.html jerusalem=jerusalem.html today=today.html school=school.html
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+## Tests
+
+The tests are Playwright scripts with headless Chrome. **The paths inside them are hard-coded to `/home/claude/tp` and `/home/claude/test`, so adjust them.**
+
+- `test/probe.py <page> <script.js> <out.png>` loads a page, runs a script inside it and saves a screenshot.
+- `test/p3.js` is a play-through bot. It solves every duel and prints `ended=true` when the chapter is complete.
+- `test/p6.js` teleports the camera for screenshots, using `__dbg.tp(x,z,rot)`.
+- `window.__dbg` exposes the scene, camera, NPCs, `tp`, `st` and more.
+
+## Save data
+
+The game saves to localStorage:
+- `tp-profile` holds the character, cards and insight.
+- `tp-<era>` holds followers, stage, claims, activities and duels.
+
+## Status / what's next
+
+See `DESIGN.md`. The short version: it works and it teaches, but it is **not yet immersive or compelling**.

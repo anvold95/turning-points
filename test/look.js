@@ -1,0 +1,2 @@
+// just looks around: stands at the start (or window.__AT=[x,z,yaw]) so the scenery can be judged
+(async()=>{const D=window.__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8&&D.mode()!=="walk";i++){D.advance();await w(200)}await w(2500);const st=D.st(),A=window.__AT;if(A)D.tp(A[0],A[1],A[2]);await w(5000);document.getElementById("hint").style.opacity=0;return "at "+st.px.toFixed(0)+","+st.pz.toFixed(0)})()

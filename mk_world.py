@@ -252,7 +252,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -274,4 +274,15 @@ s=s.replace(a,'const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.
 a='function updateGoal(){$("goalT").textContent=goalText()||"";'
 assert s.count(a)==1
 s=s.replace(a,'function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}')
+a='scene.add(moonL);scene.add(moonL.target);'
+assert s.count(a)==1
+s=s.replace(a,a+"""
+// more than one light: a cool rim from behind the sun, a warm bounce from the side; and in dim eras the nearest lamps really shine
+{const rim=new THREE.DirectionalLight(0xbfd4ff,LP.sun[1]*0.12);rim.position.set(-LP.dir[0]*100,LP.dir[1]*70+25,-LP.dir[2]*100);scene.add(rim);
+ const bounce=new THREE.DirectionalLight(LP.hemi[1],LP.sun[1]*0.05);bounce.position.set(LP.dir[2]*100,12,-LP.dir[0]*100);scene.add(bounce)}
+function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const dim=LP.sun[1]<1.6;LAMPS.slice().sort((a,b)=>Math.hypot(a[0]-ERA.start[0],a[1]-ERA.start[1])-Math.hypot(b[0]-ERA.start[0],b[1]-ERA.start[1])).slice(0,dim?4:2).forEach(l=>{const p=new THREE.PointLight(0xffc27a,dim?0.45:0.25,dim?10:8,2);p.position.set(l[0],l[2]-0.3,l[1]);scene.add(p)})}
+""")
+a="try{spawnProps()}catch(e){console.warn(e)}"
+assert s.count(a)==1
+s=s.replace(a,"try{lampLights()}catch(e){console.warn(e)}"+a)
 open('engine.js','w').write(s);print('sway ok')

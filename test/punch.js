@@ -1,0 +1,5 @@
+// is the arm really thrown forward? measures the upper arm's direction against the blow's direction at the peak
+(async()=>{const D=window.__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8&&D.mode()!=="walk";i++){D.advance();await w(200)}await w(3000);const st=D.st(),K=window.__K||"punch";
+ D.tp(st.px,st.pz,Math.PI/2);await w(2500);const o=D.pl().c,A=o.getObjectByName("RightArm"),F=o.getObjectByName("RightForeArm"),dir=()=>{const a=new THREE.Vector3(),b=new THREE.Vector3();A.getWorldPosition(a);F.getWorldPosition(b);return b.sub(a).normalize()};
+ const rest=dir();D.plAct(K,0);let peak=null,best=-2;for(let i=0;i<200&&D.pa();i++){await new Promise(r=>requestAnimationFrame(r));const d=dir(),dot=d.z;if(dot>best){best=dot;peak=d.clone()}if(D.pa()&&D.pa().t>0.14&&window.__STOP)return "stopped at t="+D.pa().t.toFixed(2)+" dot="+dot.toFixed(2)}
+ await w(600);const after=dir();return K+": rest·fwd="+rest.z.toFixed(2)+" peak·fwd="+best.toFixed(2)+" after·rest="+after.dot(rest).toFixed(2)})()

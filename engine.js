@@ -225,6 +225,11 @@ const moonPos=new THREE.Vector3(...LP.dir).normalize().multiplyScalar(500); // t
 scene.add(new THREE.HemisphereLight(LP.hemi[0],LP.hemi[1],LP.hemi[2]*0.6));
 const moonL=new THREE.DirectionalLight(LP.sun[0],LP.sun[1]);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);
 Object.assign(moonL.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:10,far:140});moonL.shadow.bias=-0.0035;moonL.shadow.normalBias=0.05;moonL.shadow.radius=2;moonL.shadow.radius=4;scene.add(moonL);scene.add(moonL.target);
+// more than one light: a cool rim from behind the sun, a warm bounce from the side; and in dim eras the nearest lamps really shine
+{const rim=new THREE.DirectionalLight(0xbfd4ff,LP.sun[1]*0.12);rim.position.set(-LP.dir[0]*100,LP.dir[1]*70+25,-LP.dir[2]*100);scene.add(rim);
+ const bounce=new THREE.DirectionalLight(LP.hemi[1],LP.sun[1]*0.05);bounce.position.set(LP.dir[2]*100,12,-LP.dir[0]*100);scene.add(bounce)}
+function lampLights(){if(typeof LAMPS==="undefined"||!LAMPS.length)return;const dim=LP.sun[1]<1.6;LAMPS.slice().sort((a,b)=>Math.hypot(a[0]-ERA.start[0],a[1]-ERA.start[1])-Math.hypot(b[0]-ERA.start[0],b[1]-ERA.start[1])).slice(0,dim?4:2).forEach(l=>{const p=new THREE.PointLight(0xffc27a,dim?0.45:0.25,dim?10:8,2);p.position.set(l[0],l[2]-0.3,l[1]);scene.add(p)})}
+
 
 // ---------- ground: grass, a stone plaza and sandy paths ----------
 
@@ -301,7 +306,7 @@ function shingles(col,opt){opt=opt||{};const c=new THREE.Color(col);
   const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;return m}
 function brick(col){const c=new THREE.Color(col);const cv=cvs(256,(g,S)=>{g.fillStyle="#cfc4b4";g.fillRect(0,0,S,S);const rh=S/12,cw=S/4;for(let r=0;r<12;r++)for(let k=-1;k<=4;k++){g.fillStyle="#"+c.clone().offsetHSL(rnd(-.02,.02),0,rnd(-.08,.06)).getHexString();g.fillRect(k*cw+(r%2)*cw/2+2,r*rh+2,cw-4,rh-4)}});
   const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;return m}
-const GLASS=new THREE.MeshStandardMaterial({color:0x223241,roughness:0.06,metalness:0.55,envMapIntensity:1.6});
+const GLASS=new THREE.MeshPhysicalMaterial({color:0x131c26,roughness:0.03,metalness:0.0,clearcoat:1,clearcoatRoughness:0.02,reflectivity:0.9,envMapIntensity:1.25});
 const GLASS_LIT=new THREE.MeshStandardMaterial({color:0xffd590,roughness:0.3,metalness:0,emissive:0xffb24a,emissiveIntensity:1.3});
 const IRON=mat(0x26282c,0.45,{metalness:0.6});GLASS.userData.noCast=GLASS.userData.noReceive=true;GLASS_LIT.userData.noCast=GLASS_LIT.userData.noReceive=true;
 function railMat(){const cv=cvs(128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle="#fff";g.fillRect(0,0,S,10);g.fillRect(0,S-10,S,10);for(let i=0;i<8;i++){g.fillRect(i*16+6,0,4,S)}g.lineWidth=4;g.strokeStyle="#fff";for(let i=0;i<4;i++){g.beginPath();g.arc(i*32+16,S/2,10,0,6.3);g.stroke()}});
@@ -512,7 +517,7 @@ SMAT.xwood=woodPaint(0x6a4a30);SMAT.xframe=woodPaint(0xefe8da);SMAT.xsteel=mat(0
 
 // ---- organic trees ----
 const LEAFM={};function leafMat(col){if(LEAFM[col])return LEAFM[col];const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0,envMapIntensity:0.4});m.normalMap=noiseN();m.normalScale=new THREE.Vector2(1.4,1.4);m.userData.col=col;return LEAFM[col]=m}
-const BLOBS=[];
+const BLOBS=[];const LEAFC={};function leafCore(col){if(LEAFC[col])return LEAFC[col];const m=leafMat(col).clone();m.color.setScalar(0.42);m.normalMap=null;return LEAFC[col]=m}
 function blobGeo(seed,col){const g=new THREE.IcosahedronGeometry(1,3);const p=g.attributes.position;const c=new Float32Array(p.count*3);const base=new THREE.Color(col);const v=new THREE.Vector3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=fbm(v.x*1.6+seed,v.y*1.6,v.z*1.6)*0.28+vnoise(v.x*5+seed,v.y*5,v.z*5)*0.07;v.multiplyScalar(1+n);if(v.y<-0.3)v.y=-0.3+(v.y+0.3)*0.45;p.setXYZ(i,v.x,v.y,v.z);
     const shade=0.55+0.45*Math.min(1,Math.max(0,(v.y+0.4)/1.3))+n*0.6;const cc=base.clone().multiplyScalar(shade).offsetHSL(rnd(-0.01,0.01),0,0);c[i*3]=cc.r;c[i*3+1]=cc.g;c[i*3+2]=cc.b}
@@ -525,13 +530,13 @@ function organicTree(x,z,s,opt){opt=opt||{};const col=opt.col||ERA.leaf||0x5f9e4
   const lm=leafMat(col);const key=col;if(!BLOBS[key])BLOBS[key]=[0,1,2,3].map(i=>blobGeo(i*13.7,col));
   const crown=new THREE.Group();crown.position.y=2.2;g.add(crown);
   const parts=[[0,0.9,0,1.45],[0.9,0.5,0.3,1.0],[-0.8,0.6,-0.4,1.05],[0.2,0.5,-0.95,0.95],[-0.3,0.45,0.9,0.95],[0.1,1.75,0.1,0.95]];
-  for(const [px,py,pz,r] of parts){const b=new THREE.Mesh(BLOBS[key][Math.floor(Math.random()*4)],lm);b.position.set(px*rnd(.85,1.15),py,pz*rnd(.85,1.15));b.scale.setScalar(r*rnd(0.85,1.1));b.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));b.castShadow=true;b.receiveShadow=true;crown.add(b)}
-  crown.scale.setScalar(0.82);LEAFQ.push({x,y:(2.2+0.95)*s,z,r:1.85*s,sy:0.85,sz:s,n:Math.round(520*s),col:new THREE.Color(col).multiplyScalar(1.15)});
+  const core=leafCore(col);for(const [px,py,pz,r0] of parts){const r=r0*0.56;const b=new THREE.Mesh(BLOBS[key][Math.floor(Math.random()*4)],core);b.position.set(px*rnd(.85,1.15),py,pz*rnd(.85,1.15));b.scale.setScalar(r*rnd(0.85,1.1));b.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));b.castShadow=true;b.receiveShadow=true;crown.add(b)}
+  crown.scale.setScalar(0.82);LEAFQ.push({x,y:(2.2+0.95)*s,z,r:1.95*s,sy:0.82,sz:s,n:Math.round(760*s),col:new THREE.Color(col).multiplyScalar(1.15)});
   TREES.push({c:crown,ph:Math.random()*6});colliders.circ.push([x,z,0.45*s]);return g}
 function organicCypress(x,z,h){const col=0x3f6b3a;const lm=leafMat(col);if(!BLOBS["c"])BLOBS["c"]=[0,1].map(i=>blobGeo(i*7.1+40,col));
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,0.8,6),barkMat());t.position.y=0.4;g.add(t);
   const crown=new THREE.Group();g.add(crown);const n=Math.max(3,Math.round(h/1.3));for(let k=0;k<n;k++){const f=k/(n-1);const r=0.95*(1-f*0.75);const b=new THREE.Mesh(BLOBS["c"][k%2],lm);b.position.y=0.9+f*(h-1.4);b.scale.set(r,r*1.25,r);b.rotation.y=k;b.castShadow=true;crown.add(b)}
-  crown.scale.set(0.8,1,0.8);LEAFQ.push({x,y:h/2+0.4,z,r:0.95,sy:(h-1)/2/0.95,sz:0.75,n:Math.round(h*55),col:0x46703e});
+  crown.scale.set(0.8,1,0.8);LEAFQ.push({x,y:h/2+0.4,z,r:0.95,sy:(h-1)/2/0.95,sz:0.75,n:Math.round(h*95),col:0x46703e});
   TREES.push({c:crown,ph:Math.random()*6,stiff:1});colliders.circ.push([x,z,0.7])}
 function bareTree(x,z,s){const bm=barkMat();const base=new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.random()*6,0)),new THREE.Vector3(s,s,s));
   function branch(m,len,r,depth){const g=new THREE.CylinderGeometry(r*0.65,r,len,6);g.translate(0,len/2,0);g.applyMatrix4(m);B(g,bm,0,0,0,0,0,0,1,1,1,base);
@@ -540,7 +545,8 @@ function bareTree(x,z,s){const bm=barkMat();const base=new THREE.Matrix4().compo
   branch(new THREE.Matrix4(),2.4,0.26,4);colliders.circ.push([x,z,0.4*s])}
 // classic street lamp
 const LAMPGLOW=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc070,emissiveIntensity:2.2,roughness:0.3});
-function lamp(x,z,style){const base=new THREE.Matrix4().makeTranslation(x,0,z);
+const LAMPS=[];
+function lamp(x,z,style){LAMPS.push([x,z,style==="modern"?5.3:3.4]);const base=new THREE.Matrix4().makeTranslation(x,0,z);
   if(style==="modern"){B(new THREE.CylinderGeometry(0.06,0.09,5.5,10),IRON,0,2.75,0,0,0,0,1,1,1,base);bbox(0.9,0.08,0.25,IRON,0.4,5.5,0,0,base);bbox(0.6,0.03,0.18,LAMPGLOW,0.5,5.45,0,0,base)}
   else{B(lathe([[0.22,0],[0.2,0.25],[0.1,0.4],[0.09,0.9],[0.06,1.0],[0.06,3.2],[0.1,3.3],[0.12,3.4],[0,3.4]],12),IRON,0,0,0,0,0,0,1,1,1,base);
     B(lathe([[0.12,0],[0.24,0.05],[0.2,0.6],[0.28,0.7],[0.0,0.95]],4),IRON,0,3.4,0,Math.PI/4,0,0,1,1,1,base);B(new THREE.CylinderGeometry(0.17,0.12,0.5,4),LAMPGLOW,0,3.72,0,Math.PI/4,0,0,1,1,1,base)}
@@ -597,20 +603,22 @@ let WATERN=null;
 function worldTick(T){WIND.value=T;for(const t of TREES){t.c.rotation.z=Math.sin(T*0.9+t.ph)*(t.stiff?0.012:0.03);t.c.rotation.x=Math.cos(T*0.7+t.ph)*(t.stiff?0.008:0.02)}if(WATERN){WATERN.offset.set(T*0.01,T*0.006)}}
 // ---- foliage: one leaf-cluster card, scattered by the hundreds through every crown (same trick as the grass) ----
 const LEAFQ=[];
-function leafTex(){const c=cvs(128,(g,S)=>{g.clearRect(0,0,S,S);for(let k=0;k<7;k++){const a=k/7*6.283+rnd(-.2,.2),r=rnd(16,30);g.save();g.translate(S/2+Math.cos(a)*r,S/2+Math.sin(a)*r);g.rotate(a+Math.PI/2);
-  const l=rnd(0.82,1);g.fillStyle=`rgb(${Math.round(200*l)},${Math.round(235*l)},${Math.round(170*l)})`;g.beginPath();g.ellipse(0,0,rnd(9,12),rnd(19,25),0,0,6.3);g.fill();g.strokeStyle="rgba(120,150,90,.6)";g.lineWidth=1.3;g.beginPath();g.moveTo(0,-20);g.lineTo(0,20);g.stroke();g.restore()}});
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function leafTex(){const c=cvs(256,(g,S)=>{g.clearRect(0,0,S,S);const leaf=(x,y,a,l,w,sh)=>{g.save();g.translate(x,y);g.rotate(a);const gr=g.createLinearGradient(-w,0,w,0);gr.addColorStop(0,`rgb(${Math.round(150*sh)},${Math.round(205*sh)},${Math.round(120*sh)})`);gr.addColorStop(0.5,`rgb(${Math.round(205*sh)},${Math.round(240*sh)},${Math.round(165*sh)})`);gr.addColorStop(1,`rgb(${Math.round(170*sh)},${Math.round(220*sh)},${Math.round(135*sh)})`);
+      g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(w,-l*0.45,0,-l);g.quadraticCurveTo(-w,-l*0.45,0,0);g.fill();g.strokeStyle="rgba(90,130,70,.55)";g.lineWidth=1;g.beginPath();g.moveTo(0,0);g.lineTo(0,-l*0.92);g.stroke();g.restore()};
+    for(let t=0;t<6;t++){const a=t/6*6.283+rnd(-.25,.25),len=rnd(70,108);g.strokeStyle="rgba(96,78,50,.9)";g.lineWidth=2.2;g.beginPath();g.moveTo(S/2,S/2);g.lineTo(S/2+Math.cos(a)*len,S/2+Math.sin(a)*len);g.stroke();
+      for(let k=1;k<=6;k++){const f=k/6,x=S/2+Math.cos(a)*len*f,y=S/2+Math.sin(a)*len*f;for(const sd of[-1,1])leaf(x,y,a+Math.PI/2+sd*rnd(0.75,1.2),rnd(26,38)*(1.1-f*0.35),rnd(7,10),rnd(0.72,1))}leaf(S/2+Math.cos(a)*len,S/2+Math.sin(a)*len,a+Math.PI/2,rnd(28,36),9,1)}});
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function leafPass(){if(!LEAFQ.length)return;let N=0;for(const q of LEAFQ)N+=q.n;const geo=new THREE.PlaneGeometry(1,1);const ac=new Float32Array(N*3);
-  const m=new THREE.MeshStandardMaterial({map:leafTex(),alphaTest:0.42,side:THREE.DoubleSide,roughness:0.7,envMapIntensity:0.5});
+  const m=new THREE.MeshStandardMaterial({map:leafTex(),alphaTest:0.5,side:THREE.DoubleSide,roughness:0.62,envMapIntensity:0.35});
   m.onBeforeCompile=sh=>{sh.uniforms.wind=WIND;sh.vertexShader="attribute vec3 aCenter;uniform float wind;\n"+sh.vertexShader.replace("#include <beginnormal_vertex>",`vec3 wpos0=(instanceMatrix*vec4(position,1.)).xyz;vec3 wn=normalize(wpos0-aCenter+vec3(0.,0.25,0.));vec3 objectNormal=inverse(mat3(instanceMatrix))*wn;`)
      .replace("#include <begin_vertex>",`#include <begin_vertex>
  float sw=sin(wind*1.4+aCenter.x*0.4+aCenter.z*0.3+wpos0.y*1.7);transformed+=inverse(mat3(instanceMatrix))*vec3(sw*0.05,sw*0.015,cos(wind*1.1+aCenter.z+wpos0.x*1.3)*0.04);`);
     sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);geometryNormal=normal;")};
   const im=new THREE.InstancedMesh(geo,m,N);im.castShadow=true;im.receiveShadow=true;const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),col=new THREE.Color();let k=0;
   for(const L of LEAFQ){const base=new THREE.Color(L.col);for(let i=0;i<L.n;i++){v.set(rnd(-1,1),rnd(-1,1),rnd(-1,1));if(v.lengthSq()>1||v.lengthSq()<0.01){i--;continue}v.normalize();
-      const d=L.r*(0.45+0.55*Math.pow(Math.random(),0.45));const x=L.x+v.x*d,y=L.y+v.y*d*L.sy,z=L.z+v.z*d;const s=rnd(0.42,0.7)*L.sz;
+      const d=L.r*(0.3+0.72*Math.pow(Math.random(),0.4));const x=L.x+v.x*d,y=L.y+v.y*d*L.sy,z=L.z+v.z*d;const s=rnd(0.8,1.3)*L.sz;
       m4.compose(new THREE.Vector3(x,y,z),q.setFromEuler(e.set(rnd(-1.2,1.2),Math.random()*6.28,rnd(-1.2,1.2))),new THREE.Vector3(s,s,s));im.setMatrixAt(k,m4);
-      const sh=0.55+0.5*(v.y*0.5+0.5);col.copy(base).multiplyScalar(sh*rnd(0.85,1.12)).offsetHSL(rnd(-.015,.015),0,0);im.setColorAt(k,col);ac[k*3]=L.x;ac[k*3+1]=L.y;ac[k*3+2]=L.z;k++}}
+      const sh=(0.42+0.62*(v.y*0.5+0.5))*(0.62+0.38*Math.min(1,d/L.r));col.copy(base).multiplyScalar(sh*rnd(0.85,1.12)).offsetHSL(rnd(-.015,.015),0,0);im.setColorAt(k,col);ac[k*3]=L.x;ac[k*3+1]=L.y;ac[k*3+2]=L.z;k++}}
   geo.setAttribute("aCenter",new THREE.InstancedBufferAttribute(ac,3));im.count=k;scene.add(im)}
 
 // ---- cars built from real dimensions (VW Golf Mk7 2017: 4258 x 1799 x 1452, wheelbase 2620, 225/45 R17; Peugeot 403: 4470 x 1670 x 1510, wheelbase 2660) ----
@@ -919,7 +927,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  // sun rays: march toward the sun through sky pixels only, so buildings and trees cut the beams
  if(sunVis>0.01){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
- c*=warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.07+0.5,0.,1.);
+ c*=warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
@@ -1003,14 +1011,15 @@ const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
     // --- you walk up to someone: they stop, turn and greet you ---
-    if(walking&&dp<2.4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
+    if(c.state!=="down"&&walking&&dp<2.4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)&&c.state!=="greet"&&c.greetT<=0&&citGreetT<=0&&!(typeof lifeSneak==="function"&&lifeSneak(c))){c.prev=c.state==="chat"?"stand":c.state;c.state="greet";c.gT=3;c.greetT=22;citGreetT=3;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate.wait=rnd(1,3);c.mate=null}
       const met=st.met=st.met||{},g=CITCFG.greet[Math.floor(Math.random()*CITCFG.greet.length)],pick=a=>a[Math.floor(Math.random()*a.length)];let line=g;
       if(c.name){if(c.used&&c.op>0.25)line=pick(CITCFG.again||["I keep turning over what you said.","You again! I told my neighbours what you asked me.","I haven’t stopped thinking since we spoke."]);
         else if(c.op<-0.9&&met[c.i]>1)line=pick(["I haven’t changed my mind.","Not you again.","Save your breath."]);
         else if(!met[c.i])line="I’m "+c.name+". "+g;else line=pick(["Back again?","Ah, it’s you.",g])}
       {const m=(st.cit||{})[c.i]||{};if(m.hit&&!m.sorry)line="Stay away from me!";else if(m.wrong&&!m.sorry)line="I’m watching you.";else if(m.gift&&met[c.i])line=pick(["My friend!","Good to see you again.","Sit with me again sometime."]);else if(!met[c.i]&&PROFILE.deeds&&PROFILE.deeds.hit>1&&c.i%3===0)line="They say you settle arguments with your fists."}if(typeof lifeNotice==="function"&&c.name){const f=lifeNotice(),sd=lifeStanding();if(f>=40&&sd>0.25&&!(st.cit&&st.cit[c.i]&&st.cit[c.i].wrong))line=pick(["It’s you! They talk of nothing else.","You’re the one who argues! Come, tell me I’m wrong.","Everyone says to hear you out."]);else if(f>=40&&sd<-0.25){line=pick(["It’s that one. Hold on to your purse.","Keep your distance.","We know about you."]);c.back=1}else if(lifeHooded())line=pick(["Who’s under that hood?","…Do I know you?"])}
       met[c.i]=(met[c.i]||0)+1;citSay(c,line,c.used&&c.op>0.25?"pro":"",3);citAct(c,"talk")}
-    if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
+    if(c.state==="down"){citAct(c,"idle")}
+    else if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
       else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
@@ -1086,8 +1095,12 @@ let nearCit=null,SW=null,swT=null,swTold=false;
   document.getElementById("sway").onclick=()=>{if(mode==="walk"&&SW&&!SW.verdict)swayTrial(true)};
 })();
 function swayVotes(){const C=ERA.crisis,m=CITS.reduce((a,c)=>a+c.op,0)/Math.max(1,CITS.length);return Math.round((C.total||501)*Math.max(0.04,Math.min(0.96,0.5+0.3*m)))}
-function swayInit(){const C=ERA.crisis;if(!C||!CITS.length)return;if(!st.sway)st.sway={clock:C.clock,ops:{},used:{},verdict:null};SW=st.sway;
-  CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+(c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3)).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.name=C.names&&C.names[c.i%C.names.length];c.used=!!SW.used[c.i]});swayHud()}
+// ?redo=1: live this turning point again (your ideas, coins and school of thought stay; the crowd, the clock and what you did here start over)
+let swRedo=/[?&]redo=1/.test(location.search);
+function swayInit(){const C=ERA.crisis;if(!C||!CITS.length)return;if(swRedo){swRedo=false;delete st.sway;st.cit={};st.deeds={};st.rem={};st.met={};st.fame=null;st.blown=0;st.hood=0;if(PROFILE.flags)delete PROFILE.flags[ERA.key];save();try{history.replaceState(null,"",location.pathname)}catch(e){}setTimeout(()=>flash("↺ The same day, again. Nothing is decided yet."),1500)}
+  // a traveller from a timeline where arguments won is listened to a little more readily
+  const tl=(()=>{let n=0;const F=PROFILE.flags||{};for(const k in F)if(k!==ERA.key)n+=F[k].good?0.05:-0.02;return n})();if(!st.sway)st.sway={clock:C.clock,ops:{},used:{},verdict:null};SW=st.sway;
+  CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+((c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3))+tl).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.name=C.names&&C.names[c.i%C.names.length];c.used=!!SW.used[c.i]});swayHud()}
 function swayOn(){return SW&&!SW.verdict&&st.cards.some(k=>ERA.crisis.use[k])}
 function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" / "+tot+" "+C.noun+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
   $("swPips").innerHTML=Array.from({length:C.clock},(_,i)=>`<i class="${i<SW.clock?"":"off"}"></i>`).join("");Snd.tension(SW.verdict?0:SW.clock<=C.clock/2?(1-SW.clock/C.clock)*0.7:0)}
@@ -1152,7 +1165,7 @@ document.getElementById("swClose").onclick=swayClose;
 function swayTrial(ask){const C=ERA.crisis,V=$("trialV"),tot=C.total||501;if(!SW||SW.verdict||mode!=="walk")return;mode="sway";$("act").classList.add("hidden");$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("sway").classList.add("hidden");
   $("trT").textContent=C.title;$("trV").textContent="";$("trX").textContent="";$("trH").textContent="";$("trA").textContent="0";$("trB").textContent="0";$("trAl").textContent=C.cause;$("trBl").textContent=C.against||"against";V.classList.remove("hidden");
   const run=()=>{$("trS").textContent=C.count;$("trBtns").innerHTML="";const a=swayVotes(),b=tot-a,t0=performance.now(),iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/2600),e=u*u*(3-2*u);$("trA").textContent=Math.round(a*e);$("trB").textContent=Math.round(b*e);Snd.tick();
-      if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,good:r.good?1:0,votes:a,total:tot};
+      if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,title:r.title,good:r.good?1:0,votes:a,total:tot};
         const gain=r.insight==null?1:r.insight;if(gain){PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
         $("trV").textContent=r.title;$("trX").textContent=r.text.replace("{a}",a).replace("{b}",b);{const d=st.deeds||{},w=[];if(d.hit)w.push("struck "+d.hit);if(d.steal)w.push("picked "+d.steal+(d.steal>1?" purses":" purse"));if(d.bribe)w.push("paid for "+d.bribe+(d.bribe>1?" voices":" voice"));if(d.give)w.push("gave "+d.give+(d.give>1?" gifts":" gift"));$("trH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"")}$("trBtns").innerHTML='<button id="trOk">Continue</button>';
         $("trOk").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();flash(gain?"✦ +"+gain+" insight":"✦")}}},60)};
@@ -1194,7 +1207,7 @@ const TALK={hit:["Did you see? The stranger struck {n}.","{n} was beaten in broa
 function lifeTalk(k,c){const t=TALK[k];if(!t||!CITCFG)return;const line=t[Math.floor(Math.random()*t.length)].replace("{n}",(c&&c.name)||"someone");CITCFG.gossip.unshift([line,k==="give"||k==="sorry"?1:k==="play"?0:-1]);CITCFG.hot=2;st.talk=(st.talk||[]).concat([line]).slice(-4)}
 function lifeDeed(k,c){try{lifeTalk(k,c)}catch(e){}st.deeds=st.deeds||{};st.deeds[k]=(st.deeds[k]||0)+1;PROFILE.deeds=PROFILE.deeds||{};PROFILE.deeds[k]=(PROFILE.deeds[k]||0)+1}
 function lifeOp(c,d,cap){c.op=Math.max(-1,Math.min(cap==null?0.85:Math.max(cap,c.op),c.op+d));if(SW)SW.ops[c.i]=c.op}
-function lifeSeen(c,d,r,emo){let n=0;CITS.forEach((x,j)=>{if(x===c||Math.hypot(x.x-c.x,x.z-c.z)>r)return;n++;lifeOp(x,d);if(emo)setTimeout(()=>{citSay(x,emo,"emo",2.6);citFace(x,c.x,c.z,1,9)},150+j*90)});return n}
+function lifeSeen(c,d,r,emo){let n=0;CITS.forEach((x,j)=>{if(x===c||Math.hypot(x.x-c.x,x.z-c.z)>r)return;n++;lifeOp(x,d);if(emo)setTimeout(()=>{citSay(x,emo,"emo",2.6);citFace(x,c.x,c.z,1,9);if(emo==="😱"&&x.state!=="down")citKnock(x,Math.atan2(x.x-c.x,x.z-c.z),1.6,false)},150+j*90)});return n}
 function lifeGoods(c){const g=ERA.life.goods;return g[c.i%g.length]}
 function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
@@ -1229,23 +1242,23 @@ function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math
     else if(g[2]==="c"){st.cloak=1;st.hood=0;lifeWear();verbSay(c,"Pull the hood up and your own mother would walk past you.");flash("🧥 A hooded cloak: tap “Hood up” to go unrecognised")}
     else if(g[2]==="w"){st.local=1;lifeWear();verbSay(c,"It suits you. Now you look like you belong here.");flash("👕 Dressed like a local: nobody calls you a stranger")}
     else{st.items.push(g[0]);verbSay(c,pick(["A pleasure.","Good choice.","Come again."]))}}
-  else if(v==="give"){const it=st.items.pop();m.gift=1;lifeOp(c,waySchool().k==="bene"?0.3:0.15,0.3);lifeDeed("give",c);wayAdd("bene",2);lifeFame(3,true,1);verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
-  else if(v==="bribe"){st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");lifeFame(5,false,n);verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
+  else if(v==="give"){plAct("give",Math.atan2(c.x-st.px,c.z-st.pz));const it=st.items.pop();m.gift=1;lifeOp(c,waySchool().k==="bene"?0.3:0.15,0.3);lifeDeed("give",c);wayAdd("bene",2);lifeFame(3,true,1);verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
+  else if(v==="bribe"){plAct("reach",Math.atan2(c.x-st.px,c.z-st.pz));st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");lifeFame(5,false,n);verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
   else if(v==="sorry"){wayAdd("bene",2);m.sorry=1;m.hit=0;m.hits=0;m.wrong=0;lifeOp(c,0.3,0);lifeDeed("sorry",c);lifeFame(3,true,1);verbSay(c,"…All right. It took something to say that.");lifeVoice("sorry");Snd.chime(0)}
-  else if(v==="push"){wayAdd("fist",1);m.wrong=1;lifeDeed("push",c);lifeOp(c,-0.25);lifeSeen(c,-0.05,6,"😯");const a=Math.atan2(c.x-st.px,c.z-st.pz),nx=c.x+Math.sin(a)*1.1,nz=c.z+Math.cos(a)*1.1;if(!blocked(nx,nz)){c.x=nx;c.z=nz}citSay(c,"Hey!","con",2.5);citAct(c,"angry");Snd.thud();lifeVoice("push");close=true}
+  else if(v==="push"){wayAdd("fist",1);m.wrong=1;lifeDeed("push",c);lifeOp(c,-0.25);lifeSeen(c,-0.05,6,"😯");const a=Math.atan2(c.x-st.px,c.z-st.pz);setTimeout(()=>{plAct("push",a);setTimeout(()=>citKnock(c,a,4.2,false),160)},380);citSay(c,"Hey!","con",2.5);citAct(c,"angry");Snd.thud();lifeVoice("push");close=true}
   else if(v==="steal"){if(m.robbed){$("vbSay").textContent="Their purse is already light.";return}let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<5);
     lifeDeed("steal",null);wayAdd("shadow",1);if(Math.random()<(seen?0.6:0.3)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash("Caught.");lifeFame(8,false,1)}
     else{m.robbed=1;st.coins+=3;flash("+3 "+L.coin+". Nobody saw.")}lifeVoice("steal");close=true}
   else if(v==="hit"){verbClose();lifeHit(c);return}
   save();if(SW)swayHud();if(close)setTimeout(verbClose,350);else verbDraw(c)}
 document.getElementById("vbX").onclick=verbClose;
-function lifeTick(){if(!ERA.life||!CITS.length)return;{const d=Math.hypot(st.px-lpx,st.pz-lpz);plMove+=((d>0.0005?plSp:0)-plMove)*0.2;lpx=st.px;lpz=st.pz}bumpT-=0.016;
+function lifeTick(){if(!ERA.life||!CITS.length)return;{const now=performance.now(),dt=Math.min(0.05,(now-(lifeTick.l||now))/1000);lifeTick.l=now;plActTick(dt);citBodyTick(dt)}{const d=Math.hypot(st.px-lpx,st.pz-lpz);plMove+=((d>0.0005?plSp:0)-plMove)*0.2;lpx=st.px;lpz=st.pz}bumpT-=0.016;
   sneakCit=null;if(mode==="walk")for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);
     // walk into someone and they give way; run into them and it is a shove
     if(dp<0.62&&dp>0.01&&plMove>0.5){const nx=st.px+(c.x-st.px)/dp*0.64,nz=st.pz+(c.z-st.pz)/dp*0.64;if(!blocked(nx,nz)){c.x=nx;c.z=nz}
-      if(bumpT<=0&&c.state!=="greet"){bumpT=1.6;if(plMove>3.5){const m=lifeMem(c);m.wrong=1;lifeDeed("push",c);wayAdd("fist",1);lifeOp(c,-0.15);lifeSeen(c,-0.04,6,"😯");citSay(c,["Hey! Watch it!","Oof!","Are you blind?"][c.i%3],"con",2.2);citAct(c,"angry");Snd.thud();c.state="greet";c.prev="stand";c.gT=1.6;if(!st.toldBump){st.toldBump=1;lifeVoice("push")}save();if(SW)swayHud()}else citSay(c,["Careful.","Mind yourself.","Easy, friend."][c.i%3],"",1.6)}}
+      if(bumpT<=0&&c.state!=="greet"){bumpT=1.6;if(plMove>3.5){citKnock(c,Math.atan2(c.x-st.px,c.z-st.pz),3.4,false);plAct("push",Math.atan2(c.x-st.px,c.z-st.pz));const m=lifeMem(c);m.wrong=1;lifeDeed("push",c);wayAdd("fist",1);lifeOp(c,-0.15);lifeSeen(c,-0.04,6,"😯");citSay(c,["Hey! Watch it!","Oof!","Are you blind?"][c.i%3],"con",2.2);citAct(c,"angry");Snd.thud();c.state="greet";c.prev="stand";c.gT=1.6;if(!st.toldBump){st.toldBump=1;lifeVoice("push")}save();if(SW)swayHud()}else citSay(c,["Careful.","Mind yourself.","Easy, friend."][c.i%3],"",1.6)}}
     if(dp<1.7&&c.state!=="greet"&&lifeSneak(c)&&!lifeMem(c).robbed&&(!sneakCit||dp<sneakCit._d)){c._d=dp;sneakCit=c}}
-  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk";if(p.classList.contains("hidden")===show)lifePurse();lifeGarbTick();if(performance.now()-(lifeTick.t||0)>900){lifeTick.t=performance.now();lifeNotice();lifePurse()}}
+  {const b=$("act2");b.classList.toggle("hidden",!sneakCit);if(sneakCit)b.textContent="🫳 Pick "+(sneakCit.name||"their")+(sneakCit.name?"’s":"")+" pocket"}if(st.coins==null)lifePurse();const p=$("purse"),show=mode==="walk";if(p.classList.contains("hidden")===show)lifePurse();lifeGarbTick();if(performance.now()-(lifeTick.t||0)>900){lifeTick.t=performance.now();lifeNotice();lifePurse();const al=$("also");if(al)al.style.visibility=$("goal").classList.contains("cr")?"hidden":""}}
 // ---------- touch: bump, double-tap, sneak ----------
 let plSp=0,plVx=0,plVz=0,lifeTapT=0,lifeTapC=null,lifeTapTimer=null,sneakCit=null,bumpT=0,lpx=0,lpz=0,plMove=0;
 (function(){const b=document.createElement("button");b.id="act2";b.className="hidden";b.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 222px);transform:translateX(-50%);z-index:6;min-height:44px;padding:8px 20px;border-radius:24px;background:#2a1d16;border:1px solid #e9c07088;color:#f2d28a;font-size:16px";document.body.appendChild(b);
@@ -1253,14 +1266,14 @@ let plSp=0,plVx=0,plVz=0,lifeTapT=0,lifeTapC=null,lifeTapTimer=null,sneakCit=nul
   b.onclick=()=>{if(sneakCit&&mode==="walk")lifePick(sneakCit)}})();
 function lifeBehind(c){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>2.0}
 function lifeSneak(c){return lifeBehind(c)&&plMove<2.6&&lifeNotice()<35}
-function lifePick(c){const L=ERA.life,m=lifeMem(c);if(m.robbed){flash("Their purse is already light.");return}const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<4&&!lifeBehind(x));lifeDeed("steal",null);wayAdd("shadow",1);
+function lifePick(c){const L=ERA.life,m=lifeMem(c);plAct("reach",Math.atan2(c.x-st.px,c.z-st.pz));if(m.robbed){flash("Their purse is already light.");return}const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<4&&!lifeBehind(x));lifeDeed("steal",null);wayAdd("shadow",1);
   if(Math.random()<(waySchool().k==="shadow"?0.05:0.12)+(seen?0.3:0)){m.wrong=1;lifeOp(c,-0.6);lifeSeen(c,-0.2,8,"😠");c.state="greet";c.prev="stand";c.gT=3;citSay(c,"Thief! My purse!","con",3);citAct(c,"angry");Snd.thud();flash(seen?"Someone saw your hand.":"Caught.");lifeFame(8,false,1)}
   else{m.robbed=1;const n=2+Math.floor(Math.random()*4);st.coins+=n;Snd.chime(0);flash("+"+n+" "+L.coin+". They never felt it.")}lifeVoice("steal");save();if(SW)swayHud();lifePurse()}
 function lifeHit(c){const m=lifeMem(c),first=!m.hit;m.hit=(m.hits=(m.hits||0)+1);m.wrong=1;m.sorry=0;lifeDeed("hit",c);wayAdd("fist",2);c.op=Math.max(-1,c.op-0.5);if(SW){SW.ops[c.i]=c.op;if(first&&swayOn()&&SW.clock>0)SW.clock--}
-  const a=Math.atan2(c.x-st.px,c.z-st.pz),nx=c.x+Math.sin(a)*0.7,nz=c.z+Math.cos(a)*0.7;if(!blocked(nx,nz)){c.x=nx;c.z=nz}facing=a;if(player)emotePl();
-  const n=lifeSeen(c,m.hits>=3?-0.25:-0.15,m.hits>=3?14:9,"😱");lifeFame(10,false,n);c.state="greet";c.prev="stand";c.gT=1.2;citSay(c,["Aah!","Stop it!","Help! Help!"][Math.min(2,m.hits-1)],"con",2);citAct(c,"angry");Snd.thud();const f=$("swFlash");f.className="b";void f.offsetWidth;f.classList.add("on");
+  const a=Math.atan2(c.x-st.px,c.z-st.pz);plAct("punch",a);setTimeout(()=>citKnock(c,a,m.hits>=3?5:3.2,m.hits>=3),110);
+  const n=lifeSeen(c,m.hits>=3?-0.25:-0.15,m.hits>=3?14:9,"😱");lifeFame(10,false,n);if(m.hits<3){c.state="greet";c.prev="stand";c.gT=1.2}citSay(c,["Aah!","Stop it!","Help! Help!"][Math.min(2,m.hits-1)],"con",2);citAct(c,"angry");Snd.thud();const f=$("swFlash");f.className="b";void f.offsetWidth;f.classList.add("on");
   if(first)lifeVoice("hit");if(m.hits===3)flash("The whole square saw it.");else if(first)flash(n?n+" people saw you do it":"Nobody saw. You did.");
-  if(m.hits>=2)setTimeout(()=>{c.state="stand";c.wait=0;c.spd=2.2;if(c.acts.walk)c.acts.walk.timeScale=2;citTarget(c)},500);save();if(SW)swayHud();updateGoal()}
+  if(m.hits>=2)setTimeout(()=>{if(c.state==="down")return setTimeout(()=>{c.spd=2.2;if(c.acts.walk)c.acts.walk.timeScale=2;citTarget(c)},2600);c.state="stand";c.wait=0;c.spd=2.2;if(c.acts.walk)c.acts.walk.timeScale=2;citTarget(c)},500);save();if(SW)swayHud();updateGoal()}
 function emotePl(){try{player.g.position.y+=0.0}catch(e){}}
 // a tap on someone beside you: once = turn to them (menu), twice quickly = strike
 function lifeTap(x,y){if(!ERA.life||!CITS.length)return false;let best=null,bd=46;for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(dp>2.6)continue;_cv.set(c.x,c.g.position.y+0.75,c.z).project(camera);if(_cv.z>1)continue;const d=Math.hypot((_cv.x+1)/2*innerWidth-x,(1-_cv.y)/2*innerHeight-y);if(d<bd){bd=d;best=c}}
@@ -1299,7 +1312,7 @@ function lifePrice(p){const f=lifeNotice(),s=lifeStanding();return f>40&&s<-0.2?
 // ---------- what you wear shows on you ----------
 // hat of the place (local clothes), a cloak down the back, a hood when it is up; all built in code and pinned to the bones each frame
 const HATS={athens:[0xd9c489,"brim"],liang:[0xc9b070,"cone"],rome:[0x8a5a3a,"cap"],cordoba:[0xf2efe6,"turban"],konigsberg:[0x1d1a18,"tricorn"],paris1791:[0xb0231c,"phrygian"],paris1943:[0x23252b,"beret"],jerusalem:[0xb9a06a,"cone"],today:[0x2f6f8a,"cap"]};
-const CLOAKC={athens:0x6b4a2f,liang:0x3d4a5a,rome:0x7a2f24,cordoba:0x3a3550,konigsberg:0x2a2c33,paris1791:0x3b2a22,paris1943:0x34383f,jerusalem:0x5a5345,today:0x2b3440};
+const CLOAKC={athens:0x302115,liang:0x1b2128,rome:0x361510,cordoba:0x1a1724,konigsberg:0x121316,paris1791:0x1a120f,paris1943:0x17191c,jerusalem:0x28251f,today:0x13171c};
 let GARB=null;
 function lifeGarb(){if(!player||!player.c)return;const o=player.c,head=o.getObjectByName("Head"),top=o.getObjectByName("head_end"),sp=o.getObjectByName("Spine02")||o.getObjectByName("Spine01");if(!head||!top||!sp)return;
   if(GARB){player.g.remove(GARB.hat,GARB.cloak,GARB.hood)}const mk=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0,envMapIntensity:0.05,side:THREE.DoubleSide});
@@ -1312,17 +1325,36 @@ function lifeGarb(){if(!player||!player.c)return;const o=player.c,head=o.getObje
   else if(H[1]==="phrygian"){add(new THREE.SphereGeometry(1.0,20,12,0,6.3,0,1.6),0,0.3);add(new THREE.ConeGeometry(0.6,0.9,16),0,1.15,0.35,0.9)}
   else if(H[1]==="beret"){const b=add(new THREE.SphereGeometry(1.15,22,12),0.2,0.78);b.scale.y=0.3;b.rotation.z=-0.25}
   else{add(new THREE.SphereGeometry(1.02,22,12,0,6.3,0,1.55),0,0.25);add(new THREE.CylinderGeometry(0.5,0.5,0.06,20,1,false,-1,2),0,0.4,0.85)}
-  const cm=mk(CLOAKC[ERA.key]||0x333333,0.95),cloak=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1.5,3.1,22,4,true,Math.PI*0.45,Math.PI*1.1),cm);cloak.castShadow=true;
+  const cm=mk(CLOAKC[ERA.key]||0x333333,0.95),cloak=new THREE.Mesh(new THREE.CylinderGeometry(0.7,1.25,3.0,18,5,true,Math.PI*0.58,Math.PI*0.84),cm);cloak.castShadow=true;
   const hood=new THREE.Mesh(new THREE.SphereGeometry(1.1,22,14,Math.PI*0.62,Math.PI*1.76,0,2.25),cm);hood.castShadow=true;
-  player.g.add(hat,cloak,hood);GARB={hat,cloak,hood,head,top,sp,v:new THREE.Vector3(),w:new THREE.Vector3(),sway:0}}
+  {const P=cloak.geometry.attributes.position;cloak.userData.base=P.array.slice();}player.g.add(hat,cloak,hood);GARB={hat,cloak,hood,head,top,sp,v:new THREE.Vector3(),w:new THREE.Vector3(),sway:0}}
 function lifeGarbTick(){if(!player)return;if(!GARB||GARB.for!==player.c){if(!st.local&&!st.cloak)return;lifeGarb();if(!GARB)return;GARB.for=player.c}const G=GARB,g=player.g;g.updateMatrixWorld(true);
   G.head.getWorldPosition(G.v);G.top.getWorldPosition(G.w);const R=Math.max(0.12,G.v.distanceTo(G.w)*0.62);g.worldToLocal(G.w);g.worldToLocal(G.v);const hooded=!!(st.cloak&&st.hood);
   G.hat.visible=!!st.local&&!hooded;G.hat.position.copy(G.v).lerp(G.w,0.55);G.hat.scale.setScalar(R);G.hat.rotation.y=G.head.rotation.y*0.6;
   G.hood.visible=hooded;G.hood.position.copy(G.v).lerp(G.w,0.5);G.hood.scale.set(R*1.04,R*1.1,R*1.08);
-  G.cloak.visible=!!st.cloak;G.sp.getWorldPosition(G.w);g.worldToLocal(G.w);G.sway+=((plMove>0.5?Math.min(0.5,plMove*0.09):0.04)-G.sway)*0.1;G.cloak.scale.setScalar(R*0.72);G.cloak.position.set(G.w.x,G.w.y-R*0.95,G.w.z-R*0.1);G.cloak.rotation.x=-G.sway+Math.sin(performance.now()*0.004)*0.03*(plMove>0.5?2:0.4)}
+  G.cloak.visible=!!st.cloak;G.sp.getWorldPosition(G.w);g.worldToLocal(G.w);G.sway+=((plMove>0.5?Math.min(0.5,plMove*0.09):0.04)-G.sway)*0.1;G.cloak.scale.setScalar(R*0.72);G.cloak.position.set(G.w.x,G.w.y-R*0.95,G.w.z-R*0.1);{const P=G.cloak.geometry.attributes.position,B=G.cloak.userData.base,t=performance.now()*0.001,mv=plMove>0.5?1:0.25;for(let i=0;i<P.count;i++){const y=B[i*3+1],d=(1.55-y)/3.1,d2=d*d;P.array[i*3+2]=B[i*3+2]-d2*G.sway*4.2+Math.sin(t*5+B[i*3]*2.2+d*3)*0.07*d2*mv*2;P.array[i*3]=B[i*3]+Math.sin(t*3.1+d*4)*0.05*d2*mv}P.needsUpdate=true;G.cloak.rotation.x=0}}
 (function(){const b=document.createElement("button");b.id="hoodBtn";b.className="hidden";b.style.cssText="position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 204px);z-index:6;min-height:36px;padding:5px 12px;border-radius:18px;background:#120d0bdd;border:1px solid #e9c07066;color:#f2d28a;font-size:14px";document.body.appendChild(b);
   const c=document.createElement("style");c.textContent="#hoodBtn.hidden{display:none}";document.head.appendChild(c);
   b.onclick=()=>{if(st.blown){flash("They know your face here now. The hood fools nobody.");return}st.hood=st.hood?0:1;save();Snd.click();flash(st.hood?"🧥 Hood up: nobody knows who you are. Nobody trusts a hood, either.":"Hood down: you are yourself again.");lifePurse()}})();
+// ---------- bodies: deeds are seen, not announced ----------
+// The player's arms are aimed in world space (no clip needed): a punch, a shove, a reach for a purse or a gift.
+// People who are hit stagger back and lean; hit hard enough they go down, lie there, and get up again.
+let PA=null;const _pa=new THREE.Vector3(),_pb=new THREE.Vector3(),_pd=new THREE.Vector3(),_pq=new THREE.Quaternion(),_pq2=new THREE.Quaternion(),_pq3=new THREE.Quaternion(),PSAVE=[];
+function plAct(k,ang){PA={k,t:0,d:({punch:0.42,push:0.5,reach:0.9,give:1.1})[k]||0.5,ang:ang==null?facing:ang};if(ang!=null)facing=ang}
+function plAim(bone,child,dir,w){if(!bone||!child||w<=0)return;bone.updateWorldMatrix(true,false);child.updateWorldMatrix(true,false);bone.getWorldPosition(_pa);child.getWorldPosition(_pb);_pb.sub(_pa).normalize();
+  _pq.setFromUnitVectors(_pb,dir);_pq2.identity().slerp(_pq,w);bone.getWorldQuaternion(_pq3);_pq2.multiply(_pq3);bone.parent.getWorldQuaternion(_pq3).invert();PSAVE.push([bone,bone.quaternion.clone()]);bone.quaternion.copy(_pq3.multiply(_pq2));bone._set=bone.quaternion.clone()}
+function plActTick(dt){// put back what we changed last frame, unless the mixer has already written a fresh pose
+  for(const [b,q] of PSAVE){if(b._set&&b.quaternion.equals(b._set))b.quaternion.copy(q);b._set=null}PSAVE.length=0;if(!PA||!player||!player.c)return;PA.t+=dt;const u=PA.t/PA.d;if(u>=1){PA=null;return}
+  const o=player.c,k=PA.k,w=k==="punch"?(u<0.25?u/0.25:u<0.45?1:1-(u-0.45)/0.55):Math.sin(Math.PI*Math.min(1,u*1.15))**0.7,fx=Math.sin(PA.ang),fz=Math.cos(PA.ang);
+  const arm=(s,up,side)=>{const A=o.getObjectByName(s+"Arm"),F=o.getObjectByName(s+"ForeArm"),H=o.getObjectByName(s+"Hand");_pd.set(fx+fz*side,up,fz-fx*side).normalize();plAim(A,F,_pd.clone(),w);plAim(F,H,_pd.clone(),w)};
+  if(k==="punch"){arm("Right",0.12,0);const l=Math.sin(Math.PI*Math.min(1,u*1.6))*0.22;player.g.position.x+=fx*l;player.g.position.z+=fz*l}
+  else if(k==="push"){arm("Right",0.1,-0.12);arm("Left",0.1,0.12);const l=Math.sin(Math.PI*u)*0.16;player.g.position.x+=fx*l;player.g.position.z+=fz*l}
+  else if(k==="reach"){arm("Right",-0.45,-0.1)}else if(k==="give"){arm("Right",0.0,-0.05);arm("Left",0.0,0.05)}}
+// a citizen is knocked: slides back, leans away from the blow; down=true puts them on the ground for a while
+function citKnock(c,ang,force,down){c.kx=Math.sin(ang)*force;c.kz=Math.cos(ang)*force;c.kA=ang;c.tilt=c.tilt||0;c.tiltV=down?9:5.5;if(down){c.down=2.6;c.state="down";if(c.bub)c.bubT=1.2}c.g.rotation.order="YXZ"}
+function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*dt,nz=c.z+c.kz*dt;if(!blocked(nx,nz)){c.x=nx;c.z=nz}const f=Math.pow(0.004,dt);c.kx*=f;c.kz*=f;if(Math.hypot(c.kx,c.kz)<0.05)c.kx=c.kz=0}
+    if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
+      const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
 // ======================= PROPS =======================
 // Meshy-made trees, houses and vehicles, scattered where the hand-built scene leaves room.
 // Era config (optional override): props:[[model,height,count,radius,zone]]  zone: "edge" (houses) | "any"
@@ -1838,11 +1870,13 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
   // in-game travel menu: jump between eras at any time
   if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
     const m=document.createElement("div");m.id="eraMenu";m.className="veil hidden";m.style.cssText="z-index:150";m.innerHTML=`<div class="card" style="max-width:420px;margin:auto;background:#1a120e;border:1px solid #d0703f66;border-radius:18px;padding:18px;color:#f1e6d2;font-family:Georgia,serif"><h2 style="font-family:Marcellus,serif;margin:0 0 4px;color:#e9a070">Travel through time</h2><p style="color:#b9a88f;margin:0 0 12px;font-size:14px">Your ideas and your school come with you. Progress in each era is kept.</p><div id="eraList" style="display:flex;flex-direction:column;gap:8px"></div><button id="eraClose" style="margin-top:12px;width:100%;padding:12px;border-radius:22px;border:1px solid #d0703f88;background:#120d0b;color:#f1e6d2;font:15px Georgia,serif">Stay here</button></div>`;document.body.appendChild(m);
-    b.onclick=()=>{$("eraList").innerHTML=ERA_LIST.map(e=>`<a href="${e[1]}" style="display:block;padding:12px 14px;border-radius:14px;text-decoration:none;font:16px Marcellus,serif;${e[0]===ERA.key?"background:#d0703f;color:#fff":"background:#241a15;color:#f1e6d2;border:1px solid #5a4030"}">${e[2]}${PROFILE.done[e[0]]?" <span style=\"color:#9fc07a\">✓ done</span>":""}${e[0]===ERA.key?" · you are here":""}</a>`).join("");m.classList.remove("hidden")};
+    b.onclick=()=>{const FL=PROFILE.flags||{},ch=Object.keys(FL).filter(k=>FL[k].good).length,dn=Object.keys(FL).length;
+      m.querySelector("h2").textContent="Your timeline";m.querySelector("p").innerHTML=dn?(ch?"<b style='color:#f2d28a'>"+ch+" of "+dn+"</b> turning points went differently in your telling than in the history books. People in later eras have heard.":"So far your timeline runs as history did. Any era can be played again."):"Your ideas and your school come with you. What you decide in each era is written here.";
+      $("eraList").innerHTML=ERA_LIST.map(e=>{const f=FL[e[0]],here=e[0]===ERA.key;return `<div style="border-radius:14px;${here?"background:#d0703f;color:#fff":"background:#241a15;color:#f1e6d2;border:1px solid "+(f&&f.good?"#e9c070":"#5a4030")}"><a href="${e[1]}" style="display:block;padding:11px 14px ${f?"2px":"11px"};text-decoration:none;color:inherit;font:16px Marcellus,serif">${e[2]}${PROFILE.done[e[0]]?" <span style=\"color:#9fc07a\">✓</span>":""}${here?" · you are here":""}</a>${f?`<div style="padding:0 14px 10px;font:13.5px Georgia,serif;color:${here?"#fff":f.good?"#f2d28a":"#b9a88f"}">${f.good?"✦ In your timeline: ":"As it went: "}${f.title||f.flag}${f.votes?" ("+f.votes+" of "+f.total+")":""} · <a href="${e[1]}?redo=1" style="color:inherit">↺ live it again</a></div>`:""}</div>`}).join("");m.classList.remove("hidden")};
     $("eraClose").onclick=()=>m.classList.add("hidden")}}
 function ready(){
   for(const n of ERA.npcs){NPC[n.id]=makeActor(n.id,LOOKS[n.id]?n.id:{},n.x,n.z,n.rot||0);if(n.hidden)NPC[n.id].g.visible=false;if(LOOKS[n.id])FACE[n.who]=portrait(LOOKS[n.id])}
-  loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}PLACE_Q.forEach(f=>f());setTexts();
+  loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{lampLights()}catch(e){console.warn(e)}try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
   if(saved&&saved.started&&!saved.ended)$("cont").classList.remove("hidden");
@@ -1876,5 +1910,5 @@ $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)loca
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();
-window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
+window.__dbg={Snd,emote,CITS,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
 }

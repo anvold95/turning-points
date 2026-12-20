@@ -359,6 +359,17 @@ s=s.replace(a,'const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,c
 a='M.bronze=mat(0xc0894a,0.5,{metalness:0.3})'
 print('bronze count',s.count(a))
 s=s.replace(a,'M.bronze=mat(0x7a5530,0.62,{metalness:0.55})')
+# ---- chimney smoke ----
+a='for(let k=0;k<4;k++)B(lathe([[0.12,0],[0.14,0.05],[0.1,0.4],[0.13,0.5],[0.0,0.5]],8),CLAY,cx,rb+hi+2.0,-0.9+k*0.6,0,0,0,1,1,1,base)}}'
+assert s.count(a)==1
+s=s.replace(a,'for(let k=0;k<4;k++){B(lathe([[0.12,0],[0.14,0.05],[0.1,0.4],[0.13,0.5],[0.0,0.5]],8),CLAY,cx,rb+hi+2.0,-0.9+k*0.6,0,0,0,1,1,1,base);if(k===1)CHIMNEYS.push(new THREE.Vector3(cx,rb+hi+2.6,-0.9+k*0.6).applyMatrix4(base))}}}')
+a='function plaster(col,opt){'
+s=s.replace(a,open('_smoke.js').read()+a,1)
+a='surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}'
+s=s.replace(a,a+'try{smokeInit()}catch(e){console.warn("smoke",e)}',1)
+a='citizenTick(dt);'
+assert s.count(a)==1
+s=s.replace(a,a+'smokeTick(dt);')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

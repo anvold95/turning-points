@@ -81,7 +81,7 @@ R1('scene.add(new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.Shade
    'athens:{sun:[0xffe0b0,2.5],dir:[.6,.42,.55],hemi:[0xdfeeff,0xc4a57a,.3],zen:[.26,.52,.92],hor:[.96,.9,.78],fog:[0xeadcc0,.0045],exp:0.8},'
    'rome:{sun:[0xdbe6ff,1.3],dir:[-.45,.22,.6],hemi:[0xdfe6f0,0xb8bcc4,.55],zen:[.52,.6,.72],hor:[.86,.89,.93],fog:[0xd7dde6,.016],exp:1.05},'
    'paris1791:{sun:[0xffc285,2.3],dir:[.72,.26,.42],hemi:[0xe8e4dc,0xa8906c,.4],zen:[.42,.52,.74],hor:[.99,.84,.66],fog:[0xe8d0ae,.012],exp:1.0},'
-   'paris1943:{sun:[0xb8c8ff,0.9],dir:[-.5,.2,.5],hemi:[0xb8c6e0,0x6c7080,.6],zen:[.16,.22,.40],hor:[.54,.6,.74],fog:[0x8c98b0,.02],exp:1.15},'
+   'paris1943:{sun:[0xffd2a0,2.1],dir:[-.62,.17,.42],hemi:[0xc4d0e2,0x6a6870,.5],zen:[.28,.38,.58],hor:[.88,.84,.8],fog:[0xb8b8bc,.013],exp:0.82},'
    'jerusalem:{sun:[0xfff2e0,2.4],dir:[.45,.6,.4],hemi:[0xe8f0ff,0xd8c8a0,.3],zen:[.2,.45,.88],hor:[.86,.9,.95],fog:[0xf0eadc,.004],exp:0.68},'
    'liang:{sun:[0xffe0b0,2.5],dir:[.58,.4,.5],hemi:[0xe4ecf2,0xb8a078,.35],zen:[.3,.52,.86],hor:[.95,.9,.8],fog:[0xe8dcc4,.006],exp:0.8},cordoba:{sun:[0xfff0d8,2.8],dir:[.5,.62,.45],hemi:[0xe8f0ff,0xd8c09a,.32],zen:[.22,.48,.9],hor:[.92,.9,.86],fog:[0xf0e6d4,.004],exp:0.72},konigsberg:{sun:[0xffe2b8,2.5],dir:[.62,.36,.48],hemi:[0xdde8f5,0xa08a6a,.35],zen:[.3,.5,.85],hor:[.94,.9,.82],fog:[0xdcd8cc,.006],exp:0.82},school:{sun:[0xffd8a0,2.4],dir:[.62,.34,.5],hemi:[0xdfeeff,0xb0a070,.35],zen:[.28,.52,.9],hor:[.98,.88,.72],fog:[0xeadcc0,.004],exp:0.85},today:{sun:[0xffad66,2.8],dir:[.78,.2,.3],hemi:[0xd8e0ff,0xb09070,.4],zen:[.28,.42,.78],hor:[1,.8,.6],fog:[0xf2c9a2,.008],exp:1.0}'
    '})[ERA.key]||{});R.toneMappingExposure=LP.exp*0.62;scene.fog=new THREE.FogExp2(LP.fog[0],LP.fog[1]*0.6);\n'

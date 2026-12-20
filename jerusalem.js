@@ -59,9 +59,21 @@ return {key:"jerusalem",photoWalls:["ashlar","plaster","roof"],short:"Jerusalem 
   const pav=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#d9c9a6";g2.fillRect(0,0,S,S);for(let y=0;y<6;y++)for(let x=0;x<4;x++){g2.fillStyle=`hsl(${rnd(36,44)},${rnd(25,38)}%,${rnd(76,84)}%)`;g2.fillRect(x*64+2+(y%2)*32,y*43+2,60,39)}},[24,24])});
   photo(pav,"paving",{rep:62,tint:0xf0e6d4});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),pav);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // Beit Ha'am: a modern hall clad in pale Jerusalem stone
-  {const x=0,z=-18;mesh(new THREE.BoxGeometry(26,8,10),ashlar(lime,{rows:8,cols:3}),x,4,z);addBox(x-13,x+13,z-5,z+5);
-   for(let k=0;k<9;k++)mesh(rbox(0.6,7.6,0.4,0.1),mat(0xf3ead6,0.8),x-12+k*3,3.8,z+5.1);
-   mesh(rbox(10,3.2,0.2,0.1),mat(0x4f6f88,0.3),x,1.7,z+5.05,false,false);mesh(rbox(28,0.6,12,0.2),mat(0xf3ead6,0.8),x,8.3,z);
+  {const x=0,z=-18,A=ARCH,stone=ashlar(lime,{rows:8,cols:3}),pale=mat(0xf3ead6,0.8),dk=mat(0x1c2328,0.6),frame=mat(0x3a4046,0.4,{metalness:0.6});
+   // four stone walls with real openings: a recessed glass entrance hall, a ribbon of upper windows, tall narrow side windows
+   const fr=A.mtx(x,0,z+5,0),bk=A.mtx(x,0,z-5,Math.PI);const ent={x:0,y:0.6,w:10,h:3.4,kind:"flat"},up=[];for(let k=0;k<8;k++)up.push({x:-10.5+k*3,y:5,w:1.6,h:1.6,kind:"flat"});
+   A.put(A.wall(26,8,0.5,[ent].concat(up),0),stone,fr);A.put(A.wall(26,8,0.5,up,0),stone,bk);
+   for(const sd of[-1,1]){const sm=A.mtx(x+sd*13,0,z,sd*Math.PI/2);const sw=[];for(let k=0;k<4;k++)sw.push({x:-3.6+k*2.4,y:1,w:0.8,h:5.6,kind:"flat"});A.put(A.wall(9.0,8,0.5,sw,0),stone,sm);for(const h of sw){A.recess(h,0.25,GLASS,sm);A.put(new THREE.BoxGeometry(0.06,h.h,0.06).translate(h.x,h.y+h.h/2,-0.22),frame,sm)}}
+   for(const f of[fr,bk])for(const h of up){A.recess(h,0.25,GLASS,f);A.put(new THREE.BoxGeometry(h.w,0.06,0.08).translate(h.x,h.y+h.h*0.62,-0.2),frame,f);A.put(new THREE.BoxGeometry(0.06,h.h,0.08).translate(h.x,h.y+h.h/2,-0.2),frame,f)}
+   B(new THREE.BoxGeometry(25,7.6,9),dk,x,3.9,z,0,0,0,1,1,1);
+   // the entrance: a glass wall set 1.6 m back with a steel mullion grid and doors, a thin concrete canopy, steps
+   {const gz=z+5-1.6;B(new THREE.BoxGeometry(10,3.4,0.04),GLASS,x,0.6+1.7,gz,0,0,0,1,1,1);for(let k=0;k<=8;k++)B(new THREE.BoxGeometry(0.07,3.4,0.12),frame,x-5+k*1.25,2.3,gz,0,0,0,1,1,1);
+    for(const y of[0.62,2.5,3.98])B(new THREE.BoxGeometry(10,0.07,0.12),frame,x,y,gz,0,0,0,1,1,1);B(new THREE.BoxGeometry(10,0.06,1.6),pale,x,0.6,z+4.2,0,0,0,1,1,1);B(new THREE.BoxGeometry(10,0.12,1.6),pale,x,4.05,z+4.2,0,0,0,1,1,1);
+    B(new THREE.BoxGeometry(12,0.14,3.2),pale,x,4.2,z+6.4,0,0,0,1,1,1);for(const sx of[-5.4,5.4])B(new THREE.CylinderGeometry(0.12,0.12,3.6,12),frame,x+sx,2.4,z+7.6,0,0,0,1,1,1);
+    for(let k=0;k<3;k++)B(new THREE.BoxGeometry(12-k*0.6,0.2,1.2-k*0.35),pale,x,0.1+k*0.2,z+5.6+(2-k)*0.35,0,0,0,1,1,1)}
+   // vertical stone fins across the front and a deep cornice slab with a parapet
+   for(let k=0;k<9;k++)if(Math.abs(-12+k*3)>5.5)mesh(rbox(0.6,7.6,0.4,0.1),pale,x-12+k*3,3.8,z+5.25);mesh(rbox(28,0.6,12,0.2),pale,x,8.3,z);B(new THREE.BoxGeometry(28,0.5,0.2),pale,x,8.85,z+5.9,0,0,0,1,1,1);
+   addBox(x-13,x+13,z-5,z+5);
    const c=document.createElement("canvas");c.width=512;c.height=96;const cx=c.getContext("2d");cx.fillStyle="#f3ead6";cx.fillRect(0,0,512,96);cx.fillStyle="#4a3a2a";cx.font="bold 50px Georgia, serif";cx.textAlign="center";cx.fillText("BEIT HA’AM",256,66);
    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;mesh(new THREE.PlaneGeometry(7,1.3),mat(0xffffff,0.7,{map:t}),x,6.6,z+5.25,false,false)}
   // low stone houses with flat roofs, olive trees and cypresses

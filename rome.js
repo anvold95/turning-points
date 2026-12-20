@@ -153,14 +153,14 @@ return {key:"rome",photoWalls:["roof"],short:"Rome",chapter:"Chapter III · The 
   edgeRect(-2,2,-30,30,1.6,"mud",{tint:0xffffff,y:0.025});
  ;
   // campfires between the tent rows: a ring of stones, crossed logs, flames, a bronze pot on an iron tripod, logs to sit on
-  {const stoneR=mat(0x7a7670,0.9),logM=(()=>{const m=mat(0x6a4a30,0.95);m.userData.photoAs="bark";return m})(),flame=new THREE.MeshStandardMaterial({color:0xffa040,emissive:0xff7a20,emissiveIntensity:2.4,transparent:true,opacity:0.9}),ember=new THREE.MeshStandardMaterial({color:0x401008,emissive:0xff3a08,emissiveIntensity:1.2}),
+  {const stoneR=mat(0x7a7670,0.9),logM=(()=>{const m=mat(0x6a4a30,0.95);m.userData.photoAs="bark";return m})(),flame=new THREE.MeshStandardMaterial({color:0xff7a28,emissive:0xff5a10,emissiveIntensity:1.15,transparent:true,opacity:0.85,depthWrite:false}),ember=new THREE.MeshStandardMaterial({color:0x401008,emissive:0xff3a08,emissiveIntensity:1.2}),
      iron=mat(0x2a2a2c,0.5,{metalness:0.6}),bronze=mat(0x8a5a2a,0.4,{metalness:0.7});
-   window.__fires=[];for(const [x,z] of [[-4,6],[16,-6],[-16,-10]]){for(let k=0;k<11;k++){const a=k/11*Math.PI*2;const st=mesh(new THREE.DodecahedronGeometry(0.17,0),stoneR,x+Math.cos(a)*0.75,0.1,z+Math.sin(a)*0.75);st.rotation.set(k,k*2,0)}
+   window.__fires=[];for(const [x,z] of [[16,-6],[-16,-10]]){for(let k=0;k<11;k++){const a=k/11*Math.PI*2;const st=mesh(new THREE.DodecahedronGeometry(0.17,0),stoneR,x+Math.cos(a)*0.75,0.1,z+Math.sin(a)*0.75);st.rotation.set(k,k*2,0)}
      mesh(new THREE.CircleGeometry(0.62,16),ember,x,0.03,z,false,false).rotation.x=-Math.PI/2;
      for(let k=0;k<4;k++){const lg=mesh(new THREE.CylinderGeometry(0.07,0.08,1.1,8),logM,x,0.16,z);lg.rotation.z=Math.PI/2-0.25;lg.rotation.y=k*Math.PI/4}
-     const fl=[];for(let k=0;k<3;k++){const f=mesh(new THREE.ConeGeometry(0.22-k*0.05,0.8-k*0.15,8,1,true),flame,x+(k-1)*0.12,0.5,z+(k%2)*0.1,false,false);fl.push(f)}window.__fires.push(fl);
+     const fl=[];for(let k=0;k<3;k++){const f=mesh(new THREE.ConeGeometry(0.2-k*0.04,0.55-k*0.1,8,1,true),flame,x+(k-1)*0.12,0.42,z+(k%2)*0.1,false,false);fl.push(f)}window.__fires.push(fl);
      for(let k=0;k<3;k++){const a=k*Math.PI*2/3;const lg=mesh(new THREE.CylinderGeometry(0.025,0.025,1.6,6),iron,x+Math.cos(a)*0.38,0.75,z+Math.sin(a)*0.38);lg.rotation.z=Math.cos(a)*0.25;lg.rotation.x=-Math.sin(a)*0.25}
-     mesh(new THREE.SphereGeometry(0.26,14,10,0,Math.PI*2,Math.PI*0.35,Math.PI*0.65),bronze,x,1.0,z);
+     mesh(new THREE.SphereGeometry(0.28,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2),iron,x,0.98,z);mesh(new THREE.TorusGeometry(0.28,0.025,6,20),iron,x,0.98,z).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(0.012,0.012,0.55,4),iron,x,1.3,z);
      for(const [dx,dz,r] of [[1.6,0,0],[-1.5,0.4,0.3],[0.2,1.6,Math.PI/2]]){const lg=mesh(new THREE.CylinderGeometry(0.17,0.19,1.6,10),logM,x+dx,0.18,z+dz);lg.rotation.z=Math.PI/2;lg.rotation.y=r}
      colliders.circ.push([x,z,1.0])}}
  }},

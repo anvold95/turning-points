@@ -341,6 +341,17 @@ a='function plaster(col,opt){'
 assert s.count(a)==1
 s=s.replace(a,open('_arch.js').read()+a)
 s=s.replace('ERA.build({curbRect,','ERA.build({ARCH,curbRect,',1)
+# ---- modern facades: recessed glazing, balconies with glass rails, vertical fins, spandrels, rooftop plant ----
+a="    if(Math.random()<0.25){bbox(w*0.5,0.15,1.3,T,rnd(-w/4,w/4),y0+0.05,zf+0.65,0,sb)}}\n  bbox(w+0.04,0.8,0.25,T,0,h+0.3,zf+0.1-PEN,0,sb)}"
+assert s.count(a)==1
+s=s.replace(a,"""    if(o.__ty===undefined)o.__ty=Math.floor(Math.random()*3);
+    if(o.__ty===0){// balconies: a slab with a glass balustrade on steel posts, every floor
+      bbox(w-0.4,0.16,1.25,T,0,y0+0.08,zf+0.62,0,sb);bbox(w-0.5,0.95,0.03,GLASS,0,y0+0.65,zf+1.22,0,sb);bbox(w-0.45,0.05,0.07,IRON,0,y0+1.14,zf+1.22,0,sb);for(let x=-w/2+0.3;x<=w/2-0.3;x+=1.4)bbox(0.04,1.0,0.04,IRON,x,y0+0.66,zf+1.22,0,sb)}
+    else if(o.__ty===1){// vertical fins between the windows
+      for(let k=0;k<=n;k++)bbox(0.12,fh,0.55,T,-w/2+k*w/n,y0+fh/2,zf+0.28,0,sb)}
+    else{// a sunshade ledge over each window row
+      bbox(w,0.08,0.7,T,0,y0+fh-0.1,zf+0.36,0,sb)}}
+  bbox(w+0.04,0.8,0.25,T,0,h+0.3,zf+0.1-PEN,0,sb)}""")
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

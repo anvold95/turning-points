@@ -82,6 +82,25 @@ return {key:"today",photoWalls:["plaster","ashlar"],photoAlias:{plaster:"concret
   for(let i=0;i<8;i++){const inner=i%2===0;cars.push({g:car([0xb8bcc2,0x1f2a3a,0x8a1c1c,0xf2f2f0,0x2d4a6a,0x3a3d42,0xc9a24a,0x5a6b4a][i%8]),a:i/8*Math.PI*2,r:inner?37:40,v:(inner?1:-1)*rnd(0.09,0.14)})}
  ;
   curbRing(0,0,14,{h:0.12});curbRing(0,0,35,{h:0.14});curbRing(0,0,42,{h:0.14});
+ ;
+  // the street: paved sidewalks either side of the ring road with kerbs, zebra crossings, traffic lights, street trees in grates, bins, a kiosk
+  {const swM=mat(0xffffff,0.9);photo(swM,"paving",{rep:1,tint:0xc9c9c4});
+   for(const [r0,r1] of [[32.3,35],[42,46.5]]){const g=new THREE.RingGeometry(r0,r1,128,2);g.rotateX(-Math.PI/2);const P=g.attributes.position,uv=new Float32Array(P.count*2);for(let k=0;k<P.count;k++){uv[k*2]=P.getX(k)/2.2;uv[k*2+1]=P.getZ(k)/2.2}g.setAttribute("uv",new THREE.BufferAttribute(uv,2));const m=new THREE.Mesh(g,swM);m.position.y=0.05;m.receiveShadow=true;scene.add(m)}
+   curbRing(0,0,32.3,{h:0.08});
+   const white=mat(0xf4f4f0,0.6),dark=mat(0x24272b,0.5,{metalness:0.4}),bin=mat(0x3d5a4a,0.6);
+   for(let c=0;c<4;c++){const a=c*Math.PI/2+0.35,ca=Math.cos(a),sa=Math.sin(a);
+     // zebra stripes across the road
+     for(let k=-3;k<=3;k++){const r=38.5,px=ca*r-sa*k*0.9,pz=sa*r+ca*k*0.9;const st=mesh(new THREE.PlaneGeometry(6.6,0.5),white,px,0.035,pz,false,true);st.rotation.x=-Math.PI/2;st.rotation.z=-a}
+     // traffic lights on both kerbs
+     for(const r of[34.4,42.6]){const x=ca*r+sa*3.2,z=sa*r-ca*3.2;mesh(new THREE.CylinderGeometry(0.07,0.09,3.2,10),dark,x,1.6,z);const hd=mesh(new THREE.BoxGeometry(0.34,0.9,0.28),dark,x,3.0,z);hd.rotation.y=-a;
+       [[0xff3b2f,2.7],[0xffb020,0],[0x3ad16a,0]].forEach(([col,ei],q)=>{const l=mesh(new THREE.SphereGeometry(0.09,10,8),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:q===0?2.2:0.15}),x-Math.cos(a)*0.15*(r<38?1:-1),3.28-q*0.27,z-Math.sin(a)*0.15*(r<38?1:-1));l.castShadow=false});colliders.circ.push([x,z,0.3])}}
+   // street trees in iron grates and litter bins on the outer sidewalk
+   for(let k=0;k<16;k++){const a=k/16*Math.PI*2+0.2;if(k%4===0)continue;const x=Math.cos(a)*44.3,z=Math.sin(a)*44.3;tree(x,z,0.95);const gr=mesh(new THREE.BoxGeometry(1.4,0.04,1.4),dark,x,0.07,z,false,true);gr.rotation.y=-a;
+     if(k%2){const bx=Math.cos(a+0.08)*44.3,bz=Math.sin(a+0.08)*44.3;mesh(new THREE.CylinderGeometry(0.28,0.25,0.9,14),bin,bx,0.5,bz);mesh(new THREE.CylinderGeometry(0.3,0.3,0.06,14),dark,bx,0.97,bz);colliders.circ.push([bx,bz,0.4])}}
+   // a newspaper kiosk on the inner sidewalk
+   {const a=2.2,x=Math.cos(a)*33.6,z=Math.sin(a)*33.6,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-a-Math.PI/2;scene.add(g);const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+    add(new THREE.BoxGeometry(2.4,2.3,1.8),mat(0x2f5d4e,0.5),0,1.2,0);add(new THREE.BoxGeometry(2.0,0.9,0.05),GLASS,0,1.5,0.92);add(new THREE.BoxGeometry(2.8,0.12,2.3),mat(0x2f5d4e,0.5),0,2.42,0.2);
+    for(let k=0;k<6;k++)add(new THREE.BoxGeometry(0.28,0.38,0.02),mat([0xe8e2d0,0xd9483b,0x2c5ea8,0xf2c14e][k%4],0.6),-0.8+k*0.32,0.85,0.93);colliders.circ.push([x,z,1.6])}}
  }},
  tick(dt){for(const c of cars){c.a+=c.v*dt;c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.v>0?Math.PI:0)}},
  startNode(id,st,NPC){const F=st.followers||[];

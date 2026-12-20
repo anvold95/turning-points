@@ -605,7 +605,13 @@ function modernFace(o,w,h,fl,gh,fh,zf,sb,side){const T=smat("modern","trim"),Wm=
     const gy0=y0+(bandy?0.9:0.35),gh2=fh-(bandy?0.9:0.35);const n=Math.max(2,Math.round(w/1.6));
     for(let k=0;k<n;k++){const x=-w/2+(k+0.5)*w/n;bbox(w/n-0.02,gh2,0.03,Math.random()<lit?GLASS_LIT:GLASS,x,gy0+gh2/2,zf+0.03,0,sb)}
     for(let k=0;k<=n;k++)bbox(0.07,gh2,0.16,T,-w/2+k*w/n,gy0+gh2/2,zf+0.08-PEN,0,sb);
-    if(Math.random()<0.25){bbox(w*0.5,0.15,1.3,T,rnd(-w/4,w/4),y0+0.05,zf+0.65,0,sb)}}
+    if(o.__ty===undefined)o.__ty=Math.floor(Math.random()*3);
+    if(o.__ty===0){// balconies: a slab with a glass balustrade on steel posts, every floor
+      bbox(w-0.4,0.16,1.25,T,0,y0+0.08,zf+0.62,0,sb);bbox(w-0.5,0.95,0.03,GLASS,0,y0+0.65,zf+1.22,0,sb);bbox(w-0.45,0.05,0.07,IRON,0,y0+1.14,zf+1.22,0,sb);for(let x=-w/2+0.3;x<=w/2-0.3;x+=1.4)bbox(0.04,1.0,0.04,IRON,x,y0+0.66,zf+1.22,0,sb)}
+    else if(o.__ty===1){// vertical fins between the windows
+      for(let k=0;k<=n;k++)bbox(0.12,fh,0.55,T,-w/2+k*w/n,y0+fh/2,zf+0.28,0,sb)}
+    else{// a sunshade ledge over each window row
+      bbox(w,0.08,0.7,T,0,y0+fh-0.1,zf+0.36,0,sb)}}
   bbox(w+0.04,0.8,0.25,T,0,h+0.3,zf+0.1-PEN,0,sb)}
 function roofOf(st,P,o,w,d,h,fl,base,nb,bay,sides){
   if(P.roof==="zinc"||P.roof==="slate"){const R=P.roof==="zinc"?(SMAT.zinc||(SMAT.zinc=zincMat())):smat(st,"roofM");const rb=h+(P.cornice==="big"?0.55:0.22);

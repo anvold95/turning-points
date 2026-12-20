@@ -64,8 +64,8 @@ return {key:"paris1791",photoWalls:["plaster","ashlar","roof","slate","zinc"],sh
   // plane trees, lamp posts and a liberty tree with ribbons
   for(const [x,z] of [[-20,-14],[20,-14],[-22,10],[22,10],[-6,-22],[6,-22],[0,-30]])tree(x,z,1.4);
   for(const [x,z] of [[-12,0],[12,0],[0,-12],[0,12],[-16,-16],[16,16]])lamp(x,z);
-  {const x=0,z=0;mesh(new THREE.CylinderGeometry(0.15,0.2,6,10),M.trunk,x,3,z);for(let k=0;k<3;k++)mesh(new THREE.IcosahedronGeometry(1.1-k*0.2,1),M.leaf,x,5.4+k*0.8,z);mesh(new THREE.ConeGeometry(0.4,0.5,16),mat(0xd33b3b,0.7),x,7.9,z);
-   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const r=mesh(new THREE.BoxGeometry(0.06,2.4,0.02),mat(flagC[i%3],0.8,{side:THREE.DoubleSide}),x+Math.cos(a)*0.5,4.2,z+Math.sin(a)*0.5,false,false);r.rotation.z=Math.cos(a)*0.4;r.rotation.x=Math.sin(a)*0.4}colliders.circ.push([x,z,0.6])}
+  {const x=0,z=0;tree(x,z,0.85);mesh(new THREE.ConeGeometry(0.32,0.45,16),mat(0xb82a2a,0.8),x,1.95,z+0.02);mesh(new THREE.TorusGeometry(0.2,0.025,6,16),mat(0xf2ece0,0.7),x,1.75,z).rotation.x=Math.PI/2;
+   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const r=mesh(new THREE.BoxGeometry(0.06,2.4,0.02),mat(flagC[i%3],0.8,{side:THREE.DoubleSide}),x+Math.cos(a)*0.32,1.0,z+Math.sin(a)*0.32,false,false);r.scale.y=0.6;r.rotation.z=Math.cos(a)*0.15;r.rotation.x=Math.sin(a)*0.15}colliders.circ.push([x,z,0.6])}
   // the market: fish stall and the printer's stall
   stall(9,10,-0.6,"#5d8fc4","#ffffff");stall(13,6,-1.0,"#d33b3b","#ffffff");stall(-9,-10.5,0.6,"#2c4fa8","#fff4dc");
   for(let i=0;i<8;i++){const p=mesh(rbox(0.5,0.08,0.35,0.02),mat(0xfff8e6,0.9),-9+rnd(-0.9,0.9),0.95+i*0.03,-10.5+rnd(-0.3,0.3),false,false);p.rotation.y=rnd(0,3)}

@@ -193,7 +193,7 @@ M.coral=mat(0xe8826a,0.8);M.cream=mat(0xf6e3c2,0.85);M.sky=mat(0x7cc3e8,0.7);M.g
 M.tile=mat(0xe06a43,0.7,{map:tex(256,(g,S)=>{g.fillStyle="#d95f3b";g.fillRect(0,0,S,S);const r=S/6,c=S/8;for(let y=0;y<6;y++)for(let x=0;x<8;x++){const ox=(y%2)*c/2;const gr=g.createLinearGradient(0,y*r,0,y*r+r);gr.addColorStop(0,"#f08a5d");gr.addColorStop(1,"#c9512f");g.fillStyle=gr;g.beginPath();if(g.roundRect)g.roundRect(x*c+ox+2,y*r+2,c-4,r-3,8);else g.rect(x*c+ox+2,y*r+2,c-4,r-3);g.fill()}},[4,2])});
 M.wood=mat(0xa8713f,0.8);M.darkwood=mat(0x6e4626,0.85);M.leaf=mat(0x5fb548,0.9);M.leaf2=mat(0x7ccb55,0.9);M.trunk=mat(0x8a5a32,0.9);
 M.cloth=mat(0xe8826a,0.95,{side:THREE.DoubleSide});M.cloth2=mat(0x6fb7e0,0.95,{side:THREE.DoubleSide});M.cloth3=mat(0xf2c14e,0.95,{side:THREE.DoubleSide});
-M.bronze=mat(0xc0894a,0.5,{metalness:0.3});M.clay=mat(0xe58a4e,0.7);M.blackclay=mat(0x2b2523,0.45);M.water=mat(0x5fc3e8,0.15,{transparent:true,opacity:0.85});M.rock=mat(0xc9b99a,0.95);
+M.bronze=mat(0x7a5530,0.62,{metalness:0.55});M.clay=mat(0xe58a4e,0.7);M.blackclay=mat(0x2b2523,0.45);M.water=mat(0x5fc3e8,0.15,{transparent:true,opacity:0.85});M.rock=mat(0xc9b99a,0.95);
 
 const colliders={box:[],circ:[]};const floors=[];
 function addBox(x0,x1,z0,z1){colliders.box.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1)])}
@@ -262,7 +262,7 @@ function fire(x,z,light,kind){const g=new THREE.Group();g.position.set(x,0,z);sc
   else{for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,1.35,6),M.bronze);leg.position.set(Math.cos(a)*0.2,0.65,Math.sin(a)*0.2);leg.rotation.set(Math.sin(a)*0.18,0,-Math.cos(a)*0.18);leg.castShadow=true;g.add(leg)}
    const bowl=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M.bronze);bowl.position.y=1.42;bowl.castShadow=true;g.add(bowl)}
   const sc=kind==="torch"?0.6:1;const fl=[];
-  for(let i=0;i<3;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(rnd(-.07,.07)*sc,top+0.3*sc,rnd(-.07,.07)*sc);g.add(s);fl.push(s)}
+  for(let i=0;i<3;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,color:0xffa050,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(rnd(-.07,.07)*sc,top+0.3*sc,rnd(-.07,.07)*sc);g.add(s);fl.push(s)}
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff9040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.25}));halo.position.y=top+0.35*sc;halo.scale.set(1.6*sc,1.6*sc,1);g.add(halo);
   fires.push({fl,L:null,halo,ph:Math.random()*10,base:0,pos:new THREE.Vector3(x,top+0.3,z),sc,top});colliders.circ.push([x,z,0.4])}
 const PLACE_Q=[];const placeModel=(n,x,z,rot,h,col,sink)=>{PLACE_Q.push(()=>getModel(n).then(g=>{const w=fitModel(g.scene.clone(true),h);if(sink)w.children[0].position.y-=sink*h;w.position.set(x,floorAt(x,z),z);w.rotation.y=rot||0;scene.add(w)}).catch(e=>console.warn(n,e)));if(col)colliders.circ.push([x,z,col])};
@@ -1936,7 +1936,7 @@ function ghostFor(t){if(ghost)scene.remove(ghost);ghost=PROP[t].clone(true);ghos
 function topAt(x,z,skip){let y=floorAt(x,z);for(const p of placed){if(p===skip)continue;const d=PIECES[p.t];if(Math.hypot(p.x-x,p.z-z)<Math.max(0.6,d.rad*0.8))y=Math.max(y,p.y+d.top*(p.t==="roof"?0.4:0.98))}return y}
 function addPiece(t,x,z,y,r,quiet){const o=PROP[t].clone(true);o.position.set(x,y,z);o.rotation.y=r;scene.add(o);const p={t,x,z,y,r,o,col:null};const d=PIECES[t];
   if(d.solid&&y<1.2){p.col=[x,z,d.solid];colliders.circ.push(p.col)}
-  if(d.fire){const f=new THREE.PointLight(0xff9a50,0,9,1.8);f.position.set(0,1.9,0);o.add(f);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(0,1.75,0);s.scale.set(0.5,0.9,1);o.add(s);p.fl={L:f,s}}
+  if(d.fire){const f=new THREE.PointLight(0xff9a50,0,9,1.8);f.position.set(0,1.9,0);o.add(f);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,color:0xffa050,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(0,1.75,0);s.scale.set(0.5,0.9,1);o.add(s);p.fl={L:f,s}}
   placed.push(p);if(!quiet){Snd.step();Snd.click()}return p}
 function removePiece(p){scene.remove(p.o);if(p.col){const i=colliders.circ.indexOf(p.col);if(i>=0)colliders.circ.splice(i,1)}placed.splice(placed.indexOf(p),1)}
 function saveBuilds(){st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)]);save()}

@@ -232,8 +232,12 @@ stoa({x:15,z:-20,len:26,depth:7,n:11,wall:M.sky});           // the Painted Stoa
  mesh(rbox(len-1.2,0.7,1.4,0.12),M.marble,x,0.35,z-2.1);const w=mesh(new THREE.PlaneGeometry(len-1.6,1.1),M.water,x,0.66,z-2.1,false,true);w.rotation.x=-Math.PI/2;addBox(x-len/2+0.6,x+len/2-0.6,z-2.9,z-1.3);
  for(let i=0;i<3;i++){const sx=x-2.2+i*2.2;mesh(new THREE.SphereGeometry(0.18,12,10),M.gold,sx,1.9,z-2.85);const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,1.2,8),mat(0xbfe9ff,0.1,{transparent:true,opacity:0.7}));st.position.set(sx,1.25,z-2.7);scene.add(st)}}
 // Altar of the Twelve Gods
-{const x=3,z=-4;for(const [dx,dz,w,d] of [[0,-3,6,0.3],[-3,0,0.3,6],[3,0,0.3,6]]){mesh(rbox(w,0.9,d,0.1),M.marble,x+dx,0.45,z+dz);addBox(x+dx-w/2,x+dx+w/2,z+dz-d/2-0.1,z+dz+d/2+0.1)}
- for(const sx of[-1.9,1.9]){mesh(rbox(2.2,0.9,0.3,0.1),M.marble,x+sx,0.45,z+3);addBox(x+sx-1.1,x+sx+1.1,z+2.8,z+3.2)}
+{const x=3,z=-4,lime=ashlar(0xe6dcc6,{rows:3,cols:4}),relief=ashlar(0xf0e8d6,{rows:1,cols:2});
+ // the parapet of the Altar of the Twelve Gods: limestone walls of relief slabs between posts, with a marble coping
+ const seg=(cx,cz,w,d)=>{B(new THREE.BoxGeometry(w,0.18,d),lime,cx,0.09,cz,0,0,0,1,1,1);B(new THREE.BoxGeometry(w-0.06,0.62,d-0.04),relief,cx,0.49,cz,0,0,0,1,1,1);
+   B(new THREE.BoxGeometry(w+0.12,0.1,d+0.14),M.marble,cx,0.85,cz,0,0,0,1,1,1);const L=Math.max(w,d),n=Math.max(1,Math.round(L/1.5));for(let k=0;k<=n;k++){const t=-L/2+k*L/n;B(new THREE.BoxGeometry(w>d?0.22:d+0.06,0.8,w>d?d+0.06:0.22),lime,cx+(w>d?t:0),0.4,cz+(w>d?0:t),0,0,0,1,1,1)}};
+ for(const [dx,dz,w,d] of [[0,-3,6,0.3],[-3,0,0.3,6],[3,0,0.3,6]]){seg(x+dx,z+dz,w,d);addBox(x+dx-w/2,x+dx+w/2,z+dz-d/2-0.1,z+dz+d/2+0.1)}
+ for(const sx of[-1.9,1.9]){seg(x+sx,z+3,2.2,0.3);addBox(x+sx-1.1,x+sx+1.1,z+2.8,z+3.2)}
  mesh(rbox(1.6,1.1,1.1,0.12),M.marble,x,0.55,z-0.6);addBox(x-0.9,x+0.9,z-1.2,z)}
 for(let i=0;i<26;i++){const a=i/26*Math.PI*2;const r=36+Math.random()*3;const x=Math.cos(a)*r,z=Math.sin(a)*r*0.95;if(z<-18&&Math.abs(x)<30)continue;house(x,z,rnd(5,7),rnd(4.5,6),rnd(3,4.2),-a-Math.PI/2)}
 stall(-6,16,0.2,"#e8826a","#fff4dc");stall(-1,19,0.05,"#4c8fd6","#fff4dc");stall(10,22,-0.3,"#5fb548","#fff4dc");stall(-12,13,0.5,"#f2c14e","#fff4dc");

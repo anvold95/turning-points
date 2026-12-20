@@ -352,6 +352,13 @@ s=s.replace(a,"""    if(o.__ty===undefined)o.__ty=Math.floor(Math.random()*3);
     else{// a sunshade ledge over each window row
       bbox(w,0.08,0.7,T,0,y0+fh-0.1,zf+0.36,0,sb)}}
   bbox(w+0.04,0.8,0.25,T,0,h+0.3,zf+0.1-PEN,0,sb)}""")
+# fires: warm, translucent flame sprites (three white additive sprites blew out to a glowing goblet), darker patinated bronze
+a='const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));'
+assert s.count(a)>=1
+s=s.replace(a,'const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,color:0xffa050,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));')
+a='M.bronze=mat(0xc0894a,0.5,{metalness:0.3})'
+print('bronze count',s.count(a))
+s=s.replace(a,'M.bronze=mat(0x7a5530,0.62,{metalness:0.55})')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

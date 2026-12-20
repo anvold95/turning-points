@@ -332,7 +332,8 @@ function photoAuto(){if(ERA.noPhotoGlobals)return;const seen=new Set(),h={};
     else if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f=trunk&&h.s<0.6?"bark":"wood";k=1}
     else if(h.s<0.14&&h.l>0.2&&h.l<0.75){f="rock";k=1.5}
     else if(h.h>0.06&&h.h<0.17&&h.l>=0.6&&h.s<0.6){f="marble";k=1}
-    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85,bark:0.4}[f]||0.5;photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
+    else if(h.l>=0.75&&h.s<0.25){f="plaster";k=1.2}
+    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85,bark:0.4,plaster:0.88}[f]||0.5;photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
 function photoHills(m,col){const c=new THREE.Color(col),hh={};c.getHSL(hh);const green=hh.h>0.17&&hh.h<0.45&&hh.s>0.15;
   photo(m,green?"lawn":"earth",{rep:70,tint:new THREE.Color(0xffffff).multiplyScalar(green?1.9:1.5),ns:0.8})}
 // ---- edges: kerbs where paving meets the street, and soft worn transitions where paving or a path meets grass or earth ----

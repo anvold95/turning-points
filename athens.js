@@ -252,6 +252,7 @@ stall(-6,16,0.2,"#e8826a","#fff4dc");stall(-1,19,0.05,"#4c8fd6","#fff4dc");stall
  const en=new THREE.Mesh(new THREE.BoxGeometry(21,1.4,9.5),pm);en.position.y=7.8;P.add(en);
  const pd=new THREE.Mesh(new THREE.CylinderGeometry(0.01,5.2,21,3,1),M.tile);pd.rotation.z=Math.PI/2;pd.rotation.x=Math.PI/2;pd.scale.set(1,1,0.33);pd.position.y=9.2;P.add(pd)}
 fire(-17,-10);fire(-10.6,-9.4);fire(3,-0.3);fire(15.6,14.6,0,"torch");fire(8,-14.5,0,"torch");fire(22,-14.5,0,"torch");fire(-22,3,0,"torch");fire(9,6,0,"torch");
+  edgeRing(0,0,31,3.2,"earth",{tint:0xe2d2b2,inside:0.2,solid:0.1});
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="guard")return F.includes("guard")?"g30":!st.seen.guard?"g1":st.cards.includes("dilemma")?"g20":"g9";

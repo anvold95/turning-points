@@ -80,6 +80,8 @@ return {key:"today",photoWalls:["plaster","ashlar"],photoAlias:{plaster:"concret
   // cars on the ring road
   function car(c){const g2=carModel(c,"modern");scene.add(g2);return g2}
   for(let i=0;i<8;i++){const inner=i%2===0;cars.push({g:car([0xb8bcc2,0x1f2a3a,0x8a1c1c,0xf2f2f0,0x2d4a6a,0x3a3d42,0xc9a24a,0x5a6b4a][i%8]),a:i/8*Math.PI*2,r:inner?37:40,v:(inner?1:-1)*rnd(0.09,0.14)})}
+ ;
+  curbRing(0,0,14,{h:0.12});curbRing(0,0,35,{h:0.14});curbRing(0,0,42,{h:0.14});
  }},
  tick(dt){for(const c of cars){c.a+=c.v*dt;c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.v>0?Math.PI:0)}},
  startNode(id,st,NPC){const F=st.followers||[];

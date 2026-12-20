@@ -58,7 +58,7 @@ return {key:"paris1943",photoWalls:["ashlar","plaster","roof","slate","zinc"],sh
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#56585c";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(${rnd(205,225)},${rnd(2,6)}%,${rnd(36,48)}%)`;g2.beginPath();if(g2.roundRect)g2.roundRect(x*32+2+(y%2)*16,y*32+2,28,28,6);else g2.rect(x*32+2,y*32+2,28,28);g2.fill()}},[90,90])});
   photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.85,{map:tex(256,(g2,S)=>{g2.fillStyle="#b9b4aa";g2.fillRect(0,0,S,S);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g2.fillStyle=`hsl(40,${rnd(4,9)}%,${rnd(66,74)}%)`;g2.fillRect(x*64+2+(y%2)*32,y*64+2,60,60)}},[1,1])});
-  const walk=(x0,x1,z0,z1)=>{const m=flag.clone();photo(m,"paving",{k:1,tint:0xd2d0ca});m.map=flag.map.clone();m.map.userData={cv:flag.map.userData.cv};m.map.repeat.set((x1-x0)/2.4,(z1-z0)/2.4);m.map.needsUpdate=true;const g=mesh(new THREE.BoxGeometry(x1-x0,0.14,z1-z0),m,(x0+x1)/2,0.07,(z0+z1)/2,false,true);floors.push({minx:x0,maxx:x1,minz:z0,maxz:z1,h:0.14,ramp:0.25})};
+  const walk=(x0,x1,z0,z1)=>{const m=flag.clone();photo(m,"paving",{k:1,tint:0xd2d0ca});m.map=flag.map.clone();m.map.userData={cv:flag.map.userData.cv};m.map.repeat.set((x1-x0)/2.4,(z1-z0)/2.4);m.map.needsUpdate=true;const g=mesh(new THREE.BoxGeometry(x1-x0,0.14,z1-z0),m,(x0+x1)/2,0.07,(z0+z1)/2,false,true);floors.push({minx:x0,maxx:x1,minz:z0,maxz:z1,h:0.14,ramp:0.25});curbRect(x0,x1,z0,z1,{h:0.15})};
   walk(-60,8,0,7);walk(14,30,0,7);walk(-60,60,17,22);walk(8,14,-44,-0.01);walk(30,60,-30,7);
   const walls=[0xe8dcc8,0xdccfba,0xeee4d4,0xd8cbb6],hs=(x,z,rot,w,fl,shop)=>bldg({x,z,rot,w,d:8,floors:fl||6,style:"haussmann",col:walls[Math.floor(Math.random()*4)],sides:false,lit:0.3,shop:shop===undefined?Math.random()<0.6:shop});
   // north side of the boulevard, west of rue Saint-Benoît … the Flore building on the corner
@@ -70,21 +70,43 @@ return {key:"paris1943",photoWalls:["ashlar","plaster","roof","slate","zinc"],sh
   addBox(-62,8,-60,0);addBox(14,30,-60,0);addBox(-62,62,22,60);addBox(-70,-58,-10,30);addBox(58,70,-40,30);addBox(0,24,-60,-43);addBox(28,62,-60,-30);
   // the abbey church of Saint-Germain-des-Prés, after the photograph: a warm limestone tower on the square, buttressed corners,
   // a string course, a big round-arched window, two belfry stages of arched openings, a slate spire with four small corner spires
-  {const st=ashlar(0xd9c08e,{rows:22,cols:4}),st2=plaster(0xcdb37f),sl=mat(0x56606c,0.55),dk=mat(0x1b1a18,0.8),x=44,z=-20,T=7,H=25;
-   mesh(new THREE.BoxGeometry(T,H,T),st,x,H/2,z);
-   for(const sx of[-1,1])for(const sz of[-1,1])mesh(new THREE.BoxGeometry(1.2,H-4,1.2),st,x+sx*(T/2-0.3),(H-4)/2,z+sz*(T/2-0.3));          // corner buttresses
-   for(const y of[9.5,15.5,20.6,H])mesh(new THREE.BoxGeometry(T+0.7,0.35,T+0.7),st2,x,y,z);                                               // string courses, cornice
-   const arch=(w,h,y,off,a)=>{const g=new THREE.Group();g.position.set(x+Math.sin(a)*(T/2+0.03),y,z+Math.cos(a)*(T/2+0.03));g.rotation.y=a;scene.add(g);
-     const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),dk);b.position.set(off,0,0);g.add(b);const c=new THREE.Mesh(new THREE.CircleGeometry(w/2,14,0,Math.PI),dk);c.position.set(off,h/2,0);g.add(c);
-     const r=new THREE.Mesh(new THREE.TorusGeometry(w/2+0.12,0.1,6,14,Math.PI),st2);r.position.set(off,h/2,0.02);g.add(r)};
-   for(let k=0;k<4;k++){const a=k*Math.PI/2;arch(1.5,3.2,12.2,0,a);for(const o of[-1.25,1.25]){arch(1.15,2.5,17.6,o,a);arch(1.0,2.0,22.3,o,a)}}
-   const sp=mesh(new THREE.ConeGeometry(4.4,13,8),sl,x,H+6.6,z);sp.rotation.y=Math.PI/8;mesh(new THREE.CylinderGeometry(0.04,0.04,2,5),dk,x,H+14,z);mesh(new THREE.BoxGeometry(0.9,0.07,0.07),dk,x,H+14.4,z);
-   for(const sx of[-1,1])for(const sz of[-1,1])mesh(new THREE.ConeGeometry(0.8,3.4,4),sl,x+sx*(T/2-0.4),H+1.8,z+sz*(T/2-0.4));
-   // the porch at the foot, the nave and choir running back, a low stone wall with posters along the square
-   mesh(new THREE.BoxGeometry(5,5.2,2.4),st2,x,2.6,z+T/2+1.2);const pd=mesh(new THREE.PlaneGeometry(2,3.4),mat(0x3a2a1c,0.7),x,1.7,z+T/2+2.42,false,false);const pa=mesh(new THREE.CircleGeometry(1,14,0,Math.PI),mat(0x3a2a1c,0.7),x,3.4,z+T/2+2.42,false,false);
-   const pr=mesh(new THREE.CylinderGeometry(0.1,3.6,1.6,4,1),sl,x,6,z+T/2+1.2);pr.rotation.y=Math.PI/4;pr.scale.z=0.5;
-   mesh(new THREE.BoxGeometry(15,14,26),ashlar(0xcdb98e,{rows:10,cols:9}),x+2,7,z-16.5);const rf=mesh(new THREE.CylinderGeometry(0.1,8.7,6,4,1),sl,x+2,17,z-16.5);rf.rotation.y=Math.PI/4;rf.scale.z=1.75;
-   for(let k=0;k<5;k++){const w=mesh(new THREE.PlaneGeometry(1.3,4),dk,x-5.52,8,z-7-k*4.6,false,false);w.rotation.y=-Math.PI/2}
+  {const st=ashlar(0xd9c08e,{rows:22,cols:4}),st2=plaster(0xcdb37f),sl=mat(0x56606c,0.55),dk=mat(0x15140f,0.9),lead=mat(0x4a4e52,0.45,{metalness:0.4}),wood=mat(0x3a2a1c,0.75),x=44,z=-20,T=7,H=25,A=ARCH;
+   // the tower: four walls with real openings, in stages separated by moulded string courses
+   const face=(k)=>{const a=k*Math.PI/2,W=k%2?T-1.6:T;return {a,W,bm:A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a)}};
+   for(let k=0;k<4;k++){const {a,W,bm}=face(k);
+     // plinth and ground stage (the west face, k=0, opens into the porch)
+     A.put(A.wall(W+0.3,1,1.1,[],0).translate(0,0,0.15),st,bm);
+     A.put(A.wall(W,8.5,0.8,k===0?[{x:0,y:1,w:2,h:3.6}]:[],1),st,bm);if(k===0)A.recess({x:0,y:1,w:2,h:3.6},0.7,wood,bm);
+     // window stage: one tall round-arched window with an archivolt and colonnettes
+     const wB={x:0,y:11,w:1.5,h:3.4};A.put(A.wall(W,6,0.8,[wB],9.5),st,bm);A.recess(wB,0.6,dk,bm);A.voussoirs(wB,{m:st2,m2:st,n:11,hood:true},bm);
+     for(const sx of[-1,1])A.colonnette(sx*(wB.w/2+0.14),wB.y,wB.y+wB.h-wB.w/2,0.09,st2,bm);
+     // two belfry stages with paired openings, louvres behind them
+     const hC=[{x:-1.25,y:16.4,w:1.15,h:3.1},{x:1.25,y:16.4,w:1.15,h:3.1}],hD=[{x:-1.15,y:21.4,w:1.0,h:2.5},{x:1.15,y:21.4,w:1.0,h:2.5}];
+     A.put(A.wall(W,5.1,0.8,hC,15.5),st,bm);A.put(A.wall(W,4.4,0.8,hD,20.6),st,bm);
+     for(const h of hC.concat(hD)){A.voussoirs(h,{m:st2,n:9,depth:0.26},bm);A.louvres(h,lead,bm);for(const sx of[-1,1])A.colonnette(h.x+sx*(h.w/2+0.12),h.y,h.y+h.h-h.w/2,0.07,st2,bm)}
+     // string courses, the cornice and its corbel table
+     for(const y of[1,9.5,15.5,20.6])A.course(W+0.02,y,A.P_STRING,st2,bm);A.corbels(W,25,st2,bm);A.course(W+0.02,25,A.P_CORNICE,st2,bm);
+     // corner buttresses on the two lower stages
+     for(const sx of[-1,1])A.buttress(sx*(W/2-0.45),0.9,0.75,15.5,3,st,bm)}
+   // the dark inside of the belfry and the floor under the spire
+   B(new THREE.BoxGeometry(T-1.7,9.8,T-1.7),dk,x,20.5,z,0,0,0,1,1,1);B(new THREE.BoxGeometry(T,0.4,T),st,x,25.2,z,0,0,0,1,1,1);
+   // slate spire with lead ridge rolls, lucarnes and a finial; little corner spirelets
+   A.spire(x,25.4,z,4.1,13,sl,lead,dk);
+   for(const sx of[-1,1])for(const sz of[-1,1]){const c=new THREE.ConeGeometry(0.62,3.4,8);c.translate(0,1.7,0);B(c,sl,x+sx*(T/2-0.45),25.4,z+sz*(T/2-0.45),0,0,0,1,1,1);B(new THREE.SphereGeometry(0.1,8,6),lead,x+sx*(T/2-0.45),28.85,z+sz*(T/2-0.45),0,0,0,1,1,1)}
+   // the classical porch of 1607: pilasters, an entablature, a pediment, the arched door
+   {const st2=ashlar(0xe2d2aa,{rows:12,cols:5});const pb=A.mtx(x,0,z+T/2+2.4,0);A.put(A.wall(5,5.2,2.4,[{x:0,y:0,w:2,h:3.6}],0),st2,pb);A.recess({x:0,y:0,w:2,h:3.6},2.0,wood,pb);A.voussoirs({x:0,y:0,w:2,h:3.6},{m:st2,n:9,depth:0.3,proud:0.06},pb);
+    for(const sx of[-1,1]){A.put(new THREE.BoxGeometry(0.5,4.4,0.2).translate(sx*1.9,2.2,0.1),st2,pb);A.put(new THREE.BoxGeometry(0.7,0.3,0.3).translate(sx*1.9,4.55,0.12),st2,pb)}
+    A.course(5.3,4.7,[[0.1,0],[0.25,0.15],[0.3,0.4],[0,0.5]],st2,pb);
+    const ped=new THREE.Shape();ped.moveTo(-2.7,0);ped.lineTo(2.7,0);ped.lineTo(0,1.4);ped.lineTo(-2.7,0);const pg=new THREE.ExtrudeGeometry(ped,{depth:2.4,bevelEnabled:false});pg.translate(0,5.2,-2.3);A.put(pg,st2,pb);
+    const pr=new THREE.ExtrudeGeometry(ped,{depth:2.5,bevelEnabled:false});pr.scale(1.06,1.06,1);pr.translate(0,5.2,-2.4);A.put(pr,sl,pb)}
+   // the nave: side walls with round-arched windows between buttresses, a corbelled cornice and a steep slate roof
+   {const nx=x+2,nz=z-16.5,NW=15,NL=26,NH=13;for(const sd of[-1,1]){const a=sd*Math.PI/2,bm=A.mtx(nx+sd*NW/2,0,nz,a);const wins=[];for(let k=0;k<5;k++){wins.push({x:-NL/2+3+k*5,y:6.5,w:1.4,h:4.2})}
+       A.put(A.wall(NL,NH,0.8,wins,0),ashlar(0xcdb98e,{rows:10,cols:9}),bm);for(const h of wins){A.recess(h,0.6,dk,bm);A.voussoirs(h,{m:st2,n:11,depth:0.26},bm)}
+       for(let k=0;k<6;k++)A.buttress(-NL/2+0.5+k*5,0.8,0.9,10.5,2,st,bm);A.corbels(NL,NH,st2,bm);A.course(NL,NH,A.P_CORNICE,st2,bm)}
+    for(const sd of[-1,1]){const bm=A.mtx(nx,0,nz+sd*NL/2,sd>0?0:Math.PI);A.put(A.wall(NW,NH,0.8,sd>0?[]:[{x:0,y:6,w:2.4,h:4.6}],0),ashlar(0xcdb98e,{rows:10,cols:9}),bm);if(sd<0){A.recess({x:0,y:6,w:2.4,h:4.6},0.6,dk,bm)}
+      const g=new THREE.Shape();g.moveTo(-NW/2,0);g.lineTo(NW/2,0);g.lineTo(0,6.2);g.lineTo(-NW/2,0);const gg=new THREE.ExtrudeGeometry(g,{depth:0.8,bevelEnabled:false});gg.translate(0,NH,-0.8);A.put(gg,ashlar(0xcdb98e,{rows:10,cols:9}),bm)}
+    for(const sd of[-1,1]){const L=Math.hypot(NW/2+0.6,6.6),ang=Math.atan2(6.6,NW/2+0.6);const r=new THREE.BoxGeometry(L,0.22,NL+1.2);r.translate(-sd*L/2,0,0);r.rotateZ(sd*ang);r.translate(nx+sd*(NW/2+0.6),NH-0.2,nz);B(r,sl,0,0,0,0,0,0,1,1,1)}
+    B(new THREE.CylinderGeometry(0.13,0.13,NL+1.2,8).rotateX(Math.PI/2),lead,nx,NH+6.42,nz,0,0,0,1,1,1)}
    mesh(new THREE.BoxGeometry(12,1.5,0.4),st2,x-13,0.89,z+7);addBox(x-19,x-7,z+6.6,z+7.4);
    addBox(x-5.6,x+9.6,z-30,z+T/2+2.5)}
   // ---- a Paris café front: an enclosed glazed terrace on the pavement, warm inside, canopy with the name, planters on top ----

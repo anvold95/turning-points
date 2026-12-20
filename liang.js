@@ -125,6 +125,8 @@ hall(-24,0,10,7,Math.PI/2);hall(24,0,10,7,-Math.PI/2);hall(-18,18,9,6,Math.PI*0.
   for(const [x,z] of [[-5,-8.5],[9,-8.5],[-6,6],[6,6]]){bbox(0.6,0.3,0.6,stoneM,x,0.15,z);B(new THREE.CylinderGeometry(0.12,0.15,0.9,8),stoneM,x,0.75,z,0,0,0,1,1,1);bbox(0.6,0.5,0.6,stoneM,x,1.45,z);B(new THREE.ConeGeometry(0.55,0.45,4),stoneM,x,1.95,z,Math.PI/4,0,0,1,1,1);B(new THREE.BoxGeometry(0.3,0.25,0.62),LAMPGLOW,x,1.45,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.5])}
   stall(-8,13,0.4,"#9a2a22","#f2e6c8");stall(9,14,-0.3,"#2a6a5a","#f2e6c8");
   try{photo(flag,"paving",{k:1,tint:0xc4beb2});}catch(e){console.warn("photo",e)}
+ ;
+  edgeRect(-13,13,-10,9,2.6,"paving",{tint:0xc4beb2});
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="wen"){if(st.stage===0)return "w1";return "w9"}

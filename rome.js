@@ -153,6 +153,8 @@ return {key:"rome",photoWalls:["roof"],short:"Rome",chapter:"Chapter III · The 
   {const x=16,z=-6;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;if(i===10||i===11)continue;mesh(new THREE.CylinderGeometry(0.1,0.1,1.4,6),logM,x+Math.cos(a)*3,0.7,z+Math.sin(a)*3,true,false)}}
   fire(-4,6);fire(6,-4);fire(-12,8);fire(12,12);fire(3,-9.5,0,"torch");fire(-3,-9.5,0,"torch");
   try{if(typeof redM!=="undefined")photo(redM,"canvas",{k:2,tint:0xd24a3c});}catch(e){console.warn("photo",e)}
+ ;
+  edgeRect(-2,2,-30,30,1.6,"mud",{tint:0xffffff,y:0.025});
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="lucius"){if(st.stage===3)return "c1";if(F.includes("lucius"))return "l30";return st.stage===0?"l1":"l9"}

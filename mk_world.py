@@ -327,6 +327,20 @@ s=s.replace(a,a+'try{photoAuto()}catch(e){console.warn("photoAuto",e)}')
 a='  camera.position.copy(camPos);camera.lookAt(camLook);'
 assert s.count(a)==1
 s=s.replace(a,a+'if(window.__camO){camera.position.fromArray(window.__camO[0]);camera.lookAt(window.__camO[1][0],window.__camO[1][1],window.__camO[1][2])}')
+# ---- kerbs and soft ground transitions, available to every era's build ----
+a='function plaster(col,opt){'
+assert s.count(a)==1
+s=s.replace(a,open('_edges.js').read()+a)
+a='ERA.build({scene,M,'
+s=s.replace(a,'ERA.build({curbRect,curbRing,curbRun,edgeRing,edgeRect,photo,scene,M,',1)
+a='BARK=mat(0xffffff,0.95,{map:ctex(cv)})'
+assert s.count(a)==1
+s=s.replace(a,a+';photo(BARK,"bark",{k:1,tint:0xd8ccbc})')
+# ---- ARCH: masonry parts with real openings (churches, towers) ----
+a='function plaster(col,opt){'
+assert s.count(a)==1
+s=s.replace(a,open('_arch.js').read()+a)
+s=s.replace('ERA.build({curbRect,','ERA.build({ARCH,curbRect,',1)
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

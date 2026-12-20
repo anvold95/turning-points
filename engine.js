@@ -323,12 +323,95 @@ function photoAuto(){if(ERA.noPhotoGlobals)return;const seen=new Set(),h={};
     if(!m||seen.has(m)||!m.isMeshStandardMaterial||m.map||m.transparent||m.vertexColors||m.userData.hmap||m.userData.noPhoto)return;seen.add(m);
     if(m.metalness>0.3||m.roughness<0.3||(m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0.2))return;
     m.color.getHSL(h);const c=m.color.clone();let f=null,k=1;
-    if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f="wood";k=1}
+    const gt=o.geometry&&o.geometry.type,par=o.geometry&&o.geometry.parameters||{};const trunk=(gt==="CylinderGeometry"&&par.height>2.2*Math.max(par.radiusTop||0,par.radiusBottom||0))||gt==="TubeGeometry";
+    if(m.userData.photoAs){f=m.userData.photoAs;k=1}
+    else if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f=trunk&&h.s<0.6?"bark":"wood";k=1}
     else if(h.s<0.14&&h.l>0.2&&h.l<0.75){f="rock";k=1.5}
     else if(h.h>0.06&&h.h<0.17&&h.l>=0.6&&h.s<0.6){f="marble";k=1}
-    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85}[f];photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
+    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85,bark:0.4}[f]||0.5;photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
 function photoHills(m,col){const c=new THREE.Color(col),hh={};c.getHSL(hh);const green=hh.h>0.17&&hh.h<0.45&&hh.s>0.15;
   photo(m,green?"lawn":"earth",{rep:70,tint:new THREE.Color(0xffffff).multiplyScalar(green?1.9:1.5),ns:0.8})}
+// ---- edges: kerbs where paving meets the street, and soft worn transitions where paving or a path meets grass or earth ----
+// curbRect(x0,x1,z0,z1,o): granite kerbstones along the sides of a raised rectangle (o.h top height, o.sides "nsew" to choose sides).
+// curbRing(x,z,r,o): kerbstones around a round plaza.
+// edgeRing(x,z,r,w,file,o) / edgeRect(x0,x1,z0,z1,w,file,o): a strip of worn ground (earth, gravel) that fades with a ragged edge,
+// laid just outside a plaza or path so the grass does not start on a knife edge.
+var CURB_M=null;function curbMat(){if(!CURB_M){CURB_M=new THREE.MeshStandardMaterial({color:0xb8b6b0,roughness:0.85});photo(CURB_M,"rock",{k:2.2,tint:0xc8c6c0})}return CURB_M}
+function curbStones(len,h){// a run of separate kerbstones 1 m long with chamfered top edges and 6 mm joints
+  const out=[];const n=Math.max(1,Math.round(len/1.0)),L=len/n;
+  const sh=new THREE.Shape();const w=0.24,c=0.03;sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(w/2,h-c);sh.lineTo(w/2-c,h);sh.lineTo(-w/2+c,h);sh.lineTo(-w/2,h-c);sh.lineTo(-w/2,0);
+  for(let i=0;i<n;i++){const g=new THREE.ExtrudeGeometry(sh,{depth:L-0.006,bevelEnabled:false});g.translate(0,0,-len/2+i*L+0.003);out.push(g)}return out}
+function curbRun(x0,z0,x1,z1,h,y){const len=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);const m=curbMat();
+  for(const g of curbStones(len,h)){g.rotateY(a);g.translate((x0+x1)/2,y||0,(z0+z1)/2);const o=new THREE.Mesh(g,m);o.castShadow=false;o.receiveShadow=true;scene.add(o)}}
+function curbRect(x0,x1,z0,z1,o){o=o||{};const h=o.h||0.16,s=o.sides||"nsew",e=0.12;
+  if(s.includes("n"))curbRun(x0,z0+e,x1,z0+e,h);if(s.includes("s"))curbRun(x0,z1-e,x1,z1-e,h);
+  if(s.includes("w"))curbRun(x0+e,z0,x0+e,z1,h);if(s.includes("e"))curbRun(x1-e,z0,x1-e,z1,h)}
+function curbRing(x,z,r,o){o=o||{};const h=o.h||0.12,n=Math.max(12,Math.round(Math.PI*2*r/1.0));
+  for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2;curbRun(x+Math.cos(a0)*r,z+Math.sin(a0)*r,x+Math.cos(a1)*r,z+Math.sin(a1)*r,h,-0.02)}}
+const EDGE_MS={};function edgeMat(file,tint){const k=file+tint;if(!EDGE_MS[k]){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,transparent:true,depthWrite:false,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  photo(m,file,{rep:1,tint:tint==null?0xffffff:tint});EDGE_MS[k]=m}return EDGE_MS[k]}
+// alpha falls from 1 at the inner side to 0 at the outer side, broken up by noise so the edge is ragged like worn ground
+function edgeAlpha(g,inner,outer,dist){const P=g.attributes.position,c=new Float32Array(P.count*4);
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const d=dist(x,y,z);let t=(d-inner)/(outer-inner);
+    const n=fbm(x*0.35+z*0.11,z*0.35-x*0.07,3)*0.55+fbm(x*1.3,z*1.3,7)*0.25;t=Math.max(0,Math.min(1,t+n-0.35));const a=1-t*t*(3-2*t);
+    c[i*4]=c[i*4+1]=c[i*4+2]=1;c[i*4+3]=a}g.setAttribute("color",new THREE.BufferAttribute(c,4))}
+function worldUV(g,s){const P=g.attributes.position,uv=new Float32Array(P.count*2);for(let i=0;i<P.count;i++){uv[i*2]=P.getX(i)/s;uv[i*2+1]=P.getZ(i)/s}g.setAttribute("uv",new THREE.BufferAttribute(uv,2))}
+function edgeRing(x,z,r,w,file,o){o=o||{};const g=new THREE.RingGeometry(r-(o.inside||0.3),r+w,Math.max(64,Math.round(r*10)),6);g.rotateX(-Math.PI/2);g.translate(x,o.y||0.02,z);
+  edgeAlpha(g,r+(o.solid||0.2),r+w,(px,py,pz)=>Math.hypot(px-x,pz-z));worldUV(g,o.tile||4);const m=new THREE.Mesh(g,edgeMat(file,o.tint));m.receiveShadow=true;m.renderOrder=1;scene.add(m);return m}
+function edgeRect(x0,x1,z0,z1,w,file,o){o=o||{};const W=x1-x0+2*w,D=z1-z0+2*w;const g=new THREE.PlaneGeometry(W,D,Math.max(8,Math.round(W*2)),Math.max(8,Math.round(D*2)));g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,o.y||0.02,(z0+z1)/2);
+  edgeAlpha(g,o.solid||0,w,(px,py,pz)=>Math.max(x0-px,px-x1,z0-pz,pz-z1));worldUV(g,o.tile||4);const m=new THREE.Mesh(g,edgeMat(file,o.tint));m.receiveShadow=true;m.renderOrder=1;scene.add(m);return m}
+// ---- ARCH: masonry building parts with real depth, for churches, towers and public buildings ----
+// Everything is placed through a parent matrix (a THREE.Matrix4 for position/rotation of the face) and goes into the batches
+// with B(), so the stone gets world-space UVs and costs one draw call per material.
+// Shapes are in the face's local frame: x along the face, y up, +z out of the wall.
+const ARCH=(function(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  function mtx(x,y,z,ry){return new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry||0,0)),V(1,1,1))}
+  function put(geo,m,bm){B(geo,m,0,0,0,0,0,0,1,1,1,bm)}
+  // a round-arched (or flat, or pointed) opening outline, sill at y0, total height h, width w
+  function holePath(p,cx,y0,w,h,kind){const r=w/2,spring=y0+h-(kind==="flat"?0:r);p.moveTo(cx-r,y0);p.lineTo(cx-r,spring);
+    if(kind==="flat"){p.lineTo(cx+r,spring)}else if(kind==="pointed"){p.quadraticCurveTo(cx-r,spring+r*1.25,cx,spring+r*1.35);p.quadraticCurveTo(cx+r,spring+r*1.25,cx+r,spring)}
+    else{for(let i=1;i<=16;i++){const a=Math.PI-i/16*Math.PI;p.lineTo(cx+Math.cos(a)*r,spring+Math.sin(a)*r)}}p.lineTo(cx+r,y0);p.lineTo(cx-r,y0);return p}
+  // a wall slab W wide, H high, T thick with openings cut through it; returns the geometry in the face frame (front at z=0, back at z=-T)
+  function wall(W,H,T,holes,y0){y0=y0||0;const s=new THREE.Shape();s.moveTo(-W/2,y0);s.lineTo(W/2,y0);s.lineTo(W/2,y0+H);s.lineTo(-W/2,y0+H);s.lineTo(-W/2,y0);
+    for(const h of holes||[])s.holes.push(holePath(new THREE.Path(),h.x,h.y,h.w,h.h,h.kind));
+    const g=new THREE.ExtrudeGeometry(s,{depth:T,bevelEnabled:false,curveSegments:16});g.translate(0,0,-T);return g}
+  // the dark inside of an opening: a recessed back panel (glass or shadow) set d behind the face
+  function recess(h,d,m,bm){const p=holePath(new THREE.Shape(),h.x,h.y,h.w,h.h,h.kind);const g=new THREE.ShapeGeometry(p,16);g.translate(0,0,-d);put(g,m,bm)}
+  // voussoirs around a round arch: n wedge stones, alternately in two materials, standing out a little from the wall
+  function voussoirs(h,o,bm){const r=h.w/2,cx=h.x,cy=h.y+h.h-r,R=r+(o.depth||0.32),n=o.n||13,proud=o.proud||0.08;
+    for(let i=0;i<n;i++){const a0=Math.PI*i/n,a1=Math.PI*(i+1)/n,s=new THREE.Shape(),gap=0.012;
+      s.moveTo(Math.cos(a0+gap)*r,Math.sin(a0+gap)*r);s.lineTo(Math.cos(a0+gap)*R,Math.sin(a0+gap)*R);s.lineTo(Math.cos(a1-gap)*R,Math.sin(a1-gap)*R);s.lineTo(Math.cos(a1-gap)*r,Math.sin(a1-gap)*r);
+      const g=new THREE.ExtrudeGeometry(s,{depth:proud+0.06,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,bevelSegments:1});g.translate(cx,cy,-0.06);put(g,(i%2&&o.m2)?o.m2:o.m,bm)}
+    // a hood moulding over the arch
+    if(o.hood){const t=new THREE.TorusGeometry(R+0.06,0.06,6,24,Math.PI);t.translate(cx,cy,proud);put(t,o.m,bm)}}
+  // a colonnette: base, shaft, cushion capital, set in the jamb of an opening
+  function colonnette(x,y0,y1,r,m,bm,z){z=z==null?0.05:z;const h=y1-y0;put(new THREE.CylinderGeometry(r*1.5,r*1.7,0.12,12).translate(x,y0+0.06,z),m,bm);
+    put(new THREE.CylinderGeometry(r,r*1.05,h-0.36,12).translate(x,y0+0.12+(h-0.36)/2,z),m,bm);
+    const cap=new THREE.CylinderGeometry(r*2.2,r*1.1,0.2,4,1);cap.rotateY(Math.PI/4);cap.translate(x,y1-0.14,z);put(cap,m,bm);put(new THREE.BoxGeometry(r*3.4,0.07,r*3.4).translate(x,y1-0.02,z),m,bm)}
+  // louvres (abat-sons) inside a belfry opening
+  function louvres(h,m,bm){const n=Math.max(3,Math.round((h.h-h.w/2)/0.32));for(let i=0;i<n;i++){const g=new THREE.BoxGeometry(h.w,0.03,0.28);g.rotateX(0.6);g.translate(h.x,h.y+0.2+i*(h.h-h.w/2-0.2)/n,-0.35);put(g,m,bm)}}
+  // a moulded string course or cornice: a profile (list of [out,up] points, out from the wall face) run along the face
+  function course(W,y,prof,m,bm){const s=new THREE.Shape();s.moveTo(0,0);for(const [o,u] of prof)s.lineTo(o,u);s.lineTo(0,prof[prof.length-1][1]);s.lineTo(0,0);
+    const g=new THREE.ExtrudeGeometry(s,{depth:W,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(W/2,y,0);
+    // ExtrudeGeometry runs along +z; turned by -90° it runs along -x with the profile's "out" along +z
+    put(g,m,bm)}
+  const P_STRING=[[0.12,0],[0.18,0.06],[0.18,0.14],[0.08,0.22]],P_CORNICE=[[0.08,0],[0.12,0.08],[0.32,0.2],[0.34,0.32],[0,0.38]];
+  // a corbel table: little brackets under a cornice
+  function corbels(W,y,m,bm,step){step=step||0.55;const n=Math.floor(W/step);for(let i=0;i<n;i++){const x=-W/2+step/2+i*step+(W-n*step)/2;const g=new THREE.BoxGeometry(0.16,0.22,0.2);g.translate(x,y-0.11,0.1);put(g,m,bm)}}
+  // a stepped buttress with sloping set-offs, standing out d from the wall, w wide, H tall, stepping back at each level
+  function buttress(x,w,d,H,steps,m,bm){let y=0,dd=d;const seg=H/steps;for(let i=0;i<steps;i++){const hh=seg-0.35;put(new THREE.BoxGeometry(w,hh,dd).translate(x,y+hh/2,dd/2),m,bm);
+      const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(dd,0);s.lineTo(dd*(i<steps-1?0.7:0),0.35);s.lineTo(0,0.35);const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(x+w/2,y+hh,0);put(g,m,bm);
+      y+=seg;dd*=0.7}}
+  // an octagonal spire with ridge rolls, gabled lucarnes on four sides and a finial
+  function spire(cx,cy,cz,R,Hs,m,mRidge,mDark,bm0){const bm=bm0||mtx(cx,cy,cz,0);const c=new THREE.ConeGeometry(R,Hs,8,6,true);c.rotateY(Math.PI/8);c.translate(0,Hs/2,0);put(c,m,bm);
+    for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;const p0=V(Math.cos(a)*R,0,Math.sin(a)*R),p1=V(0,Hs,0);const L=p0.distanceTo(p1);const g=new THREE.CylinderGeometry(0.06,0.08,L,6);
+      g.translate(0,L/2,0);const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),p1.clone().sub(p0).normalize());g.applyQuaternion(q);g.translate(p0.x,p0.y,p0.z);put(g,mRidge,bm)}
+    for(let k=0;k<4;k++){const a=k*Math.PI/2,ry=-a+Math.PI/2;const y=Hs*0.2,r=R*(1-0.2)+0.05;const lm=new THREE.Matrix4().multiplyMatrices(bm,mtx(Math.cos(a)*r,y,Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))));
+      put(new THREE.BoxGeometry(0.9,1.3,0.9).translate(0,0.65,-0.2),m,lm);const roof=new THREE.CylinderGeometry(0.01,0.75,0.7,4,1);roof.rotateY(Math.PI/4);roof.scale(1,1,0.7);roof.translate(0,1.65,-0.2);put(roof,m,lm);
+      put(new THREE.PlaneGeometry(0.45,0.8).translate(0,0.6,0.26),mDark,lm)}
+    put(new THREE.SphereGeometry(0.22,12,8).translate(0,Hs+0.15,0),mRidge,bm);put(new THREE.CylinderGeometry(0.04,0.04,1.6,6).translate(0,Hs+1.0,0),mDark,bm);put(new THREE.BoxGeometry(0.8,0.06,0.06).translate(0,Hs+1.35,0),mDark,bm)}
+  return {mtx,put,wall,recess,voussoirs,colonnette,louvres,course,corbels,buttress,spire,holePath,P_STRING,P_CORNICE}})();
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
   const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
@@ -562,7 +645,7 @@ function blobGeo(seed,col){const g=new THREE.IcosahedronGeometry(1,3);const p=g.
     const shade=0.55+0.45*Math.min(1,Math.max(0,(v.y+0.4)/1.3))+n*0.6;const cc=base.clone().multiplyScalar(shade).offsetHSL(rnd(-0.01,0.01),0,0);c[i*3]=cc.r;c[i*3+1]=cc.g;c[i*3+2]=cc.b}
   g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g}
 const TREES=[];let BARK=null;
-function barkMat(){if(BARK)return BARK;const cv=cvs(128,(g,S)=>{g.fillStyle="#6b5038";g.fillRect(0,0,S,S);for(let i=0;i<60;i++){g.fillStyle=["#5a4230","#7a5c40","#4c3826"][i%3];g.fillRect(Math.random()*S,0,rnd(2,6),S)}});BARK=mat(0xffffff,0.95,{map:ctex(cv)});BARK.normalScale=new THREE.Vector2(1.5,1.5);BARK.userData.tile=0.8;return BARK}
+function barkMat(){if(BARK)return BARK;const cv=cvs(128,(g,S)=>{g.fillStyle="#6b5038";g.fillRect(0,0,S,S);for(let i=0;i<60;i++){g.fillStyle=["#5a4230","#7a5c40","#4c3826"][i%3];g.fillRect(Math.random()*S,0,rnd(2,6),S)}});BARK=mat(0xffffff,0.95,{map:ctex(cv)});photo(BARK,"bark",{k:1,tint:0xd8ccbc});BARK.normalScale=new THREE.Vector2(1.5,1.5);BARK.userData.tile=0.8;return BARK}
 function organicTree(x,z,s,opt){opt=opt||{};const col=opt.col||ERA.leaf||0x5f9e45;const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=Math.random()*6.28;scene.add(g);
   const bm=barkMat();const t=new THREE.Mesh(lathe([[0.34,0],[0.24,0.3],[0.2,1.2],[0.17,2.2],[0.05,2.6]],10),bm);t.castShadow=true;t.receiveShadow=true;g.add(t);
   for(let k=0;k<3;k++){const a=k/3*6.28+rnd(-.3,.3);const br=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.1,1.3,6),bm);br.position.set(Math.cos(a)*0.35,2.0,Math.sin(a)*0.35);br.rotation.set(Math.sin(a)*0.7,0,-Math.cos(a)*0.7);br.castShadow=true;g.add(br)}
@@ -792,7 +875,7 @@ function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wa
   for(let k=-len/2+1;k<len/2;k+=1.2)bbox(0.22,0.28,depth+0.3,M.wood,k,top+1.2,-depth/2,0,bm);
   bbox(len,0.08,depth,M.cream,0,top+1.0,-depth/2,0,bm)}
 
-try{photoGlobals()}catch(e){console.warn(e)}ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
+try{photoGlobals()}catch(e){console.warn(e)}ERA.build({ARCH,curbRect,curbRing,curbRun,edgeRing,edgeRect,photo,scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
 // ---- physical sky + sun (Preetham scattering), drives env reflections and fog colour ----
 let SKY=null;
 try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens:{turb:6,ray:1.4,mie:0.005,g:0.8},rome:{turb:14,ray:3,mie:0.02,g:0.75},paris1791:{turb:9,ray:2.2,mie:0.008,g:0.82},paris1943:{turb:12,ray:3.5,mie:0.012,g:0.85},jerusalem:{turb:4,ray:1,mie:0.004,g:0.8},today:{turb:8,ray:2.6,mie:0.006,g:0.85}})[ERA.key]||{});

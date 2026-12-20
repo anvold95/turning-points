@@ -31,9 +31,11 @@ function photoAuto(){if(ERA.noPhotoGlobals)return;const seen=new Set(),h={};
     if(!m||seen.has(m)||!m.isMeshStandardMaterial||m.map||m.transparent||m.vertexColors||m.userData.hmap||m.userData.noPhoto)return;seen.add(m);
     if(m.metalness>0.3||m.roughness<0.3||(m.emissive&&m.emissive.getHex()!==0&&m.emissiveIntensity>0.2))return;
     m.color.getHSL(h);const c=m.color.clone();let f=null,k=1;
-    if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f="wood";k=1}
+    const gt=o.geometry&&o.geometry.type,par=o.geometry&&o.geometry.parameters||{};const trunk=(gt==="CylinderGeometry"&&par.height>2.2*Math.max(par.radiusTop||0,par.radiusBottom||0))||gt==="TubeGeometry";
+    if(m.userData.photoAs){f=m.userData.photoAs;k=1}
+    else if(h.h>0.02&&h.h<0.13&&h.s>0.2&&h.l>0.08&&h.l<0.5){f=trunk&&h.s<0.6?"bark":"wood";k=1}
     else if(h.s<0.14&&h.l>0.2&&h.l<0.75){f="rock";k=1.5}
     else if(h.h>0.06&&h.h<0.17&&h.l>=0.6&&h.s<0.6){f="marble";k=1}
-    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85}[f];photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
+    if(!f)return;const avg={wood:0.42,rock:0.55,marble:0.85,bark:0.4}[f]||0.5;photo(m,f,{k,tint:c.multiplyScalar(1/avg)})})})}
 function photoHills(m,col){const c=new THREE.Color(col),hh={};c.getHSL(hh);const green=hh.h>0.17&&hh.h<0.45&&hh.s>0.15;
   photo(m,green?"lawn":"earth",{rep:70,tint:new THREE.Color(0xffffff).multiplyScalar(green?1.9:1.5),ns:0.8})}

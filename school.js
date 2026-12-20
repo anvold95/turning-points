@@ -96,7 +96,9 @@ return {key:"school",photoWalls:["plaster","ashlar","brick","roof","slate","zinc
   for(const [x,z] of [[-14,-4],[14,-4],[-12,8],[12,8]])cypress(x,z,6);
   {mesh(new THREE.CylinderGeometry(1.8,2.0,0.6,32),M.marble,0,0.3,-2);const w=mesh(new THREE.CircleGeometry(1.6,32),M.water,0,0.61,-2,false,true);w.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.25,0.35,1.2,16),M.marble,0,0.9,-2);colliders.circ.push([0,-2,2.1])}
   for(const [x,z,r] of [[-5,4,0.3],[5,4,-0.3],[-8,-6,1.3],[8,-6,-1.3]]){const b=mesh(rbox(2.2,0.16,0.6,0.05),M.marble,x,0.5,z);b.rotation.y=r;mesh(rbox(0.3,0.45,0.5,0.05),M.marble,x,0.22,z);colliders.circ.push([x,z,0.9])}
-  fire(-10,-10,0,"torch");fire(10,-10,0,"torch")}},
+  fire(-10,-10,0,"torch");fire(10,-10,0,"torch");
+  edgeRing(0,0,12,2.4,"gravel",{tint:0xe8dcc8});
+ }},
  startNode(id,st){st.talked=st.talked||{};const t=st.talked[id];if(!t){st.talked[id]=1;return id+"1"}return id+"9"},
  act(){},goalText(st){const n=Object.keys(st.talked||{}).length;return here.length>1?`Talk with your thinkers (${n}/${here.length})`:"Talk to Socrates, then travel the eras"},
  goalTarget(st,NPC){for(const a of here)if(!(st.talked||{})[a[0]])return NPC[a[0]];return null},

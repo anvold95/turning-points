@@ -92,8 +92,27 @@ return {key:"konigsberg",photoWalls:["brick","plaster","roof","slate"],short:"KÃ
   for(let i=0;i<11;i++){const a=Math.PI*0.08+i/10*Math.PI*0.84;const x=Math.cos(a)*30,z=Math.sin(a)*24+2;if(z<-10)continue;bldg({x,z,rot:-a-Math.PI/2,w:rnd(6.2,7.4),d:9,floors:Math.random()<0.5?3:4,style:"hansa",col:cols[i%5],sides:false})}
   for(const sx of[-1,1])for(let k=0;k<3;k++){const x=sx*(32+k*0.2),z=-4-k*7;bldg({x,z,rot:sx>0?-Math.PI/2:Math.PI/2,w:6.8,d:9,floors:3,style:"hansa",col:cols[(k+2)%5],sides:false})}
   // the cathedral on the Kneiphof island across the river
-  {const cm=brick(0x8a3e2a),x=-24,z=-44;bbox(10,22,10,cm,x,11,z);B(new THREE.ConeGeometry(7.5,14,4),smat("hansa","roofM"),x,29,z,Math.PI/4,0,0,1,1,1);bbox(30,12,12,cm,x+18,6,z);B(prism([[-6,0],[0,6],[6,0]],30),smat("hansa","roofM"),x+18,12,z,0,0,0,1,1,1);
-   for(let k=0;k<5;k++)B(new THREE.CylinderGeometry(0.9,0.9,0.1,16,1,false,0,Math.PI),GLASS,x+8+k*5,7,z+6.05,Math.PI/2,0,0,1,1,1)}
+  {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),lime=plaster(0xe8e0cc),rf=smat("hansa","roofM"),dk=mat(0x17140f,0.9),cu=mat(0x4f7a68,0.5,{metalness:0.35}),x=-24,z=-44,T=10,H=22,A=ARCH;
+   // the west tower: brick walls with tall pointed openings, lime-washed blind arches, corner buttresses, a copper spire
+   for(let k=0;k<4;k++){const a=k*Math.PI/2,W=k%2?T-1.6:T,bm=A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a);
+     A.put(A.wall(W,7,1.0,k===0?[{x:0,y:0,w:2.6,h:4.6,kind:"pointed"}]:[],0),cm,bm);if(k===0){A.recess({x:0,y:0,w:2.6,h:4.6,kind:"pointed"},0.9,mat(0x3a2414,0.7),bm);for(let r=0;r<4;r++)A.put(new THREE.TorusGeometry(1.45+r*0.18,0.08,5,16,Math.PI).translate(0,3.3,0.02+r*-0.06),r%2?cm2:cm,bm)}
+     const bl=[{x:-2.3,y:8,w:1.4,h:5.2,kind:"pointed"},{x:0,y:8,w:1.4,h:5.2,kind:"pointed"},{x:2.3,y:8,w:1.4,h:5.2,kind:"pointed"}];
+     A.put(A.wall(W,7,1.0,bl,7),cm,bm);for(const h of bl)A.recess(h,0.35,lime,bm);
+     const op=[{x:-1.5,y:15.2,w:1.3,h:4.8,kind:"pointed"},{x:1.5,y:15.2,w:1.3,h:4.8,kind:"pointed"}];A.put(A.wall(W,8,1.0,op,14),cm,bm);for(const h of op){A.louvres(h,mat(0x3a3a3a,0.6),bm)}
+     for(const y of[7,14])A.course(W,y,[[0.1,0],[0.16,0.12],[0,0.24]],cm2,bm);A.corbels(W,H,cm2,bm,0.45);A.course(W,H,[[0.12,0],[0.3,0.25],[0,0.4]],cm2,bm);
+     for(const sx of[-1,1])A.buttress(sx*(W/2-0.5),1.0,1.1,18,4,cm,bm)}
+   B(new THREE.BoxGeometry(T-2,8,T-2),dk,x,18,z,0,0,0,1,1,1);
+   A.spire(x,H+0.4,z,5.4,17,cu,cu,dk);
+   // the nave and choir: a brick hall with tall pointed traceried windows between stepped buttresses, a steep tiled roof, a stepped east gable
+   {const nx=x+20,NL=30,NW=12,NH=12;for(const sd of[-1,1]){const bm=A.mtx(nx,0,z+sd*NW/2,sd>0?0:Math.PI);const wins=[];for(let k=0;k<5;k++)wins.push({x:-NL/2+3.5+k*5.8,y:2.6,w:2.2,h:7.6,kind:"pointed"});
+       A.put(A.wall(NL,NH,0.9,wins,0),cm,bm);for(const h of wins){A.recess(h,0.5,GLASS,bm);A.put(new THREE.BoxGeometry(0.1,h.h-1.1,0.1).translate(h.x,h.y+(h.h-1.1)/2,-0.25),lime,bm);A.put(new THREE.TorusGeometry(0.5,0.05,5,12).translate(h.x,h.y+h.h-0.85,-0.25),lime,bm)}
+       for(let k=0;k<6;k++)A.buttress(-NL/2+0.6+k*5.8,0.9,1.2,10.5,3,cm,bm);A.corbels(NL,NH,cm2,bm,0.5);A.course(NL,NH,[[0.12,0],[0.25,0.2],[0,0.32]],cm2,bm)}
+    {const bm=A.mtx(nx+NL/2,0,z,Math.PI/2);A.put(A.wall(NW,NH,0.9,[{x:0,y:3,w:3,h:7.5,kind:"pointed"}],0),cm,bm);A.recess({x:0,y:3,w:3,h:7.5,kind:"pointed"},0.5,GLASS,bm);
+     // stepped gable with lime-washed blind lancets
+     for(let k=0;k<6;k++){const w=NW-k*2,h=1.6;A.put(new THREE.BoxGeometry(w,h,0.9).translate(0,NH+h/2+k*h,-0.45),cm,bm);A.put(new THREE.BoxGeometry(0.7,0.5,1.0).translate(w/2-0.35,NH+(k+1)*h+0.25,-0.45),cm2,bm);A.put(new THREE.BoxGeometry(0.7,0.5,1.0).translate(-w/2+0.35,NH+(k+1)*h+0.25,-0.45),cm2,bm);
+       if(k<5)for(const sx of(w>4?[-w/4,w/4]:[0])){const p=A.holePath(new THREE.Shape(),sx,NH+k*h+0.2,0.6,1.3,"pointed");A.put(new THREE.ShapeGeometry(p,8).translate(0,0,0.02),lime,bm)}}}
+    for(const sd of[-1,1]){const L=Math.hypot(NW/2+0.5,7.5),ang=Math.atan2(7.5,NW/2+0.5);const r=new THREE.BoxGeometry(NL,0.25,L);r.translate(0,0,-sd*L/2);r.rotateX(sd*ang);r.translate(nx-0.3,NH-0.15,z+sd*(NW/2+0.5));B(r,rf,0,0,0,0,0,0,1,1,1)}}
+   B(new THREE.BoxGeometry(28,11,10),dk,x+20,5.6,z,0,0,0,1,1,1);addBox(x-T/2-1,x+T/2+1,z-T/2-1,z+T/2+1);addBox(x+5,x+36,z-7,z+7)}
   for(const [x,z] of [[-8,4],[8,4],[-4,-12],[12,-10]])lamp(x,z);
   // a pump and a market cart
   {B(new THREE.CylinderGeometry(0.25,0.3,1.6,10),IRON,2,0.8,2);B(new THREE.TorusGeometry(0.3,0.05,6,12,Math.PI),IRON,2.3,1.5,2,0,0,Math.PI/2);colliders.circ.push([2,2,0.5])}

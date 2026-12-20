@@ -105,8 +105,8 @@ return {key:"paris1943",photoWalls:["ashlar","plaster","roof","slate","zinc"],sh
        for(let k=0;k<6;k++)A.buttress(-NL/2+0.5+k*5,0.8,0.9,10.5,2,st,bm);A.corbels(NL,NH,st2,bm);A.course(NL,NH,A.P_CORNICE,st2,bm)}
     for(const sd of[-1,1]){const bm=A.mtx(nx,0,nz+sd*NL/2,sd>0?0:Math.PI);A.put(A.wall(NW,NH,0.8,sd>0?[]:[{x:0,y:6,w:2.4,h:4.6}],0),ashlar(0xcdb98e,{rows:10,cols:9}),bm);if(sd<0){A.recess({x:0,y:6,w:2.4,h:4.6},0.6,dk,bm)}
       const g=new THREE.Shape();g.moveTo(-NW/2,0);g.lineTo(NW/2,0);g.lineTo(0,6.2);g.lineTo(-NW/2,0);const gg=new THREE.ExtrudeGeometry(g,{depth:0.8,bevelEnabled:false});gg.translate(0,NH,-0.8);A.put(gg,ashlar(0xcdb98e,{rows:10,cols:9}),bm)}
-    for(const sd of[-1,1]){const L=Math.hypot(NW/2+0.6,6.6),ang=Math.atan2(6.6,NW/2+0.6);const r=new THREE.BoxGeometry(L,0.22,NL+1.2);r.translate(-sd*L/2,0,0);r.rotateZ(sd*ang);r.translate(nx+sd*(NW/2+0.6),NH-0.2,nz);B(r,sl,0,0,0,0,0,0,1,1,1)}
-    B(new THREE.CylinderGeometry(0.13,0.13,NL+1.2,8).rotateX(Math.PI/2),lead,nx,NH+6.42,nz,0,0,0,1,1,1)}
+    for(const sd of[-1,1]){const L=Math.hypot(NW/2+0.6,6.6),ang=Math.atan2(6.6,NW/2+0.6);const r=new THREE.BoxGeometry(L,0.22,NL+1.2);r.translate(-sd*L/2,0,0);r.rotateZ(-sd*ang);r.translate(nx+sd*(NW/2+0.6),NH-0.2,nz);B(r,sl,0,0,0,0,0,0,1,1,1)}
+    B(new THREE.CylinderGeometry(0.13,0.13,NL+1.2,8).rotateX(Math.PI/2),lead,nx,NH+6.42,nz,0,0,0,1,1,1);B(new THREE.BoxGeometry(NW-1.8,NH-0.4,NL-1.8),dk,nx,NH/2,nz,0,0,0,1,1,1)}
    mesh(new THREE.BoxGeometry(12,1.5,0.4),st2,x-13,0.89,z+7);addBox(x-19,x-7,z+6.6,z+7.4);
    addBox(x-5.6,x+9.6,z-30,z+T/2+2.5)}
   // ---- a Paris café front: an enclosed glazed terrace on the pavement, warm inside, canopy with the name, planters on top ----

@@ -102,7 +102,7 @@ return {key:"today",photoWalls:["plaster","ashlar"],photoAlias:{plaster:"concret
     add(new THREE.BoxGeometry(2.4,2.3,1.8),mat(0x2f5d4e,0.5),0,1.2,0);add(new THREE.BoxGeometry(2.0,0.9,0.05),GLASS,0,1.5,0.92);add(new THREE.BoxGeometry(2.8,0.12,2.3),mat(0x2f5d4e,0.5),0,2.42,0.2);
     for(let k=0;k<6;k++)add(new THREE.BoxGeometry(0.28,0.38,0.02),mat([0xe8e2d0,0xd9483b,0x2c5ea8,0xf2c14e][k%4],0.6),-0.8+k*0.32,0.85,0.93);colliders.circ.push([x,z,1.6])}}
  }},
- tick(dt){for(const c of cars){c.a+=c.v*dt;c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.v>0?Math.PI:0)}},
+ tick(dt){for(const c of cars){c.a+=c.v*dt;c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.v>0?0:Math.PI)}},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="kai"){if(F.includes("kai"))return "k30";if(st.stage===0)return "k1";if(st.stage===3)return "k10";return "k9"}
   if(id==="leguin"){if(F.includes("leguin"))return "u30";if(st.stage===1)return "u1";if(st.stage===4)return "u20";return st.stage>1?"u9":null}

@@ -144,10 +144,20 @@ return {key:"paris1943",photoWalls:["ashlar","plaster","roof","slate","zinc"],sh
   {const sg=sign("BRASSERIE LIPP","#4a2a16","#e9cf8a",8,0.6);sg.position.set(6,3.3,21.86);sg.rotation.y=Math.PI;scene.add(sg);mesh(new THREE.BoxGeometry(10.6,3.0,0.25),mat(0x4a2a16,0.5),6,1.5,22.0,false,true);
    for(let k=0;k<4;k++){const w2=mesh(new THREE.PlaneGeometry(2.0,1.9),mat(0xffd98a,0.3,{emissive:0xffb040,emissiveIntensity:0.7}),2.2+k*2.55,1.55,21.86,false,false);w2.rotation.y=Math.PI}}
   // the open terrace in front of the Flore: marble tables, cane chairs
-  const chairM=mat(0x8a5a32,0.7);
-  for(const [x,z] of [[-12,4.6],[-9.4,5.6],[-6.6,4.4],[2.6,5.4],[5.4,4.4],[-14.6,5.4],[17,4.6],[20,5.5],[26,4.6]]){mesh(new THREE.CylinderGeometry(0.42,0.42,0.05,18),M.marble,x,0.89,z);mesh(new THREE.CylinderGeometry(0.05,0.08,0.75,8),mat(0x2b2b30,0.5),x,0.51,z);
-    for(const sd of[-1,1]){mesh(rbox(0.42,0.06,0.42,0.03),chairM,x+sd*0.75,0.6,z);mesh(rbox(0.42,0.5,0.06,0.03),chairM,x+sd*0.75,0.87,z-0.2)}
-    mesh(new THREE.CylinderGeometry(0.06,0.045,0.09,10),M.marble,x+0.1,0.96,z);colliders.circ.push([x,z,0.85])}
+  // the open terrace in front of the Flore: marble-topped tables on cast-iron feet, bentwood chairs with woven rattan seats and backs
+  const caneM=mat(0xffffff,0.75);photo(caneM,"rattan",{rep:2.2,tint:0xffffff});const bentM=mat(0x6b4425,0.45);photo(bentM,"wood",{k:3,tint:0xb07a4e});const ironM=mat(0x26262a,0.45,{metalness:0.5});
+  const bistroChair=(x,z,ry)=>{const bm=ARCH.mtx(x,0,z,ry),P=(g,m)=>ARCH.put(g,m,bm);
+    P(new THREE.CylinderGeometry(0.21,0.2,0.035,20).translate(0,0.46,0),caneM);P(new THREE.TorusGeometry(0.205,0.018,6,24).rotateX(Math.PI/2).translate(0,0.465,0),bentM);
+    for(const [lx,lz] of [[-0.15,0.13],[0.15,0.13],[-0.14,-0.14],[0.14,-0.14]]){const L=lz<0?0.95:0.46;const g=new THREE.CylinderGeometry(0.014,0.016,L,6);g.translate(0,L/2,0);g.rotateX(lz>0?-0.08:0.06);g.rotateZ(lx>0?-0.06:0.06);g.translate(lx*1.15,0,lz*1.1);P(g,bentM)}
+    P(new THREE.TorusGeometry(0.17,0.012,6,20).rotateX(Math.PI/2).translate(0,0.2,0),bentM);
+    const back=new THREE.CylinderGeometry(0.2,0.2,0.3,16,1,true,-Math.PI*0.42,Math.PI*0.84);back.rotateY(Math.PI);back.translate(0,0.78,0.01);P(back,caneM);
+    P(new THREE.TorusGeometry(0.2,0.016,6,20,Math.PI*0.84).rotateX(Math.PI/2).rotateY(Math.PI/2+Math.PI*0.08).translate(0,0.94,0.01),bentM)};
+  const bistroTable=(x,z)=>{const bm=ARCH.mtx(x,0,z,0),P=(g,m)=>ARCH.put(g,m,bm);P(new THREE.CylinderGeometry(0.33,0.33,0.035,28).translate(0,0.74,0),M.marble);
+    P(new THREE.CylinderGeometry(0.31,0.3,0.03,28).translate(0,0.715,0),ironM);P(new THREE.CylinderGeometry(0.03,0.03,0.66,8).translate(0,0.37,0),ironM);
+    for(let k=0;k<3;k++){const a=k*Math.PI*2/3;const g=new THREE.BoxGeometry(0.03,0.03,0.3);g.translate(0,0.03,0.15);g.rotateY(a);P(g,ironM)}
+    P(new THREE.CylinderGeometry(0.035,0.03,0.1,10).translate(0.1,0.8,0.05),GLASS);P(new THREE.CylinderGeometry(0.06,0.05,0.012,14).translate(0.1,0.76,0.05),M.marble)};
+  for(const [x,z] of [[-12,4.6],[-9.4,5.6],[-6.6,4.4],[2.6,5.4],[5.4,4.4],[-14.6,5.4],[17,4.6],[20,5.5],[26,4.6]]){bistroTable(x,z);
+    for(const sd of[-1,1])bistroChair(x+sd*0.62,z,sd>0?-Math.PI/2:Math.PI/2);colliders.circ.push([x,z,0.85])}
   // a Morris column on the square, lamps along the kerbs, the boulevard's plane trees (bare: it is winter)
   {const x=34,z=3;mesh(new THREE.CylinderGeometry(0.8,0.8,3,20),mat(0x3d6b52,0.7),x,1.64,z);mesh(new THREE.ConeGeometry(1.0,0.8,20),mat(0x3d6b52,0.7),x,3.54,z);
    const c=document.createElement("canvas");c.width=512;c.height=256;const cx=c.getContext("2d");for(let i=0;i<6;i++){cx.fillStyle=["#e8c07a","#d8836a","#f2ead8","#9ab8c8","#e0c9a6","#c9d8a8"][i];cx.fillRect(i*85,0,84,256);cx.fillStyle="#3a2a1e";cx.fillRect(i*85+12,30,60,8);cx.fillRect(i*85+12,50,40,6)}

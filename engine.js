@@ -472,7 +472,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
    float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
    float a2=a1+1.2;vec2 r2=vec2(cos(a2),sin(a2));float l2=fract(dot(p,r2)*fq*0.9+wob*0.7);float m2=1.-smoothstep(0.06,0.22,abs(l2-0.5));
-   float dark=1.-v;float fade=1.-smoothstep(25.,70.,d)*0.6;
+   float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
    float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.22)+vec3(mot*0.03,0.,-mot*0.04);
    float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.4),vec3(0.));
@@ -487,7 +487,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
    vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.35*fade);
+   col=mix(col,col*tint,m1*0.7*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
@@ -1146,18 +1146,7 @@ vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0
   vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
- // brush: the picture is re-laid in strokes. Each stroke runs along the light/shadow edges of the image (so it follows the form),
- // or along a gentle wind direction where the image is even; it is a band of colour smeared along its length with its own slight hue.
- if(illu>0.5){vec2 asp=vec2(1.,aspect);float e=0.004;
-   float gx=lu(texture2D(tDiffuse,vUv+vec2(e,0.)).rgb)-lu(texture2D(tDiffuse,vUv-vec2(e,0.)).rgb);float gy=lu(texture2D(tDiffuse,vUv+vec2(0.,e*aspect)).rgb)-lu(texture2D(tDiffuse,vUv-vec2(0.,e*aspect)).rgb);
-   vec2 g=vec2(gx,gy);float gl=length(g);float wa=0.42+(vnoise(vUv*vec2(3.,5.))-0.5)*0.9;vec2 w=vec2(cos(wa),sin(wa));
-   vec2 tg=gl>1e-5?normalize(vec2(-g.y,g.x)):w;vec2 dir=normalize(mix(w,tg*sign(dot(tg,w)+1e-4),smoothstep(0.015,0.08,gl)));vec2 pp=vec2(-dir.y,dir.x);
-   vec2 su=vUv*asp;float band=floor(dot(su,pp)*150.);float hb=hash(vec2(band,3.1));float seg=floor(dot(su,dir)*9.+hb*7.);float hs=hash(vec2(band,seg));
-   float L=0.018+0.02*hs;vec3 acc=vec3(0.);float wsum=0.;
-   for(int i=-5;i<=5;i++){float f=float(i)/5.;vec2 o=(dir*f*L+pp*(hs-0.5)*0.004)/asp;float wt=1.-abs(f)*0.6;acc+=texture2D(tDiffuse,vUv+o).rgb*wt;wsum+=wt;}
-   vec3 sm=acc/wsum;float edge=abs(fract(dot(su,pp)*150.)-0.5)*2.;
-   vec3 jit=hs<0.33?vec3(1.06,1.05,.9):(hs<0.66?vec3(.92,1.,1.1):vec3(1.,1.04,.97));
-   c=mix(c,sm*jit*(0.97+0.06*hb),0.85)*(1.-0.05*smoothstep(0.7,1.,edge));}
+
 
  // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
  if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.03,0.2,0.78),hor=vec3(0.45,0.68,0.95);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
@@ -1186,9 +1175,8 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
     float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x));h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}
-   vec2 sp=vUv*vec2(aspect,1.);float m1=vnoise(sp*vec2(5.,5.));float s1=vnoise(vec2((sp.x+sp.y)*520.,(sp.x-sp.y)*22.));float s2=vnoise(vec2((sp.x-sp.y*0.6)*480.,(sp.x+sp.y)*20.));
-   float str=mix(s1,s2,smoothstep(0.35,0.65,m1));c*=0.94+0.09*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.97+0.05*paper;float tooth=smoothstep(0.58,0.82,vnoise(vUv*vec2(900.,1700.))*0.6+vnoise(vUv*vec2(300.,520.))*0.4);c=mix(c,vec3(0.97,0.96,0.92),tooth*(0.18+0.3*L));c+=(hash(vUv*1733.)-.5)*0.04;}
- float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
+   }
+ float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));if(illu<0.5)c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);window.__GP=GP;const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);

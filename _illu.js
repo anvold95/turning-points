@@ -29,7 +29,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
    float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
    float a2=a1+1.2;vec2 r2=vec2(cos(a2),sin(a2));float l2=fract(dot(p,r2)*fq*0.9+wob*0.7);float m2=1.-smoothstep(0.06,0.22,abs(l2-0.5));
-   float dark=1.-v;float fade=1.-smoothstep(25.,70.,d)*0.6;
+   float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
    float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.22)+vec3(mot*0.03,0.,-mot*0.04);
    float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.4),vec3(0.));
@@ -44,7 +44,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
    vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.35*fade);
+   col=mix(col,col*tint,m1*0.7*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}

@@ -176,12 +176,18 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
    // mooring posts on the embankment
    for(const x of[-30,-14,18,34])mesh(new THREE.CylinderGeometry(0.16,0.2,1.4,10),M.darkwood,x,0.4,-20.8);
    // Königsberg Castle: the great brick tower with its pointed spire, and a long wing, over the roofs to the north
-   {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),dk=mat(0x17140f,0.9),rf=mat(0x3c4a3e,0.6,{metalness:0.3}),A=ARCH,x=-22,z=66,T=13,H=46;
+   {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),dk=mat(0x17140f,0.9),rf=mat(0x3c4a3e,0.6,{metalness:0.3}),A=ARCH,x=-56,z=50,T=13,H=46;
     for(let k=0;k<4;k++){const a=k*Math.PI/2,W=k%2?T-2:T,bm=A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a);const ws=[];for(let r=0;r<4;r++)ws.push({x:0,y:8+r*9,w:1.6,h:4.4,kind:"pointed"});
       A.put(A.wall(W,H,1.2,ws,0),cm,bm);for(const h of ws){A.recess(h,0.8,dk,bm);A.voussoirs(h,{m:cm2,n:9,depth:0.3},bm)}for(const y of[7,16,25,34])A.course(W,y,[[0.12,0],[0.2,0.14],[0,0.28]],cm2,bm);A.corbels(W,H,cm2,bm,0.5);
       for(const sx of[-1,1])A.buttress(sx*(W/2-0.6),1.2,1.3,30,4,cm,bm);for(let q=0;q<5;q++)A.put(new THREE.BoxGeometry(1.2,1.6,1.2).translate(-W/2+1.2+q*(W-2.4)/4,H+0.8,-0.6),cm,bm)}
-    A.spire(x,H,z,6.8,24,rf,rf,dk);B(new THREE.BoxGeometry(70,18,16),cm,x-44,9,z-4,0,0,0,1,1,1);for(let k=0;k<12;k++)B(new THREE.BoxGeometry(1.6,3.2,0.2),dk,x-76+k*5.4,11,z+4.05,0,0,0,1,1,1);
-    const roof=new THREE.CylinderGeometry(0.01,11.3,7,4,1);roof.rotateY(Math.PI/4);roof.scale(4.4,1,1);B(roof,rf,x-44,21.5,z-4,0,0,0,1,1,1)}}
+    A.spire(x,H,z,6.8,24,rf,rf,dk);
+    // the castle as a quadrangle round its great courtyard (Saemann/Bläser, the homage of 1786): the Gothic west wing with stepped gables and the
+    // castle church, the long baroque east wing with even rows of windows, the south wing toward the town, the north wing; the tower at the south-west corner
+    bldg({x:-22,z:54.5,rot:Math.PI,w:56,d:9,floors:4,style:"paris",col:0xe8dcc4,sides:false});
+    bldg({x:-22,z:89.5,rot:0,w:56,d:9,floors:4,style:"paris",col:0xe2d4ba,sides:false});
+    bldg({x:3.5,z:72,rot:-Math.PI/2,w:44,d:9,floors:4,style:"paris",col:0xeee2cc,sides:false});
+    for(let k=0;k<6;k++)bldg({x:-48,z:56+k*6.4,rot:Math.PI/2,w:6.2,d:10,floors:4,style:"hansa",col:[0x8a3e2a,0x9a4a32][k%2],sides:false});
+    addBox(-54,8,50,94)}}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="clock"){if(st.stage===0)return "c1";return "c9"}

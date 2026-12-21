@@ -144,6 +144,8 @@ hall(25,-26,11,7,0,false);{const wm=mat(0xc8b48a,0.95);photo(wm,"earth",{k:1,tin
   const bam=mat(0x7a9a42,0.6);for(const [bx,bz] of [[-26,10],[26,10],[-8,22],[8,22]])for(let k=0;k<14;k++){const h=rnd(4,7);B(new THREE.CylinderGeometry(0.05,0.06,h,6),bam,bx+rnd(-1,1),h/2,bz+rnd(-1,1),0,rnd(-0.08,0.08),rnd(-0.08,0.08),1,1,1)}
   for(const [x,z] of [[-5,-8.5],[9,-8.5],[-6,6],[6,6]]){bbox(0.6,0.3,0.6,stoneM,x,0.15,z);B(new THREE.CylinderGeometry(0.12,0.15,0.9,8),stoneM,x,0.75,z,0,0,0,1,1,1);bbox(0.6,0.5,0.6,stoneM,x,1.45,z);B(new THREE.ConeGeometry(0.55,0.45,4),stoneM,x,1.95,z,Math.PI/4,0,0,1,1,1);B(new THREE.BoxGeometry(0.3,0.25,0.62),LAMPGLOW,x,1.45,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.5])}
   stall(-8,13,0.4,"#9a2a22","#f2e6c8");stall(9,14,-0.3,"#2a6a5a","#f2e6c8");
+  // the market behind the palace ("court in front, market behind", Kaogong ji): rows of stalls between the terrace and the north wall
+  for(let k=0;k<5;k++)for(const sz of[-1,1])stall(-16+k*8,-46+sz*2.6,sz>0?Math.PI:0,["#9a2a22","#2a6a5a","#c9a85a","#3a4a6a","#7a3a2a"][k],"#f2e6c8");
   try{photo(flag,"paving",{k:1,tint:0xc4beb2});}catch(e){console.warn("photo",e)}
  ;
   edgeRect(-13,13,-10,9,2.6,"paving",{tint:0xc4beb2});

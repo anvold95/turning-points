@@ -56,16 +56,17 @@ return {key:"paris1791",props:[],photoWalls:["plaster","ashlar","roof","slate","
   photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // Parisian townhouses with slate mansard roofs around the square
   const walls=[0xf3e6cf,0xeedac0,0xf6ecdc,0xe9d7c3],slate=mat(0x6d7c91,0.7);
-  function townhouse(x,z,rot,w,h){bldg({x,z,rot,w,d:7,floors:h>8.5?4:3,style:"paris",col:walls[Math.floor(Math.random()*4)],sides:false})}
+  function townhouse(x,z,rot,w,h){bldg({x,z,rot,w,d:7,floors:h>9.2?6:h>8.4?5:4,style:"paris",col:walls[Math.floor(Math.random()*4)],sides:false})}
   // ==== THE MARCHÉ DES INNOCENTS by Les Halles, 1791, after the Verniquet plan of Paris (1785-91) ====
   // the old cemetery, cleared in 1786, became a market square; Jean Goujon's Renaissance fountain was moved to its middle in 1788 and given a
   // fourth face and a cupola. Market women sold under big canvas umbrellas; tall houses with shops all round; rue Saint-Denis along the east side.
   // north is -z. Houses in continuous rows facing the square, with the streets leaving it at the corners and on the east side.
-  for(let x=-30;x<=30;x+=7.5){townhouse(x+rnd(-0.3,0.3),-31,0,rnd(7,8),rnd(8,10));if(Math.abs(x)>4)townhouse(x+rnd(-0.3,0.3),31,Math.PI,rnd(7,8),rnd(8,10))}
-  for(let z=-22;z<=22;z+=7.5){townhouse(-37,z+rnd(-0.3,0.3),Math.PI/2,rnd(7,8),rnd(8,10));if(Math.abs(z)>4)townhouse(37,z+rnd(-0.3,0.3),-Math.PI/2,rnd(7,8),rnd(8,10))}
+  // tall narrow houses of five and six storeys, as in Lafontaine's painting of the market in 1791
+  for(let x=-40;x<=40;x+=5.8){townhouse(x+rnd(-0.2,0.2),-35,0,rnd(5.2,5.8),rnd(8.6,10));if(Math.abs(x)>4)townhouse(x+rnd(-0.2,0.2),35,Math.PI,rnd(5.2,5.8),rnd(8.6,10))}
+  for(let z=-28;z<=28;z+=5.8){townhouse(-46,z+rnd(-0.2,0.2),Math.PI/2,rnd(5.2,5.8),rnd(8.6,10));if(Math.abs(z)>4)townhouse(46,z+rnd(-0.2,0.2),-Math.PI/2,rnd(5.2,5.8),rnd(8.6,10))}
   // the Fontaine des Innocents: a square Renaissance pavilion on a high stepped base, arches on all four faces between paired pilasters,
   // carved nymph panels, an attic with pediments, a lead cupola with a lantern; water pouring down the steps into a basin guarded by lions
-  {const A=ARCH,st=ashlar(0xe6dccb,{rows:3,cols:2}),st2=ashlar(0xd8ccb6,{rows:2,cols:1}),lead=mat(0x6a7480,0.5,{metalness:0.3}),relief=mat(0xf2ebdd,0.8),x=0,z=0,P=4.6,H=6.2;
+  {const A=ARCH,st=ashlar(0xe6dccb,{rows:3,cols:2}),st2=ashlar(0xd8ccb6,{rows:2,cols:1}),lead=mat(0x6a7480,0.5,{metalness:0.3}),relief=mat(0xf2ebdd,0.8),x=0,z=0,P=4.0,H=7.6;
    for(let k=0;k<5;k++)mesh(new THREE.BoxGeometry(13-k*1.5,0.42,13-k*1.5),st2,x,0.21+k*0.42,z);const base=2.1;
    const wM=new THREE.MeshStandardMaterial({color:0x9cc4d4,roughness:0.05,metalness:0.1,transparent:true,opacity:0.75});
    for(let k=0;k<4;k++){const a=k*Math.PI/2;const bm=A.mtx(x+Math.sin(a)*P/2,base,z+Math.cos(a)*P/2,a);
@@ -82,20 +83,18 @@ return {key:"paris1791",props:[],photoWalls:["plaster","ashlar","roof","slate","
    const basin=new THREE.Mesh(new THREE.RingGeometry(6.6,8.2,48),st2);basin.rotation.x=-Math.PI/2;basin.position.set(x,0.42,z);scene.add(basin);
    mesh(new THREE.CylinderGeometry(8.25,8.25,0.42,48,1,true),st2,x,0.21,z);const wtr=new THREE.Mesh(new THREE.RingGeometry(6.4,8.0,48),M.water);wtr.rotation.x=-Math.PI/2;wtr.position.set(x,0.32,z);scene.add(wtr);
    colliders.circ.push([x,z,8.4])}
-  // the market women's great canvas umbrellas, in rings around the fountain
-  {const pole=mat(0x5a4a3a,0.8),uc=[0xc9b28a,0xb8432e,0xe8dcc0,0x7a8a5a];for(let r of[12,16.5])for(let k=0;k<(r<13?10:14);k++){const a=k/(r<13?10:14)*Math.PI*2+(r<13?0:0.2);const x=Math.cos(a)*r,z=Math.sin(a)*r*0.85;
-     if(Math.hypot(x-9,z-8)<3.2||Math.hypot(x+8,z+8)<3.2||Math.hypot(x+9,z+10.5)<3||Math.hypot(x-4,z+12)<2.4||Math.hypot(x+14,z-4)<2.4||Math.hypot(x+14,z+2)<2.4||Math.hypot(x+16,z-7)<3)continue;
-     mesh(new THREE.CylinderGeometry(0.05,0.05,2.6,6),pole,x,1.3,z);const u=new THREE.Mesh(new THREE.ConeGeometry(1.7,0.75,12,1,true),mat(uc[k%4],0.9,{side:THREE.DoubleSide}));u.position.set(x,2.75,z);u.castShadow=true;scene.add(u);
-     mesh(rbox(1.4,0.08,0.9,0.03),M.wood,x,0.75,z);for(const [dx,dz] of [[-0.5,-0.3],[0.5,0.3]])mesh(new THREE.CylinderGeometry(0.03,0.03,0.75,6),M.wood,x+dx,0.37,z+dz);
-     for(let q=0;q<4;q++)mesh(new THREE.SphereGeometry(0.11,8,6),mat([0xd84a2a,0x8ab04a,0xe8b84a,0x9fb6c8][(k+q)%4],0.6),x+rnd(-0.5,0.5),0.86,z+rnd(-0.3,0.3),false,false);
-     colliders.circ.push([x,z,0.9])}}
+  // the market women's low umbrellas, red and white, spread in loose rows over the whole square
+  {const pole=mat(0x5a4a3a,0.8),uc=[0xb8432e,0xe8dcc0,0xc9563a,0xf0e6d4];let k=0;for(let x=-36;x<=36;x+=6)for(let z=-26;z<=26;z+=6.5){const px=x+rnd(-1.2,1.2),pz=z+rnd(-1.2,1.2);k++;
+     if(Math.hypot(px,pz)<10.5||Math.hypot(px-9,pz-8)<3.2||Math.hypot(px+8,pz+8)<3.2||Math.hypot(px+9,pz+10.5)<3||Math.hypot(px-4,pz+12)<2.4||Math.hypot(px+14,pz-4)<2.4||Math.hypot(px+14,pz+2)<2.4||Math.hypot(px+16,pz-7)<3||Math.hypot(px,pz-20)<4||Math.hypot(px-26,pz-12)<3||Math.hypot(px+14,pz-16)<3||Math.random()<0.25)continue;
+     mesh(new THREE.CylinderGeometry(0.04,0.04,2.0,6),pole,px,1.0,pz);const u=new THREE.Mesh(new THREE.ConeGeometry(1.25,0.55,10,1,true),mat(uc[k%4],0.9,{side:THREE.DoubleSide}));u.position.set(px,2.1,pz);u.castShadow=true;scene.add(u);
+     mesh(rbox(1.1,0.08,0.7,0.03),M.wood,px,0.6,pz);for(let q=0;q<3;q++)mesh(new THREE.SphereGeometry(0.1,8,6),mat([0xd84a2a,0x8ab04a,0xe8b84a,0x9fb6c8][(k+q)%4],0.6),px+rnd(-0.4,0.4),0.7,pz+rnd(-0.2,0.2),false,false);
+     colliders.circ.push([px,pz,0.8])}}
   // tricolour bunting across the square
   const flagC=[0x2c4fa8,0xffffff,0xd33b3b];
-  for(let k=0;k<4;k++){const a0=k*Math.PI/2,a1=a0+Math.PI;for(let i=0;i<26;i++){const t=i/25;const x=Math.cos(a0)*30*(1-t)+Math.cos(a1)*30*t,z=Math.sin(a0)*30*(1-t)+Math.sin(a1)*30*t;if(Math.hypot(x,z)<10)continue;const f=mesh(new THREE.ConeGeometry(0.35,0.6,3),mat(flagC[i%3],0.8),x,6.5-Math.sin(t*Math.PI)*1.6,z,false,false);f.rotation.x=Math.PI}}
   // plane trees, lamp posts and a liberty tree with ribbons
-  for(const [x,z] of [[-26,-20],[26,-20],[-26,20]])tree(x,z,1.2);
+
   for(const [x,z] of [[-22,0],[22,0],[0,-21],[0,21],[-20,-16],[20,16],[20,-16],[-20,16]])lamp(x,z);
-  {const x=24,z=12;tree(x,z,0.85);mesh(new THREE.ConeGeometry(0.32,0.45,16),mat(0xb82a2a,0.8),x,1.95,z+0.02);mesh(new THREE.TorusGeometry(0.2,0.025,6,16),mat(0xf2ece0,0.7),x,1.75,z).rotation.x=Math.PI/2;
+  {const x=26,z=12;cypress(x,z,15);mesh(new THREE.ConeGeometry(0.32,0.45,16),mat(0xb82a2a,0.8),x,1.95,z+0.02);mesh(new THREE.TorusGeometry(0.2,0.025,6,16),mat(0xf2ece0,0.7),x,1.75,z).rotation.x=Math.PI/2;
    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const r=mesh(new THREE.BoxGeometry(0.06,2.4,0.02),mat(flagC[i%3],0.8,{side:THREE.DoubleSide}),x+Math.cos(a)*0.32,1.0,z+Math.sin(a)*0.32,false,false);r.scale.y=0.6;r.rotation.z=Math.cos(a)*0.15;r.rotation.x=Math.sin(a)*0.15}colliders.circ.push([x,z,0.6])}
   // the market: fish stall and the printer's stall
   stall(9,10,-0.6,"#5d8fc4","#ffffff");stall(13,6,-1.0,"#d33b3b","#ffffff");stall(-9,-10.5,0.6,"#2c4fa8","#fff4dc");

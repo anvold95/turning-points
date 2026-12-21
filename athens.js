@@ -316,6 +316,8 @@ stoa({x:-3,z:-46,len:28,depth:7,n:12,rot:-0.13,glb:"m/stoa_south.glb"});blk(-18,
 // the Mint in the south-east corner, a square workshop court
 bldg({x:24,z:-54,rot:0,w:9,d:9,floors:1,style:"greek",col:0xd8c8a8});addBox(19.5,28.5,-58.5,-49.5);
 // the town around the square: blocks of houses along lanes, all facing the Agora
+const tree=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*0.85;placeGLB("m/tree_plane"+v+".glb",x,0,z,Math.random()*6.28,k);colliders.circ.push([x,z,0.5*k])},   // Blender trees (blender/tree.py)
+ olive=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*1.1;placeGLB("m/tree_olive"+v+".glb",x,0,z,Math.random()*6.28,k);colliders.circ.push([x,z,0.45*k])};
 const house=(x,z,w,d,h,rot)=>{const v=["a","a","b","c"][Math.floor(Math.random()*4)],f=0.9+Math.random()*0.2;   // Blender town houses (blender/greek_house.py)
  placeGLB("m/ghouse_"+v+".glb",x,0,z,rot,[f,1,f]);const c=Math.cos(rot),s=Math.sin(rot),hw=3.9*f,hd=3.3*f,ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;addBox(x-ex,x+ex,z-ez,z+ez)};
 for(let x=-30;x<=40;x+=9.5)house(x+rnd(-0.8,0.8),-68+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),0);
@@ -331,7 +333,7 @@ stall(14,6,-1.2,"#e8826a","#fff4dc");stall(19,11,-1.0,"#4c8fd6","#fff4dc");stall
 [[16,17,4],[-12,-6,3.2],[26,-12,3.4],[-18,5,2.8],[6,-20,3]].forEach(([x,z,r])=>{const g=new THREE.Mesh(new THREE.CircleGeometry(r,40),M.grass);g.rotation.x=-Math.PI/2;g.position.set(x,0.028,z);g.receiveShadow=true;scene.add(g);
   edgeRing(x,z,r,1.4,"lawn",{inside:0.3,solid:0.15,y:0.03});tree(x+rnd(-0.6,0.6),z+rnd(-0.6,0.6),rnd(0.85,1.1))});
 // beyond the town: olive groves, cypresses, the green flank of the hills
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-0.08,0.08),r=rnd(72,92);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;tree(x,z,rnd(1.1,1.6))}
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-0.08,0.08),r=rnd(72,92);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;olive(x,z,rnd(1.1,1.6))}
 for(let i=0;i<12;i++){const a=rnd(0,6.28),r=rnd(70,88);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;cypress(x,z,rnd(5,7.5))}
 {const fl=new THREE.InstancedMesh(new THREE.SphereGeometry(0.09,8,6),mat(0xffffff,0.6),500);const m4=new THREE.Matrix4(),col=new THREE.Color();let k=0;
  for(let i=0;i<500;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90)}while(Math.abs(x-1)<47&&Math.abs(z)<47||Math.abs(x)<66&&Math.abs(z)<66&&!(z>58||z<-66||x>66));m4.makeTranslation(x,0.12,z);fl.setMatrixAt(k,m4);fl.setColorAt(k,col.set([0xffffff,0xf2c14e,0xe8826a,0xc05a9e,0x7aa8f0][i%5]));k++}scene.add(fl)}

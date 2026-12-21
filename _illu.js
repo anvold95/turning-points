@@ -46,7 +46,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
    vec3 tint=h<0.3?vec3(1.1,1.06,.84):(h<0.62?vec3(.84,.95,1.16):(h<0.85?vec3(.92,1.08,.9):vec3(1.06,.92,1.)));
-   col=mix(col,col*tint,m1*0.55*fade);
+   {float sat=max(pa.r,max(pa.g,pa.b))-min(pa.r,min(pa.g,pa.b));col=mix(col,col*tint,m1*0.55*fade*(0.25+0.75*smoothstep(0.06,0.3,sat)));}
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}

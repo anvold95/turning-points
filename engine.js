@@ -1172,10 +1172,10 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  if(sunVis>0.01&&illu<0.5){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
  if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
- if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.06+c*0.96;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.3),0.,1.);c=0.04+c*0.95;
+ if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.03+c*0.95;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.3),0.,1.);c=0.04+c*0.95;
    {vec3 h=rgb2hsv(c);
-    float gm=smoothstep(.135,.165,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
-    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.13,.15,h.x));h.y=mix(h.y,min(h.y*0.45,0.3),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
+    float gm=smoothstep(.18,.22,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
+    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.15,.18,h.x));h.y=mix(h.y,min(h.y*0.45,0.3),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
     float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x))*smoothstep(.1,.25,h.y);h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}

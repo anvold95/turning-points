@@ -218,7 +218,7 @@ return {key:"rome",props:[],photoWalls:["roof"],short:"Rome",chapter:"Chapter II
   if(id==="marcus"){if(st.stage===2)return "m1";if(st.stage===3)return "m11";if(st.stage===4)return "f1";return st.ended?"mm":null}
   if(id==="envoy"){return F.includes("envoy")?"v30":null}},
  act(a,st,NPC){if(a==="toGalen")st.stage=Math.max(st.stage,1);if(a==="toMarcus")st.stage=Math.max(st.stage,2);
-  if(a==="crisis"){st.stage=3;const l=NPC.lucius;l.walk={pts:[[12,18],[12.5,-6],[0,-14],[-3,-32.5]],i:0}}
+  if(a==="crisis"){st.stage=3;const l=NPC.lucius;l.g.position.set(1.5,0,-12);l.walk={pts:[[-1,-22],[-3,-32.5]],i:0}}
   if(a==="follow:lucius"||a==="follow:envoy"){}
   if(st.stage===3&&(st.followers||[]).includes("lucius"))st.stage=4},
  restore(st,NPC){if(st.stage>=3&&!(st.followers||[]).includes("lucius")){NPC.lucius.g.position.set(-3,0,-32.5)}},

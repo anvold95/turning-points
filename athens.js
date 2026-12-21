@@ -219,7 +219,7 @@ return {key:"athens",props:[],photoWalls:["plaster","roof","ashlar"],short:"Athe
 // Kimon planted plane trees in the Agora (Plutarch, Kimon 13): they line the Way and shade the open ground.
 const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)=>!BLK.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(320,320),M.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
- photo(M.plaza,"gravel",{rep:26,tint:0xf6eee0,ns:0.6});M.plaza.color.setHex(0xf2ead8);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
+ photo(M.plaza,"gravel",{rep:26,tint:0xe4e2dc,ns:0.6});M.plaza.color.setHex(0xe2e0da);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
  {const e=edgeRect(-50,46,-64,48,3.5,"earth",{tint:0xe8dcc0,solid:0.2});e.raycast=()=>{}}
  // the Panathenaic Way, a broad gravel road, NW -> SE
  // the Panathenaic Way, after the plan: in from the Dipylon at the north-west corner between the Royal Stoa and the Painted Stoa, a bend by the
@@ -228,7 +228,28 @@ const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)
  seg(-70,62,-38,41,7);seg(-38,41,-2,13,7);seg(-2,13,48,-75,7);
  // the street in front of the west side buildings and the road to the south-west
  seg(-23,32,-28,-32,4);seg(-28,-32,-50,-60,4)}
-window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];
+// ground detail, so the square is not a flat sheet: the Great Drain along the west side with its cover slabs, cart ruts in the Way,
+// loose stones, kerbs of fieldstones along the edges, grass tufts where feet don't reach
+{const stoneM=mat(0xd8d0c0,0.95),darkM=mat(0x6b6458,1),R=(a,b)=>a+Math.random()*(b-a),dum=new THREE.Object3D();
+ const inst=(geo,m,n,f)=>{const im=new THREE.InstancedMesh(geo,m,n);for(let i=0;i<n;i++){f(i,dum);dum.updateMatrix();im.setMatrixAt(i,dum.matrix)}im.castShadow=false;im.receiveShadow=true;im.raycast=()=>{};scene.add(im);return im};
+ // the Great Drain: a stone-lined channel running north-south in front of the west buildings, roofed with slabs where people cross
+ {const x=-24.6,z0=-11,z1=31,n=Math.round((z1-z0)/1.1);const ch=new THREE.Mesh(new THREE.PlaneGeometry(1.0,z1-z0),darkM);ch.rotation.x=-Math.PI/2;ch.position.set(x,0.03,(z0+z1)/2);ch.raycast=()=>{};scene.add(ch);
+  inst(new THREE.BoxGeometry(0.34,0.22,1.06),stoneM,n*2,(i,o)=>{const s=i%2?1:-1,k=i>>1;o.position.set(x+s*0.67,0.08,z0+0.55+k*1.1);o.rotation.set(0,R(-0.03,0.03),0);o.scale.set(1,R(0.8,1.2),1)});
+  inst(new THREE.BoxGeometry(1.7,0.14,1.0),stoneM,n,(i,o)=>{const cov=(i%5)<3;o.position.set(x,cov?0.11:-5,z0+0.55+i*1.1);o.rotation.set(R(-0.02,0.02),R(-0.05,0.05),R(-0.02,0.02))})}
+ // cart ruts worn into the Panathenaic Way
+ {const W=[[-70,62],[-38,41],[-2,13],[48,-75]];const rut=new THREE.MeshLambertMaterial({color:0xb8ab92});for(let k=0;k<W.length-1;k++){const [x0,z0]=W[k],[x1,z1]=W[k+1],L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0),nx=Math.cos(a),nz=-Math.sin(a);
+   for(const s of[-0.75,0.75]){const g=new THREE.PlaneGeometry(0.32,L);g.rotateX(-Math.PI/2);const r=new THREE.Mesh(g,rut);r.rotation.y=a;r.position.set((x0+x1)/2+nx*s,0.032,(z0+z1)/2+nz*s);r.raycast=()=>{};scene.add(r)}}}
+ // loose stones and pebbles strewn over the square, denser along the edges
+ {const g=new THREE.DodecahedronGeometry(0.16,0);inst(g,stoneM,900,(i,o)=>{let x,z;if(i<500){x=R(-50,46);z=R(-64,48)}else{const e=i%4;x=e<2?(e?46:-50)+R(-2,2):R(-50,46);z=e<2?R(-64,48):(e==2?48:-64)+R(-2,2)}
+   o.position.set(x,0.02,z);o.rotation.set(R(0,3),R(0,3),R(0,3));const s=R(0.4,1.6);o.scale.set(s,s*0.45,s*R(0.7,1.2))})}
+ // grass tufts in the corners of the square, around tree bases and along the edges
+ {const g=new THREE.ConeGeometry(0.05,0.5,3);g.translate(0,0.25,0);const gm=mat(0x6fa64a,0.9);inst(g,gm,5000,(i,o)=>{const c=Math.floor(i/7);let cx,cz;
+   const r1=Math.sin(c*12.9898)*43758.5453,r2=Math.sin(c*78.233)*12345.678,fx=r1-Math.floor(r1),fz=r2-Math.floor(r2);const e=c%3;
+   if(e===0){cx=-50+fx*96;cz=fz<0.5?R(44,50):R(-66,-60)}else if(e===1){cx=fx<0.5?R(-52,-46):R(42,48);cz=-64+fz*112}else{cx=-50+fx*96;cz=-64+fz*112;if(!free(cx,cz,0)||Math.random()<0.6){cx=-50+fx*96;cz=fz<0.5?R(45,49):R(-65,-61)}}
+   o.position.set(cx+R(-0.25,0.25),0,cz+R(-0.25,0.25));o.rotation.set(R(-0.35,0.35),R(0,6),R(-0.35,0.35));const s=R(0.6,1.4);o.scale.set(s,s,s)})}
+ // boundary stones (horoi) where the roads enter the square: 'I am the boundary of the Agora'
+ for(const [x,z] of [[-31.5,-32.5],[-40,38],[44,-60]]){mesh(new THREE.BoxGeometry(0.5,1.1,0.36),M.marble,x,0.55,z)}}
+window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];M.path.color.setHex(0xe6dcc6);
 // west side, facing east
 stoa({x:-28,z:26,len:12,depth:6,n:6,rot:Math.PI/2,glb:"m/stoa_basileios.glb"});blk(-35,-27,19,33);                  // Stoa Basileios, the King's porch
 stoa({x:-29,z:11,len:20,depth:7,n:9,rot:Math.PI/2,glb:"m/stoa_zeus.glb"});blk(-37,-28,0,22);                    // Stoa of Zeus Eleutherios
@@ -245,21 +266,20 @@ const PNT={blue:mat(0x2a4f8a,0.6),ochre:mat(0xc99a4a,0.7)};const temple=(X,Y,Z,r
     const tg=new THREE.ExtrudeGeometry(s2,{depth:0.1,bevelEnabled:false});tg.scale(0.8,0.7,1);A(tg,PNT.blue,0,y0+0.12,z*(l/2+0.62))}
   for(const sd of[-1,1]){const L=Math.hypot(w/2+0.7,rh),ang=Math.atan2(rh,w/2+0.7);const r=new THREE.BoxGeometry(L,0.22,l+1.4);r.translate(-sd*L/2,0,0);r.rotateZ(-sd*ang);A(r,smat("greek","roofM"),sd*(w/2+0.7),y0+0.1,0)}
   return T};
-temple(-31.5,0,-1.5,Math.PI/2,5,7,4,0,3.6,1.15);blk(-35,-28,-5.5,2.5);addBox(-35,-28,-5,2);  // Apollo Patroos (a small prostyle temple)
+placeGLB("m/apollo_patroos.glb",-31.5,0,-1.5,0,0.63);blk(-35,-28,-5.5,2.5);addBox(-35,-28,-5,2);  // Apollo Patroos (a small prostyle temple)
 // its two wings project toward the square, each with a temple-like front
-temple(-27.5,0,22.2,Math.PI/2,4.2,4.4,4,0,3.9,1.1);temple(-27.5,0,-0.2,Math.PI/2,4.2,4.4,4,0,3.9,1.1);addBox(-30.5,-25.2,20,24.4);addBox(-30.5,-25.2,-2.4,2);
-temple(-34,0,-12,Math.PI/2,10,11,6,0,4.2,1.3);blk(-40,-28,-18,-6);addBox(-40,-28.5,-17.5,-6.5);   // the Old Bouleuterion and Metroon
+placeGLB("m/zeus_wing.glb",-27.5,0,22.2,0,0.683);placeGLB("m/zeus_wing.glb",-27.5,0,-0.2,0,0.683);addBox(-30.5,-25.2,20,24.4);addBox(-30.5,-25.2,-2.4,2);
+placeGLB("m/bouleuterion_porch.glb",-34,0,-12,0,0.736);blk(-40,-28,-18,-6);addBox(-40,-28.5,-17.5,-6.5);   // the Old Bouleuterion and Metroon
 bldg({x:-45,z:-12,rot:Math.PI/2,w:12,d:10,floors:1,style:"greek",col:0xe0d2b6});addBox(-50,-40.2,-18,-6);   // the New Bouleuterion, behind
 // the monument of the Eponymous Heroes: a long base with the ten bronze heroes; the altar of Zeus Agoraios
 {const b=ashlar(0xe6dccb,{rows:1,cols:6});mesh(new THREE.BoxGeometry(1.6,1.2,9),b,-25,0.6,-19);addBox(-25.9,-24.1,-23.6,-14.4);
  for(let k=0;k<10;k++){const y=1.2;mesh(new THREE.CylinderGeometry(0.16,0.2,1.5,8),mat(0x7a5a30,0.4,{metalness:0.7}),-25,y+0.75,-23+k*0.9);mesh(new THREE.SphereGeometry(0.17,10,8),mat(0x7a5a30,0.4,{metalness:0.7}),-25,y+1.62,-23+k*0.9)}
- mesh(rbox(2.2,1.1,1.6,0.1),M.marble,-21,0.55,-12);addBox(-22.2,-19.8,-12.9,-11.1)}
+ placeGLB("m/altar.glb",-21,0,-12,Math.PI/2,0.75);addBox(-22.4,-19.6,-14,-10)}   // altar of Zeus Agoraios (blender/altar.py)
 // the house of Simon the shoemaker at the south-west boundary stone, where Socrates sat and talked; the Strategeion beyond the road
-house(-31,-34,4.5,4,3,Math.PI/4);mesh(new THREE.BoxGeometry(0.5,1.1,0.4),M.marble,-27.5,0.55,-33);
+placeGLB("m/ghouse_a.glb",-31,0,-34,Math.PI/4,[0.8,1,0.8]);addBox(-34,-28,-37,-31);mesh(new THREE.BoxGeometry(0.5,1.1,0.4),M.marble,-27.5,0.55,-33);
 bldg({x:-50,z:-36,rot:Math.PI/2+0.6,w:10,d:9,floors:1,style:"greek",col:0xd6c3a0});   // the New Bouleuterion, where the Council of 500 met, with its columned porch
 // Tholos, where the prytaneis ate and slept: a round building with a cone roof
-{const x=-37,z=-25;mesh(new THREE.CylinderGeometry(6,6,4.4,40),M.cream,x,2.2,z);mesh(new THREE.CylinderGeometry(6.4,6.4,0.4,40),M.marble,x,4.6,z);mesh(new THREE.ConeGeometry(7.2,3,40),M.tile,x,6.3,z);mesh(new THREE.SphereGeometry(0.5,16,12),M.gold,x,7.9,z);
- const d=mesh(rbox(1.8,2.8,0.3,0.25),M.sky,x+5.9,1.4,z+1.2);d.lookAt(x+12,1.4,z+2.4);colliders.circ.push([x,z,6.4]);blk(x-7,x+7,z-7,z+7)}
+{const x=-37,z=-25;placeGLB("m/tholos.glb",x,0,z,0,1);colliders.circ.push([x,z,6.6]);addBox(x+6,x+8.6,z-1.8,z+1.8);blk(x-7,x+7,z-7,z+7)}   // modelled in Blender (blender/tholos.py)
 // Kolonos Agoraios with the Hephaisteion, the best-preserved Doric temple in Greece, looking down on the square
 {const h=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),M.grass);h.scale.set(18,7,28);h.position.set(-62,0,4);h.receiveShadow=true;scene.add(h);
  for(let k=-2;k<=2;k++)colliders.circ.push([-62,4+k*9,15]);blk(-80,-46,-26,34);
@@ -292,6 +312,8 @@ stoa({x:-3,z:-46,len:28,depth:7,n:12,rot:-0.13,glb:"m/stoa_south.glb"});blk(-18,
 // the Mint in the south-east corner, a square workshop court
 bldg({x:24,z:-54,rot:0,w:9,d:9,floors:1,style:"greek",col:0xd8c8a8});addBox(19.5,28.5,-58.5,-49.5);
 // the town around the square: blocks of houses along lanes, all facing the Agora
+const house=(x,z,w,d,h,rot)=>{const v=["a","a","b","c"][Math.floor(Math.random()*4)],f=0.9+Math.random()*0.2;   // Blender town houses (blender/greek_house.py)
+ placeGLB("m/ghouse_"+v+".glb",x,0,z,rot,[f,1,f]);const c=Math.cos(rot),s=Math.sin(rot),hw=3.9*f,hd=3.3*f,ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;addBox(x-ex,x+ex,z-ez,z+ez)};
 for(let x=-30;x<=40;x+=9.5)house(x+rnd(-0.8,0.8),-68+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),0);
 for(let x=-26;x<=36;x+=9.5)house(x+rnd(-0.8,0.8),-79+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),0);
 for(let z=-40;z<=44;z+=9.5)house(50+rnd(-1,1),z+rnd(-0.8,0.8),rnd(5.5,7),rnd(5,6),rnd(3,4.2),-Math.PI/2);

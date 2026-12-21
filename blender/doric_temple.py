@@ -11,6 +11,8 @@ from _common import *
 NAME = os.environ.get("NAME", "hephaisteion")
 W = float(os.environ.get("W", "13.71")); L = float(os.environ.get("L", "31.77"))
 NF = int(os.environ.get("NF", "6")); NS = int(os.environ.get("NS", "13")); CH = float(os.environ.get("CH", "5.71"))
+PRO = NS == 0          # prostyle: a columned porch on the east front only, solid cella walls behind
+KS = CH / 5.71         # all members scale with the column height (Hephaisteion proportions)
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "m", "_raw_" + NAME + ".glb")
 
 MARB = M("marble", (0.88, 0.85, 0.78), 0.55)
@@ -20,31 +22,32 @@ RED = M("paint_red", (0.55, 0.16, 0.12), 0.6)
 TILE = M("roof", (0.84, 0.80, 0.72), 0.6)
 DARK = M("inside_dark", (0.12, 0.1, 0.09), 0.9)
 
-D = 1.02                      # lower column diameter
+D = 1.02 * KS                  # lower column diameter
 R0, R1 = D / 2, D / 2 * 0.8
-STEP = 0.36
+STEP = 0.36 * KS
 # krepidoma: three steps
 for k in range(3):
     box(f"step{k}", L + 2.2 - k * 0.7, W + 2.2 - k * 0.7, STEP, (0, 0, STEP * (k + 0.5)), MARB2, bevel=0.025)
 Z0 = STEP * 3
-e = 0.75                      # inset of corner column axes from the stylobate edge
-xs = [-L / 2 + e + i * (L - 2 * e) / (NS - 1) for i in range(NS)]
+e = 0.75 * KS                  # inset of corner column axes from the stylobate edge
+NSX = NS if not PRO else max(3, round((L - 2 * e) / ((W - 2 * e) / (NF - 1))) + 1)
+xs = [-L / 2 + e + i * (L - 2 * e) / (NSX - 1) for i in range(NSX)]
 ys = [-W / 2 + e + i * (W - 2 * e) / (NF - 1) for i in range(NF)]
 cols = set()
-for x in xs:
+for x in ([] if PRO else xs):
     for y in (ys[0], ys[-1]):
         cols.add((round(x, 3), round(y, 3)))
 for y in ys:
-    for x in (xs[0], xs[-1]):
+    for x in ((xs[-1],) if PRO else (xs[0], xs[-1])):
         cols.add((round(x, 3), round(y, 3)))
-CAP = 0.55
+CAP = 0.55 * KS
 for i, (x, y) in enumerate(sorted(cols)):
     fluted_shaft(f"col{i}", CH - CAP, R0, R1, 20, MARB, (x, y, Z0))
     # echinus (cushion) and abacus
     lathe(f"ech{i}", [(R1 * 0.98, 0), (R1 * 1.02, 0.04), (R1 * 1.02, 0.07), (R1 * 1.05, 0.09), (R1 * 1.35, 0.27), (R1 * 1.42, 0.33), (0, 0.33)], MARB, (x, y, Z0 + CH - CAP), seg=40)
     box(f"aba{i}", R1 * 2.95, R1 * 2.95, 0.22, (x, y, Z0 + CH - 0.11), MARB, bevel=0.015)
 ZA = Z0 + CH                  # top of the capitals
-AH, FH, GH = 0.9, 0.95, 0.42  # architrave, frieze, geison heights
+AH, FH, GH = 0.9 * KS, 0.95 * KS, 0.42 * KS  # architrave, frieze, geison heights
 inset = 0.05
 for side in (-1, 1):
     # long sides
@@ -95,24 +98,32 @@ for side in (-1, 1):
     for k, x in enumerate(xs[:-1]):
         for p in (x, x + (xs[1] - xs[0]) / 2):
             box(f"mut{side}{k}{p}", 0.62, 0.55, 0.05, (p, side * (W / 2 - e + 0.62), ZG - 0.02), BLUE)
-# cella with pronaos and opisthodomos in antis
-CW, CL = W - 2 * e - 3.4, L - 2 * e - 5.0
-box("cella_n", CL - 4.0, 0.7, CH, (0, CW / 2 - 0.35, Z0 + 0.2 + CH / 2), MARB2, bevel=0.01)
-box("cella_s", CL - 4.0, 0.7, CH, (0, -CW / 2 + 0.35, Z0 + 0.2 + CH / 2), MARB2, bevel=0.01)
-for sx in (-1, 1):
-    box(f"cross{sx}", 0.7, CW, CH, (sx * (CL / 2 - 2.0), 0, Z0 + 0.2 + CH / 2), MARB2, bevel=0.01)
-    box(f"door{sx}", 0.2, 2.2, 4.4, (sx * (CL / 2 - 1.95 + 0.0), 0, Z0 + 0.2 + 2.2), DARK)
-    for y in (-CW / 2 + 0.35, CW / 2 - 0.35):
-        box(f"anta{sx}{y}", 0.9, 0.9, CH, (sx * (CL / 2 + 0.35), y, Z0 + 0.2 + CH / 2), MARB, bevel=0.01)
-    for y in (-1.15, 1.15):
-        fluted_shaft(f"pcol{sx}{y}", CH - CAP, R0 * 0.92, R1 * 0.92, 20, MARB, (sx * (CL / 2 + 0.35), y, Z0 + 0.2))
-        lathe(f"pech{sx}{y}", [(R1 * 0.9, 0), (R1 * 1.3, 0.25), (0, 0.3)], MARB, (sx * (CL / 2 + 0.35), y, Z0 + 0.2 + CH - CAP), seg=32)
-box("cella_floor", CL, CW, 0.2, (0, 0, Z0 + 0.1), MARB2)
-box("ceiling", L - 2 * e + 0.6, W - 2 * e + 0.6, 0.25, (0, 0, ZG - 0.12), MARB2)
-# coffers on the peristyle ceiling (dark squares with blue frames) seen from below
-for x in [-L / 2 + 2 + k * 1.2 for k in range(int((L - 4) / 1.2))]:
-    for side in (-1, 1):
-        box(f"cof{x}{side}", 0.8, 0.8, 0.05, (x, side * (W / 2 - e - 0.9), ZG - 0.26), BLUE)
+# cella: peripteral -> pronaos and opisthodomos in antis; prostyle -> solid walls with a door behind the porch
+t = 0.7 * KS; hC = ZA - Z0 - 0.2 * KS
+if not PRO:
+    CW, CL = W - 2 * e - 3.4 * KS, L - 2 * e - 5.0 * KS
+    box("cella_n", CL - 4.0 * KS, t, hC, (0, CW / 2 - t / 2, Z0 + 0.2 * KS + hC / 2), MARB2, bevel=0.01)
+    box("cella_s", CL - 4.0 * KS, t, hC, (0, -CW / 2 + t / 2, Z0 + 0.2 * KS + hC / 2), MARB2, bevel=0.01)
+    for sx in (-1, 1):
+        box(f"cross{sx}", t, CW, hC, (sx * (CL / 2 - 2.0 * KS), 0, Z0 + 0.2 * KS + hC / 2), MARB2, bevel=0.01)
+        box(f"door{sx}", 0.2 * KS, 2.2 * KS, 4.4 * KS, (sx * (CL / 2 - 1.95 * KS), 0, Z0 + 2.4 * KS), DARK)
+        for y in (-CW / 2 + t / 2, CW / 2 - t / 2):
+            box(f"anta{sx}{y}", 0.9 * KS, 0.9 * KS, hC, (sx * (CL / 2 + 0.35 * KS), y, Z0 + 0.2 * KS + hC / 2), MARB, bevel=0.01)
+        for y in (-1.15 * KS, 1.15 * KS):
+            fluted_shaft(f"pcol{sx}{y}", CH - CAP - 0.2 * KS, R0 * 0.92, R1 * 0.92, 20, MARB, (sx * (CL / 2 + 0.35 * KS), y, Z0 + 0.2 * KS))
+            lathe(f"pech{sx}{y}", [(R1 * 0.9, 0), (R1 * 1.3, 0.25 * KS), (0, 0.3 * KS)], MARB, (sx * (CL / 2 + 0.35 * KS), y, ZA - CAP), seg=32)
+    box("cella_floor", CL, CW, 0.2 * KS, (0, 0, Z0 + 0.1 * KS), MARB2)
+else:
+    x0, x1 = -L / 2 + e - 0.35 * KS, L / 2 - e - 1.9 * KS; yw = W / 2 - e + 0.35 * KS
+    box("cella_n", x1 - x0, t, hC + 0.2 * KS, ((x0 + x1) / 2, yw - t / 2, Z0 + (hC + 0.2 * KS) / 2), MARB2, bevel=0.01)
+    box("cella_s", x1 - x0, t, hC + 0.2 * KS, ((x0 + x1) / 2, -yw + t / 2, Z0 + (hC + 0.2 * KS) / 2), MARB2, bevel=0.01)
+    box("back", t, 2 * yw, hC + 0.2 * KS, (x0 + t / 2, 0, Z0 + (hC + 0.2 * KS) / 2), MARB2, bevel=0.01)
+    box("front", t, 2 * yw, hC + 0.2 * KS, (x1 - t / 2, 0, Z0 + (hC + 0.2 * KS) / 2), MARB2, bevel=0.01)
+    box("door", 0.12 * KS, 1.9 * KS, 3.6 * KS, (x1 + 0.02, 0, Z0 + 1.8 * KS), DARK)
+    box("doorframe", 0.16 * KS, 2.4 * KS, 0.3 * KS, (x1 + 0.03, 0, Z0 + 3.75 * KS), MARB)
+    for y in (-yw + t / 2, yw - t / 2):
+        box(f"anta{y}", 0.9 * KS, 0.9 * KS, hC + 0.2 * KS, (x1 + 0.1 * KS, y, Z0 + (hC + 0.2 * KS) / 2), MARB, bevel=0.01)
+box("ceiling", L - 2 * e + 0.6 * KS, W - 2 * e + 0.6 * KS, 0.25 * KS, (0, 0, ZG - 0.12 * KS), MARB2)
 # pediments: tympanon set back, raking cornices
 ZR = ZG + GH
 PH = W * 0.14

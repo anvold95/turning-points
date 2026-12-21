@@ -34,9 +34,9 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
    float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.22)+vec3(mot*0.03,0.,-mot*0.04);
-   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.4),vec3(0.));
+   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.18),vec3(0.));
    // warm light, cool violet-blue shadow, in steps
-   vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.55,.68,1.)*0.85+vec3(.01,.03,.08);
+   vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.5,.62,.98)*0.74+vec3(.01,.025,.07);
    vec3 base=mix(shd,lit,smoothstep(0.38,0.6,v));
    vec3 ink=pow(pa,vec3(1.25))*vec3(0.32,0.45,0.85)+vec3(0.,0.01,0.04);
    // pencil: a light directional grain over every surface, proper hatching in shadow, cross-hatch in the deepest

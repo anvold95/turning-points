@@ -81,7 +81,7 @@ return {key:"konigsberg",photoWalls:["brick","plaster","roof","slate"],short:"KÃ
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8e8a82";g2.fillRect(0,0,S,S);for(let y=0;y<10;y++)for(let x=0;x<10;x++){g2.fillStyle=`hsl(${rnd(20,40)},${rnd(5,12)}%,${rnd(52,66)}%)`;g2.beginPath();g2.ellipse(x*25.6+12.8+(y%2)*12.8,y*25.6+12.8,10.5,10,0,0,6.3);g2.fill()}},[120,120])});
   photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // the Pregel along the south, a grassy embankment with lime trees (the "philosophers' walk")
-  const river=new THREE.Mesh(new THREE.PlaneGeometry(300,14),M.water);river.rotation.x=-Math.PI/2;river.position.set(0,-0.25,-27);scene.add(river);
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(76,14),(()=>{const w=M.water.clone();w.color.set(0x1c3030);w.opacity=1;w.transparent=false;w.envMapIntensity=0.3;w.roughness=0.1;return w})());river.rotation.x=-Math.PI/2;river.position.set(0,0.03,-27);river.receiveShadow=true;scene.add(river);
   const bankG=new THREE.Mesh(new THREE.PlaneGeometry(300,6),M.grass);bankG.rotation.x=-Math.PI/2;bankG.position.set(0,0.01,-17);bankG.receiveShadow=true;scene.add(bankG);
   bbox(300,0.8,0.6,ashlar(0x8a857c,{rows:2}),0,-0.3,-20.3);addBox(-150,150,-21,-19.8);
   for(let x=-30;x<=30;x+=6)tree(x+rnd(-0.5,0.5),-16.5+rnd(-0.5,0.5),1.25);
@@ -117,6 +117,31 @@ return {key:"konigsberg",photoWalls:["brick","plaster","roof","slate"],short:"KÃ
   // a pump and a market cart
   {B(new THREE.CylinderGeometry(0.25,0.3,1.6,10),IRON,2,0.8,2);B(new THREE.TorusGeometry(0.3,0.05,6,12,Math.PI),IRON,2.3,1.5,2,0,0,Math.PI/2);colliders.circ.push([2,2,0.5])}
   stall(-10,10,0.5,"#2a5a8a","#f4ecd8");stall(10,12,-0.4,"#8a2a2a","#f4ecd8");
+ ;
+  // ---- the Pregel at work: moored river barges, and the castle tower rising over the town to the north ----
+  {const hullM=mat(0x4a3424,0.7);photo(hullM,"wood",{k:1.5,tint:0x8a6a4a});const tar=mat(0x1e1a16,0.6),sail=mat(0xd8ccb0,0.9,{side:THREE.DoubleSide}),rope=mat(0x6a5a40,0.9);
+   const barge=(x,z,ry,L)=>{const g=new THREE.Group();g.position.set(x,0.0,z);g.rotation.y=ry;scene.add(g);const add=(geo,m,px,py,pz,rx,ryy,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.rotation.set(rx||0,ryy||0,rz||0);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+     // a clinker hull lofted from sections: broad, flat-bottomed, rising at bow and stern
+     const n=12,ring=8,pos=[],idx=[];for(let i=0;i<=n;i++){const t=i/n,zz=(t-0.5)*L,b=Math.sin(Math.PI*Math.min(1,0.15+t*0.85))*1.5+0.25,sheer=0.9+Math.pow(Math.abs(t-0.5)*2,3)*0.7;
+       for(let k=0;k<=ring;k++){const a=k/ring*Math.PI;const xx=Math.cos(a)*b,yy=-Math.sin(a)*0.75*Math.max(0.3,b/1.75);pos.push(xx,yy+sheer*(1-Math.sin(a))+0.1,zz)}}
+     for(let i=0;i<n;i++)for(let k=0;k<ring;k++){const a=i*(ring+1)+k,b2=a+ring+1;idx.push(a,b2,a+1,a+1,b2,b2+1)}
+     const hg=new THREE.BufferGeometry();hg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));hg.setIndex(idx);hg.computeVertexNormals();const uv=[];for(let q=0;q<pos.length;q+=3)uv.push(pos[q+2]/2,pos[q+1]*3);hg.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+     const hm=add(hg,hullM,0,0,0);hm.material=hullM.clone();hm.material.side=THREE.DoubleSide;photo(hm.material,"wood",{k:1.5,tint:0x8a6a4a});
+     for(let k=-3;k<=3;k++)add(new THREE.BoxGeometry(2.9,0.08,0.25),hullM,0,0.75,k*L/8);add(new THREE.BoxGeometry(3.2,0.12,L*0.92),tar,0,0.9,0).scale.set(0.02,1,1);
+     add(new THREE.CylinderGeometry(0.1,0.13,9,10),hullM,0,5.2,L*0.12);add(new THREE.CylinderGeometry(0.06,0.06,5,8),hullM,0,4.0,L*0.12-0.3,0,0,Math.PI/2);
+     const sl=new THREE.CylinderGeometry(0.32,0.32,4.6,10);sl.rotateZ(Math.PI/2);add(sl,sail,0,4.0,L*0.12-0.6);
+     for(const sd of[-1,1])add(new THREE.CylinderGeometry(0.012,0.012,9.5,4),rope,sd*1.1,5,L*0.12-1.5,-0.32,0,sd*0.12);
+     for(let k=0;k<5;k++)add(new THREE.BoxGeometry(0.6,0.5,0.6),mat(0x8a6a44,0.8),(k%2-0.5)*0.9,1.15,-L*0.2+k*0.7);add(new THREE.CylinderGeometry(0.35,0.35,0.9,12),mat(0x6a4a2a,0.8),0.6,1.3,-L*0.32)};
+   barge(-22,-27.5,Math.PI/2,13);barge(26,-28.5,-Math.PI/2+0.06,11);
+   // mooring posts on the embankment
+   for(const x of[-30,-14,18,34])mesh(new THREE.CylinderGeometry(0.16,0.2,1.4,10),M.darkwood,x,0.4,-20.8);
+   // KÃ¶nigsberg Castle: the great brick tower with its pointed spire, and a long wing, over the roofs to the north
+   {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),dk=mat(0x17140f,0.9),rf=mat(0x3c4a3e,0.6,{metalness:0.3}),A=ARCH,x=48,z=-86,T=13,H=46;
+    for(let k=0;k<4;k++){const a=k*Math.PI/2,W=k%2?T-2:T,bm=A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a);const ws=[];for(let r=0;r<4;r++)ws.push({x:0,y:8+r*9,w:1.6,h:4.4,kind:"pointed"});
+      A.put(A.wall(W,H,1.2,ws,0),cm,bm);for(const h of ws){A.recess(h,0.8,dk,bm);A.voussoirs(h,{m:cm2,n:9,depth:0.3},bm)}for(const y of[7,16,25,34])A.course(W,y,[[0.12,0],[0.2,0.14],[0,0.28]],cm2,bm);A.corbels(W,H,cm2,bm,0.5);
+      for(const sx of[-1,1])A.buttress(sx*(W/2-0.6),1.2,1.3,30,4,cm,bm);for(let q=0;q<5;q++)A.put(new THREE.BoxGeometry(1.2,1.6,1.2).translate(-W/2+1.2+q*(W-2.4)/4,H+0.8,-0.6),cm,bm)}
+    A.spire(x,H,z,6.8,24,rf,rf,dk);B(new THREE.BoxGeometry(70,18,16),cm,x-44,9,z-4,0,0,0,1,1,1);for(let k=0;k<12;k++)B(new THREE.BoxGeometry(1.6,3.2,0.2),dk,x-76+k*5.4,11,z+4.05,0,0,0,1,1,1);
+    const roof=new THREE.CylinderGeometry(0.01,11.3,7,4,1);roof.rotateY(Math.PI/4);roof.scale(4.4,1,1);B(roof,rf,x-44,21.5,z-4,0,0,0,1,1,1)}}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="clock"){if(st.stage===0)return "c1";return "c9"}

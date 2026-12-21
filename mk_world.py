@@ -398,6 +398,13 @@ s=s.replace(a,"""var ILLU=(()=>{try{const q=new URLSearchParams(location.search)
 a='$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};'
 assert s.count(a)==1
 s=s.replace(a,a+'{const b=document.getElementById("artBtn");if(b){const lab=()=>b.textContent=ILLU?"Painted":"Real";lab();b.onclick=()=>{ILLU=ILLU?0:1;try{localStorage.setItem("tp-art",ILLU)}catch(e){}if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()}}}')
+# ---- illustrated materials ----
+a='var ILLU=(()=>{'
+s=s.replace(a,open('_illu.js').read().replace('var ILLUU={value:ILLU};','')+a,1)
+s=s.replace('function plaster(col,opt){','var ILLUU={value:ILLU};function plaster(col,opt){',1)
+s=s.replace('if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()','if(window.__GP)window.__GP.uniforms.illu.value=ILLU;ILLUU.value=ILLU;lab()',1)
+a='citizenTick(dt);'
+s=s.replace(a,a+'illuTick(dt);',1)
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

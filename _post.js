@@ -1,4 +1,4 @@
-let comp={render(){R.render(scene,camera)},setSize(){},setPixelRatio(){}};
+let comp={render(){if(typeof illuTick==="function")illuTick(1/60);R.render(scene,camera)},setSize(){},setPixelRatio(){}};
 try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&R.capabilities.isWebGL2){const hf=R.extensions.has("EXT_color_buffer_float")||R.extensions.has("EXT_color_buffer_half_float");
   const rt=new THREE.WebGLRenderTarget(4,4,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,samples:4});rt.depthTexture=new THREE.DepthTexture(4,4);rt.depthTexture.type=THREE.UnsignedIntType;
   const C=new THREE.EffectComposer(R,rt);C.addPass(new THREE.RenderPass(scene,camera));
@@ -19,24 +19,31 @@ vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0
   vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
- if(illu>0.5){float ang=vnoise(vUv*vec2(3.,5.))*3.14;vec2 dir=vec2(cos(ang),sin(ang));vec2 px=vec2(1.6/aspect,1.6)/720.;
-   vec2 jit=dir*(vnoise(vUv*vec2(160.,40.)+dir*30.)-.5)*0.004;c=kuwa(vUv+jit,px);}
+
+ // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
+ if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.16,0.42,0.86),hor=vec3(0.78,0.86,0.92);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
+   float cl=vnoise(vec2(vUv.x*3.,y*7.)+vec2(t*0.005,0.))*0.6+vnoise(vec2(vUv.x*9.,y*18.))*0.3+vnoise(vec2(vUv.x*30.,y*50.))*0.1;float cm=smoothstep(0.55,0.62,cl)*smoothstep(0.45,0.7,y);
+   sk=mix(sk,mix(vec3(0.97,0.97,0.95),vec3(0.82,0.86,0.92),smoothstep(0.62,0.5,cl+0.08*(1.-y))),cm);c=sk*1.6;}
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
  // which is what makes objects sit in the world instead of floating on it
  if(dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=0.75/z0;float rr=hash(vUv*7.31)*6.283;
    for(int i=0;i<12;i++){float fi=float(i);float a=fi*2.39996+rr;float r=rad*(0.25+0.75*fract(fi*0.618+hash(vUv)*0.3));vec2 o=vec2(cos(a)/aspect,sin(a))*r;
      float zs=lin(texture2D(tDepth,vUv+o).r);float d=z0-zs;occ+=step(0.04,d)*(1.-smoothstep(0.6,2.2,d));}
    float ao=occ/12.;c*=1.-ao*0.62*(1.-smoothstep(40.,70.,z0));}}
+ // pencil contour: where the depth jumps (silhouettes, the edge of a roof against the wall behind) a soft, broken coloured-pencil line
+ if(illu>0.5&&dr<0.99999){float z0=lin(dr);float px=0.0013*(0.8+0.5*vnoise(vUv*vec2(40.,70.)));float mx=0.;
+   for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 o=vec2(cos(a)*px,sin(a)*px*aspect);float zs=lin(texture2D(tDepth,vUv+o).r);mx=max(mx,(zs-z0)/z0);}
+   float ln=smoothstep(0.05,0.16,mx)*(0.55+0.45*vnoise(vUv*vec2(160.,260.)))*(1.-smoothstep(30.,90.,z0));c=mix(c,c*vec3(.38,.4,.52),ln*0.75);}
  // distance blur (soft depth of field on the far background)
- float bl=dr>0.99999?0.6:smoothstep(40.,150.,lin(dr));if(bl>0.02){vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*0.785+hash(vUv)*0.5;vec2 o=vec2(cos(a),sin(a)*aspect)*bl*0.0045;acc+=texture2D(tDiffuse,vUv+o).rgb;}c=acc/9.;}
+ float bl=(dr>0.99999?0.6:smoothstep(40.,150.,lin(dr)))*(illu>0.5?0.3:1.);if(bl>0.02){vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*0.785+hash(vUv)*0.5;vec2 o=vec2(cos(a),sin(a)*aspect)*bl*0.0045;acc+=texture2D(tDiffuse,vUv+o).rgb;}c=acc/9.;}
  // sun rays: march toward the sun through sky pixels only, so buildings and trees cut the beams
- if(sunVis>0.01){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
+ if(sunVis>0.01&&illu<0.5){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
- c*=warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
- if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.35);c=floor(c*7.+0.5)/7.*0.35+c*0.65;c=mix(c,vec3(0.13,0.22,0.24),0.08*(1.-L));c=0.06+c*0.92;
-   float ang2=vnoise(vUv*vec2(2.,4.))*3.14;vec2 d2=vec2(cos(ang2),sin(ang2)*aspect);float str=vnoise(vec2(dot(vUv,d2)*900.,dot(vUv,vec2(-d2.y,d2.x))*30.));
-   c*=0.93+0.1*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.95+0.07*paper;c+=(hash(vUv*1733.)-.5)*0.05;}
- float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
+ c*=illu>0.5?mix(warm,vec3(1.),0.75):warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
+ if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,vec3(0.13,0.24,0.24),0.06*(1.-L));c=0.07+c*0.9;c=mix(c,vec3(0.97,0.95,0.9),0.06);
+   vec2 sp=vUv*vec2(aspect,1.);float m1=vnoise(sp*vec2(5.,5.));float s1=vnoise(vec2((sp.x+sp.y)*520.,(sp.x-sp.y)*22.));float s2=vnoise(vec2((sp.x-sp.y*0.6)*480.,(sp.x+sp.y)*20.));
+   float str=mix(s1,s2,smoothstep(0.35,0.65,m1));c*=0.94+0.09*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.95+0.07*paper;c+=(hash(vUv*1733.)-.5)*0.05;}
+ float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);window.__GP=GP;const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);

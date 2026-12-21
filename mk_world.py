@@ -370,6 +370,27 @@ s=s.replace(a,a+'try{smokeInit()}catch(e){console.warn("smoke",e)}',1)
 a='citizenTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,a+'smokeTick(dt);')
+# ---- GLB assets built in Blender: shared loader (meshopt-compressed files), material photos by name, leaf foliage for "plant" meshes ----
+a='function plaster(col,opt){'
+s=s.replace(a,"""const GLB_CACHE={};
+function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
+// leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
+function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
+const GLB_PHOTO={stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],paving:["paving",0.4,null]};
+// place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
+function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=ry||0;if(Array.isArray(sc))root.scale.set(sc[0],sc[1],sc[2]);else root.scale.setScalar(sc||1);scene.add(root);
+  loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,n=mt.name;
+      if(n==="glass"){m.material=GLASS;return}
+      if(n.startsWith("plant")){plants.push(m);return}
+      const P=GLB_PHOTO[n];if(m.geometry.attributes.color)mt.vertexColors=true;if(P)photo(mt,P[0],{rep:P[1],tint:P[2]==null?undefined:P[2]})});root.add(g);root.updateMatrixWorld(true);
+    // each clipped hedge ball in a "plant" mesh becomes a dense blob of leaf cards; vertices are clustered into balls first
+    for(const m of plants){m.visible=false;const P=m.geometry.attributes.position,v=new THREE.Vector3(),cl=[];for(let i=0;i<P.count;i+=2){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);
+        let c=cl.find(c=>c.s.distanceTo(v)<0.75*(root.scale.y||1));if(!c){c={s:v.clone(),sum:new THREE.Vector3(),n:0,max:0};cl.push(c)}c.sum.add(v);c.n++}
+      for(const c of cl){const ctr=c.sum.multiplyScalar(1/c.n);blobs.push({x:ctr.x,y:ctr.y,z:ctr.z,r:0.4*(root.scale.y||1),n:170,col:0x3a6630})}}
+    if(blobs.length)leafBlobs(blobs);if(o.done)o.done(root)});
+  return root}
+"""+a,1)
+s=s.replace('ERA.build({ARCH,curbRect,','ERA.build({ARCH,placeGLB,loadGLB,leafBlobs,curbRect,',1)
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

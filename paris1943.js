@@ -60,17 +60,15 @@ return {key:"paris1943",smoke:true,photoWalls:["ashlar","plaster","roof","slate"
   const flag=mat(0xffffff,0.85,{map:tex(256,(g2,S)=>{g2.fillStyle="#b9b4aa";g2.fillRect(0,0,S,S);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g2.fillStyle=`hsl(40,${rnd(4,9)}%,${rnd(66,74)}%)`;g2.fillRect(x*64+2+(y%2)*32,y*64+2,60,60)}},[1,1])});
   const walk=(x0,x1,z0,z1)=>{const m=flag.clone();photo(m,"paving",{k:1,tint:0xd2d0ca});m.map=flag.map.clone();m.map.userData={cv:flag.map.userData.cv};m.map.repeat.set((x1-x0)/2.4,(z1-z0)/2.4);m.map.needsUpdate=true;const g=mesh(new THREE.BoxGeometry(x1-x0,0.14,z1-z0),m,(x0+x1)/2,0.07,(z0+z1)/2,false,true);floors.push({minx:x0,maxx:x1,minz:z0,maxz:z1,h:0.14,ramp:0.25});curbRect(x0,x1,z0,z1,{h:0.15})};
   walk(-60,8,0,7);walk(14,30,0,7);walk(-60,60,17,22);walk(8,14,-44,-0.01);walk(30,60,-30,7);
-  const walls=[0xe8dcc8,0xdccfba,0xeee4d4,0xd8cbb6],hs=(x,z,rot,w,fl,shop)=>bldg({x,z,rot,w,d:8,floors:fl||6,style:"haussmann",col:walls[Math.floor(Math.random()*4)],sides:false,lit:0.3,shop:shop===undefined?Math.random()<0.6:shop});
+  const walls=[0xe8dcc8,0xdccfba,0xeee4d4,0xd8cbb6],hs=(x,z,rot,w,fl,shop)=>{
+    // every boulevard building is a Blender model (blender/haussmann.py): 3- or 5-bay, with or without a shop, stretched to the plot width
+    const sh=shop===undefined?Math.random()<0.6:shop;let name,W;if(w<12){name=sh?"hm3_shop":"hm3_none";W=9}else{name=(fl===5&&!sh)?"hm5_none":"hm5_shop";W=15}
+    placeGLB("m/"+name+".glb",x-Math.sin(rot)*2,0,z-Math.cos(rot)*2,rot,[w/W,1,1]);
+    const c=Math.abs(Math.cos(rot))>0.5;if(c)addBox(x-w/2,x+w/2,z-4,z+4);else addBox(x-4,x+4,z-w/2,z+w/2)};
   // north side of the boulevard, west of rue Saint-Benoît … the Flore building on the corner
   for(const x of[-54,-44.5,-35,-25.5,-16.5])hs(x,-4,0,9.4,x===-35?5:6);// the Flore building itself is modelled in Blender (blender/haussmann.py): real window openings, swept mouldings,
   // pedimented noble floor, continuous iron balconies, a zinc mansard with dormers, baked ambient occlusion
-  {const s=16/21,root=new THREE.Group();root.position.set(0,0,-0.1-6*s);root.scale.setScalar(s);scene.add(root);addBox(-8,8,-0.2-12*s,-0.2);
-   new THREE.GLTFLoader().load("m/haussmann_flore_q.glb",gl=>{gl.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material,n=m.name;
-     if(o.geometry.attributes.color)m.vertexColors=true;
-     if(n==="stone")photo(m,"ashlar",{rep:0.24,tint:0xf2e6cc});else if(n==="stone_light")photo(m,"ashlar",{rep:0.3,tint:0xfff4de});
-     else if(n==="zinc")photo(m,"zinc",{rep:0.5,tint:0xffffff});else if(n==="brick")photo(m,"brick",{rep:0.45});
-     else if(n==="glass"){o.material=GLASS}else if(n==="plant")photo(m,"lawn",{rep:2,tint:0x6a8a50});
-     m.side=THREE.FrontSide});root.add(gl.scene)})}
+  {const s=16/21;placeGLB("m/haussmann_flore.glb",0,0,-0.1-6*s,0,s);addBox(-8,8,-0.2-12*s,-0.2)}
   hs(4,-15,Math.PI/2,14,6,false);hs(4,-30,Math.PI/2,15,5);hs(18,-15,-Math.PI/2,14,6,false);hs(18,-30,-Math.PI/2,15,6);
   hs(22,-4,0,16,6,false);                                   // Les Deux Magots
   for(const x of[-54,-44.5,-35,-25.5,-16,-6.5,6,16.5,26,35.5,45,54.5])hs(x,26,Math.PI,x===6?11:9.4,x===6?5:6,x===6?false:undefined);   // south side; Lipp at x=6
@@ -133,7 +131,7 @@ return {key:"paris1943",smoke:true,photoWalls:["ashlar","plaster","roof","slate"
     {const aw=mesh(new THREE.BoxGeometry(W+0.7,0.06,1.9),mat(o.canopy,0.8),cx,H-0.12,z+D+0.95,true,false);aw.rotation.x=0.3;mesh(new THREE.BoxGeometry(W+0.7,0.5,0.05),mat(o.canopy,0.8),cx,H-0.62,z+D+1.86,false,false);
       const sg=sign(o.name,o.bg,o.fg,Math.min(W*0.75,11),0.44);sg.position.set(cx,H-0.62,z+D+1.9);scene.add(sg);
       for(let x=x0+0.8;x<x1;x+=1.6)mesh(new THREE.SphereGeometry(0.09,8,6),globe,x,H-0.42,z+D+1.2,false,false)}
-    for(let x=x0+0.6;x<x1;x+=1.25){const bush=mesh(new THREE.SphereGeometry(0.5,10,8),mat([0x355e33,0x2c5230,0x47713f][Math.floor(Math.random()*3)],0.95),x,H+0.75+Math.random()*0.3,z+D-0.1,true,false);bush.scale.set(1.5,0.9+Math.random()*0.5,1.1)}mesh(new THREE.BoxGeometry(W+0.3,0.3,0.5),mat(0x2c3a2e,0.7),cx,H+0.42,z+D+0.05,false,false);
+    {const bl=[];for(let x=x0+0.6;x<x1;x+=1.25)bl.push({x,y:H+0.85+Math.random()*0.2,z:z+D-0.1,r:0.52,sy:0.8,n:240,col:[0x355e33,0x2c5230,0x47713f][Math.floor(Math.random()*3)]});leafBlobs(bl)}mesh(new THREE.BoxGeometry(W+0.3,0.3,0.5),mat(0x2c3a2e,0.7),cx,H+0.42,z+D+0.05,false,false);
     const door=o.door==null?cx:o.door,n=Math.round(W/2.3),pw=W/n;
     for(let k=0;k<=n;k++)mesh(new THREE.BoxGeometry(0.1,H,0.1),frame,x0+k*pw,H/2+0.14,z+D,false,false);               // mullions
     mesh(new THREE.BoxGeometry(W,0.1,0.1),frame,cx,H+0.1,z+D,false,false);mesh(new THREE.BoxGeometry(W,0.08,0.08),frame,cx,2.25,z+D,false,false);

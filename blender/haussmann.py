@@ -7,7 +7,9 @@ edges are bevelled, and ambient occlusion is baked into the vertex colours."""
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "m", "haussmann_flore.glb")
+NAME = os.environ.get("NAME", "haussmann_flore"); SHOPK = os.environ.get("SHOP", "flore"); BAYS_E = int(os.environ.get("BAYS", "7")); FLOORS = int(os.environ.get("FLOORS", "6"))
+import random; random.seed(NAME)
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "m", "_raw_" + NAME + ".glb")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
 
@@ -19,6 +21,10 @@ def M(name, col, rough=0.8, metal=0.0):
     b.inputs["Base Color"].default_value = (*col, 1)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
+    # multiply the base colour by the baked ambient occlusion in the "Col" vertex colours, so glTF exports them as COLOR_0
+    nt = m.node_tree; at = nt.nodes.new("ShaderNodeVertexColor"); at.layer_name = "Col"
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0
+    mx.inputs[6].default_value = (*col, 1); nt.links.new(at.outputs["Color"], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs["Base Color"])
     return m
 STONE = M("stone", (0.82, 0.74, 0.60))
 STONE2 = M("stone_light", (0.88, 0.82, 0.70))
@@ -78,17 +84,18 @@ def sweep(name, path_pts, prof, mat, closed=False):
     return o
 
 # ---------------------------------------------------------------- dimensions
-W, D = 21.0, 12.0                       # facade length (x), depth (y); facade faces -y
-BAYS = 7; BAY = W / BAYS
-FL = [0.0, 4.4, 8.0, 11.2, 14.2, 17.2, 20.2]   # floor levels: shop, noble, 2, 3, 4, 5, eaves
-EAVES = 20.2
+W, D = BAYS_E * 3.0, 12.0                       # facade length (x), depth (y); facade faces -y
+BAYS = BAYS_E; BAY = W / BAYS
+FL = [0.0, 4.4, 8.0, 11.2, 14.2, 17.2, 20.2] if FLOORS == 6 else [0.0, 4.2, 7.7, 10.8, 13.8, 16.8]
+EAVES = FL[-1]
+NF = len(FL) - 1  # floors including the shop floor
 FY = -D / 2                              # facade plane y
 
 # ---------------------------------------------------------------- the stone block with real window openings
 body = box("body", W, D, EAVES, (0, 0, EAVES / 2), STONE)
 cutters = []
-for f in range(1, 6):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < 5 else 0.6)
+for f in range(1, NF):
+    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         c = box("c", 1.28, 1.2, h, (x, FY, z0 + h / 2), STONE)
@@ -105,8 +112,8 @@ for k in range(1, 8):
 bev = body.modifiers.new("bev", "BEVEL"); bev.width = 0.025; bev.segments = 2; bev.limit_method = "ANGLE"
 
 # window glass and frames set back in the reveals, warm rooms behind
-for f in range(1, 6):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < 5 else 0.6)
+for f in range(1, NF):
+    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         box("room", 1.24, 0.6, h, (x, FY + 0.75, z0 + h / 2), INSIDE)
@@ -132,12 +139,12 @@ def along_facade(z, ext=0.0):
 def rot_profile_to_face(o):
     # sweep profiles are in the XY plane of the curve's frame; for a path along +x the profile's x points to -y (out of the facade)
     pass
-for f in (1, 2, 3, 4, 5):
+for f in range(1, NF):
     sweep("string%d" % f, along_facade(FL[f] - 0.22, 0.1), P_STRING, STONE2)
 sweep("cornice", along_facade(EAVES - 0.5, 0.35), P_CORNICE, STONE2)
 # window architraves (a moulded frame around each opening) and sills; pediments on the noble floor
-for f in range(1, 6):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < 5 else 0.6)
+for f in range(1, NF):
+    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         hw = 0.64 + 0.1
@@ -150,15 +157,15 @@ for f in range(1, 6):
             sweep("pedb", [(x - 0.95, FY, pz), (x + 0.95, FY, pz)], P_STRING, STONE2)
             for sx in (-0.88, 0.88):
                 box("console", 0.16, 0.3, 0.42, (x + sx, FY - 0.15, pz - 0.2), STONE2, 0.02)
-        if f in (2, 3, 4):
+        if 1 < f < NF - 1:
             # a French balconette: a short wrought-iron rail across the lower part of the window
             box("rail", 1.3, 0.04, 0.04, (x, FY - 0.12, z0 + 0.95), IRON)
-            for k in range(13):
-                box("bal", 0.022, 0.022, 0.9, (x - 0.6 + k * 0.1, FY - 0.12, z0 + 0.5), IRON)
+            for k in range(9):
+                box("bal", 0.022, 0.022, 0.9, (x - 0.6 + k * 0.15, FY - 0.12, z0 + 0.5), IRON)
             box("rail", 1.3, 0.04, 0.04, (x, FY - 0.12, z0 + 0.1), IRON)
 
 # ---------------------------------------------------------------- the two continuous balconies (noble floor and fifth floor)
-for f in (1, 5):
+for f in (1, NF - 1):
     z = FL[f] - 0.05
     box("balslab", W + 0.2, 1.0, 0.22, (0, FY - 0.5, z), STONE2, 0.03)
     for k in range(int(W / 0.55) + 1):
@@ -166,7 +173,7 @@ for f in (1, 5):
     # railing: top rail, bottom rail, bars, and a scroll motif (small iron circles) every bay
     box("rtop", W + 0.2, 0.06, 0.05, (0, FY - 0.95, z + 1.08), IRON, 0.01)
     box("rbot", W + 0.2, 0.04, 0.04, (0, FY - 0.95, z + 0.2), IRON)
-    n = int(W / 0.12)
+    n = int(W / 0.16)
     for k in range(n + 1):
         box("bar", 0.02, 0.02, 0.88, (-W / 2 + k * W / n, FY - 0.95, z + 0.64), IRON)
     for b in range(BAYS):
@@ -208,8 +215,23 @@ for sx in (-1, 1):
         bpy.ops.mesh.primitive_cylinder_add(radius=0.12, depth=0.55, vertices=12, location=(sx * (W / 2 - 0.6), -1.2 + k * 0.6, mz + h1 + h2 + 2.78))
         bpy.context.object.data.materials.append(BRICK)
 
-# ---------------------------------------------------------------- the Café de Flore front
-for b in range(BAYS):
+# ---------------------------------------------------------------- ground floor without a shop: a carriage door and barred windows
+if SHOPK == "none":
+    for b in range(BAYS):
+        x = -W / 2 + BAY * (b + 0.5); w = BAY - 0.9
+        if b == BAYS // 2:
+            box("door", w, 0.12, 3.4, (x, FY + 0.35, 1.85), SHOP, 0.02)
+            for sx in (-w / 4, w / 4):
+                for zz in (0.9, 2.3):
+                    box("dp", w / 2 - 0.25, 0.05, 1.0, (x + sx, FY + 0.27, zz), SHOP, 0.03)
+        else:
+            box("wall_in", w, 0.3, 1.2, (x, FY + 0.3, 0.6), STONE)
+            box("glass", w - 0.2, 0.02, 2.0, (x, FY + 0.4, 2.3), GLASS)
+            box("room", w, 0.8, 2.2, (x, FY + 0.9, 2.3), INSIDE)
+            for k in range(6):
+                box("grille", 0.03, 0.03, 2.0, (x - w / 2 + 0.2 + k * (w - 0.4) / 5, FY + 0.2, 2.3), IRON)
+# ---------------------------------------------------------------- the shop front
+for b in (range(BAYS) if SHOPK != "none" else []):
     x = -W / 2 + BAY * (b + 0.5)
     w = BAY - 0.9
     box("shopglass", w, 0.03, 3.4, (x, FY + 0.35, 1.85), GLASS)
@@ -223,16 +245,17 @@ for b in range(BAYS):
     for sx in (-w / 4, w / 4):
         box("panel", w / 2 - 0.2, 0.05, 0.45, (x + sx, FY + 0.2, 0.45), SHOP, 0.03)
     box("sj", 0.08, 0.14, 2.0, (x, FY + 0.3, 1.85), SHOP, 0.015)
-# the fascia with the name in raised letters
-box("fascia", W - 0.4, 0.2, 0.7, (0, FY - 0.05, 4.0), SHOP, 0.03)
-bpy.ops.object.text_add(location=(0, FY - 0.16, 3.78), rotation=(math.pi / 2, 0, 0))
-t = bpy.context.object; t.data.body = "CAFÉ DE FLORE"; t.data.align_x = "CENTER"; t.data.size = 0.5; t.data.extrude = 0.02
-t.data.materials.append(GOLD)
-bpy.ops.object.convert(target="MESH")
+# the fascia (with the name in raised letters on the Flore; other shops get their sign painted on in the game)
+if SHOPK != "none": box("fascia", W - 0.4, 0.2, 0.7, (0, FY - 0.05, 4.0), SHOP, 0.03)
+if SHOPK == "flore":
+    bpy.ops.object.text_add(location=(0, FY - 0.16, 3.78), rotation=(math.pi / 2, 0, 0))
+    t = bpy.context.object; t.data.body = "CAFÉ DE FLORE"; t.data.align_x = "CENTER"; t.data.size = 0.5; t.data.extrude = 0.02
+    t.data.materials.append(GOLD)
+    bpy.ops.object.convert(target="MESH")
 if os.environ.get("AWNING"):
     pass  # the game builds the Flore's glazed terrace and canopy in front of this facade
 # planters of clipped box hedges along the noble-floor balcony, as at the Flore
-for k in range(BAYS * 2):
+for k in (range(BAYS * 2) if SHOPK == "flore" else []):
     x = -W / 2 + 0.75 + k * (W - 1.5) / (BAYS * 2 - 1)
     box("planter", 0.9, 0.5, 0.45, (x, FY - 0.6, FL[1] + 0.28), SHOP, 0.03)
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.42, location=(x, FY - 0.6, FL[1] + 0.85))
@@ -307,5 +330,5 @@ try:
 except Exception as e:
     print("AO bake failed:", e)
 # rotate so the facade faces +z in the game (Blender: -y facade, z up -> glTF: y up)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_attributes=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7, export_draco_position_quantization=14, export_draco_normal_quantization=8, export_draco_texcoord_quantization=10)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_attributes=True)
 print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB")

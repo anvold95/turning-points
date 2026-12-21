@@ -424,6 +424,23 @@ function smokeInit(){if(!ERA.smoke||!CHIMNEYS.length)return;SMOKE_TEX=gradTex([[
   for(const c of pick)for(let k=0;k<7;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:SMOKE_TEX,color:0xbfc2c8,transparent:true,depthWrite:false,opacity:0}));s.renderOrder=2;scene.add(s);SMOKE.push({s,c,t:k/7})}}
 function smokeTick(dt){if(!SMOKE.length)return;for(const p of SMOKE){p.t+=dt*0.09;if(p.t>1)p.t-=1;const t=p.t;
   p.s.position.set(p.c.x+t*t*5.5,p.c.y+t*6,p.c.z+t*t*1.5);const sc=0.5+t*3.2;p.s.scale.set(sc,sc,1);p.s.material.opacity=Math.min(1,t*6)*(1-t)*0.6}}
+const GLB_CACHE={};
+function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
+// leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
+function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
+const GLB_PHOTO={stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],paving:["paving",0.4,null]};
+// place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
+function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=ry||0;if(Array.isArray(sc))root.scale.set(sc[0],sc[1],sc[2]);else root.scale.setScalar(sc||1);scene.add(root);
+  loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,n=mt.name;
+      if(n==="glass"){m.material=GLASS;return}
+      if(n.startsWith("plant")){plants.push(m);return}
+      const P=GLB_PHOTO[n];if(m.geometry.attributes.color)mt.vertexColors=true;if(P)photo(mt,P[0],{rep:P[1],tint:P[2]==null?undefined:P[2]})});root.add(g);root.updateMatrixWorld(true);
+    // each clipped hedge ball in a "plant" mesh becomes a dense blob of leaf cards; vertices are clustered into balls first
+    for(const m of plants){m.visible=false;const P=m.geometry.attributes.position,v=new THREE.Vector3(),cl=[];for(let i=0;i<P.count;i+=2){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);
+        let c=cl.find(c=>c.s.distanceTo(v)<0.75*(root.scale.y||1));if(!c){c={s:v.clone(),sum:new THREE.Vector3(),n:0,max:0};cl.push(c)}c.sum.add(v);c.n++}
+      for(const c of cl){const ctr=c.sum.multiplyScalar(1/c.n);blobs.push({x:ctr.x,y:ctr.y,z:ctr.z,r:0.4*(root.scale.y||1),n:170,col:0x3a6630})}}
+    if(blobs.length)leafBlobs(blobs);if(o.done)o.done(root)});
+  return root}
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
   const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
@@ -893,7 +910,7 @@ function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wa
   for(let k=-len/2+1;k<len/2;k+=1.2)bbox(0.22,0.28,depth+0.3,M.wood,k,top+1.2,-depth/2,0,bm);
   bbox(len,0.08,depth,M.cream,0,top+1.0,-depth/2,0,bm)}
 
-try{photoGlobals()}catch(e){console.warn(e)}ERA.build({ARCH,curbRect,curbRing,curbRun,edgeRing,edgeRect,photo,scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
+try{photoGlobals()}catch(e){console.warn(e)}ERA.build({ARCH,placeGLB,loadGLB,leafBlobs,curbRect,curbRing,curbRun,edgeRing,edgeRect,photo,scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});
 // ---- physical sky + sun (Preetham scattering), drives env reflections and fog colour ----
 let SKY=null;
 try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens:{turb:6,ray:1.4,mie:0.005,g:0.8},rome:{turb:14,ray:3,mie:0.02,g:0.75},paris1791:{turb:9,ray:2.2,mie:0.008,g:0.82},paris1943:{turb:12,ray:3.5,mie:0.012,g:0.85},jerusalem:{turb:4,ray:1,mie:0.004,g:0.8},today:{turb:8,ray:2.6,mie:0.006,g:0.85}})[ERA.key]||{});

@@ -284,6 +284,10 @@ for o in bpy.data.objects:
             bpy.ops.object.modifier_apply(modifier=m.name)
         except Exception as e:
             print("modifier", o.name, m.name, e)
+# swept mouldings come out of curve conversion with inward normals (they rendered black): make every mesh's normals point outward
+for o in bpy.data.objects:
+    if o.type == "MESH":
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
 # join per material so the game gets one mesh per material
 bymat = {}
 for o in bpy.data.objects:

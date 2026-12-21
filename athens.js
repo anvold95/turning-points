@@ -257,6 +257,32 @@ stall(-6,16,0.2,"#e8826a","#fff4dc");stall(-1,19,0.05,"#4c8fd6","#fff4dc");stall
  const pd=new THREE.Mesh(new THREE.CylinderGeometry(0.01,5.2,21,3,1),M.tile);pd.rotation.z=Math.PI/2;pd.rotation.x=Math.PI/2;pd.scale.set(1,1,0.33);pd.position.y=9.2;P.add(pd)}
 fire(-17,-10);fire(-10.6,-9.4);fire(3,-0.3);fire(15.6,14.6,0,"torch");fire(8,-14.5,0,"torch");fire(22,-14.5,0,"torch");fire(-22,3,0,"torch");fire(9,6,0,"torch");
   edgeRing(0,0,31,3.2,"earth",{tint:0xe2d2b2,inside:0.2,solid:0.1});
+ ;
+  // ---- the Acropolis on its rock to the south-east, the Parthenon on top: the view every Athenian in the Agora had ----
+  {const rockM=mat(0xb0a48c,0.95);photo(rockM,"rock",{k:1,tint:0xd8ccb4});const marb=M.marble,X=70,Z=-150,TOP=34;
+   // the rock: a lumpy mesa with steep cliffs, made from a displaced cylinder
+   const g=new THREE.CylinderGeometry(52,78,TOP,48,8,false);const P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k);const a=Math.atan2(z,x);
+     const n=fbm(Math.cos(a)*3+y*0.05,Math.sin(a)*3,5)*10+fbm(x*0.05,z*0.05,9)*6;const r=Math.hypot(x,z);if(r>1){const f=(r+n*(0.3+0.7*(y+TOP/2)/TOP))/r;P.setX(k,x*f*(1.25));P.setZ(k,z*f*0.62)}if(y>TOP/2-0.1)P.setY(k,y+fbm(x*0.08,z*0.08,3)*1.2)}
+   g.computeVertexNormals();g.translate(0,TOP/2,0);const worldUV=(G,s)=>{const Q=G.attributes.position,uv=new Float32Array(Q.count*2);for(let k=0;k<Q.count;k++){uv[k*2]=(Q.getX(k)+Q.getZ(k))/s;uv[k*2+1]=Q.getY(k)/s}G.setAttribute("uv",new THREE.BufferAttribute(uv,2))};worldUV(g,9);
+   const rock=new THREE.Mesh(g,rockM);rock.position.set(X,-2,Z);rock.receiveShadow=true;scene.add(rock);
+   // the fortification wall along the edge of the summit
+   for(let k=0;k<40;k++){const a=k/40*Math.PI*2;const x=X+Math.cos(a)*70,z=Z+Math.sin(a)*34;const w=mesh(new THREE.BoxGeometry(11.5,6,2.4),ashlar(0xcdbf9f,{rows:4,cols:3}),x,TOP+1,z,true,true);w.rotation.y=-a+Math.PI/2}
+   // the Parthenon: 8 x 17 Doric columns on a three-step stylobate, entablature with triglyphs, pediments, a marble-tiled roof
+   const px=X-6,pz=Z+2,pw=31,pl=70,cy=TOP+1.4,ch=10.4,base=new THREE.Group();base.position.set(px,0,pz);base.rotation.y=0.08;scene.add(base);const A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;base.add(o);return o};
+   for(let k=0;k<3;k++)A(new THREE.BoxGeometry(pw+4.2-k*1.4,0.55,pl+4.2-k*1.4),marb,0,TOP+0.27+k*0.55-0.6,0);
+   const shaft=doricShaft(ch);for(let i=0;i<8;i++)for(const zz of[-pl/2,pl/2])A(shaft,marb,-pw/2+i*pw/7,cy,zz).scale.set(2.7,1,2.7);for(let i=1;i<16;i++)for(const xx of[-pw/2,pw/2])A(shaft,marb,xx,cy,-pl/2+i*pl/16).scale.set(2.7,1,2.7);
+   A(new THREE.BoxGeometry(pw-3,ch,pl-9),ashlar(0xe6dccb,{rows:12,cols:4}),0,cy+ch/2,0);
+   A(new THREE.BoxGeometry(pw+1.6,1.6,pl+1.6),marb,0,cy+ch+0.8,0);
+   for(const zz of[-pl/2-0.81,pl/2+0.81])for(let i=0;i<24;i++)A(new THREE.BoxGeometry(0.7,1.4,0.12),mat(0x2f4a6a,0.6),-pw/2+0.6+i*(pw-1.2)/23,cy+ch+2.3,zz);
+   A(new THREE.BoxGeometry(pw+1.6,1.6,pl+1.6),marb,0,cy+ch+2.3,0);A(new THREE.BoxGeometry(pw+2.2,0.4,pl+2.2),marb,0,cy+ch+3.3,0);
+   for(const zz of[-1,1]){const sh=new THREE.Shape();sh.moveTo(-pw/2-1.1,0);sh.lineTo(pw/2+1.1,0);sh.lineTo(0,4.0);sh.lineTo(-pw/2-1.1,0);const pg=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false});pg.translate(0,0,-0.6);A(pg,marb,0,cy+ch+3.5,zz*(pl/2+0.4))}
+   for(const sd of[-1,1]){const L=Math.hypot(pw/2+1.1,4.0),ang=Math.atan2(4.0,pw/2+1.1);const r=new THREE.BoxGeometry(L,0.35,pl+2.4);r.translate(-sd*L/2,0,0);r.rotateZ(-sd*ang);A(r,mat(0xd8cfbf,0.7),sd*(pw/2+1.1),cy+ch+3.5,0)}
+   // the Erechtheion and the bronze Athena Promachos beside it
+   A(new THREE.BoxGeometry(12,7,22),ashlar(0xe6dccb,{rows:8,cols:4}),-34,TOP+3,-14).rotation.y=0.1;for(let i=0;i<6;i++)A(new THREE.CylinderGeometry(0.45,0.5,7,16),marb,-40+i*2.4,TOP+3.4,-2.5);
+   A(new THREE.CylinderGeometry(0.9,1.4,4,12),marb,-18,TOP+2,6);const ath=A(new THREE.ConeGeometry(1.1,9,10),mat(0x8a6a3a,0.4,{metalness:0.7}),-18,TOP+8.5,6);
+   // the Propylaia gateway at the west end, with the ramp climbing to it
+   for(let i=0;i<6;i++)A(shaft,marb,-62,TOP-1.2,-11+i*4.4).scale.set(2.4,1,2.4);A(new THREE.BoxGeometry(6,2,24),marb,-62,TOP+ch-1.2+1,-0);
+   const ramp=new THREE.BoxGeometry(60,1,9);ramp.rotateZ(0.42);A(ramp,mat(0xb8a888,0.95),-92,TOP/2-3,4)}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="guard")return F.includes("guard")?"g30":!st.seen.guard?"g1":st.cards.includes("dilemma")?"g20":"g9";

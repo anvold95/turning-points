@@ -24,7 +24,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
    vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
-   float fq=mix(19.,6.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
+   float fq=mix(9.,4.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
    float a1=0.85+inz(p*0.08)*0.5;vec2 r1=vec2(cos(a1),sin(a1));
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
    float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
@@ -44,7 +44,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
    vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.85*fade);
+   col=mix(col,col*tint,m1*0.35*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}

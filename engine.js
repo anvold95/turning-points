@@ -467,7 +467,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
    vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
-   float fq=mix(19.,6.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
+   float fq=mix(9.,4.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
    float a1=0.85+inz(p*0.08)*0.5;vec2 r1=vec2(cos(a1),sin(a1));
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
    float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
@@ -487,7 +487,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
    vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.85*fade);
+   col=mix(col,col*tint,m1*0.35*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
@@ -1135,6 +1135,9 @@ vec3 RRT(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.43295
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));c*=exp/0.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.,1.);}
 vec3 srgb(vec3 c){return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,step(c,vec3(0.0031308)));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 rgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 q=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 r=mix(vec4(q.xyw,c.r),vec4(c.r,q.yzx),step(q.x,c.r));float d=r.x-min(r.w,r.y);return vec3(abs(r.z+(r.w-r.y)/(6.*d+1e-6)),d/(r.x+1e-6),r.x);}
+vec3 hsv2rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
+float lu(vec3 c){return dot(c,vec3(.3,.59,.11));}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0.);s2[k]=vec3(0.);}
   for(int j=0;j<=3;j++)for(int i=0;i<=3;i++){vec2 o=vec2(float(i),float(j))*px;
@@ -1143,6 +1146,18 @@ vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0
   vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
+ // brush: the picture is re-laid in strokes. Each stroke runs along the light/shadow edges of the image (so it follows the form),
+ // or along a gentle wind direction where the image is even; it is a band of colour smeared along its length with its own slight hue.
+ if(illu>0.5){vec2 asp=vec2(1.,aspect);float e=0.004;
+   float gx=lu(texture2D(tDiffuse,vUv+vec2(e,0.)).rgb)-lu(texture2D(tDiffuse,vUv-vec2(e,0.)).rgb);float gy=lu(texture2D(tDiffuse,vUv+vec2(0.,e*aspect)).rgb)-lu(texture2D(tDiffuse,vUv-vec2(0.,e*aspect)).rgb);
+   vec2 g=vec2(gx,gy);float gl=length(g);float wa=0.42+(vnoise(vUv*vec2(3.,5.))-0.5)*0.9;vec2 w=vec2(cos(wa),sin(wa));
+   vec2 tg=gl>1e-5?normalize(vec2(-g.y,g.x)):w;vec2 dir=normalize(mix(w,tg*sign(dot(tg,w)+1e-4),smoothstep(0.015,0.08,gl)));vec2 pp=vec2(-dir.y,dir.x);
+   vec2 su=vUv*asp;float band=floor(dot(su,pp)*150.);float hb=hash(vec2(band,3.1));float seg=floor(dot(su,dir)*9.+hb*7.);float hs=hash(vec2(band,seg));
+   float L=0.018+0.02*hs;vec3 acc=vec3(0.);float wsum=0.;
+   for(int i=-5;i<=5;i++){float f=float(i)/5.;vec2 o=(dir*f*L+pp*(hs-0.5)*0.004)/asp;float wt=1.-abs(f)*0.6;acc+=texture2D(tDiffuse,vUv+o).rgb*wt;wsum+=wt;}
+   vec3 sm=acc/wsum;float edge=abs(fract(dot(su,pp)*150.)-0.5)*2.;
+   vec3 jit=hs<0.33?vec3(1.06,1.05,.9):(hs<0.66?vec3(.92,1.,1.1):vec3(1.,1.04,.97));
+   c=mix(c,sm*jit*(0.97+0.06*hb),0.85)*(1.-0.05*smoothstep(0.7,1.,edge));}
 
  // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
  if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.03,0.2,0.78),hor=vec3(0.45,0.68,0.95);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
@@ -1165,6 +1180,12 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
    c+=ray/28.*0.55*sunVis*sunCol;}
  if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
  if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.06+c*0.96;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.3),0.,1.);c=0.04+c*0.95;
+   {vec3 h=rgb2hsv(c);
+    float gm=smoothstep(.13,.2,h.x)*(1.-smoothstep(.4,.46,h.x));h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
+    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.12,.16,h.x))*(1.-smoothstep(.75,.9,h.y));h.y=mix(h.y,h.y*0.5,om*0.75);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.07,om*0.4);
+    float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x));h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
+    float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
+    c=hsv2rgb(h);c=pow(c,vec3(1.18));}
    vec2 sp=vUv*vec2(aspect,1.);float m1=vnoise(sp*vec2(5.,5.));float s1=vnoise(vec2((sp.x+sp.y)*520.,(sp.x-sp.y)*22.));float s2=vnoise(vec2((sp.x-sp.y*0.6)*480.,(sp.x+sp.y)*20.));
    float str=mix(s1,s2,smoothstep(0.35,0.65,m1));c*=0.94+0.09*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.97+0.05*paper;float tooth=smoothstep(0.58,0.82,vnoise(vUv*vec2(900.,1700.))*0.6+vnoise(vUv*vec2(300.,520.))*0.4);c=mix(c,vec3(0.97,0.96,0.92),tooth*(0.18+0.3*L));c+=(hash(vUv*1733.)-.5)*0.04;}
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});

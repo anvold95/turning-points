@@ -58,9 +58,10 @@ async def main():
             await pg.add_init_script(open(opt['init']).read())
         await pg.goto(f'http://localhost:{PORT}/' + page)
         await pg.wait_for_timeout(5000)
-        if await pg.is_visible('#begin'):
+        if opt.get('noclick'): await pg.wait_for_timeout(int(opt.get('noclick')))
+        elif await pg.is_visible('#begin'):
             await pg.click('#begin', no_wait_after=True, timeout=180000); await pg.wait_for_timeout(1500)
-        if await pg.is_visible('#cGo'):
+        if not opt.get('noclick') and await pg.is_visible('#cGo'):
             await pg.click('#cGo', no_wait_after=True, timeout=180000)
         await pg.wait_for_timeout(wait)
         r = await pg.evaluate(JS)

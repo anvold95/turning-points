@@ -94,21 +94,23 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   {const bm=T(17,2.2,-Math.PI/2);gallery(bm,4,3.4,5.1);for(let i=0;i<4;i++)colliders.circ.push([17,2.2-i*3.4,0.35]);}
   addBox(21.1,22.1,-16,-6.8);addBox(21.1,22.1,-3.6,2.5);
   // the prayer hall: x -19..19, z 2..30
-  {const X0=-19,X1=19,Z0=2,Z1=30,H=9,sp=3.8,nl=11;
+  {const X0=-19,X1=19,Z0=2,Z1=30,H=9,sp=3.8,nl=18,AW=(X1-X0)/(nl+1),MX=X0+AW*5.5;  // 19 aisles after Almanzor; the mihrab stays on the axis of the first 11
    for(const [x,ry] of [[X0,Math.PI/2],[X1,-Math.PI/2]]){bbox(1.2,H,Z1-Z0,wallM,x,H/2,(Z0+Z1)/2,0);for(let z=Z0+1;z<Z1;z+=3.8)bbox(1.0,H-1,1.0,stoneM,x+(x<0?-0.9:0.9),(H-1)/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
    bbox(X1-X0+1.2,H,1.2,wallM,0,H/2,Z1,0);for(let x=X0+2;x<X1;x+=3.8)bbox(1.0,H-1,1.0,stoneM,x,(H-1)/2,Z1+0.9,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the columns and the two tiers of arches, the arcades running north-south
-   for(let k=0;k<nl;k++){const x=X0+(X1-X0)*(k+0.5)/nl;for(let z=Z0+0.4;z<Z1-1;z+=sp){B(colG,k%2?stoneM:mat(0x7a6a5a,0.5),x,1.7,z,0,0,0,1,1,1);B(capG,stoneM,x,3.5,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.32]);
+   for(let k=0;k<nl;k++){const x=X0+AW*(k+1);for(let z=Z0+0.4;z<Z1-1;z+=sp){B(colG,k%2?stoneM:mat(0x7a6a5a,0.5),x,1.7,z,0,0,0,1,1,1);B(capG,stoneM,x,3.5,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.32]);
        if(z+sp<Z1-1){B(hsGeo,vous,x,4.3,z+sp/2,Math.PI/2,0,0,1,1,1);B(hsGeo,vous,x,6.9,z+sp/2,Math.PI/2,0,0,0.75,0.75,1);bbox(0.5,1.2,sp-0.4,wallM,x,8.2,z+sp/2,0)}}}
    // a gabled tile roof over every aisle
-   for(let k=0;k<=nl;k++){const x0=k===0?X0:X0+(X1-X0)*(k-0.5)/nl,x1=k===nl?X1:X0+(X1-X0)*(k+0.5)/nl,w=x1-x0,cx=(x0+x1)/2,rh=1.0,L=Math.hypot(w/2+0.2,rh),ang=Math.atan2(rh,w/2+0.2);
+   for(let k=0;k<=nl;k++){const x0=X0+AW*k,x1=X0+AW*(k+1),w=x1-x0,cx=(x0+x1)/2,rh=1.0,L=Math.hypot(w/2+0.2,rh),ang=Math.atan2(rh,w/2+0.2);
      for(const sd of[-1,1]){const g=new THREE.BoxGeometry(L,0.16,Z1-Z0+1.2);g.translate(-sd*L/2,0,0);g.rotateZ(-sd*ang);B(g,roofA,cx+sd*(w/2+0.2),H+0.05,(Z0+Z1)/2,0,0,0,1,1,1)}}
    bbox(X1-X0,0.12,Z1-Z0,mat(0x8a5a3a,0.9),0,H-0.06,(Z0+Z1)/2,0);
    // the mihrab: a horseshoe niche framed in gold mosaic in the qibla wall
-   {const gold=mat(0xd8a640,0.35,{metalness:0.5,emissive:0x5a3a08}),z=Z1-0.62;bbox(4.4,6.4,0.2,gold,0,3.2,z,0);bbox(2.2,3.4,0.25,mat(0x241a12,0.9),0,1.9,z-0.05,0);B(hsGeo,gold,0,3.6,z-0.2,0,0,0,0.75,0.9,1);
-    for(let k=0;k<7;k++)bbox(0.4,0.6,0.22,vous,-1.6+k*0.53,5.8,z-0.06,0)}}
+   {const gold=mat(0xd8a640,0.35,{metalness:0.5,emissive:0x5a3a08}),z=Z1-0.62;bbox(4.4,6.4,0.2,gold,MX,3.2,z,0);bbox(2.2,3.4,0.25,mat(0x241a12,0.9),MX,1.9,z-0.05,0);B(hsGeo,gold,MX,3.6,z-0.2,0,0,0,0.75,0.9,1);
+    for(let k=0;k<7;k++)bbox(0.4,0.6,0.22,vous,MX-1.6+k*0.53,5.8,z-0.06,0);
+    // the ribbed dome of al-Hakam II's maqsura in front of the mihrab, rising over the roofs
+    const dm=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,8,0,Math.PI*2,0,Math.PI/2),mat(0xd8c8a8,0.8));dm.position.set(MX,H+0.9,Z1-4);scene.add(dm);mesh(new THREE.CylinderGeometry(2.3,2.3,1.0,8),wallM,MX,H+0.5,Z1-4)}}
   // the minaret of Abd al-Rahman III on the north wall
-  {const mx=8,mz=-17;bbox(4,18,4,stoneM,mx,9,mz);bbox(4.6,0.5,4.6,stoneM,mx,18.2,mz);bbox(2.6,4,2.6,wallM,mx,20.5,mz);B(new THREE.ConeGeometry(1.8,2.5,4),roofA,mx,23.7,mz,Math.PI/4,0,0,1,1,1);B(new THREE.SphereGeometry(0.3,12,10),M.gold,mx,25.2,mz,0,0,0,1,1,1);
+  {const mx=-2,mz=-17;bbox(4,18,4,stoneM,mx,9,mz);bbox(4.6,0.5,4.6,stoneM,mx,18.2,mz);bbox(2.6,4,2.6,wallM,mx,20.5,mz);B(new THREE.ConeGeometry(1.8,2.5,4),roofA,mx,23.7,mz,Math.PI/4,0,0,1,1,1);B(new THREE.SphereGeometry(0.3,12,10),M.gold,mx,25.2,mz,0,0,0,1,1,1);
    for(let k=0;k<3;k++)B(new THREE.CylinderGeometry(0.4,0.4,0.05,16,1,false,0,Math.PI),GLASS,mx,6+k*4,mz+2.03,Math.PI/2,0,0,1,1,1);colliders.circ.push([mx,mz,2.6])}
   // the court of oranges: rows of orange trees in their irrigation rings, a fountain for ablutions
   for(const x of[-12,-4,4,12])for(const z of[-6.5,-1.5]){tree(x,z,0.95);const fm=mat(0xf28a1a,0.4);for(let k=0;k<16;k++){const a=Math.random()*6.28,r=rnd(0.9,1.5),y=rnd(2.3,3.6);mesh(new THREE.SphereGeometry(0.08,8,6),fm,x+Math.cos(a)*r,y,z+Math.sin(a)*r,false,false)}

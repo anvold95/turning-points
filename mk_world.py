@@ -391,6 +391,13 @@ function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.p
   return root}
 """+a,1)
 s=s.replace('ERA.build({ARCH,curbRect,','ERA.build({ARCH,placeGLB,loadGLB,leafBlobs,curbRect,',1)
+# ---- the illustrated look: a switch in the top bar, remembered, and ?art=1 / ?art=0 in the address ----
+a='function plaster(col,opt){'
+s=s.replace(a,"""var ILLU=(()=>{try{const q=new URLSearchParams(location.search).get("art");if(q!==null)return +q;return +(localStorage.getItem("tp-art")||0)}catch(e){return 0}})();
+"""+a,1)
+a='$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};'
+assert s.count(a)==1
+s=s.replace(a,a+'{const b=document.getElementById("artBtn");if(b){const lab=()=>b.textContent=ILLU?"Painted":"Real";lab();b.onclick=()=>{ILLU=ILLU?0:1;try{localStorage.setItem("tp-art",ILLU)}catch(e){}if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()}}}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

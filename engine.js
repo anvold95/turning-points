@@ -441,6 +441,7 @@ function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.p
       for(const c of cl){const ctr=c.sum.multiplyScalar(1/c.n);blobs.push({x:ctr.x,y:ctr.y,z:ctr.z,r:0.4*(root.scale.y||1),n:170,col:0x3a6630})}}
     if(blobs.length)leafBlobs(blobs);if(o.done)o.done(root)});
   return root}
+var ILLU=(()=>{try{const q=new URLSearchParams(location.search).get("art");if(q!==null)return +q;return +(localStorage.getItem("tp-art")||0)}catch(e){return 0}})();
 function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
   const m=mat(0xffffff,0.92,{map:ctex(cv)});m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile||4;return photoWall("plaster",m,col)}
@@ -1070,15 +1071,23 @@ try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&R.capabilities.isWebGL2){con
   const C=new THREE.EffectComposer(R,rt);C.addPass(new THREE.RenderPass(scene,camera));
   const BL=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),ERA.bloom||0.35,0.45,1.4);if(hf)C.addPass(BL);
   const WARM=({athens:[1.07,1.0,0.9],rome:[0.95,1.0,1.07],paris1791:[1.08,1.0,0.88],paris1943:[0.9,0.97,1.12],jerusalem:[1.05,1.0,0.93],today:[1.08,0.98,0.88]})[ERA.key]||[1,1,1];
-  const GP=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
+  const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
    vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform vec2 sunUV;varying vec2 vUv;
+   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float illu;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform vec2 sunUV;varying vec2 vUv;
 vec3 RRT(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));c*=exp/0.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.,1.);}
 vec3 srgb(vec3 c){return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,step(c,vec3(0.0031308)));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0.);s2[k]=vec3(0.);}
+  for(int j=0;j<=3;j++)for(int i=0;i<=3;i++){vec2 o=vec2(float(i),float(j))*px;
+    vec3 a=texture2D(tDiffuse,uv+vec2(-o.x,-o.y)).rgb;m[0]+=a;s2[0]+=a*a;vec3 b=texture2D(tDiffuse,uv+vec2(o.x,-o.y)).rgb;m[1]+=b;s2[1]+=b*b;
+    vec3 c2=texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb;m[2]+=c2;s2[2]+=c2*c2;vec3 d=texture2D(tDiffuse,uv+o).rgb;m[3]+=d;s2[3]+=d*d;}
+  vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
+ if(illu>0.5){float ang=vnoise(vUv*vec2(3.,5.))*3.14;vec2 dir=vec2(cos(ang),sin(ang));vec2 px=vec2(1.6/aspect,1.6)/720.;
+   vec2 jit=dir*(vnoise(vUv*vec2(160.,40.)+dir*30.)-.5)*0.004;c=kuwa(vUv+jit,px);}
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
  // which is what makes objects sit in the world instead of floating on it
  if(dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=0.75/z0;float rr=hash(vUv*7.31)*6.283;
@@ -1091,8 +1100,11 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  if(sunVis>0.01){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
  c*=warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
+ if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.35);c=floor(c*7.+0.5)/7.*0.35+c*0.65;c=mix(c,vec3(0.13,0.22,0.24),0.08*(1.-L));c=0.06+c*0.92;
+   float ang2=vnoise(vUv*vec2(2.,4.))*3.14;vec2 d2=vec2(cos(ang2),sin(ang2)*aspect);float str=vnoise(vec2(dot(vUv,d2)*900.,dot(vUv,vec2(-d2.y,d2.x))*30.));
+   c*=0.93+0.1*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.95+0.07*paper;c+=(hash(vUv*1733.)-.5)*0.05;}
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
-  C.addPass(GP);const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
+  C.addPass(GP);window.__GP=GP;const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);
     GP.uniforms.sunUV.value.set(sv.x*0.5+0.5,sv.y*0.5+0.5);GP.uniforms.sunVis.value=Math.max(0,facing-0.2)/0.8*(sv.z<1?1:0);GP.uniforms.aspect.value=camera.aspect;C.render()},
@@ -1933,7 +1945,7 @@ $("tap").addEventListener("click",advance);
 $("choices").addEventListener("click",e=>{const b=e.target.closest("button");if(b)choose(+b.dataset.i)});
 $("ideasBtn").onclick=()=>{$("ideasList").innerHTML=ideasHTML();$("ideasV").classList.remove("hidden")};
 $("closeIdeas").onclick=()=>$("ideasV").classList.add("hidden");
-$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};
+$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};{const b=document.getElementById("artBtn");if(b){const lab=()=>b.textContent=ILLU?"Painted":"Real";lab();b.onclick=()=>{ILLU=ILLU?0:1;try{localStorage.setItem("tp-art",ILLU)}catch(e){}if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()}}}
 
 function startNode(id){const sd=(ERA.side||[]).find(x=>x.id===id);if(sd)return (st.followers||[]).includes(id)?sd.after:sd.start;return ERA.startNode(id,st,NPC)}
 

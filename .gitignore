@@ -5,3 +5,4 @@ test/*.png
 test/shots/
 meshy_output/
 test/node_modules
+m/haussmann_flore.glb

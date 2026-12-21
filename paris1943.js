@@ -62,7 +62,15 @@ return {key:"paris1943",smoke:true,photoWalls:["ashlar","plaster","roof","slate"
   walk(-60,8,0,7);walk(14,30,0,7);walk(-60,60,17,22);walk(8,14,-44,-0.01);walk(30,60,-30,7);
   const walls=[0xe8dcc8,0xdccfba,0xeee4d4,0xd8cbb6],hs=(x,z,rot,w,fl,shop)=>bldg({x,z,rot,w,d:8,floors:fl||6,style:"haussmann",col:walls[Math.floor(Math.random()*4)],sides:false,lit:0.3,shop:shop===undefined?Math.random()<0.6:shop});
   // north side of the boulevard, west of rue Saint-Benoît … the Flore building on the corner
-  for(const x of[-54,-44.5,-35,-25.5,-16.5])hs(x,-4,0,9.4,x===-35?5:6);hs(0,-4,0,16,6,false);
+  for(const x of[-54,-44.5,-35,-25.5,-16.5])hs(x,-4,0,9.4,x===-35?5:6);// the Flore building itself is modelled in Blender (blender/haussmann.py): real window openings, swept mouldings,
+  // pedimented noble floor, continuous iron balconies, a zinc mansard with dormers, baked ambient occlusion
+  {const s=16/21,root=new THREE.Group();root.position.set(0,0,-0.1-6*s);root.scale.setScalar(s);scene.add(root);addBox(-8,8,-0.2-12*s,-0.2);
+   new THREE.GLTFLoader().load("m/haussmann_flore_q.glb",gl=>{gl.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material,n=m.name;
+     if(o.geometry.attributes.color)m.vertexColors=true;
+     if(n==="stone")photo(m,"ashlar",{rep:0.24,tint:0xf2e6cc});else if(n==="stone_light")photo(m,"ashlar",{rep:0.3,tint:0xfff4de});
+     else if(n==="zinc")photo(m,"zinc",{rep:0.5,tint:0xffffff});else if(n==="brick")photo(m,"brick",{rep:0.45});
+     else if(n==="glass"){o.material=GLASS}else if(n==="plant")photo(m,"lawn",{rep:2,tint:0x6a8a50});
+     m.side=THREE.FrontSide});root.add(gl.scene)})}
   hs(4,-15,Math.PI/2,14,6,false);hs(4,-30,Math.PI/2,15,5);hs(18,-15,-Math.PI/2,14,6,false);hs(18,-30,-Math.PI/2,15,6);
   hs(22,-4,0,16,6,false);                                   // Les Deux Magots
   for(const x of[-54,-44.5,-35,-25.5,-16,-6.5,6,16.5,26,35.5,45,54.5])hs(x,26,Math.PI,x===6?11:9.4,x===6?5:6,x===6?false:undefined);   // south side; Lipp at x=6

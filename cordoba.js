@@ -92,7 +92,29 @@ return {key:"cordoba",photoWalls:["plaster","roof","ashlar"],short:"Córdoba 118
   stall(-6,14,0.4,"#2f5a7a","#f4ecd8");stall(9,15,-0.3,"#b8402e","#f4ecd8");
   // pots of geraniums along the walls
   const potM=mat(0xb8603a,0.8),flM=mat(0xd0283a,0.6);for(let i=0;i<12;i++){const a=Math.PI*0.1+i/11*Math.PI*0.8,x=Math.cos(a)*24,z=Math.sin(a)*20+2;mesh(new THREE.CylinderGeometry(0.22,0.16,0.35,10),potM,x,0.18,z);for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(0.07,8,6),flM,x+rnd(-0.15,0.15),0.42+rnd(0,0.1),z+rnd(-0.15,0.15),false,false)}
+ ;
+  // ---- beyond the roofs to the south: the Guadalquivir, the Roman bridge, the Calahorra tower and the great Albolafia water wheel ----
+  {const water=M.water.clone();water.color.set(0x4a5a3c);water.opacity=1;water.transparent=false;water.envMapIntensity=0.4;water.roughness=0.15;
+   const rv=new THREE.Mesh(new THREE.PlaneGeometry(220,22),water);rv.rotation.x=-Math.PI/2;rv.position.set(0,0.03,56);scene.add(rv);
+   const st=ashlar(0xc8a878,{rows:5,cols:3}),st2=ashlar(0xb8946a,{rows:3,cols:2}),A=ARCH,dk=mat(0x1a1612,0.9);
+   // the bridge: a long stone deck on round arches with cutwaters, from the city gate across to the Calahorra
+   {const bx=-12;const arches=[];for(let k=0;k<6;k++)arches.push({x:-10.5+k*4.2,y:-1.2,w:3.0,h:4.8});
+    for(const sd of[-1,1]){const bm=A.mtx(bx+sd*3.2,0,56,sd*Math.PI/2);A.put(A.wall(26,5.2,0.8,arches,-1.2),st,bm);for(const h of arches)A.voussoirs(h,{m:st2,n:11,depth:0.4},bm);A.course(26,4,[[0.15,0],[0.2,0.15],[0,0.3]],st2,bm)}
+    B(new THREE.BoxGeometry(6.4,0.5,26),st,bx,4.25,56,0,0,0,1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(0.5,1.0,26),st,bx+sx*3.0,4.9,56,0,0,0,1,1,1);
+    for(let k=0;k<5;k++){const z=56-10.5+2.1+k*4.2;const c=new THREE.CylinderGeometry(0.01,1.6,3.6,3,1);c.rotateY(Math.PI/6);c.rotateX(Math.PI/2);c.scale(1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(1.6,3.2,1.4),st2,bx+sx*3.6,0.6,z,0,0,0,1,1,1)}
+    // the Calahorra: a squat fortified gate tower with battlements at the far end
+    B(new THREE.BoxGeometry(10,12,9),st,bx,6,71.5,0,0,0,1,1,1);for(let q=0;q<8;q++)for(const sz of[-1,1])B(new THREE.BoxGeometry(0.9,1.2,0.8),st,bx-4.4+q*1.26,12.6,71.5+sz*4.2,0,0,0,1,1,1);
+    for(const sx of[-1,1])B(new THREE.CylinderGeometry(2.4,2.6,13,20),st,bx+sx*5.6,6.5,71.5,0,0,0,1,1,1);B(new THREE.BoxGeometry(3.2,4.6,0.3),dk,bx,2.3,67.05,0,0,0,1,1,1)}
+   // the Albolafia mill: a stone mill house on the bank and its huge wooden water wheel, turning
+   {const wx=16,wz=47.5,R=7.2,wm=mat(0x5a4030,0.8);photo(wm,"wood",{k:1,tint:0xa07a58});B(new THREE.BoxGeometry(9,7,7),st,wx+6,3.5,wz+1,0,0,0,1,1,1);B(new THREE.BoxGeometry(1.4,10,9),st,wx-1.2,5,wz+1,0,0,0,1,1,1);
+    const wheel=new THREE.Group();wheel.position.set(wx-3.2,R+0.4,wz+1);scene.add(wheel);const add=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;wheel.add(o);return o};
+    for(const sx of[-0.6,0.6]){const t=add(new THREE.TorusGeometry(R,0.16,8,48),wm);t.rotation.y=Math.PI/2;t.position.x=sx;const t2=add(new THREE.TorusGeometry(R*0.35,0.12,6,24),wm);t2.rotation.y=Math.PI/2;t2.position.x=sx}
+    for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const sp=add(new THREE.BoxGeometry(0.16,R*2,0.16),wm);sp.rotation.x=a;if(k<16){const pd=add(new THREE.BoxGeometry(1.5,0.12,0.9),wm);pd.position.set(0,Math.cos(a)*R,Math.sin(a)*R);pd.rotation.x=a}
+      const pot=add(new THREE.CylinderGeometry(0.22,0.16,0.5,10),CLAY||wm);pot.position.set(0.95,Math.cos(a+0.2)*R,Math.sin(a+0.2)*R);pot.rotation.x=a}
+    add(new THREE.CylinderGeometry(0.35,0.35,3.2,12),wm).rotation.z=Math.PI/2;window.__wheel=wheel}
+   for(const [x,z] of [[-30,42],[-22,40],[30,41],[40,43],[4,41]]){const t=mesh(new THREE.CylinderGeometry(0.18,0.26,9,8),mat(0x6a5440,0.9),x,4.5,z);t.material.userData.photoAs="bark";for(let k=0;k<9;k++){const a=k/9*Math.PI*2;const f=mesh(new THREE.ConeGeometry(0.4,3.6,4),mat(0x4a6a30,0.7),x+Math.cos(a)*1.4,8.8,z+Math.sin(a)*1.4);f.rotation.z=Math.cos(a)*1.3;f.rotation.x=-Math.sin(a)*1.3;f.scale.set(1,1,0.15)}}}
  }},
+ tick(dt){if(window.__wheel)window.__wheel.rotation.x-=dt*0.18},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="yusuf"){if(st.stage===0)return "y1";return "y9"}
   if(id==="ibnrushd"){if(F.includes("ibnrushd"))return "b30";if(st.stage===1)return "b1";if(st.stage===2)return "b9";if(st.stage>=3)return "b10";return null}

@@ -462,15 +462,17 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 #endif`).replace("#include <normal_fragment_maps>","if(illuU<0.5){\n#include <normal_fragment_maps>\n}").replace("#include <output_fragment>",`if(illuU>0.5){
    vec3 alb=diffuseColor.rgb;
 
-   alb=clamp(alb,vec3(0.02),vec3(1.5));float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
+   alb=clamp(alb,vec3(0.02),vec3(1.5));
+   // grass in the painted world is lush: dry straw and olive tones are pulled to lime in the light and deep green below
+   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.26,.06),vec3(.42,.68,.16),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
    float s=clamp((dot(outgoingLight,vec3(.3,.59,.11))/la-0.25)/1.7,0.,1.);
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
    vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
-   float fq=mix(9.,4.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
+   float fq=mix(6.,3.,smoothstep(6.,40.,d));float wob=inz(p*0.8)*0.7;
    float a1=0.85+inz(p*0.08)*0.5;vec2 r1=vec2(cos(a1),sin(a1));
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
-   float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
+   float m1=(1.-smoothstep(0.16,0.46,abs(l1-0.5)))*dash;
    float a2=a1+1.2;vec2 r2=vec2(cos(a2),sin(a2));float l2=fract(dot(p,r2)*fq*0.9+wob*0.7);float m2=1.-smoothstep(0.06,0.22,abs(l2-0.5));
    float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
@@ -486,8 +488,8 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    col=mix(col,col*1.12+0.06,m1*smoothstep(0.7,0.92,s)*0.3*fade);col*=0.96+0.08*inz(p*3.);
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
-   vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.7*fade);
+   vec3 tint=h<0.3?vec3(1.1,1.06,.84):(h<0.62?vec3(.84,.95,1.16):(h<0.85?vec3(.92,1.08,.9):vec3(1.06,.92,1.)));
+   col=mix(col,col*tint,m1*0.55*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
@@ -497,7 +499,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 const ILLU_AVG=new WeakMap();function illuAvgOf(t){if(!t||!t.image)return null;if(ILLU_AVG.has(t.image))return ILLU_AVG.get(t.image);const im=t.image;if(!(im.width>0))return null;
   try{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];gg+=d[i+1];b+=d[i+2];n++}if(!n)n=1;
     const lin=x=>Math.pow(x/n/255,2.2);const v=new THREE.Vector3(lin(r),lin(gg),lin(b));ILLU_AVG.set(im,v);return v}catch(e){return null}}
-let ILLU_T=0;function illuTick(dt){ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,0)}})})}
+let ILLU_T=0;function illuTick(dt){ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,(m.vertexColors&&m.emissive&&m.emissive.getHex()===0x2a3a08)||m===M.grass?1:0)}})})}
 var ILLU=(()=>{try{const q=new URLSearchParams(location.search).get("art");if(q!==null)return +q;const v=localStorage.getItem("tp-art2");return v===null?1:+v}catch(e){return 1}})();
 var ILLUU={value:ILLU};function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
@@ -933,15 +935,17 @@ function doricShaft(h){if(DORIC_COL&&DORIC_COL.h===h)return DORIC_COL.g;const g=
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=(y+h/2)/h;const a=Math.atan2(z,x);const ent=0.5*(1-0.22*t+0.04*Math.sin(t*Math.PI));const f=(a/(Math.PI*2)*20)%1;const fl=f<0?f+1:f;const flute=1-0.045*Math.sin(Math.PI*fl);
     const r=ent*flute;p.setXYZ(i,Math.cos(a)*r,y,Math.sin(a)*r)}g.computeVertexNormals();DORIC_COL={h,g};return g}
 const PAINT={blue:mat(0x2a4f8a,0.6),red:mat(0xa8322a,0.6),ochre:mat(0xc99a4a,0.7)};
-function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wall||M.coral;const bm=new THREE.Matrix4().makeTranslation(x,0,z);const st=M.marble,stc=M.column;
+function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wall||M.coral;const RY=o.rot||0;const bm=new THREE.Matrix4().makeTranslation(x,0,z).multiply(new THREE.Matrix4().makeRotationY(RY));
+  const cR=Math.cos(RY),sR=Math.sin(RY),W=(lx,lz)=>[x+lx*cR+lz*sR,z-lx*sR+lz*cR];
+  const lbox=(x0,x1,z0,z1)=>{const P=[W(x0,z0),W(x1,z0),W(x0,z1),W(x1,z1)];return[Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[1]))]};const st=M.marble,stc=M.column;
   const fz=0.35;// column line
   // crepidoma: three steps
   [[len+1.6,depth+1.6,0],[len+1.0,depth+1.0,0.15],[len+0.4,depth+0.4,0.3]].forEach(s=>bbox(s[0],0.15,s[1],st,0,s[2]+0.075,-depth/2+fz,0,bm));
-  floors.push({minx:x-len/2-0.8,maxx:x+len/2+0.8,minz:z-depth-0.5,maxz:z+1.1,h:base});
+  {const b=lbox(-len/2-0.8,len/2+0.8,-depth-0.5,1.1);floors.push({minx:b[0],maxx:b[1],minz:b[2],maxz:b[3],h:base})}
   const span=(len-1.4)/(n-1);const shaft=doricShaft(h);
   for(let i=0;i<n;i++){const cx=-len/2+0.7+i*span;B(shaft,stc,cx,base+h/2,fz,0,0,0,1,1,1,bm);
     B(lathe([[0.39,0],[0.41,0.03],[0.41,0.05],[0.42,0.06],[0.55,0.16],[0.64,0.25],[0.0,0.25]],40),st,cx,base+h,fz,0,0,0,1,1,1,bm);
-    bbox(1.32,0.2,1.32,st,cx,base+h+0.35,fz,0,bm);colliders.circ.push([x+cx,z+fz,0.55])}
+    bbox(1.32,0.2,1.32,st,cx,base+h+0.35,fz,0,bm);colliders.circ.push([...W(cx,fz),0.55])}
   const top=base+h+0.45;
   // architrave + taenia, with regulae and guttae under every triglyph
   bbox(len+0.6,0.72,1.0,st,0,top+0.36,fz,0,bm);bbox(len+0.66,0.08,1.06,PAINT.red,0,top+0.76,fz,0,bm);
@@ -962,8 +966,8 @@ function stoa(o){const {x,z,len,depth,n}=o,h=o.h||4.6,base=0.45;const wallM=o.wa
   for(let k=-len/2-0.5;k<=len/2+0.5;k+=0.42){B(new THREE.CylinderGeometry(0.08,0.08,Math.hypot(rd,rise),8,1,false,0,Math.PI),CLAY,k,top+2.24+rise/2,fz+1.05-rd/2,0,ang+Math.PI/2,0,1,1,1,bm);
     B(new THREE.CylinderGeometry(0.17,0.17,0.05,10,1,false,0,Math.PI),CLAY,k,top+2.2,fz+1.12,0,Math.PI/2,-Math.PI/2,1,1,1,bm)}
   // back and side walls (painted inside), interior ceiling beams
-  bbox(len,h+2.2,0.55,wallM,0,base+(h+2.2)/2,-depth,0,bm);addBox(x-len/2,x+len/2,z-depth-0.3,z-depth+0.3);
-  for(const sx of[-1,1]){bbox(0.55,h+2.2,depth+0.3,wallM,sx*len/2,base+(h+2.2)/2,-depth/2+0.1,0,bm);addBox(x+sx*len/2-0.3,x+sx*len/2+0.3,z-depth,z+0.2)}
+  bbox(len,h+2.2,0.55,wallM,0,base+(h+2.2)/2,-depth,0,bm);addBox(...lbox(-len/2,len/2,-depth-0.3,-depth+0.3));
+  for(const sx of[-1,1]){bbox(0.55,h+2.2,depth+0.3,wallM,sx*len/2,base+(h+2.2)/2,-depth/2+0.1,0,bm);addBox(...lbox(sx*len/2-0.3,sx*len/2+0.3,-depth,0.2))}
   bbox(len-0.6,0.5,0.06,PAINT.red,0,base+0.25,-depth+0.31,0,bm);bbox(len-0.6,0.25,0.06,PAINT.blue,0,base+h+1.4,-depth+0.31,0,bm);
   for(let k=-len/2+1;k<len/2;k+=1.2)bbox(0.22,0.28,depth+0.3,M.wood,k,top+1.2,-depth/2,0,bm);
   bbox(len,0.08,depth,M.cream,0,top+1.0,-depth/2,0,bm)}
@@ -1170,8 +1174,8 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
  if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.06+c*0.96;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.3),0.,1.);c=0.04+c*0.95;
    {vec3 h=rgb2hsv(c);
-    float gm=smoothstep(.13,.2,h.x)*(1.-smoothstep(.4,.46,h.x));h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
-    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.12,.16,h.x))*(1.-smoothstep(.75,.9,h.y));h.y=mix(h.y,h.y*0.5,om*0.75);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.07,om*0.4);
+    float gm=smoothstep(.135,.165,h.x)*(1.-smoothstep(.4,.46,h.x));h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
+    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.13,.15,h.x));h.y=mix(h.y,min(h.y*0.45,0.3),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
     float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x));h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}

@@ -19,15 +19,17 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 #endif`).replace("#include <normal_fragment_maps>","if(illuU<0.5){\n#include <normal_fragment_maps>\n}").replace("#include <output_fragment>",`if(illuU>0.5){
    vec3 alb=diffuseColor.rgb;
 
-   alb=clamp(alb,vec3(0.02),vec3(1.5));float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
+   alb=clamp(alb,vec3(0.02),vec3(1.5));
+   // grass in the painted world is lush: dry straw and olive tones are pulled to lime in the light and deep green below
+   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.26,.06),vec3(.42,.68,.16),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
    float s=clamp((dot(outgoingLight,vec3(.3,.59,.11))/la-0.25)/1.7,0.,1.);
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
    vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
-   float fq=mix(9.,4.,smoothstep(6.,40.,d));float wob=inz(p*1.7)*1.4;
+   float fq=mix(6.,3.,smoothstep(6.,40.,d));float wob=inz(p*0.8)*0.7;
    float a1=0.85+inz(p*0.08)*0.5;vec2 r1=vec2(cos(a1),sin(a1));
    float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
-   float m1=(1.-smoothstep(0.08,0.28,abs(l1-0.5)))*dash;
+   float m1=(1.-smoothstep(0.16,0.46,abs(l1-0.5)))*dash;
    float a2=a1+1.2;vec2 r2=vec2(cos(a2),sin(a2));float l2=fract(dot(p,r2)*fq*0.9+wob*0.7);float m2=1.-smoothstep(0.06,0.22,abs(l2-0.5));
    float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
@@ -43,8 +45,8 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    col=mix(col,col*1.12+0.06,m1*smoothstep(0.7,0.92,s)*0.3*fade);col*=0.96+0.08*inz(p*3.);
    // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
    float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
-   vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
-   col=mix(col,col*tint,m1*0.7*fade);
+   vec3 tint=h<0.3?vec3(1.1,1.06,.84):(h<0.62?vec3(.84,.95,1.16):(h<0.85?vec3(.92,1.08,.9):vec3(1.06,.92,1.)));
+   col=mix(col,col*tint,m1*0.55*fade);
    // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
    col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
@@ -54,4 +56,4 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 const ILLU_AVG=new WeakMap();function illuAvgOf(t){if(!t||!t.image)return null;if(ILLU_AVG.has(t.image))return ILLU_AVG.get(t.image);const im=t.image;if(!(im.width>0))return null;
   try{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];gg+=d[i+1];b+=d[i+2];n++}if(!n)n=1;
     const lin=x=>Math.pow(x/n/255,2.2);const v=new THREE.Vector3(lin(r),lin(gg),lin(b));ILLU_AVG.set(im,v);return v}catch(e){return null}}
-let ILLU_T=0;function illuTick(dt){ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,0)}})})}
+let ILLU_T=0;function illuTick(dt){ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,(m.vertexColors&&m.emissive&&m.emissive.getHex()===0x2a3a08)||m===M.grass?1:0)}})})}

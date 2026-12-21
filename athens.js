@@ -230,8 +230,8 @@ const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)
  seg(-23,32,-28,-32,4);seg(-28,-32,-50,-60,4)}
 window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];
 // west side, facing east
-stoa({x:-28,z:26,len:12,depth:6,n:6,rot:Math.PI/2});blk(-35,-27,19,33);                  // Stoa Basileios, the King's porch
-stoa({x:-29,z:11,len:20,depth:7,n:9,rot:Math.PI/2});blk(-37,-28,0,22);                    // Stoa of Zeus Eleutherios
+stoa({x:-28,z:26,len:12,depth:6,n:6,rot:Math.PI/2,glb:"m/stoa_basileios.glb"});blk(-35,-27,19,33);                  // Stoa Basileios, the King's porch
+stoa({x:-29,z:11,len:20,depth:7,n:9,rot:Math.PI/2,glb:"m/stoa_zeus.glb"});blk(-37,-28,0,22);                    // Stoa of Zeus Eleutherios
 const PNT={blue:mat(0x2a4f8a,0.6),ochre:mat(0xc99a4a,0.7)};const temple=(X,Y,Z,rot,w,l,nf,ns,ch,cs)=>{const T=new THREE.Group();T.position.set(X,Y,Z);T.rotation.y=rot;scene.add(T);const A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;T.add(o);return o};
   const st=M.marble;for(let k=0;k<3;k++)A(new THREE.BoxGeometry(w+1.5-k*0.5,0.22,l+1.5-k*0.5),st,0,0.11+k*0.22,0);const b=0.66,sh=doricShaft(ch);
   const col=(x,z)=>A(sh,M.column,x,b+ch/2,z).scale.set(cs,1,cs);
@@ -266,7 +266,7 @@ bldg({x:-50,z:-36,rot:Math.PI/2+0.6,w:10,d:9,floors:1,style:"greek",col:0xd6c3a0
  placeGLB("m/hephaisteion.glb",-60,6.95,4,0,0.62);   // modelled in Blender at real size (blender/doric_temple.py), scaled to the map
  [[-50,-14],[-49,16],[-66,-18],[-68,20],[-54,24],[-55,-22]].forEach(([x,z])=>cypress(x,z,rnd(5,6.5)))}
 // north side: the Stoa Poikile, the Painted Stoa, facing south across the Way
-stoa({x:-10,z:36,len:22,depth:7,n:10,wall:M.sky,rot:Math.PI-0.41});blk(-22,2,30,46);
+stoa({x:-10,z:36,len:22,depth:7,n:10,wall:M.sky,rot:Math.PI-0.41,glb:"m/stoa_poikile.glb"});blk(-22,2,30,46);
 {const c=document.createElement("canvas");c.width=1024;c.height=256;const g=c.getContext("2d");g.fillStyle="#fff4dc";g.fillRect(0,0,1024,256);
  for(let i=0;i<26;i++){const x=20+i*39,y=150+Math.sin(i)*20;g.fillStyle=["#e8826a","#4c8fd6","#f2c14e","#5fb548"][i%4];g.beginPath();g.arc(x,y-40,14,0,6.3);g.fill();g.fillRect(x-10,y-26,20,40)}
  g.strokeStyle="#f2c14e";g.lineWidth=10;g.strokeRect(5,5,1014,246);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
@@ -282,7 +282,7 @@ stoa({x:-10,z:36,len:22,depth:7,n:10,wall:M.sky,rot:Math.PI-0.41});blk(-22,2,30,
 {const x=-25,z=-47,W=12,D=12,wm=ashlar(0xd9cbb0,{rows:5,cols:6});const wall=(cx,cz,w,d)=>{mesh(new THREE.BoxGeometry(w,3.6,d),wm,cx,1.8,cz);mesh(new THREE.BoxGeometry(w+0.3,0.25,d+0.3),M.marble,cx,3.7,cz);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)};
  wall(x,z-D/2,W,0.7);wall(x-W/2,z,0.7,D);wall(x+W/2,z,0.7,D);wall(x-W/4-1.2,z+D/2,W/2-2.4,0.7);wall(x+W/4+1.2,z+D/2,W/2-2.4,0.7);
  for(const sx of[-1,1])mesh(new THREE.CylinderGeometry(0.4,0.45,3.6,16),M.column,x+sx*2,1.8,z+D/2);blk(x-W/2,x+W/2,z-D/2,z+D/2)}
-stoa({x:-3,z:-46,len:28,depth:7,n:12,rot:-0.13});blk(-18,12,-54,-44);
+stoa({x:-3,z:-46,len:28,depth:7,n:12,rot:-0.13,glb:"m/stoa_south.glb"});blk(-18,12,-54,-44);
 {const x=15,z=-52,len=8;mesh(new THREE.BoxGeometry(len,4.2,0.5),M.cream,x,2.1,z-3.2);addBox(x-len/2,x+len/2,z-3.5,z-2.9);
  for(const sx of[-1,1]){mesh(new THREE.BoxGeometry(0.5,4.2,3.6),M.cream,x+sx*len/2,2.1,z-1.4);addBox(x+sx*len/2-0.3,x+sx*len/2+0.3,z-3.2,z+0.4)}
  for(let i=0;i<4;i++){const cx=x-len/2+1+i*(len-2)/3;mesh(new THREE.CylinderGeometry(0.32,0.36,3.6,16),M.column,cx,1.8,z+0.2);colliders.circ.push([cx,z+0.2,0.4])}

@@ -146,7 +146,7 @@ const LOOKS={
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
 const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
-return {key:"athens",props:[],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+return {key:"athens",props:[],walkBox:[-48,47,-63,50],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
  note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-12,14,0],plot:{x:24,z:10},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
   {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is obviously wrong.", "Because Zeus also punished his father, so it’s only one story."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",
@@ -218,9 +218,13 @@ return {key:"athens",props:[],photoWalls:["plaster","roof","ashlar"],short:"Athe
 // South: the Heliaia, South Stoa I, the Southeast Fountain House. The Panathenaic Way crosses the square from the Dipylon (NW) to the Acropolis (SE).
 // Kimon planted plane trees in the Agora (Plutarch, Kimon 13): they line the Way and shade the open ground.
 const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)=>!BLK.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
-{const g=new THREE.Mesh(new THREE.PlaneGeometry(320,320),M.grass);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
- photo(M.plaza,"gravel",{rep:26,tint:0xe4e2dc,ns:0.6});M.plaza.color.setHex(0xe2e0da);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
- {const e=edgeRect(-50,46,-64,48,3.5,"earth",{tint:0xe8dcc0,solid:0.2});e.raycast=()=>{}}
+{// the ground rolls up into the hills of Attica beyond the town (Kolonos, the Nymphs, the Areopagus side), flat where people walk
+ const gg=new THREE.PlaneGeometry(420,420,140,140);gg.rotateX(-Math.PI/2);const GP=gg.attributes.position;
+ for(let k=0;k<GP.count;k++){const x=GP.getX(k),z=GP.getZ(k);const dx=Math.max(0,-95-x,x-90),dz=Math.max(0,-100-z,z-95),d=Math.hypot(dx,dz);
+   if(d>0){const t=Math.min(1,d/60);const n=0.55+0.9*fbm(x*0.018,z*0.018,4);const ac=Math.min(1,Math.hypot((x-70)/90,(z+150)/60));GP.setY(k,t*t*(3-2*t)*n*18*ac+fbm(x*0.06,z*0.06,7)*0.8*t)}}
+ gg.computeVertexNormals();const g=new THREE.Mesh(gg,M.grass);g.receiveShadow=true;g.raycast=()=>{};scene.add(g);
+ photo(M.plaza,"gravel",{rep:26,tint:0xdde4f2,ns:0.6});M.plaza.color.setHex(0xdde4f2);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
+ {const e=edgeRect(-50,46,-64,48,3.5,"earth",{tint:0xd6dce6,solid:0.2});e.raycast=()=>{}}
  // the Panathenaic Way, a broad gravel road, NW -> SE
  // the Panathenaic Way, after the plan: in from the Dipylon at the north-west corner between the Royal Stoa and the Painted Stoa, a bend by the
  // Altar of the Twelve Gods, then down the east side of the square toward the Acropolis
@@ -249,7 +253,7 @@ const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)
    o.position.set(cx+R(-0.25,0.25),0,cz+R(-0.25,0.25));o.rotation.set(R(-0.35,0.35),R(0,6),R(-0.35,0.35));const s=R(0.6,1.4);o.scale.set(s,s,s)})}
  // boundary stones (horoi) where the roads enter the square: 'I am the boundary of the Agora'
  for(const [x,z] of [[-31.5,-32.5],[-40,38],[44,-60]]){mesh(new THREE.BoxGeometry(0.5,1.1,0.36),M.marble,x,0.55,z)}}
-window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];M.path.color.setHex(0xe6dcc6);
+window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];M.path.color.setHex(0xe2e4ea);setTimeout(()=>M.path.color.setHex(0xe2e4ea),4000);
 // west side, facing east
 stoa({x:-28,z:26,len:12,depth:6,n:6,rot:Math.PI/2,glb:"m/stoa_basileios.glb"});blk(-35,-27,19,33);                  // Stoa Basileios, the King's porch
 stoa({x:-29,z:11,len:20,depth:7,n:9,rot:Math.PI/2,glb:"m/stoa_zeus.glb"});blk(-37,-28,0,22);                    // Stoa of Zeus Eleutherios
@@ -345,17 +349,10 @@ fire(-14,14.6);mesh(new THREE.BoxGeometry(3.4,1.4,3.4),ashlar(0xd8ccb0,{rows:2,c
    g.computeVertexNormals();g.translate(0,TOP/2,0);const worldUV=(G,s)=>{const Q=G.attributes.position,uv=new Float32Array(Q.count*2);for(let k=0;k<Q.count;k++){uv[k*2]=(Q.getX(k)+Q.getZ(k))/s;uv[k*2+1]=Q.getY(k)/s}G.setAttribute("uv",new THREE.BufferAttribute(uv,2))};worldUV(g,9);
    const rock=new THREE.Mesh(g,rockM);rock.position.set(X,-2,Z);rock.receiveShadow=true;scene.add(rock);
    // the fortification wall along the edge of the summit
-   for(let k=0;k<40;k++){const a=k/40*Math.PI*2;const x=X+Math.cos(a)*70,z=Z+Math.sin(a)*34;const w=mesh(new THREE.BoxGeometry(11.5,6,2.4),ashlar(0xcdbf9f,{rows:4,cols:3}),x,TOP+1,z,true,true);w.rotation.y=-a+Math.PI/2}
+   for(let k=0;k<40;k++){const a=k/40*Math.PI*2;const x=X+Math.cos(a)*60,z=Z+Math.sin(a)*28.5;const w=mesh(new THREE.BoxGeometry(10,8,2.4),ashlar(0xcdbf9f,{rows:4,cols:3}),x,TOP-1.5,z,true,true);w.rotation.y=-a+Math.PI/2}
    // the Parthenon: 8 x 17 Doric columns on a three-step stylobate, entablature with triglyphs, pediments, a marble-tiled roof
    const px=X-6,pz=Z+2,pw=31,pl=70,cy=TOP+1.4,ch=10.4,base=new THREE.Group();base.position.set(px,0,pz);base.rotation.y=0.08;scene.add(base);const A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;base.add(o);return o};
-   for(let k=0;k<3;k++)A(new THREE.BoxGeometry(pw+4.2-k*1.4,0.55,pl+4.2-k*1.4),marb,0,TOP+0.27+k*0.55-0.6,0);
-   const shaft=doricShaft(ch);for(let i=0;i<8;i++)for(const zz of[-pl/2,pl/2])A(shaft,marb,-pw/2+i*pw/7,cy,zz).scale.set(2.7,1,2.7);for(let i=1;i<16;i++)for(const xx of[-pw/2,pw/2])A(shaft,marb,xx,cy,-pl/2+i*pl/16).scale.set(2.7,1,2.7);
-   A(new THREE.BoxGeometry(pw-3,ch,pl-9),ashlar(0xe6dccb,{rows:12,cols:4}),0,cy+ch/2,0);
-   A(new THREE.BoxGeometry(pw+1.6,1.6,pl+1.6),marb,0,cy+ch+0.8,0);
-   for(const zz of[-pl/2-0.81,pl/2+0.81])for(let i=0;i<24;i++)A(new THREE.BoxGeometry(0.7,1.4,0.12),mat(0x2f4a6a,0.6),-pw/2+0.6+i*(pw-1.2)/23,cy+ch+2.3,zz);
-   A(new THREE.BoxGeometry(pw+1.6,1.6,pl+1.6),marb,0,cy+ch+2.3,0);A(new THREE.BoxGeometry(pw+2.2,0.4,pl+2.2),marb,0,cy+ch+3.3,0);
-   for(const zz of[-1,1]){const sh=new THREE.Shape();sh.moveTo(-pw/2-1.1,0);sh.lineTo(pw/2+1.1,0);sh.lineTo(0,4.0);sh.lineTo(-pw/2-1.1,0);const pg=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false});pg.translate(0,0,-0.6);A(pg,marb,0,cy+ch+3.5,zz*(pl/2+0.4))}
-   for(const sd of[-1,1]){const L=Math.hypot(pw/2+1.1,4.0),ang=Math.atan2(4.0,pw/2+1.1);const r=new THREE.BoxGeometry(L,0.35,pl+2.4);r.translate(-sd*L/2,0,0);r.rotateZ(-sd*ang);A(r,mat(0xd8cfbf,0.7),sd*(pw/2+1.1),cy+ch+3.5,0)}
+   {const pod=mesh(new THREE.BoxGeometry(76,8,36),rockM,px,TOP-4.55,pz,true,true);pod.rotation.y=0.08}const shaft=doricShaft(ch);placeGLB("m/parthenon.glb",px,TOP-0.6,pz,0.08,1);   // Blender, real size: 8 x 17 Doric columns (blender/doric_temple.py)
    // the Erechtheion and the bronze Athena Promachos beside it
    A(new THREE.BoxGeometry(12,7,22),ashlar(0xe6dccb,{rows:8,cols:4}),-34,TOP+3,-14).rotation.y=0.1;for(let i=0;i<6;i++)A(new THREE.CylinderGeometry(0.45,0.5,7,16),marb,-40+i*2.4,TOP+3.4,-2.5);
    A(new THREE.CylinderGeometry(0.9,1.4,4,12),marb,-18,TOP+2,6);const ath=A(new THREE.ConeGeometry(1.1,9,10),mat(0x8a6a3a,0.4,{metalness:0.7}),-18,TOP+8.5,6);

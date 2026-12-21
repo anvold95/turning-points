@@ -418,6 +418,10 @@ s=s.replace(a,'if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);')
 a='addEventListener("keydown",e=>{input.keys[e.key.toLowerCase()]=true'
 assert s.count(a)==1
 s=s.replace(a,a+';if(e.key===" "&&!e.repeat){jump()}')
+# ---- walk bounds per era: ERA.walkBox [x0,x1,z0,z1] replaces the 33 m circle
+a='const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}'
+assert s.count(a)==1
+s=s.replace(a,'if(ERA.walkBox){const B=ERA.walkBox;x=Math.max(B[0],Math.min(B[1],x));z=Math.max(B[2],Math.min(B[3],z))}else{const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

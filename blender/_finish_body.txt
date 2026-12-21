@@ -1,0 +1,74 @@
+    # ---------------------------------------------------------------- finish: apply modifiers, uv in metres, bake AO into vertex colours, export
+    for o in list(bpy.data.objects):
+        if o.type == "CURVE" and o.name.startswith("p_"):
+            o.hide_render = True
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in list(bpy.data.objects):
+        if o.type in ("CURVE", "FONT") and not o.name.startswith("p_"):
+            o.select_set(True); bpy.context.view_layer.objects.active = o
+    if bpy.context.selected_objects:
+        bpy.ops.object.convert(target="MESH")
+    for o in list(bpy.data.objects):
+        if o.type == "CURVE":
+            bpy.data.objects.remove(o, do_unlink=True)
+    for o in bpy.data.objects:
+        if o.type != "MESH":
+            continue
+        bpy.context.view_layer.objects.active = o
+        for m in list(o.modifiers):
+            try:
+                bpy.ops.object.modifier_apply(modifier=m.name)
+            except Exception as e:
+                print("modifier", o.name, m.name, e)
+    # swept mouldings come out of curve conversion with inward normals (they rendered black): make every mesh's normals point outward
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    # join per material so the game gets one mesh per material
+    bymat = {}
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o.data.materials:
+            bymat.setdefault(o.data.materials[0].name, []).append(o)
+    for name, objs in bymat.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join()
+        objs[0].name = name
+    # box-project UVs at 1 unit = 1 m (world scale), so photo textures tile at real size
+    for o in bpy.data.objects:
+        if o.type != "MESH":
+            continue
+        me = o.data
+        if not me.uv_layers:
+            me.uv_layers.new(name="UVMap")
+        uv = me.uv_layers.active.data
+        for poly in me.polygons:
+            n = poly.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for li in poly.loop_indices:
+                co = o.matrix_world @ me.vertices[me.loops[li].vertex_index].co
+                if ax == 0:
+                    uv[li].uv = (co.y, co.z)
+                elif ax == 1:
+                    uv[li].uv = (co.x, co.z)
+                else:
+                    uv[li].uv = (co.x, co.y)
+    # ambient occlusion baked into vertex colours with Cycles
+    S.render.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = 24
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            if not o.data.color_attributes:
+                o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.context.view_layer.objects.active = [o for o in bpy.data.objects if o.type == "MESH"][0]
+    try:
+        S.render.bake.target = "VERTEX_COLORS"
+        bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+        print("AO baked")
+    except Exception as e:
+        print("AO bake failed:", e)
+    # rotate so the facade faces +z in the game (Blender: -y facade, z up -> glTF: y up)
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_attributes=True)
+    print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB")

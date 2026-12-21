@@ -263,7 +263,7 @@ bldg({x:-50,z:-36,rot:Math.PI/2+0.6,w:10,d:9,floors:1,style:"greek",col:0xd6c3a0
 // Kolonos Agoraios with the Hephaisteion, the best-preserved Doric temple in Greece, looking down on the square
 {const h=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),M.grass);h.scale.set(18,7,28);h.position.set(-62,0,4);h.receiveShadow=true;scene.add(h);
  for(let k=-2;k<=2;k++)colliders.circ.push([-62,4+k*9,15]);blk(-80,-46,-26,34);
- temple(-60,6.4,4,Math.PI/2,9,19,6,13,4.2,1.5);
+ placeGLB("m/hephaisteion.glb",-60,6.95,4,0,0.62);   // modelled in Blender at real size (blender/doric_temple.py), scaled to the map
  [[-50,-14],[-49,16],[-66,-18],[-68,20],[-54,24],[-55,-22]].forEach(([x,z])=>cypress(x,z,rnd(5,6.5)))}
 // north side: the Stoa Poikile, the Painted Stoa, facing south across the Way
 stoa({x:-10,z:36,len:22,depth:7,n:10,wall:M.sky,rot:Math.PI-0.41});blk(-22,2,30,46);

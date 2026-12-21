@@ -55,6 +55,8 @@ body.building #stickBase{display:none}
 <div id="meter" class="hidden">Euthyphro’s patience<b></b><b></b><b></b></div>
 <button id="act" class="hidden">Talk</button>
 <button id="buildBtn" class="hidden">Build</button>
+<button id="jumpBtn" aria-label="Jump" style="display:none">Jump</button>
+<style>#jumpBtn{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:6;width:62px;height:62px;border-radius:50%;font-size:14px;touch-action:none}</style>
 <div id="stickBase" class="hidden"><span>walk</span><div id="sKnob"></div></div>
 <div id="stick" class="hidden"><div id="knob"></div></div>
 <div id="hint" class="hidden">Use the stick to walk (push to the edge to run) · drag the scene to look · or just tap the ground to walk there</div>

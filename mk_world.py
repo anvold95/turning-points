@@ -405,6 +405,19 @@ s=s.replace('function plaster(col,opt){','var ILLUU={value:ILLU};function plaste
 s=s.replace('if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()','if(window.__GP)window.__GP.uniforms.illu.value=ILLU;ILLUU.value=ILLU;lab()',1)
 a='citizenTick(dt);'
 s=s.replace(a,a+'illuTick(dt);',1)
+# ---- jumping: Space or the Jump button; a gravity arc on top of the ground height, the camera stays steady ----
+a='let facing=0,gyS=0;'
+assert s.count(a)==1
+s=s.replace(a,a+open('_jump.js').read())
+a='const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;'
+assert s.count(a)==1
+s=s.replace(a,a+'jumpTick(dt);')
+a='if(player){player.g.position.set(st.px,gy,st.pz);'
+assert s.count(a)==1
+s=s.replace(a,'if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);')
+a='addEventListener("keydown",e=>{input.keys[e.key.toLowerCase()]=true'
+assert s.count(a)==1
+s=s.replace(a,a+';if(e.key===" "&&!e.repeat){jump()}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

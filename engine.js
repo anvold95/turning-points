@@ -1804,7 +1804,7 @@ function maybeTap(x,y){if(mode==="walk"&&typeof lifeTap==="function"&&lifeTap(x,
 const marker=new THREE.Mesh(new THREE.RingGeometry(0.25,0.36,32),new THREE.MeshBasicMaterial({color:0xe9a070,transparent:true,opacity:0,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
 function showMarker(x,z){marker.position.set(x,floorAt(x,z)+0.04,z);marker.material.opacity=0.9}
 canvas.addEventListener("pointerup",endPtr);canvas.addEventListener("pointercancel",endPtr);
-addEventListener("keydown",e=>{input.keys[e.key.toLowerCase()]=true;
+addEventListener("keydown",e=>{input.keys[e.key.toLowerCase()]=true;if(e.key===" "&&!e.repeat){jump()};
   if(mode==="walk"&&(e.key==="e"||e.key==="E"||e.key==="Enter")&&!$("act").classList.contains("hidden")){startTalk(nearNpc)}
   else if(mode==="talk"&&(e.key===" "||e.key==="Enter")&&$("cardV").classList.contains("hidden")){e.preventDefault();advance()}});
 addEventListener("keyup",e=>{input.keys[e.key.toLowerCase()]=false});
@@ -2075,7 +2075,11 @@ function flash(t){const u=$("used");u.textContent=t;u.classList.add("on");setTim
 /* ======================= LOOP ======================= */
 let last=performance.now(),T=0,frames=0,fpsT=0,checked=false,stepPhase=0,player=null,preview=null;
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),camPos=new THREE.Vector3(2,3,26),camLook=new THREE.Vector3(0,1.5,0);
-let facing=0,gyS=0;
+let facing=0,gyS=0;const JMP={y:0,v:0,shown:null};function jump(){if(mode!=="walk"&&mode!=="build")return;if(JMP.y>0.02||JMP.v>0)return;JMP.v=5.6;try{Snd.step()}catch(e){}}
+function jumpTick(dt){if(JMP.v!==0||JMP.y>0){JMP.v-=16*dt;JMP.y+=JMP.v*dt;if(JMP.y<=0){JMP.y=0;JMP.v=0;try{Snd.step()}catch(e){}}}
+  const show=(mode==="walk"||mode==="build");if(show!==JMP.shown){JMP.shown=show;const b=document.getElementById("jumpBtn");if(b)b.style.display=show?"":"none"}}
+{const b=document.getElementById("jumpBtn");if(b){const go=e=>{e.preventDefault();e.stopPropagation();jump()};b.addEventListener("pointerdown",go);b.addEventListener("touchstart",go,{passive:false})}}
+
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;
   let mx=input.mx,mz=input.mz;const k=input.keys;
@@ -2096,8 +2100,8 @@ function frame(now){
     if(player){play(player,run?"run":"walk",0.2);if(player.act.walk)player.act.walk.timeScale=0.9}
     const ph=Math.floor(T*(run?3.2:2.1));if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
   else if(player)play(player,"idle",0.3);
-  const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;
-  if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
+  const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;jumpTick(dt);
+  if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
   else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}

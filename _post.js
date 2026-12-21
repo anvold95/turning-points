@@ -21,7 +21,7 @@ float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 
  // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
- if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.16,0.42,0.86),hor=vec3(0.78,0.86,0.92);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
+ if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.1,0.36,0.92),hor=vec3(0.62,0.8,0.96);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
    float cl=vnoise(vec2(vUv.x*3.,y*7.)+vec2(t*0.005,0.))*0.6+vnoise(vec2(vUv.x*9.,y*18.))*0.3+vnoise(vec2(vUv.x*30.,y*50.))*0.1;float cm=smoothstep(0.55,0.62,cl)*smoothstep(0.45,0.7,y);
    sk=mix(sk,mix(vec3(0.97,0.97,0.95),vec3(0.82,0.86,0.92),smoothstep(0.62,0.5,cl+0.08*(1.-y))),cm);c=sk*1.6;}
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
@@ -39,10 +39,10 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  // sun rays: march toward the sun through sky pixels only, so buildings and trees cut the beams
  if(sunVis>0.01&&illu<0.5){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
- c*=illu>0.5?mix(warm,vec3(1.),0.75):warm;c=aces(c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
- if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,vec3(0.13,0.24,0.24),0.06*(1.-L));c=0.07+c*0.9;c=mix(c,vec3(0.97,0.95,0.9),0.06);
+ if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
+ if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.06+c*0.96;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.3),0.,1.);c=0.04+c*0.95;
    vec2 sp=vUv*vec2(aspect,1.);float m1=vnoise(sp*vec2(5.,5.));float s1=vnoise(vec2((sp.x+sp.y)*520.,(sp.x-sp.y)*22.));float s2=vnoise(vec2((sp.x-sp.y*0.6)*480.,(sp.x+sp.y)*20.));
-   float str=mix(s1,s2,smoothstep(0.35,0.65,m1));c*=0.94+0.09*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.95+0.07*paper;c+=(hash(vUv*1733.)-.5)*0.05;}
+   float str=mix(s1,s2,smoothstep(0.35,0.65,m1));c*=0.94+0.09*str;float paper=vnoise(vUv*vec2(700.,1300.))*0.5+vnoise(vUv*vec2(230.,420.))*0.5;c*=0.97+0.05*paper;float tooth=smoothstep(0.58,0.82,vnoise(vUv*vec2(900.,1700.))*0.6+vnoise(vUv*vec2(300.,520.))*0.4);c=mix(c,vec3(0.97,0.96,0.92),tooth*(0.18+0.3*L));c+=(hash(vUv*1733.)-.5)*0.04;}
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);window.__GP=GP;const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;

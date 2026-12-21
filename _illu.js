@@ -32,15 +32,21 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    float dark=1.-v;float fade=1.-smoothstep(25.,70.,d)*0.6;
    // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
    float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.22)+vec3(mot*0.03,0.,-mot*0.04);
-   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.18),vec3(0.));
+   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.4),vec3(0.));
    // warm light, cool violet-blue shadow, in steps
-   vec3 lit=pa*vec3(1.07,1.,.9)*(0.78+0.42*v);vec3 shd=pa*vec3(.58,.62,.8)*0.72+vec3(.02,.025,.05);
+   vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.55,.68,1.)*0.85+vec3(.01,.03,.08);
    vec3 base=mix(shd,lit,smoothstep(0.38,0.6,v));
-   vec3 ink=pow(pa,vec3(1.3))*vec3(0.45,0.5,0.68);
+   vec3 ink=pow(pa,vec3(1.25))*vec3(0.32,0.45,0.85)+vec3(0.,0.01,0.04);
    // pencil: a light directional grain over every surface, proper hatching in shadow, cross-hatch in the deepest
    float hatch=m1*(0.16+0.6*smoothstep(0.3,0.5,dark))+m2*smoothstep(0.5,0.62,dark)*0.55;hatch*=fade;
    vec3 col=mix(base,ink,clamp(hatch,0.,1.)*0.62);
    col=mix(col,col*1.12+0.06,m1*smoothstep(0.7,0.92,s)*0.3*fade);col*=0.96+0.08*inz(p*3.);
+   // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
+   float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
+   vec3 tint=h<0.3?vec3(1.22,1.12,.6):(h<0.62?vec3(.62,.9,1.42):(h<0.85?vec3(.85,1.18,.75):vec3(1.15,.8,1.)));
+   col=mix(col,col*tint,m1*0.85*fade);
+   // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
+   col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
 #include <output_fragment>`);};
   m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.needsUpdate=true}

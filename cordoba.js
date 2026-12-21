@@ -98,7 +98,8 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
    for(const [x,ry] of [[X0,Math.PI/2],[X1,-Math.PI/2]]){bbox(1.2,H,Z1-Z0,wallM,x,H/2,(Z0+Z1)/2,0);for(let z=Z0+1;z<Z1;z+=3.8)bbox(1.0,H-1,1.0,stoneM,x+(x<0?-0.9:0.9),(H-1)/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
    bbox(X1-X0+1.2,H,1.2,wallM,0,H/2,Z1,0);for(let x=X0+2;x<X1;x+=3.8)bbox(1.0,H-1,1.0,stoneM,x,(H-1)/2,Z1+0.9,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the columns and the two tiers of arches, the arcades running north-south
-   for(let k=0;k<nl;k++){const x=X0+AW*(k+1);for(let z=Z0+0.4;z<Z1-1;z+=sp){B(colG,k%2?stoneM:mat(0x7a6a5a,0.5),x,1.7,z,0,0,0,1,1,1);B(capG,stoneM,x,3.5,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.32]);
+   // the arcade lines are modelled in Blender (blender/cordoba_arcade.py): columns, double horseshoe arches of red brick and white stone
+   for(let k=0;k<nl;k++){const x=X0+AW*(k+1);placeGLB("m/cordoba_arcade.glb",x,0,Z0+0.4,0,1);for(let z=Z0+0.4;z<Z1-1;z+=sp)colliders.circ.push([x,z,0.32])}
        if(z+sp<Z1-1){B(hsGeo,vous,x,4.3,z+sp/2,Math.PI/2,0,0,1,1,1);B(hsGeo,vous,x,6.9,z+sp/2,Math.PI/2,0,0,0.75,0.75,1);bbox(0.5,1.2,sp-0.4,wallM,x,8.2,z+sp/2,0)}}}
    // a gabled tile roof over every aisle
    for(let k=0;k<=nl;k++){const x0=X0+AW*k,x1=X0+AW*(k+1),w=x1-x0,cx=(x0+x1)/2,rh=1.0,L=Math.hypot(w/2+0.2,rh),ang=Math.atan2(rh,w/2+0.2);

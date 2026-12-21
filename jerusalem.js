@@ -86,6 +86,27 @@ return {key:"jerusalem",photoWalls:["ashlar","plaster","roof"],short:"Jerusalem 
   function car(x,z,r,c){const g2=carModel(c,"classic");g2.position.set(x,0,z);g2.rotation.y=r;scene.add(g2);colliders.circ.push([x,z,2.2])}
   car(18,-6,0.2,0xe8d8a8);car(21,-2,0.25,0x8fb8d8);car(-18,-8,-0.2,0xc9a0a0);
   fire(-2,12,0,"torch");
+ ;
+  // ---- to the east, across the valley: the Old City on its ridge, the Ottoman walls, the citadel's minaret and the golden Dome of the Rock ----
+  {const st=ashlar(0xd8c49e,{rows:6,cols:3}),st2=ashlar(0xe8dcc0,{rows:4,cols:3}),rockM=mat(0xb8a88a,0.95);photo(rockM,"rock",{k:1,tint:0xe0d0b0});const X=120,Z=-10;
+   const g=new THREE.CylinderGeometry(70,95,14,40,4);const P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k),y=P.getY(k);P.setY(k,y+fbm(x*0.03,z*0.03,4)*3);P.setX(k,x*0.55);}g.computeVertexNormals();g.translate(X,4,Z);
+   {const Q=g.attributes.position,uv=new Float32Array(Q.count*2);for(let k=0;k<Q.count;k++){uv[k*2]=(Q.getX(k)+Q.getZ(k))/9;uv[k*2+1]=Q.getY(k)/9}g.setAttribute("uv",new THREE.BufferAttribute(uv,2))}
+   const hill=new THREE.Mesh(g,rockM);hill.receiveShadow=true;scene.add(hill);const top=11;
+   // the wall along the ridge facing us, with square towers and crenellations
+   for(let k=0;k<22;k++){const z=Z-60+k*5.6,x=X-34+Math.sin(k*0.5)*2;B(new THREE.BoxGeometry(2.4,9,5.7),st,x,top+4.5,z,0,0,0,1,1,1);for(let q=0;q<4;q++)B(new THREE.BoxGeometry(0.6,1.1,0.8),st,x-0.9,top+9.5,z-2.1+q*1.4,0,0,0,1,1,1);
+     if(k%5===0){B(new THREE.BoxGeometry(6,13,6),st,x,top+6.5,z,0,0,0,1,1,1);for(let q=0;q<4;q++)for(const sz of[-1,1])B(new THREE.BoxGeometry(0.7,1.2,0.7),st,x-2.6+q*1.73,top+13.6,z+sz*2.6,0,0,0,1,1,1)}}
+   // the citadel and the slender minaret (the "Tower of David")
+   B(new THREE.BoxGeometry(14,14,16),st,X-26,top+7,Z+46,0,0,0,1,1,1);B(new THREE.CylinderGeometry(1.9,2.1,22,12),st2,X-24,top+11,Z+44,0,0,0,1,1,1);B(new THREE.CylinderGeometry(2.6,2.6,1,12),st2,X-24,top+21,Z+44,0,0,0,1,1,1);B(new THREE.CylinderGeometry(1.5,1.6,4,12),st2,X-24,top+24,Z+44,0,0,0,1,1,1);
+   B(new THREE.SphereGeometry(1.6,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x9aa29a,0.5,{metalness:0.4}),X-24,top+26,Z+44,0,0,0,1,1,1);
+   // roofs and little domes of the city behind the wall
+   for(let k=0;k<60;k++){const x=X-22+Math.random()*40,z=Z-50+Math.random()*95,h=3+Math.random()*5;B(new THREE.BoxGeometry(4+Math.random()*4,h,4+Math.random()*4),k%3?st2:st,x,top+h/2,z,0,Math.random(),0,1,1,1);if(k%4===0)B(new THREE.SphereGeometry(1.4,12,8,0,Math.PI*2,0,Math.PI/2),st2,x,top+h,z,0,0,0,1,1,1)}
+   // the Temple Mount platform with the Dome of the Rock: an octagon faced in blue tile under a golden dome on a drum
+   {const dx=X+6,dz=Z-18;B(new THREE.BoxGeometry(50,4,60),st,dx,top+2,dz,0,0,0,1,1,1);const tile=mat(0x3a6a9a,0.4);
+    B(new THREE.CylinderGeometry(12,12,9,8),tile,dx,top+8.5,dz,0,Math.PI/8,0,1,1,1);B(new THREE.CylinderGeometry(12.4,12.4,0.6,8),st2,dx,top+13.2,dz,0,Math.PI/8,0,1,1,1);B(new THREE.CylinderGeometry(7,7,5,24),tile,dx,top+16,dz,0,0,0,1,1,1);
+    const dome=new THREE.SphereGeometry(7.4,32,16,0,Math.PI*2,0,Math.PI/2);dome.scale(1,1.15,1);B(dome,mat(0xd4a83a,0.25,{metalness:0.9}),dx,top+18.5,dz,0,0,0,1,1,1);B(new THREE.CylinderGeometry(0.15,0.15,2.5,6),mat(0xd4a83a,0.3,{metalness:0.9}),dx,top+28.2,dz,0,0,0,1,1,1);
+    B(new THREE.BoxGeometry(14,6,30),st2,dx+2,top+7,dz+38,0,0,0,1,1,1);B(new THREE.SphereGeometry(3,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x7a8a86,0.5,{metalness:0.4}),dx+2,top+10,dz+30,0,0,0,1,1,1)}
+   // cypresses and olive groves down the slope of the valley
+   for(let k=0;k<16;k++)cypress(X-50-Math.random()*12,Z-60+k*8,1+Math.random()*0.3)}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="dan"){if(F.includes("dan"))return "j30";if(st.stage===0)return "j1";if(st.stage===2)return "j10";return "j9"}

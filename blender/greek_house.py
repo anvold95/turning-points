@@ -7,8 +7,12 @@ import os, math, random, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from _common import *
 
-V = os.environ.get("V", "a"); OUT = os.environ.get("OUT", f"m/_raw_ghouse_{V}.glb")
+V = os.environ.get("V", "a"); LO = os.environ.get("LO") == "1"; OUT = os.environ.get("OUT", f"m/_raw_ghouse_{V}{'_lo' if LO else ''}.glb")
 random.seed({"a": 1, "b": 2, "c": 3}[V])
+if LO:   # far-town version: no bevels, coarse lathes
+    _box, _lathe = box, lathe
+    def box(name, sx, sy, sz, loc, mat, bevel=0.0, rz=0.0): return _box(name, sx, sy, sz, loc, mat, 0.0, rz)
+    def lathe(name, prof, mat, loc, seg=16, **kw): return _lathe(name, prof, mat, loc, seg=6)
 STONE = M("stone", (0.78, 0.72, 0.62), 0.95)
 PLAS = M("plaster", (0.93, 0.88, 0.78), 0.9)
 WOOD = M("wood", (0.42, 0.28, 0.17), 0.8)
@@ -22,7 +26,7 @@ SOC = 0.7
 def block(x0, x1, y0, y1, h, name):
     """A plastered mud-brick block on a slightly wider rubble socle; rubble stones jut out of the socle."""
     box(name + "_soc", x1 - x0 + 0.12, y1 - y0 + 0.12, SOC, ((x0 + x1) / 2, (y0 + y1) / 2, SOC / 2), STONE, bevel=0.04)
-    for k in range(int((x1 - x0) * 2.2)):
+    for k in ([] if LO else range(int((x1 - x0) * 2.2))):
         x = x0 + 0.2 + k * (x1 - x0 - 0.4) / max(1, int((x1 - x0) * 2.2) - 1)
         for y in (y0 - 0.07, y1 + 0.07):
             box(f"{name}_r{k}{y}", random.uniform(0.3, 0.5), 0.08, random.uniform(0.18, 0.3), (x, y, random.uniform(0.15, 0.5)), STONE, bevel=0.05)
@@ -38,17 +42,17 @@ def roof(x0, x1, y0, y1, z, pitch=0.3, along_x=True, name="r"):
             o = box(f"{name}_pan{s}", ln + 0.7, sl, 0.1, (cx, cy + s * half / 2, z + rise / 2), TILE); o.rotation_euler = (-s * pitch, 0, 0)
         else:
             o = box(f"{name}_pan{s}", sl, ln + 0.7, 0.1, (cx + s * half / 2, cy, z + rise / 2), TILE); o.rotation_euler = (0, s * pitch, 0)
-        n = int((ln + 0.6) / 0.42)
+        n = int((ln + 0.6) / (0.84 if LO else 0.42))
         for k in range(n):
             t = -(ln + 0.6) / 2 + 0.21 + k * (ln + 0.6) / n
             if along_x:
                 c = box(f"{name}_cov{s}{k}", 0.13, sl, 0.11, (cx + t, cy + s * half / 2, z + rise / 2 + 0.09), TILE, bevel=0.05); c.rotation_euler = (-s * pitch, 0, 0)
-                lathe(f"{name}_ant{s}{k}", [(0.09, 0), (0.11, 0.08), (0.06, 0.2), (0, 0.22)], TILE, (cx + t, cy + s * (half + 0.02), z - 0.02), seg=8)
+                if not LO: lathe(f"{name}_ant{s}{k}", [(0.09, 0), (0.11, 0.08), (0.06, 0.2), (0, 0.22)], TILE, (cx + t, cy + s * (half + 0.02), z - 0.02), seg=8)
             else:
                 c = box(f"{name}_cov{s}{k}", sl, 0.13, 0.11, (cx + s * half / 2, cy + t, z + rise / 2 + 0.09), TILE, bevel=0.05); c.rotation_euler = (0, s * pitch, 0)
-                lathe(f"{name}_ant{s}{k}", [(0.09, 0), (0.11, 0.08), (0.06, 0.2), (0, 0.22)], TILE, (cx + s * (half + 0.02), cy + t, z - 0.02), seg=8)
+                if not LO: lathe(f"{name}_ant{s}{k}", [(0.09, 0), (0.11, 0.08), (0.06, 0.2), (0, 0.22)], TILE, (cx + s * (half + 0.02), cy + t, z - 0.02), seg=8)
         # rafter ends under the eaves
-        for k in range(int(ln / 0.6) + 1):
+        for k in ([] if LO else range(int(ln / 0.6) + 1)):
             t = -ln / 2 + k * ln / int(ln / 0.6)
             if along_x: box(f"{name}_raf{s}{k}", 0.1, 0.5, 0.12, (cx + t, cy + s * (span / 2 + 0.2), z - 0.08), WOOD)
             else: box(f"{name}_raf{s}{k}", 0.5, 0.1, 0.12, (cx + s * (span / 2 + 0.2), cy + t, z - 0.08), WOOD)

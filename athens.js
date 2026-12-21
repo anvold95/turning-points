@@ -146,7 +146,7 @@ const LOOKS={
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
 const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
-return {key:"athens",props:[],walkBox:[-48,47,-63,50],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+return {key:"athens",props:[],hills:false,walkBox:[-92,88,-98,93],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
  note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-12,14,0],plot:{x:24,z:10},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
   {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is obviously wrong.", "Because Zeus also punished his father, so it’s only one story."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",
@@ -207,7 +207,7 @@ return {key:"athens",props:[],walkBox:[-48,47,-63,50],photoWalls:["plaster","roo
    ["Five hundred jurors tomorrow. I’m one of them.",0],["A gadfly, he calls himself. Stinging a lazy horse awake.",1],["Euthyphro is prosecuting his own father. Imagine!",0],
    ["He makes the worse argument look the better. That’s what they say.",-1],["He only asks. It’s our own answers that embarrass us.",1],["Since the war, people want someone to blame.",0],
    ["He doesn’t believe in the city’s gods. He has some voice of his own.",-1],["Figs are two obols. Wisdom is free, apparently.",0]]},
- cards:CARDS,hills:0x76a548,leaf:0x5f9a45,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:LOOKS,custom:CUSTOM,
+ cards:CARDS,leaf:0x5f9a45,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:LOOKS,custom:CUSTOM,
  names:{woman:"The water-carrier",guard:"The guard",socrates:"Socrates"},
  npcs:[{id:"socrates",who:"S",x:-24,z:24.5,rot:1.6},{id:"euthyphro",who:"E",x:-10,z:30,hidden:true},{id:"guard",who:"A",x:-29,z:-22,rot:2.0},{id:"woman",who:"W",x:14,z:-48,rot:0.4}],
  build(H){with(H){
@@ -220,8 +220,8 @@ return {key:"athens",props:[],walkBox:[-48,47,-63,50],photoWalls:["plaster","roo
 const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)=>!BLK.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
 {// the ground rolls up into the hills of Attica beyond the town (Kolonos, the Nymphs, the Areopagus side), flat where people walk
  const gg=new THREE.PlaneGeometry(420,420,140,140);gg.rotateX(-Math.PI/2);const GP=gg.attributes.position;
- for(let k=0;k<GP.count;k++){const x=GP.getX(k),z=GP.getZ(k);const dx=Math.max(0,-95-x,x-90),dz=Math.max(0,-100-z,z-95),d=Math.hypot(dx,dz);
-   if(d>0){const t=Math.min(1,d/60);const n=0.55+0.9*fbm(x*0.018,z*0.018,4);const ac=Math.min(1,Math.hypot((x-70)/90,(z+150)/60));GP.setY(k,t*t*(3-2*t)*n*18*ac+fbm(x*0.06,z*0.06,7)*0.8*t)}}
+ for(let k=0;k<GP.count;k++){const x=GP.getX(k),z=GP.getZ(k);const dx=Math.max(0,-150-x,x-145),dz=Math.max(0,-150-z,z-150),d=Math.hypot(dx,dz);
+   if(d===0)GP.setY(k,-0.3);else{const t=Math.min(1,d/60);const n=0.55+0.9*fbm(x*0.018,z*0.018,4);const ac=Math.min(1,Math.hypot((x-70)/90,(z+150)/60));GP.setY(k,t*t*(3-2*t)*n*18*ac+fbm(x*0.06,z*0.06,7)*0.8*t)}}
  gg.computeVertexNormals();const g=new THREE.Mesh(gg,M.grass);g.receiveShadow=true;g.raycast=()=>{};scene.add(g);
  photo(M.plaza,"gravel",{rep:26,tint:0xdde4f2,ns:0.6});M.plaza.color.setHex(0xdde4f2);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
  {const e=edgeRect(-50,46,-64,48,3.5,"earth",{tint:0xd6dce6,solid:0.2});e.raycast=()=>{}}
@@ -320,20 +320,40 @@ const tree=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*0.85;placeGL
  olive=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*1.1;placeGLB("m/tree_olive"+v+".glb",x,0,z,Math.random()*6.28,k);colliders.circ.push([x,z,0.45*k])};
 const house=(x,z,w,d,h,rot)=>{const v=["a","a","b","c"][Math.floor(Math.random()*4)],f=0.9+Math.random()*0.2;   // Blender town houses (blender/greek_house.py)
  placeGLB("m/ghouse_"+v+".glb",x,0,z,rot,[f,1,f]);const c=Math.cos(rot),s=Math.sin(rot),hw=3.9*f,hd=3.3*f,ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;addBox(x-ex,x+ex,z-ez,z+ez)};
-for(let x=-30;x<=40;x+=9.5)house(x+rnd(-0.8,0.8),-68+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),0);
-for(let x=-26;x<=36;x+=9.5)house(x+rnd(-0.8,0.8),-79+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),0);
-for(let z=-40;z<=44;z+=9.5)house(50+rnd(-1,1),z+rnd(-0.8,0.8),rnd(5.5,7),rnd(5,6),rnd(3,4.2),-Math.PI/2);
-for(let z=-36;z<=40;z+=9.5)house(61+rnd(-1,1),z+rnd(-0.8,0.8),rnd(5.5,7),rnd(5,6),rnd(3,4.2),-Math.PI/2);
-for(let x=-26;x<=40;x+=9.5)if(Math.abs(x-12)>8)house(x+rnd(-0.8,0.8),53+rnd(-1,1),rnd(5.5,7),rnd(5,6),rnd(3,4.2),Math.PI);
+// THE TOWN. Athens around the Agora was a dense web of courtyard houses wall to wall, in irregular blocks between narrow lanes,
+// cut by the roads that ran out from the square: the Panathenaic Way to the Dipylon (NW) and up to the Acropolis (SE),
+// the road to the Pnyx through the potters' and smiths' quarter (SW), the roads north to the Acharnian gate and east.
+{const STR=[[-150,118,-47,49,7],[44,-66,62,-95,7],[-50,-64,-112,-150,4.5],[-28,-32,-50,-64,4.5],[10,-68,22,-150,4.5],[4,52,-8,150,5],[49,-12,150,-2,5],[38,51,92,104,4],[92,104,104,150,4],[-120,-40,-150,-48,4],[-96,40,-150,52,4],[-60,-90,-150,-100,3.5],[-20,100,-150,96,3.5],[60,120,150,118,3.5],[100,-60,150,-70,3.5],
+  [-50,53,50,53,4.2],[51,52,51,-68,4.2],[-48,-70,48,-70,4.2],[-30,53,-46,104,3.5],[51,22,112,30,3.5],[51,-40,100,-58,3.5],[-20,-70,-34,-112,3.5],[30,53,40,112,3.2]];
+ const dseg=(x,z,s)=>{const [ax,az,bx,bz]=s,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-t*dx,z-az-t*dz)};
+ // ground of the town: beaten earth, and the streets as paths
+ {const e=new THREE.Mesh(new THREE.PlaneGeometry(296,302),mat(0xffffff,1));photo(e.material,"earth",{rep:46,tint:0xd4c4a6});e.rotation.x=-Math.PI/2;e.position.set(-2.5,0.006,0);e.receiveShadow=true;e.raycast=()=>{};scene.add(e);window.__EARTH=e}
+ for(const [x0,z0,x1,z1,w] of STR){const Ln=Math.hypot(x1-x0,z1-z0),g=new THREE.PlaneGeometry(w,Ln+w*0.5);g.rotateX(-Math.PI/2);const r=new THREE.Mesh(g,M.path);r.rotation.y=Math.atan2(x1-x0,z1-z0);r.position.set((x0+x1)/2,0.02,(z0+z1)/2);r.receiveShadow=true;r.raycast=()=>{};scene.add(r)}
+ const occ=(x,z,r)=>{for(const b of colliders.box)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;for(const c of colliders.circ)if(Math.hypot(x-c[0],z-c[1])<c[2]+r)return true;
+   for(const b of BLK)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;return false};
+ const TR=window.__TR={sq:0,out:0,st:0,occ:0};const L={a:[],b:[],c:[],a_lo:[],b_lo:[],c_lo:[]},HW=3.75,HD=3.25;let n=0;
+ // blocks: 2 houses deep, 3-5 wide, on a grid that turns a little from quarter to quarter; lanes of ~2.6 m between blocks
+ for(let bz=-146,rz=0;bz<=146;bz+=13.1+2.4+Math.random()*1.2,rz++)for(let bx=-146+(rz%2)*5,w=0;bx<=140;bx+=w*7.35+2.4+Math.random()*1.4){w=3+Math.floor(Math.random()*3);
+   const th=0.06*Math.sin(bx*0.031+1.3)+0.05*Math.cos(bz*0.027),c=Math.cos(th),s=Math.sin(th);const cx=bx+w*7.35/2;
+   for(let row=0;row<2;row++)for(let k=0;k<w;k++){const lx=(k-(w-1)/2)*7.35,lz=(row-0.5)*6.55,x=cx+lx*c+lz*s+(Math.random()-0.5)*0.2,z=bz-lx*s+lz*c;
+     if(x>-56&&x<53&&z>-71&&z<55){TR.sq++;continue}                                  // the open square and its stoas
+     if(x<-142||x>138||z<-145||z>146||Math.hypot(x-110,z-130)<42){TR.out++;continue}                                  // the hills begin
+     if(Math.hypot((x-70)/90,(z+150)/60)<1.05)continue;                     // the Acropolis rock
+     if(STR.some(q=>dseg(x,z,q)<q[4]/2+3.5)){TR.st++;continue}                       // keep the streets open
+     if(occ(x,z,0.4)){TR.occ++;continue}
+     if(Math.random()<0.07)continue;                                        // here and there an open yard or garden
+     const v=Math.random(),key=v<0.5?"a":v<0.78?"b":"c",f=0.94+Math.random()*0.1,ry=th+(row?0:Math.PI),hy=key==="b"?1:0.9+Math.random()*0.25;
+     const hi=x>-72&&x<69&&z>-87&&z<71;(hi?L[key]:L[key+'_lo']).push([x,0,z,ry,f,hy,f]);if(!hi&&(x<-98||x>94||z<-104||z>99))continue;const ex=Math.abs(c)*HW+Math.abs(s)*HD,ez=Math.abs(s)*HW+Math.abs(c)*HD;addBox(x-ex,x+ex,z-ez,z+ez);n++}}
+ for(const k in L)instGLB("m/ghouse_"+k+".glb",L[k]);window.__TOWN=n}
 // market stalls on the open east side of the square, where the perishables were sold
 stall(14,6,-1.2,"#e8826a","#fff4dc");stall(19,11,-1.0,"#4c8fd6","#fff4dc");stall(17,-7,-1.4,"#5fb548","#fff4dc");stall(21,-1,-1.3,"#f2c14e","#fff4dc");
 [[13,7.6],[13.4,8.4],[18,12.6],[18.6,12],[15.6,-5.2],[20,0.6],[20.6,-0.2],[-25,17.5],[-24.6,18.3],[27,-23.6]].forEach(([x,z],i)=>{const m=mesh(ampG,i%4===3?M.blackclay:M.clay,x,0,z);m.scale.setScalar(rnd(1,1.4))});
 // Kimon's plane trees along the Way, and small lawns of shade in the open square
-{const W=window.__WAY;for(let q=1;q<3;q++){const [ax,az]=W[q],[bx,bz]=W[q+1],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;for(let t=4;t<L-2;t+=8.5)for(const sd of[-1,1]){const x=ax+dx*t+dz*sd*5,z=az+dz*t-dx*sd*5;if(free(x,z,2.5)&&Math.hypot(x+24,z-24.5)>4&&Math.hypot(x+14,z-14)>5&&Math.hypot(x+20,z-19)>3&&Math.abs(x)<46&&z>-62)tree(x,z,rnd(0.95,1.2))}}}
+{const W=window.__WAY;for(let q=1;q<3;q++){const [ax,az]=W[q],[bx,bz]=W[q+1],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;for(let t=5;t<L-2;t+=15)for(const sd of[-1,1]){const x=ax+dx*t+dz*sd*5,z=az+dz*t-dx*sd*5;if(free(x,z,2.5)&&Math.hypot(x+24,z-24.5)>4&&Math.hypot(x+14,z-14)>5&&Math.hypot(x+20,z-19)>3&&Math.abs(x)<46&&z>-62)tree(x,z,rnd(0.95,1.2))}}}
 [[16,17,4],[-12,-6,3.2],[26,-12,3.4],[-18,5,2.8],[6,-20,3]].forEach(([x,z,r])=>{const g=new THREE.Mesh(new THREE.CircleGeometry(r,40),M.grass);g.rotation.x=-Math.PI/2;g.position.set(x,0.028,z);g.receiveShadow=true;scene.add(g);
   edgeRing(x,z,r,1.4,"lawn",{inside:0.3,solid:0.15,y:0.03});tree(x+rnd(-0.6,0.6),z+rnd(-0.6,0.6),rnd(0.85,1.1))});
 // beyond the town: olive groves, cypresses, the green flank of the hills
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-0.08,0.08),r=rnd(72,92);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;olive(x,z,rnd(1.1,1.6))}
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-0.08,0.08),r=rnd(72,92);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;if(Math.abs(x)<92&&Math.abs(z)<98)continue;olive(x,z,rnd(1.1,1.6))}
 for(let i=0;i<12;i++){const a=rnd(0,6.28),r=rnd(70,88);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;cypress(x,z,rnd(5,7.5))}
 {const fl=new THREE.InstancedMesh(new THREE.SphereGeometry(0.09,8,6),mat(0xffffff,0.6),500);const m4=new THREE.Matrix4(),col=new THREE.Color();let k=0;
  for(let i=0;i<500;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90)}while(Math.abs(x-1)<47&&Math.abs(z)<47||Math.abs(x)<66&&Math.abs(z)<66&&!(z>58||z<-66||x>66));m4.makeTranslation(x,0.12,z);fl.setMatrixAt(k,m4);fl.setColorAt(k,col.set([0xffffff,0xf2c14e,0xe8826a,0xc05a9e,0x7aa8f0][i%5]));k++}scene.add(fl)}

@@ -1145,9 +1145,9 @@ float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 
  // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
- if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.1,0.36,0.92),hor=vec3(0.62,0.8,0.96);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
-   float cl=vnoise(vec2(vUv.x*3.,y*7.)+vec2(t*0.005,0.))*0.6+vnoise(vec2(vUv.x*9.,y*18.))*0.3+vnoise(vec2(vUv.x*30.,y*50.))*0.1;float cm=smoothstep(0.55,0.62,cl)*smoothstep(0.45,0.7,y);
-   sk=mix(sk,mix(vec3(0.97,0.97,0.95),vec3(0.82,0.86,0.92),smoothstep(0.62,0.5,cl+0.08*(1.-y))),cm);c=sk*1.6;}
+ if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.03,0.2,0.78),hor=vec3(0.45,0.68,0.95);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
+   float cl=vnoise(vec2(vUv.x*3.,y*7.)+vec2(t*0.005,0.))*0.6+vnoise(vec2(vUv.x*9.,y*18.))*0.3+vnoise(vec2(vUv.x*30.,y*50.))*0.1;float cm=smoothstep(0.5,0.58,cl)*smoothstep(0.35,0.7,y);
+   sk=mix(sk,mix(vec3(0.97,0.97,0.95),vec3(0.82,0.86,0.92),smoothstep(0.62,0.5,cl+0.08*(1.-y))),cm);c=sk*1.15;}
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
  // which is what makes objects sit in the world instead of floating on it
  if(dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=0.75/z0;float rr=hash(vUv*7.31)*6.283;

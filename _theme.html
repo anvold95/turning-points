@@ -81,4 +81,10 @@ body:has(#sway:not(.hidden)) #goal{top:calc(env(safe-area-inset-top) + 124px)!im
 #swayV #swOut .go,#duel .learn .go{margin-top:10px;background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fffaf0!important;text-align:center!important;min-height:48px;border-radius:24px!important;font:18px Marcellus,serif!important;border:0!important;width:100%}#duel .learn .go{margin-top:12px;display:block}#voice em{display:block;font-style:normal;font-weight:600;color:#b0472f;margin-top:4px}
 #endV li:has(+*) span{}#goNext{position:sticky;bottom:8px;z-index:3;box-shadow:0 6px 22px #2b3a2f55}
 #endV ol{display:flex;flex-direction:column}#endV ol li:first-child:not(:only-child){order:9}
+#eraMenu{overflow:auto;-webkit-overflow-scrolling:touch}#eraMenu .card{max-height:86vh;overflow:auto!important;touch-action:pan-y}#eraClose{position:sticky;bottom:0;background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fffaf0!important}
+#ideasV{z-index:120!important}#sureV .card{max-width:360px;margin:auto;display:grid;gap:10px}#sureV .ghost{min-height:46px}
+#duel{padding-bottom:0!important}#duel>.go:not([disabled]){position:sticky;bottom:8px;z-index:4;box-shadow:0 6px 20px #2b3a2f55}#duel:not(.ask) .claim{display:none}#duel button[disabled][data-w]{opacity:.38;text-decoration:line-through}
+#menuL{max-width:calc(100vw - 20px);right:10px!important;left:auto!important}#hoodBtn{min-height:44px!important}body:not(.duelOn) #meter{display:none!important}
+#duel,#duel button,#duel .card,#duel .claim,#swayV,#swayV button,#swayV .claim,#verbV,#verbV button,#court,.veil .card,.veil p{font-family:Alegreya,Georgia,serif!important}#duel>.go,#eraClose,#eraMenu a,#duel .learn .go,#swayV .go,#swayClose,#swClose,#court .big,.veil .big,.veil .ghost,.veil h2,#court h2,.dn{font-family:Marcellus,Georgia,serif!important}
+#eraMenu p{color:#4a5a4e!important}#eraList>div{background:#fffaf0!important;border:1.5px solid #2b3a2f55!important}#eraList>div a{color:var(--ink)!important}#eraList>div[style*="d0703f;color:#fff"]{background:#d9683a!important}#eraList>div[style*="d0703f;color:#fff"] a{color:#fff!important}
 </style>

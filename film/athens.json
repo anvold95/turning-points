@@ -1,0 +1,299 @@
+[
+ {
+  "name": "a1",
+  "sec": 4.8,
+  "cam": [
+   [
+    -19.0,
+    1.3,
+    -17.9
+   ],
+   [
+    -22.7,
+    1.05,
+    -20.0
+   ],
+   [
+    -19.9,
+    1.25,
+    -18.5
+   ],
+   [
+    -22.7,
+    1.05,
+    -20.0
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "vg",
+    "",
+    0
+   ],
+   [
+    0.5,
+    2.3,
+    "era",
+    "<b>Athens, 399 BC</b>"
+   ],
+   [
+    2.6,
+    4.7,
+    "era",
+    "<b>One old man.</b>"
+   ]
+  ],
+  "pre": "(()=>{const D=__dbg;for(const k in D.NPC)if(D.NPC[k].ring)D.NPC[k].ring.visible=false;document.getElementById('hint').style.display='none';D.st().heard={a:1,b:1}})();"
+ },
+ {
+  "name": "a2",
+  "sec": 2.4,
+  "ease": 0,
+  "cam": [
+   [
+    96,
+    34,
+    -62
+   ],
+   [
+    20,
+    0,
+    30
+   ],
+   [
+    78,
+    28,
+    -50
+   ],
+   [
+    -4,
+    3,
+    34
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "vg",
+    "",
+    0
+   ],
+   [
+    0.15,
+    2.3,
+    "era",
+    "<b>501 votes.</b>"
+   ]
+  ]
+ },
+ {
+  "name": "a3",
+  "sec": 2.4,
+  "ui": true,
+  "pre": "(()=>{const D=__dbg;for(const k in D.NPC)if(D.NPC[k].ring)D.NPC[k].ring.visible=false;document.getElementById('hint').style.display='none';D.st().heard={a:1,b:1}})();(()=>{const D=__dbg;D.tp(17,8,3.0);D.input.mz=-1;D.input.mx=0})()",
+  "at": [
+   [
+    1.3,
+    "__dbg.input.mx=-.3"
+   ]
+  ],
+  "cap": [
+   [
+    0.1,
+    2.3,
+    "top3",
+    "<span class=cb>Walk among them.</span>"
+   ]
+  ]
+ },
+ {
+  "name": "a4",
+  "sec": 4.8,
+  "ui": true,
+  "pre": "__dbg.input.mz=0;__dbg.input.mx=0;(()=>{const s=__dbg.st();s.stage=2;s.storyDone=1;s.seen.__gm=1;s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};s.heard=9;(s.seenS=s.seenS||{}).gods=1})()",
+  "prewait": [
+   "js:(()=>{const c=__dbg.CITS.find(c=>c.name=='Sophron');window.__C=c;__dbg.tp(c.x+Math.sin(c.g.rotation.y)*1.2,c.z+Math.cos(c.g.rotation.y)*1.2,0);__dbg.step(.05);__dbg.step(.05);return document.getElementById('act').textContent})()",
+   "js:(document.getElementById('act').click(),1)",
+   0.6,
+   "Argue",
+   1.0,
+   "js:(()=>{for(let i=0;i<40;i++)__dbg.step(.05);__dbg.du().conv=1;return __C.claim.t})()"
+  ],
+  "at": [
+   [
+    1.3,
+    "tap:Know what you"
+   ],
+   [
+    2.9,
+    "(()=>{const b=[...document.querySelectorAll('#swCards button')].find(b=>b.textContent.includes(__C.claim.you.slice(0,12)));b&&b.click()})()"
+   ]
+  ],
+  "cap": [
+   [
+    0.1,
+    4.7,
+    "top",
+    "<span class=cb>Find what they believe.</span>"
+   ]
+  ]
+ },
+ {
+  "name": "a5",
+  "sec": 4.8,
+  "ui": true,
+  "pre": "(()=>{document.getElementById('swClose').click();const D=__dbg,s=D.st();s.storyDone=0;s.stage=1;const e=D.NPC.euthyphro;e.g.visible=true;e.walk=null;e.g.position.set(-20.8,0,-22.2);D.tp(-19.4,-21.2,.9);})()",
+  "prewait": [
+   0.5,
+   "js:(async()=>{const D=__dbg;D.startTalk(D.NPC.euthyphro);for(let k=0;k<60&&document.getElementById('duel').classList.contains('hidden');k++){const b=[...document.querySelectorAll('#choices button')].filter(b=>b.offsetParent);if(b.length)b[0].click();else D.advance();await new Promise(r=>setTimeout(r,220))}for(let i=0;i<60;i++)D.step(.05);return document.querySelector('#duel .claim').textContent.slice(0,60)})()"
+  ],
+  "at": [
+   [
+    0.9,
+    "document.querySelector('#duel .qs button').click()"
+   ],
+   [
+    2.1,
+    "document.querySelector('#duel .card[data-id=c1]').click()"
+   ],
+   [
+    2.6,
+    "document.querySelector('#duel .card[data-id=a1]').click()"
+   ],
+   [
+    3.2,
+    "[...document.querySelectorAll('#duel .go')].find(b=>!b.closest('.learn')).click()"
+   ]
+  ],
+  "cap": [
+   [
+    0.1,
+    4.7,
+    "top",
+    "<span class=cb>Find what doesn’t fit.</span>"
+   ]
+  ]
+ },
+ {
+  "name": "a6",
+  "sec": 2.4,
+  "ui": true,
+  "pre": "(()=>{const D=__dbg,s=D.st();document.getElementById('duel').classList.add('hidden');document.body.classList.remove('duelOn');s.stage=2;s.storyDone=0})()",
+  "cap": [
+   [
+    0.1,
+    2.3,
+    "top3",
+    "<span class=cb>Build your school.</span>"
+   ]
+  ],
+  "prewait": [
+   "js:location.pathname"
+  ]
+ },
+ {
+  "name": "a7",
+  "sec": 2.4,
+  "ease": 0,
+  "cam": [
+   [
+    -4.2,
+    3.4,
+    -12.2
+   ],
+   [
+    -14,
+    0.6,
+    -19.2
+   ],
+   [
+    -5.6,
+    2.9,
+    -13.2
+   ],
+   [
+    -14,
+    0.7,
+    -19.2
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "vg",
+    "",
+    0
+   ],
+   [
+    0.2,
+    2.3,
+    "era",
+    "<b>Then they vote.</b>"
+   ]
+  ]
+ },
+ {
+  "name": "a8",
+  "sec": 4.8,
+  "ui": true,
+  "cap": []
+ },
+ {
+  "name": "a9",
+  "sec": 8.4,
+  "ease": 0,
+  "cam": [
+   [
+    62,
+    24,
+    -40
+   ],
+   [
+    -20,
+    4,
+    40
+   ],
+   [
+    40,
+    17,
+    -34
+   ],
+   [
+    -24,
+    7,
+    30
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "dim",
+    "",
+    0
+   ],
+   [
+    0.4,
+    99,
+    "ttl",
+    "The Turning Points"
+   ],
+   [
+    1.6,
+    99,
+    "sub",
+    "Nine moments in history.<br>One way to win: ask a better question."
+   ],
+   [
+    3.6,
+    99,
+    "url",
+    "Free · in your phone’s browser"
+   ]
+  ]
+ }
+]

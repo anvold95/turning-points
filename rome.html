@@ -7,9 +7,13 @@
 <meta name="description" content="A 3D game for your phone. Walk through nine turning points in the history of ideas, from Socrates’ trial to a garden in today’s city, and change people’s minds before the vote.">
 <meta property="og:title" content="The Turning Points"><meta property="og:description" content="One old man. 501 votes. Change their minds before the water runs out."><meta property="og:type" content="website"><meta property="og:image" content="press/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1580e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turning Points"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="press/icon-192.png"><link rel="apple-touch-icon" href="press/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
+@font-face{font-family:Alegreya;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/alegreya-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:Marcellus;font-display:swap;src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2122}
+@font-face{font-family:Marcellus;font-display:swap;src:url(fonts/marcellus-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-2AF,U+1E00-1EFF}
 :root{--clay:#d0703f;--clay2:#e9a070;--bone:#f1e6d2;--dim:#b9a88f;--sea:#0b1626;--ok:#9fc07a;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--sea);color:var(--bone);font:17px/1.5 Alegreya,Georgia,serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -316,4 +320,10 @@ body:has(#sway:not(.hidden)) #goal{top:calc(env(safe-area-inset-top) + 124px)!im
 #swayV #swOut .go,#duel .learn .go{margin-top:10px;background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fffaf0!important;text-align:center!important;min-height:48px;border-radius:24px!important;font:18px Marcellus,serif!important;border:0!important;width:100%}#duel .learn .go{margin-top:12px;display:block}#voice em{display:block;font-style:normal;font-weight:600;color:#b0472f;margin-top:4px}
 #endV li:has(+*) span{}#goNext{position:sticky;bottom:8px;z-index:3;box-shadow:0 6px 22px #2b3a2f55}
 #endV ol{display:flex;flex-direction:column}#endV ol li:first-child:not(:only-child){order:9}
+#eraMenu{overflow:auto;-webkit-overflow-scrolling:touch}#eraMenu .card{max-height:86vh;overflow:auto!important;touch-action:pan-y}#eraClose{position:sticky;bottom:0;background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fffaf0!important}
+#ideasV{z-index:120!important}#sureV .card{max-width:360px;margin:auto;display:grid;gap:10px}#sureV .ghost{min-height:46px}
+#duel{padding-bottom:0!important}#duel>.go:not([disabled]){position:sticky;bottom:8px;z-index:4;box-shadow:0 6px 20px #2b3a2f55}#duel:not(.ask) .claim{display:none}#duel button[disabled][data-w]{opacity:.38;text-decoration:line-through}
+#menuL{max-width:calc(100vw - 20px);right:10px!important;left:auto!important}#hoodBtn{min-height:44px!important}body:not(.duelOn) #meter{display:none!important}
+#duel,#duel button,#duel .card,#duel .claim,#swayV,#swayV button,#swayV .claim,#verbV,#verbV button,#court,.veil .card,.veil p{font-family:Alegreya,Georgia,serif!important}#duel>.go,#eraClose,#eraMenu a,#duel .learn .go,#swayV .go,#swayClose,#swClose,#court .big,.veil .big,.veil .ghost,.veil h2,#court h2,.dn{font-family:Marcellus,Georgia,serif!important}
+#eraMenu p{color:#4a5a4e!important}#eraList>div{background:#fffaf0!important;border:1.5px solid #2b3a2f55!important}#eraList>div a{color:var(--ink)!important}#eraList>div[style*="d0703f;color:#fff"]{background:#d9683a!important}#eraList>div[style*="d0703f;color:#fff"] a{color:#fff!important}
 </style>

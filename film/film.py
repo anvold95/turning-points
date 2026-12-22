@@ -4,12 +4,12 @@ import asyncio, sys, os, json, glob, subprocess, time, socket
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);from playwright.async_api import async_playwright
 PAGE,SHOTS,OUT=sys.argv[1],json.load(open(sys.argv[2])),sys.argv[3];DPR=float(sys.argv[sys.argv.index("--dpr")+1]) if "--dpr" in sys.argv else 2;STILL="--stills" in sys.argv
 ONLY=sys.argv[sys.argv.index("--only")+1].split(",") if "--only" in sys.argv else None
-THREE=os.path.join(ROOT,"test","node_modules","three")+"/";CH=sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))[0];FPS=30
+THREE=os.path.join(ROOT,"test","node_modules","three")+"/";CH=sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))[0];FPS=25
 INIT="""(()=>{let vt=null;const pn=performance.now.bind(performance),raf=window.requestAnimationFrame.bind(window),dn=Date.now.bind(Date);const Q=[];
 performance.now=()=>vt===null?pn():vt;window.requestAnimationFrame=f=>{if(vt===null)return raf(f);Q.push(f);return Q.length};
 window.__film={on(){vt=pn();},off(){vt=null;const q=Q.splice(0);q.forEach(f=>raf(f))},tick(ms){vt+=ms;const q=Q.splice(0);q.forEach(f=>f(vt))},n:()=>Q.length}})()"""
-HIDE="[...document.body.children].forEach(e=>{if(e.tagName!=='CANVAS'&&e.tagName!=='SCRIPT'&&e.tagName!=='STYLE')e.style.setProperty('visibility','hidden','important')})"
-SHOW="[...document.body.children].forEach(e=>e.style.removeProperty('visibility'))"
+HIDE="document.body.classList.add('fhide')"
+SHOW="document.body.classList.remove('fhide')"
 async def main():
     os.makedirs(OUT,exist_ok=True)
     async with async_playwright() as p:
@@ -28,11 +28,17 @@ async def main():
             h=await pg.evaluate("""t=>{const b=[...document.querySelectorAll('button,.card')].filter(b=>{const r=b.getBoundingClientRect();return r.width>4&&r.height>4&&b.offsetParent!==null&&b.textContent.includes(t)})[0];if(!b)return 0;b.click();return 1}""",t)
             if not h:print("no button",t,flush=True)
         async def start(fast=True):
-            await tap("Begin");await pg.wait_for_timeout(500);await tap("Step into");await pg.wait_for_timeout(900);await pg.evaluate("(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Skip/.test(b.textContent));b&&b.click()})()");await pg.wait_for_timeout(500)
+            await tap("Begin");await pg.wait_for_timeout(500);await tap("Step into");await pg.wait_for_timeout(900);
+            for _ in range(8):
+                if await pg.evaluate("__dbg.mode()")!="cine":break
+                await pg.evaluate("document.getElementById('cine').click()");await pg.wait_for_timeout(300)
             for _ in range(12):
                 if await pg.evaluate("__dbg.mode()")!="talk":break
                 await pg.evaluate("(()=>{const D=__dbg;D.advance&&D.advance()})()");await pg.wait_for_timeout(260)
         if SHOTS and not SHOTS[0].get("title"):await start()
+        await pg.evaluate('''()=>{const c=document.createElement('div');c.id='cap';document.body.appendChild(c);const s=document.createElement('style');s.textContent=`body.fhide>*:not(canvas):not(#cap),body.fhide>*:not(canvas):not(#cap) *{visibility:hidden!important}#cap{position:fixed;inset:0;z-index:9999;pointer-events:none;color:#fffaf0;font-family:Marcellus,'TeX Gyre Bonum',Palatino,Georgia,serif;text-align:center}
+#cap b,#cap span{color:#fffaf0!important;opacity:1!important}#cap div{color:#fffaf0;position:absolute;left:18px;right:18px;opacity:0;text-shadow:0 2px 5px #000a,0 0 22px #0009}#cap .cb{font-size:33px;line-height:1.16}#cap .era{bottom:74px}#cap .era b{display:block;font-weight:400;font-size:31px}#cap .era span{display:block;font:italic 20px/1.25 Alegreya,Georgia,serif;margin-top:5px}#cap .mid{top:41%}#cap .top{top:88px}#cap .top3{top:150px}#cap .low{bottom:92px}
+#cap .vg{inset:0;left:0;right:0;background:linear-gradient(#0000 55%,#0b1626c0)}#cap .dim{inset:0;left:0;right:0;background:linear-gradient(#0b1626a8,#0b162670 45%,#0b1626d0)}#cap .ttl{top:150px;font-size:52px;line-height:1.08}#cap .sub{top:292px;font:500 24px/1.35 Alegreya,serif}#cap .url{bottom:76px;font-size:21px}#cap .full{inset:0;left:0;right:0;background:#0b1626}`;document.head.appendChild(s)}''')
         await pg.evaluate("window.__film.on()")
         async def tick(ms,draw):
             await pg.evaluate("([ms,d])=>{window.__lazy=d?0:1;window.__film.tick(ms);if(!window.__film.n()&&!d)0}",[ms,draw]) if draw else await pg.evaluate("ms=>{window.__film.off();window.__lazy=1;__dbg.step(ms/1000);window.__film.on();window.__lazy=0}",ms)
@@ -44,7 +50,7 @@ async def main():
                 if isinstance(x,(int,float)):await pg.wait_for_timeout(int(x*1000))
                 elif x.startswith("js:"):print(await pg.evaluate(x[3:]),flush=True)
                 else:await tap(x)
-            await pg.evaluate(SHOW if S.get("ui") else HIDE);await pg.evaluate("window.__lazy=0");await pg.wait_for_timeout(200);await pg.evaluate("window.__film.on()")
+            await pg.evaluate(SHOW if S.get("ui") else HIDE);await pg.evaluate("window.__lazy=0;__dbg.charFix&&__dbg.charFix()");await pg.wait_for_timeout(1500);await pg.evaluate("window.__film.on()")
             n=int(S["sec"]*FPS);idx=[int(n*k/3) for k in range(3)]+[n-1] if STILL else range(n);at=sorted(S.get("at",[]));f=None;tmp=f"{OUT}/{S['name']}.tmp.mp4"
             if not STILL:f=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","image2pipe","-framerate",str(FPS),"-c:v","mjpeg","-i","-","-vf","format=yuv420p","-c:v","libx264","-crf","16","-preset","veryfast","-r",str(FPS),tmp],stdin=subprocess.PIPE)
             for k in (range(n)):
@@ -56,7 +62,8 @@ async def main():
                     j=at.pop(0)[1]
                     if j.startswith("tap:"):await tap(j[4:])
                     else:await pg.evaluate(j)
-                draw=(k in idx);await pg.evaluate("d=>{window.__lazy=d?0:1;window.__film.tick(1000/30)}",draw)
+                await pg.evaluate("([C,T])=>{const c=document.getElementById('cap');if(c._s!==C){c._s=C;c.innerHTML=C.map(x=>'<div class=\"'+x[2]+'\">'+x[3]+'</div>').join('')}C=[...c.children];}",[json.dumps(S.get("cap",[])),T]) if False else await pg.evaluate("([C,T])=>{const c=document.getElementById('cap'),k=JSON.stringify(C);if(c._s!==k){c._s=k;c.innerHTML=C.map(x=>'<div class=\"'+x[2]+'\">'+x[3]+'</div>').join('')}C.forEach((x,i)=>{const e=c.children[i],f=x[4]==null?.35:x[4],a=f?Math.max(0,Math.min(1,(T-x[0])/f,(x[1]-T)/f)):(T>=x[0]&&T<x[1]?1:0);e.style.opacity=a;if(!/vg|full|dim/.test(x[2]))e.style.transform='translateY('+((1-Math.min(1,(T-x[0])/.5))*8)+'px)'})}",[S.get("cap",[]),T])
+                draw=(k in idx);await pg.evaluate("d=>{window.__lazy=d?0:1;window.__film.tick(1000/25)}",draw)
                 if draw:
                     im=await pg.screenshot(type="jpeg",quality=92)
                     if STILL:open(f"{OUT}/{S['name']}_{k:03d}.jpg","wb").write(im)

@@ -46,3 +46,13 @@ Overall review 1: 5.2 / 10 (first-time player 5, game designer 5.5, art director
 - C8 Athens furnished: grass and flowers, leafy planes, ivy, jurors' benches and urns, wooden stands, runners on a laned track, sellers, jars, bronze heroes; glaring ground toned down.
 - C9 Duels are filmed face to face. Purse no longer hides behind the vote bar.
 - C10 The closing question can be answered, and answers back. All nine eras run to the end with the bot.
+
+## D. Review 2 (five critics) and five iterations
+
+Overall review 2: 6.2 / 10 (first-time player 6, art director 6, game designer 6, historian 7, mobile QA 6), up from 5.2. Two of the scores were given before the new brushwork.
+
+- D1 Brushwork: strokes looked like wood grain because the stroke direction was rotated round the world's origin. Each dab now has its own place, slant and edge. Higher horizon, Socrates large on the title, whites keep their form, shops rebuilt.
+- D2 Argument: replies fit what you did (10 different), text waits for a tap, hints stay readable, every wrong line is now plausible, evidence no longer wins the argument by itself, Meletus wins jurors back every second conversation, the majority is announced.
+- D3 Trial and ending: Meletus' charge and cross-examination, five hold-outs shown and scored, a closing scene with Socrates for each verdict, the history after your own result, replay really resets and reshuffles claims and temperaments.
+- D4 History: amnesty instead of "looking for someone to blame", one false contradiction removed, jurors' roles, ten heroes, obols, and a full list of what is invented.
+- D5 QA: timeline scrolls on small phones, "Start again" cannot be double-tapped, the trial always starts at zero, reload keeps the closing votes, sticky Expose button, crossed-out wrong answers, duel resumes at the current round, puzzles can be left or played without a clock, fonts hosted with the game. Bot: Athens, Daliang and Today end; Athens can be lost.

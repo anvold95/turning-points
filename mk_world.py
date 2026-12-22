@@ -183,7 +183,7 @@ assert s.count(_q)==1
 s=s.replace(_q,'for(const id in CUSTOM){const c=CUSTOM[id];if(c.rig){rigCustom(id,c);continue}loadModel(c.file)')
 a='const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}'
 assert s.count(a)==1,'portrait'
-s=s.replace(a,a+'if(w)puppetize(NPC[id],w,c)')
+s=s.replace(a,a+'if(w){puppetize(NPC[id],w,c);cullN=0}')
 a='if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}'
 assert s.count(a)==1,'look'
 s=s.replace(a,'n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*(n.pup?1.3:2.5));n.lookD=Math.max(-0.85,Math.min(0.85,d))}else n.lookD=null}')

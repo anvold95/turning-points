@@ -134,9 +134,12 @@ function swayTrial(ask){const C=ERA.crisis;if(!SW||SW.verdict||mode!=="walk")ret
   if(!st.storyDone){flash(C.wait||"Time is up out here, but the story is not done. Follow the arrow first.");return}
   if(ask){$("court").classList.remove("hidden");mode="court";$("court").innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+(C.early||"Call it now?")+' You still have '+SW.clock+' '+(SW.clock===1?"conversation":"conversations")+' left.</p><button class="big" id="coY">'+(C.callBtn||"Call it now")+'</button><button class="ghost" id="coN">Not yet</button></div>';$("coY").onclick=courtOpen;$("coN").onclick=()=>{$("court").classList.add("hidden");mode="walk"};return}
   courtOpen()}
+let swZero=0,swGoal=null;
 function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW=null;swayInit();if(!SW)return}
   const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));document.body.classList.toggle("swayOn",!!on);
   if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
+  if(walking&&st.storyDone&&SW.clock<=0&&!SW.verdict&&!st.ended){swZero=(swZero||0)+1;if(swZero>40){swZero=0;swayTrial(false);return}}else swZero=0;
+  if(SW&&swGoal!==SW){swGoal=SW;setTimeout(updateGoal,60)}
   nearCit=null;let best=2.3;
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(walking&&dp<best){best=dp;nearCit=c}
     const show=on&&walking&&dp<11;if(show||c.cop){if(!c.cop){c.cop=document.createElement("div");c.cop.className="cop";c.cop.innerHTML="<i></i>";document.body.appendChild(c.cop)}

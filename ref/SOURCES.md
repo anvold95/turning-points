@@ -1,0 +1,9 @@
+# Drawings used (looked at and measured, not redistributed here)
+| Building | Source | Used for |
+|---|---|---|
+| Agora, plan c. 400 BC | agathe.gr PD 873-2010 (DA 12857) | all positions, angles, footprints |
+| Royal Stoa | PD 1990 (DA 2318), W. B. Dinsmoor Jr. 1970 | front elevation |
+| Stoa of Zeus | PD 24 (DA 4104), J. Travlos 1936, 1:100 | front elevation |
+| South Stoa I | PD 1622 (DA 2712), W. B. Dinsmoor Jr. 1967 | front elevation |
+| Old Bouleuterion | PD 2679 (DA 4127), R. C. Anderson 1992, 1:50 | front elevation |
+| Tholos area | PD 77 (DA 4148), J. Travlos 1939 | plan (height is conjecture) |

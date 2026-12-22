@@ -78,7 +78,7 @@ R1('function mat(c,r=0.75,extra){return new THREE.MeshStandardMaterial(Object.as
    'function mat(c,r=0.75,extra){const e=Object.assign({},extra||{});delete e.flatShading;return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0,envMapIntensity:0.55},e))}')
 R1('scene.add(new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,',
    'const LP=Object.assign({sun:[0xfff0d8,2.2],dir:[.55,.5,.66],hemi:[0xdcefff,0xa89270,.35],zen:[.30,.60,.95],hor:[.86,.92,.97],fog:[0xd6e6f2,.006],exp:1.0},({'
-   'athens:{sun:[0xffd29a,3.0],dir:[.72,.3,.5],hemi:[0xbcd6ff,0x86a65c,.34],zen:[.22,.48,.9],hor:[.9,.9,.84],fog:[0xe9e4d8,.0032],exp:0.84},'
+   'athens:{sun:[0xffd29a,3.0],dir:[.72,.3,.5],hemi:[0xbcd6ff,0x86a65c,.34],zen:[.22,.48,.9],hor:[.9,.9,.84],fog:[0xe3e6e4,.0022],exp:0.74},'
    'rome:{sun:[0xdbe6ff,1.3],dir:[-.45,.22,.6],hemi:[0xdfe6f0,0xb8bcc4,.55],zen:[.52,.6,.72],hor:[.86,.89,.93],fog:[0xd7dde6,.016],exp:1.05},'
    'paris1791:{sun:[0xffc285,2.3],dir:[.72,.26,.42],hemi:[0xe8e4dc,0xa8906c,.4],zen:[.42,.52,.74],hor:[.99,.84,.66],fog:[0xe8d0ae,.012],exp:1.0},'
    'paris1943:{sun:[0xffd2a0,2.1],dir:[-.62,.17,.42],hemi:[0xc4d0e2,0x6a6870,.5],zen:[.28,.38,.58],hor:[.88,.84,.8],fog:[0xb8b8bc,.013],exp:0.82},'

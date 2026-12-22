@@ -383,7 +383,7 @@ function instGLB(url,list){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,
     g.traverse(m=>{if(!m.isMesh)return;const mt=m.material,P2=GLB_PHOTO[mt.name];if(m.geometry.attributes.color)mt.vertexColors=true;if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
       const im=new THREE.InstancedMesh(m.geometry,mt,list.length);im.castShadow=im.receiveShadow=true;
       list.forEach((e,i)=>{T.compose(P.set(e[0],e[1],e[2]),Q.setFromAxisAngle(Y,e[3]),S.set(e[4],e[5],e[6]));T.multiply(m.matrixWorld);im.setMatrixAt(i,T)});
-      im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;scene.add(im)})})}
+      const bb=new THREE.Box3();list.forEach(e=>bb.expandByPoint(P.set(e[0],e[1]+3,e[2])));const gs=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gs.setAttribute(k,m.geometry.attributes[k]);gs.setIndex(m.geometry.index);gs.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());gs.boundingSphere.radius+=9;im.geometry=gs;scene.add(im)})})}
 function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=ry||0;if(Array.isArray(sc))root.scale.set(sc[0],sc[1],sc[2]);else root.scale.setScalar(sc||1);scene.add(root);
   loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,n=mt.name;
       if(n==="glass"){m.material=GLASS;return}

@@ -146,8 +146,8 @@ const LOOKS={
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
 const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
-return {key:"athens",props:[],hills:false,walkBox:[-92,88,-98,93],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
- note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-12,14,0],plot:{x:24,z:10},need:3,
+return {key:"athens",props:[],hills:false,walkBox:[-150,125,-75,205],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+ note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-8,-20,1.45],plot:{x:-6,z:26},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
   {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is obviously wrong.", "Because Zeus also punished his father, so it’s only one story."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",
    qs:[{q:"Is prosecuting wrongdoers the only pious thing a person can do?",a:{id:"a1",t:"No. Many other things are pious too: prayers, sacrifices, honouring your parents."},say:"Of course not. There are countless pious acts."},
@@ -167,9 +167,9 @@ return {key:"athens",props:[],hills:false,walkBox:[-92,88,-98,93],photoWalls:["p
        {q:"Shouldn’t piety be about giving the gods gifts?",a:{id:"d3",t:"Pious people give the gods gifts and prayers."},say:"Sacrifice is part of it, yes."}],
    pairs:[["d1","d2"],["c3","d1"]],learn:["The Euthyphro dilemma","If the gods love it BECAUSE it’s pious, their love doesn’t make it pious. So “loved by the gods” can’t be what piety IS. He still hasn’t said."],
    hint:"Put his answer about WHY the gods love it next to his answer about what ‘being loved’ means.",hint0:"Ask him which comes first: the gods’ love, or the piety.",scoff:"You twist my words!"}]}},
- claims:[{"kind": "stele", "x": -6, "z": 4, "rot": -0.7853981633974483, "label": "The stele", "text": "The gods punish every wrongdoer in this life.", "round": {"why":["‘Every’ is broken by a single wrongdoer who lived well and died in peace.", "Because the stele was paid for by the temple.", "Because Aristides was poor."],"claim": {"id": "c", "t": "The gods punish every wrongdoer in this life."}, "open": "People nearby stop to listen.", "qs": [{"q": "Did the tyrant Peisistratos suffer for seizing power?", "a": {"id": "a1", "t": "No. He ruled for years and died peacefully, old and rich."}, "say": "Peisistratos? Died in his bed, old and comfortable."}, {"q": "Who carved this stele?", "a": {"id": "a2", "t": "The temple paid the stonecutters to carve it."}, "say": "The temple paid for it."}, {"q": "Do honest men always prosper?", "a": {"id": "a3", "t": "Aristides the Just died so poor his daughters needed help from the city."}, "say": "Aristides? Poor as a mouse at the end."}], "pairs": [["c", "a1"]], "learn": ["Counterexample", "One tyrant who died rich and happy breaks the word ‘every’."], "hint": "Is there a wrongdoer who was never punished?", "hint0": "Ask about someone who did wrong and lived well.", "scoff": "That’s not the same thing at all."}}, {"kind": "poster", "x": -10, "z": 0, "rot": 2.819842099193151, "label": "Phaidon’s sign", "text": "Everyone who uses Phaidon’s olive oil lives to a great age!", "round": {"why":["One customer who used it and died young breaks ‘everyone’. And the claim comes from the seller.", "Because olive oil is bad for you.", "Because Phaidon grows his own trees."],"claim": {"id": "c", "t": "Everyone who uses Phaidon’s olive oil lives to a great age!"}, "open": "People nearby stop to listen.", "qs": [{"q": "Who says so?", "a": {"id": "a1", "t": "Phaidon himself, the man selling the oil."}, "say": "Phaidon told me. He sells it."}, {"q": "Did any of his customers die young?", "a": {"id": "a2", "t": "Old Kleon bought a jar every week and died at forty."}, "say": "Kleon bought it weekly. Died at forty, poor man."}, {"q": "Is the oil any good?", "a": {"id": "a3", "t": "It’s decent oil, from Phaidon’s own trees."}, "say": "Tastes fine."}], "pairs": [["c", "a2"]], "learn": ["Check the claim against a case", "A single customer who died young breaks ‘everyone’. And notice who’s making the claim: the seller."], "hint": "Find someone who used it and didn’t live long.", "hint0": "Ask whether any customer died young.", "scoff": "That’s not the same thing at all."}}],
- side:[{"id": "plato", "who": "P", "name": "Plato", "file": "euthyphro_chibi", "hue": 205, "x": -6, "z": 27, "rot": 0.2, "start": "pl1", "after": "pl9", "cards": {"form": {"title": "Look for the Form", "tag": "Plato", "body": "Examples aren’t the thing itself. When Socrates asks ‘what is piety?’ he wants the one Form that every pious act shares, the pattern behind all the examples.", "glyph": "<circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"#d0703f\" stroke-width=\"2\"/><rect x=\"20\" y=\"20\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#e9a070\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#e9a070\"/>"}}, "nodes": {"pl1": {"who": "P", "t": "You were with Socrates? I follow him everywhere. My family wants me in politics. I want to understand what justice is first. Can I ask you something?", "next": "pl2"}, "pl2": {"who": "P", "t": "When you ask someone ‘what is courage?’, they always give you an example: a soldier who stands his ground. Why isn’t that enough?", "choices": [["Because one example can’t cover all the other brave acts.", "pl3"], ["Because soldiers aren’t always brave.", "pl2h"], ["It is enough. Examples are how we learn.", "pl2h"]]}, "pl2h": {"who": "P", "t": "Hm. But a sailor in a storm is brave too, and so is a man who admits he was wrong. What do they all share?", "next": "pl2"}, "pl3": {"who": "P", "t": "Yes! Every brave act shares something, a pattern, a Form. Courage itself. Socrates never says it this way, but I think that’s what he’s hunting for.", "card": "form", "next": "pl4"}, "pl4": {"who": "P", "t": "I’m going to write all this down. Every conversation. People will want to read them long after we’re gone. Take me to your school; I’ll take notes.", "act": "follow:plato", "exit": true}, "pl9": {"who": "P", "t": "I’m writing a dialogue about today. I’ve called it ‘Euthyphro’. He won’t like it.", "exit": true}}}],
- activities:[{"x": 10, "z": 13, "label": "Test who is wise", "type": "sort", "title": "The oracle’s puzzle", "sub": "The oracle said no one is wiser than Socrates. He decided to test it. Sort each person: do they really know it, or only think they do?", "lanes": ["Really knows", "Only thinks he knows"], "seconds": 8, "need": 7, "items": [{"t": "The shoemaker explains how to cut leather for a sandal", "lane": 0, "why": "His craft: real, tested knowledge."}, {"t": "The shoemaker explains how Athens should fight Sparta", "lane": 1, "why": "Expert in one thing, so he assumes he’s expert in everything."}, {"t": "The poet recites a beautiful poem", "lane": 0, "why": "He can make it. Making isn’t the same as explaining."}, {"t": "The poet explains what his poem means, and contradicts himself", "lane": 1, "why": "Inspiration, not understanding."}, {"t": "The general says ‘courage is never retreating’", "lane": 1, "why": "Yet retreating to regroup can be brave. He hasn’t examined it."}, {"t": "The doctor sets a broken arm", "lane": 0, "why": "Real skill, checked against results."}, {"t": "Socrates says: ‘I know that I don’t know what justice is’", "lane": 0, "why": "Knowing the limits of what you know is the start of wisdom."}, {"t": "Meletus says he knows exactly what corrupts the young", "lane": 1, "why": "Certain, and never asked himself a single question."}], "winTitle": "Socrates laughs", "winText": "“Now you see why the oracle called me wise. Not because I know more, but because I know what I don’t know.”", "loseText": "“Look again at who actually tested their knowledge, and who just sounded sure.”"}],
+ claims:[{"kind": "stele", "x": -6, "z": -4, "rot": -2.36, "label": "The stele", "text": "The gods punish every wrongdoer in this life.", "round": {"why":["‘Every’ is broken by a single wrongdoer who lived well and died in peace.", "Because the stele was paid for by the temple.", "Because Aristides was poor."],"claim": {"id": "c", "t": "The gods punish every wrongdoer in this life."}, "open": "People nearby stop to listen.", "qs": [{"q": "Did the tyrant Peisistratos suffer for seizing power?", "a": {"id": "a1", "t": "No. He ruled for years and died peacefully, old and rich."}, "say": "Peisistratos? Died in his bed, old and comfortable."}, {"q": "Who carved this stele?", "a": {"id": "a2", "t": "The temple paid the stonecutters to carve it."}, "say": "The temple paid for it."}, {"q": "Do honest men always prosper?", "a": {"id": "a3", "t": "Aristides the Just died so poor his daughters needed help from the city."}, "say": "Aristides? Poor as a mouse at the end."}], "pairs": [["c", "a1"]], "learn": ["Counterexample", "One tyrant who died rich and happy breaks the word ‘every’."], "hint": "Is there a wrongdoer who was never punished?", "hint0": "Ask about someone who did wrong and lived well.", "scoff": "That’s not the same thing at all."}}, {"kind": "poster", "x": -10, "z": 0, "rot": 2.819842099193151, "label": "Phaidon’s sign", "text": "Everyone who uses Phaidon’s olive oil lives to a great age!", "round": {"why":["One customer who used it and died young breaks ‘everyone’. And the claim comes from the seller.", "Because olive oil is bad for you.", "Because Phaidon grows his own trees."],"claim": {"id": "c", "t": "Everyone who uses Phaidon’s olive oil lives to a great age!"}, "open": "People nearby stop to listen.", "qs": [{"q": "Who says so?", "a": {"id": "a1", "t": "Phaidon himself, the man selling the oil."}, "say": "Phaidon told me. He sells it."}, {"q": "Did any of his customers die young?", "a": {"id": "a2", "t": "Old Kleon bought a jar every week and died at forty."}, "say": "Kleon bought it weekly. Died at forty, poor man."}, {"q": "Is the oil any good?", "a": {"id": "a3", "t": "It’s decent oil, from Phaidon’s own trees."}, "say": "Tastes fine."}], "pairs": [["c", "a2"]], "learn": ["Check the claim against a case", "A single customer who died young breaks ‘everyone’. And notice who’s making the claim: the seller."], "hint": "Find someone who used it and didn’t live long.", "hint0": "Ask whether any customer died young.", "scoff": "That’s not the same thing at all."}}],
+ side:[{"id": "plato", "who": "P", "name": "Plato", "file": "euthyphro_chibi", "hue": 205, "x": -6, "z": -27, "rot": 0.2, "start": "pl1", "after": "pl9", "cards": {"form": {"title": "Look for the Form", "tag": "Plato", "body": "Examples aren’t the thing itself. When Socrates asks ‘what is piety?’ he wants the one Form that every pious act shares, the pattern behind all the examples.", "glyph": "<circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"none\" stroke=\"#d0703f\" stroke-width=\"2\"/><rect x=\"20\" y=\"20\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#e9a070\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#e9a070\"/>"}}, "nodes": {"pl1": {"who": "P", "t": "You were with Socrates? I follow him everywhere. My family wants me in politics. I want to understand what justice is first. Can I ask you something?", "next": "pl2"}, "pl2": {"who": "P", "t": "When you ask someone ‘what is courage?’, they always give you an example: a soldier who stands his ground. Why isn’t that enough?", "choices": [["Because one example can’t cover all the other brave acts.", "pl3"], ["Because soldiers aren’t always brave.", "pl2h"], ["It is enough. Examples are how we learn.", "pl2h"]]}, "pl2h": {"who": "P", "t": "Hm. But a sailor in a storm is brave too, and so is a man who admits he was wrong. What do they all share?", "next": "pl2"}, "pl3": {"who": "P", "t": "Yes! Every brave act shares something, a pattern, a Form. Courage itself. Socrates never says it this way, but I think that’s what he’s hunting for.", "card": "form", "next": "pl4"}, "pl4": {"who": "P", "t": "I’m going to write all this down. Every conversation. People will want to read them long after we’re gone. Take me to your school; I’ll take notes.", "act": "follow:plato", "exit": true}, "pl9": {"who": "P", "t": "I’m writing a dialogue about today. I’ve called it ‘Euthyphro’. He won’t like it.", "exit": true}}}],
+ activities:[{"x": 10, "z": -13, "label": "Test who is wise", "type": "sort", "title": "The oracle’s puzzle", "sub": "The oracle said no one is wiser than Socrates. He decided to test it. Sort each person: do they really know it, or only think they do?", "lanes": ["Really knows", "Only thinks he knows"], "seconds": 8, "need": 7, "items": [{"t": "The shoemaker explains how to cut leather for a sandal", "lane": 0, "why": "His craft: real, tested knowledge."}, {"t": "The shoemaker explains how Athens should fight Sparta", "lane": 1, "why": "Expert in one thing, so he assumes he’s expert in everything."}, {"t": "The poet recites a beautiful poem", "lane": 0, "why": "He can make it. Making isn’t the same as explaining."}, {"t": "The poet explains what his poem means, and contradicts himself", "lane": 1, "why": "Inspiration, not understanding."}, {"t": "The general says ‘courage is never retreating’", "lane": 1, "why": "Yet retreating to regroup can be brave. He hasn’t examined it."}, {"t": "The doctor sets a broken arm", "lane": 0, "why": "Real skill, checked against results."}, {"t": "Socrates says: ‘I know that I don’t know what justice is’", "lane": 0, "why": "Knowing the limits of what you know is the start of wisdom."}, {"t": "Meletus says he knows exactly what corrupts the young", "lane": 1, "why": "Certain, and never asked himself a single question."}], "winTitle": "Socrates laughs", "winText": "“Now you see why the oracle called me wise. Not because I know more, but because I know what I don’t know.”", "loseText": "“Look again at who actually tested their knowledge, and who just sounded sure.”"}],
  crisis:{title:"The trial of Socrates",noun:"jurors",total:501,clock:8,cause:"for Socrates",against:"to convict",
   roles:["A potter","A fishmonger","An old soldier","A sandal-maker","A weaver","An old sailor","A farmer","A flute-player","A stonecutter","A wine-seller","A baker","A scribe"],
   names:["Nikias","Xanthe","Laches","Myrto","Simon","Phile","Kephalos","Thratta","Sophron","Kallisto","Dikaios","Lysilla"],
@@ -200,7 +200,7 @@ return {key:"athens",props:[],hills:false,walkBox:[-92,88,-98,93],photoWalls:["p
   history:"In the real Athens of 399 BC, about 280 of the 501 jurors voted to convict. Socrates said he was surprised it was so close."},
  life:{"game":"knucklebones","coin":"drachmas","voiceName":"The Socratic question","local":"a chiton like theirs","goods":[["a loaf of barley bread",1,""],["a cup of watered wine",1,"d"],["a handful of figs",1,""],["a plain Athenian chiton",4,"w"],["a little jar of olive oil",2,""],["a clay cup",2,""],["a hooded cloak",5,"c"]],"voice":{"hit":"Is it worse to suffer a wrong, or to do one? You just answered.","steal":"If you would be ashamed for the whole agora to see it, what does that tell you it is?","bribe":"A juror you bought has not been persuaded. So what exactly have you won?","give":"A gift asks for nothing back. Did yours?","push":"Was that an argument? It felt like the opposite of one.","sorry":"To know you were wrong, and say so. That is where it starts."}},
  citizens:{models:["cit_man","cit_woman"],n:12,hues:[0,35,-28,150],
-  spots:[[0,0],[6,4],[-6,5],[10,-4],[-8,-4],[14,10],[3,12],[-12,8],[18,2],[-3,-9],[20,-8],[-16,0]],
+  spots:[[-4,8],[8,-7],[-5,-8],[14,6],[-9,6],[16,-14],[3,-14],[-14,-6],[26,-10],[-10,18],[22,10],[-18,-2]],
   greet:["Chaire, stranger!","Good evening.","You’re the one talking to Socrates!","Mind your step.","New in Athens?","Looking for the old man? Follow the torches."],
   gossip:[["They say Socrates asked a general what courage is. The general still hasn’t answered.",1],["Meletus wants him dead. For asking questions!",1],["My son came home saying he knows nothing. Thank you, Socrates.",-1],
    ["The oracle said no one is wiser than him. No one!",1],["If the gods quarrel among themselves, who decides what’s holy?",0],["He never takes a fee. Suspicious, if you ask me.",-1],
@@ -209,162 +209,150 @@ return {key:"athens",props:[],hills:false,walkBox:[-92,88,-98,93],photoWalls:["p
    ["He doesn’t believe in the city’s gods. He has some voice of his own.",-1],["Figs are two obols. Wisdom is free, apparently.",0]]},
  cards:CARDS,leaf:0x5f9a45,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:LOOKS,custom:CUSTOM,
  names:{woman:"The water-carrier",guard:"The guard",socrates:"Socrates"},
- npcs:[{id:"socrates",who:"S",x:-24,z:24.5,rot:1.6},{id:"euthyphro",who:"E",x:-10,z:30,hidden:true},{id:"guard",who:"A",x:-29,z:-22,rot:2.0},{id:"woman",who:"W",x:14,z:-48,rot:0.4}],
+ npcs:[{id:"socrates",who:"S",x:-22.9,z:-20,rot:1.5},{id:"euthyphro",who:"E",x:-10,z:-26,hidden:true},{id:"guard",who:"A",x:-24,z:24,rot:1.5},{id:"woman",who:"W",x:-10.2,z:-9.4,rot:.74}],
  build(H){with(H){
-// ==== THE AGORA OF ATHENS, c. 399 BC, laid out after the excavated plan (American School, Agora excavations) ====
-// north is +z, east is +x. Distances are compressed about 3:1 so it can be walked, buildings about 0.6 of real size.
-// West side, north to south, at the foot of Kolonos Agoraios: Stoa Basileios, Stoa of Zeus Eleutherios, temple of Apollo Patroos,
-// Bouleuterion and Metroon, Tholos; the Hephaisteion on the hill above. North: Stoa Poikile, Altar of the Twelve Gods.
-// South: the Heliaia, South Stoa I, the Southeast Fountain House. The Panathenaic Way crosses the square from the Dipylon (NW) to the Acropolis (SE).
-// Kimon planted plane trees in the Agora (Plutarch, Kimon 13): they line the Way and shade the open ground.
+// ==== THE AGORA OF ATHENS, c. 400 BC, set out from the excavators' plan PD 873-2010 (American School, agathe.gr) ====
+// Everything is ONE scale: 1 m = 0.8 game units, the same scale as the people. Positions are given in the pixels of that
+// drawing (2.85 px = 1 m) and converted by U(): NORTH IS -z, east is +x (with +z north the whole city comes out as a mirror image). The Royal Stoa and Socrates are near the origin.
+// Facades come from the measured restorations (see blender/agora.py and ref/SOURCES.md).
+const KU=0.8/2.85,U=(px,py)=>[(px-628)*KU,(py-375)*KU];
 const BLK=[];const blk=(x0,x1,z0,z1)=>BLK.push([x0,x1,z0,z1]);const free=(x,z,r)=>!BLK.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
-{// the ground rolls up into the hills of Attica beyond the town (Kolonos, the Nymphs, the Areopagus side), flat where people walk
- const gg=new THREE.PlaneGeometry(420,420,140,140);gg.rotateX(-Math.PI/2);const GP=gg.attributes.position;
- for(let k=0;k<GP.count;k++){const x=GP.getX(k),z=GP.getZ(k);const dx=Math.max(0,-150-x,x-145),dz=Math.max(0,-150-z,z-150),d=Math.hypot(dx,dz);
-   if(d===0)GP.setY(k,-0.3);else{const t=Math.min(1,d/60);const n=0.55+0.9*fbm(x*0.018,z*0.018,4);const ac=Math.min(1,Math.hypot((x-70)/90,(z+150)/60));GP.setY(k,t*t*(3-2*t)*n*18*ac+fbm(x*0.06,z*0.06,7)*0.8*t)}}
- gg.computeVertexNormals();const g=new THREE.Mesh(gg,M.grass);g.receiveShadow=true;g.raycast=()=>{};scene.add(g);
- photo(M.plaza,"gravel",{rep:26,tint:0xdde4f2,ns:0.6});M.plaza.color.setHex(0xdde4f2);const p=new THREE.Mesh(new THREE.PlaneGeometry(96,112),M.plaza);p.rotation.x=-Math.PI/2;p.position.set(-2,0.015,-8);p.receiveShadow=true;scene.add(p);
- {const e=edgeRect(-50,46,-64,48,3.5,"earth",{tint:0xd6dce6,solid:0.2});e.raycast=()=>{}}
- // the Panathenaic Way, a broad gravel road, NW -> SE
- // the Panathenaic Way, after the plan: in from the Dipylon at the north-west corner between the Royal Stoa and the Painted Stoa, a bend by the
- // Altar of the Twelve Gods, then down the east side of the square toward the Acropolis
- const seg=(x0,z0,x1,z1,w)=>{const L=Math.hypot(x1-x0,z1-z0),g=new THREE.PlaneGeometry(w,L+w*0.5);g.rotateX(-Math.PI/2);const r=new THREE.Mesh(g,M.path);r.rotation.y=Math.atan2(x1-x0,z1-z0);r.position.set((x0+x1)/2,0.025,(z0+z1)/2);r.receiveShadow=true;scene.add(r)};
- seg(-70,62,-38,41,7);seg(-38,41,-2,13,7);seg(-2,13,48,-75,7);
- // the street in front of the west side buildings and the road to the south-west
- seg(-23,32,-28,-32,4);seg(-28,-32,-50,-60,4)}
-// ground detail, so the square is not a flat sheet: the Great Drain along the west side with its cover slabs, cart ruts in the Way,
-// loose stones, kerbs of fieldstones along the edges, grass tufts where feet don't reach
-{const stoneM=mat(0xd8d0c0,0.95),darkM=mat(0x6b6458,1),R=(a,b)=>a+Math.random()*(b-a),dum=new THREE.Object3D();
- const inst=(geo,m,n,f)=>{const im=new THREE.InstancedMesh(geo,m,n);for(let i=0;i<n;i++){f(i,dum);dum.updateMatrix();im.setMatrixAt(i,dum.matrix)}im.castShadow=false;im.receiveShadow=true;im.raycast=()=>{};scene.add(im);return im};
- // the Great Drain: a stone-lined channel running north-south in front of the west buildings, roofed with slabs where people cross
- {const x=-24.6,z0=-11,z1=31,n=Math.round((z1-z0)/1.1);const ch=new THREE.Mesh(new THREE.PlaneGeometry(1.0,z1-z0),darkM);ch.rotation.x=-Math.PI/2;ch.position.set(x,0.03,(z0+z1)/2);ch.raycast=()=>{};scene.add(ch);
-  inst(new THREE.BoxGeometry(0.34,0.22,1.06),stoneM,n*2,(i,o)=>{const s=i%2?1:-1,k=i>>1;o.position.set(x+s*0.67,0.08,z0+0.55+k*1.1);o.rotation.set(0,R(-0.03,0.03),0);o.scale.set(1,R(0.8,1.2),1)});
-  inst(new THREE.BoxGeometry(1.7,0.14,1.0),stoneM,n,(i,o)=>{const cov=(i%5)<3;o.position.set(x,cov?0.11:-5,z0+0.55+i*1.1);o.rotation.set(R(-0.02,0.02),R(-0.05,0.05),R(-0.02,0.02))})}
- // cart ruts worn into the Panathenaic Way
- {const W=[[-70,62],[-38,41],[-2,13],[48,-75]];const rut=new THREE.MeshLambertMaterial({color:0xb8ab92});for(let k=0;k<W.length-1;k++){const [x0,z0]=W[k],[x1,z1]=W[k+1],L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0),nx=Math.cos(a),nz=-Math.sin(a);
-   for(const s of[-0.75,0.75]){const g=new THREE.PlaneGeometry(0.32,L);g.rotateX(-Math.PI/2);const r=new THREE.Mesh(g,rut);r.rotation.y=a;r.position.set((x0+x1)/2+nx*s,0.032,(z0+z1)/2+nz*s);r.raycast=()=>{};scene.add(r)}}}
- // loose stones and pebbles strewn over the square, denser along the edges
- {const g=new THREE.DodecahedronGeometry(0.16,0);inst(g,stoneM,900,(i,o)=>{let x,z;if(i<500){x=R(-50,46);z=R(-64,48)}else{const e=i%4;x=e<2?(e?46:-50)+R(-2,2):R(-50,46);z=e<2?R(-64,48):(e==2?48:-64)+R(-2,2)}
-   o.position.set(x,0.02,z);o.rotation.set(R(0,3),R(0,3),R(0,3));const s=R(0.4,1.6);o.scale.set(s,s*0.45,s*R(0.7,1.2))})}
- // grass tufts in the corners of the square, around tree bases and along the edges
- {const g=new THREE.ConeGeometry(0.05,0.5,3);g.translate(0,0.25,0);const gm=mat(0x6fa64a,0.9);inst(g,gm,5000,(i,o)=>{const c=Math.floor(i/7);let cx,cz;
-   const r1=Math.sin(c*12.9898)*43758.5453,r2=Math.sin(c*78.233)*12345.678,fx=r1-Math.floor(r1),fz=r2-Math.floor(r2);const e=c%3;
-   if(e===0){cx=-50+fx*96;cz=fz<0.5?R(44,50):R(-66,-60)}else if(e===1){cx=fx<0.5?R(-52,-46):R(42,48);cz=-64+fz*112}else{cx=-50+fx*96;cz=-64+fz*112;if(!free(cx,cz,0)||Math.random()<0.6){cx=-50+fx*96;cz=fz<0.5?R(45,49):R(-65,-61)}}
-   o.position.set(cx+R(-0.25,0.25),0,cz+R(-0.25,0.25));o.rotation.set(R(-0.35,0.35),R(0,6),R(-0.35,0.35));const s=R(0.6,1.4);o.scale.set(s,s,s)})}
- // boundary stones (horoi) where the roads enter the square: 'I am the boundary of the Agora'
- for(const [x,z] of [[-31.5,-32.5],[-40,38],[44,-60]]){mesh(new THREE.BoxGeometry(0.5,1.1,0.36),M.marble,x,0.55,z)}}
-window.__WAY=[[-70,62],[-38,41],[-2,13],[48,-75]];M.path.color.setHex(0xe2e4ea);setTimeout(()=>M.path.color.setHex(0xe2e4ea),4000);
-// west side, facing east
-stoa({x:-28,z:26,len:12,depth:6,n:6,rot:Math.PI/2,glb:"m/stoa_basileios.glb"});blk(-35,-27,19,33);                  // Stoa Basileios, the King's porch
-stoa({x:-29,z:11,len:20,depth:7,n:9,rot:Math.PI/2,glb:"m/stoa_zeus.glb"});blk(-37,-28,0,22);                    // Stoa of Zeus Eleutherios
-const PNT={blue:mat(0x2a4f8a,0.6),ochre:mat(0xc99a4a,0.7)};const temple=(X,Y,Z,rot,w,l,nf,ns,ch,cs)=>{const T=new THREE.Group();T.position.set(X,Y,Z);T.rotation.y=rot;scene.add(T);const A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;T.add(o);return o};
-  const st=M.marble;for(let k=0;k<3;k++)A(new THREE.BoxGeometry(w+1.5-k*0.5,0.22,l+1.5-k*0.5),st,0,0.11+k*0.22,0);const b=0.66,sh=doricShaft(ch);
-  const col=(x,z)=>A(sh,M.column,x,b+ch/2,z).scale.set(cs,1,cs);
-  if(ns>0){for(let i=0;i<nf;i++)for(const z of[-l/2,l/2])col(-w/2+i*w/(nf-1),z);for(let i=1;i<ns-1;i++)for(const x of[-w/2,w/2])col(x,-l/2+i*l/(ns-1))}
-  else for(let i=0;i<nf;i++)col(-w/2+i*w/(nf-1),l/2);
-  A(new THREE.BoxGeometry(w-1.6,ch,ns>0?l-3:l-2.2),ashlar(0xe8dccb,{rows:7,cols:3}),0,b+ch/2,ns>0?0:-1.1);
-  A(new THREE.BoxGeometry(w+0.8,0.6,l+0.8),st,0,b+ch+0.3,0);A(new THREE.BoxGeometry(w+0.8,0.55,l+0.8),PNT.ochre,0,b+ch+0.88,0);
-  for(const z of[-l/2-0.41,l/2+0.41])for(let i=0;i<Math.round(w*1.4);i++)A(new THREE.BoxGeometry(0.28,0.5,0.06),PNT.blue,-w/2+0.3+i*(w-0.6)/(Math.round(w*1.4)-1),b+ch+0.88,z);
-  A(new THREE.BoxGeometry(w+1.2,0.25,l+1.2),st,0,b+ch+1.28,0);const rh=w*0.16,y0=b+ch+1.4;
-  for(const z of[-1,1]){const s2=new THREE.Shape();s2.moveTo(-w/2-0.6,0);s2.lineTo(w/2+0.6,0);s2.lineTo(0,rh);s2.lineTo(-w/2-0.6,0);const pg=new THREE.ExtrudeGeometry(s2,{depth:0.5,bevelEnabled:false});pg.translate(0,0,-0.25);A(pg,st,0,y0,z*(l/2+0.35));
-    const tg=new THREE.ExtrudeGeometry(s2,{depth:0.1,bevelEnabled:false});tg.scale(0.8,0.7,1);A(tg,PNT.blue,0,y0+0.12,z*(l/2+0.62))}
-  for(const sd of[-1,1]){const L=Math.hypot(w/2+0.7,rh),ang=Math.atan2(rh,w/2+0.7);const r=new THREE.BoxGeometry(L,0.22,l+1.4);r.translate(-sd*L/2,0,0);r.rotateZ(-sd*ang);A(r,smat("greek","roofM"),sd*(w/2+0.7),y0+0.1,0)}
-  return T};
-placeGLB("m/apollo_patroos.glb",-31.5,0,-1.5,0,0.63);blk(-35,-28,-5.5,2.5);addBox(-35,-28,-5,2);  // Apollo Patroos (a small prostyle temple)
-// its two wings project toward the square, each with a temple-like front
-placeGLB("m/zeus_wing.glb",-27.5,0,22.2,0,0.683);placeGLB("m/zeus_wing.glb",-27.5,0,-0.2,0,0.683);addBox(-30.5,-25.2,20,24.4);addBox(-30.5,-25.2,-2.4,2);
-placeGLB("m/bouleuterion_porch.glb",-34,0,-12,0,0.736);blk(-40,-28,-18,-6);addBox(-40,-28.5,-17.5,-6.5);   // the Old Bouleuterion and Metroon
-bldg({x:-45,z:-12,rot:Math.PI/2,w:12,d:10,floors:1,style:"greek",col:0xe0d2b6});addBox(-50,-40.2,-18,-6);   // the New Bouleuterion, behind
-// the monument of the Eponymous Heroes: a long base with the ten bronze heroes; the altar of Zeus Agoraios
-{const b=ashlar(0xe6dccb,{rows:1,cols:6});mesh(new THREE.BoxGeometry(1.6,1.2,9),b,-25,0.6,-19);addBox(-25.9,-24.1,-23.6,-14.4);
- for(let k=0;k<10;k++){const y=1.2;mesh(new THREE.CylinderGeometry(0.16,0.2,1.5,8),mat(0x7a5a30,0.4,{metalness:0.7}),-25,y+0.75,-23+k*0.9);mesh(new THREE.SphereGeometry(0.17,10,8),mat(0x7a5a30,0.4,{metalness:0.7}),-25,y+1.62,-23+k*0.9)}
- placeGLB("m/altar.glb",-21,0,-12,Math.PI/2,0.75);addBox(-22.4,-19.6,-14,-10)}   // altar of Zeus Agoraios (blender/altar.py)
-// the house of Simon the shoemaker at the south-west boundary stone, where Socrates sat and talked; the Strategeion beyond the road
-placeGLB("m/ghouse_a.glb",-31,0,-34,Math.PI/4,[0.8,1,0.8]);addBox(-34,-28,-37,-31);mesh(new THREE.BoxGeometry(0.5,1.1,0.4),M.marble,-27.5,0.55,-33);
-bldg({x:-50,z:-36,rot:Math.PI/2+0.6,w:10,d:9,floors:1,style:"greek",col:0xd6c3a0});   // the New Bouleuterion, where the Council of 500 met, with its columned porch
-// Tholos, where the prytaneis ate and slept: a round building with a cone roof
-{const x=-37,z=-25;placeGLB("m/tholos.glb",x,0,z,0,1);colliders.circ.push([x,z,6.6]);addBox(x+6,x+8.6,z-1.8,z+1.8);blk(x-7,x+7,z-7,z+7)}   // modelled in Blender (blender/tholos.py)
-// Kolonos Agoraios with the Hephaisteion, the best-preserved Doric temple in Greece, looking down on the square
-{const h=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),M.grass);h.scale.set(18,7,28);h.position.set(-62,0,4);h.receiveShadow=true;scene.add(h);
- for(let k=-2;k<=2;k++)colliders.circ.push([-62,4+k*9,15]);blk(-80,-46,-26,34);
- placeGLB("m/hephaisteion.glb",-60,6.95,4,0,0.62);   // modelled in Blender at real size (blender/doric_temple.py), scaled to the map
- [[-50,-14],[-49,16],[-66,-18],[-68,20],[-54,24],[-55,-22]].forEach(([x,z])=>cypress(x,z,rnd(5,6.5)))}
-// north side: the Stoa Poikile, the Painted Stoa, facing south across the Way
-stoa({x:-10,z:36,len:22,depth:7,n:10,wall:M.sky,rot:Math.PI-0.41,glb:"m/stoa_poikile.glb"});blk(-22,2,30,46);
-{const c=document.createElement("canvas");c.width=1024;c.height=256;const g=c.getContext("2d");g.fillStyle="#fff4dc";g.fillRect(0,0,1024,256);
- for(let i=0;i<26;i++){const x=20+i*39,y=150+Math.sin(i)*20;g.fillStyle=["#e8826a","#4c8fd6","#f2c14e","#5fb548"][i%4];g.beginPath();g.arc(x,y-40,14,0,6.3);g.fill();g.fillRect(x-10,y-26,20,40)}
- g.strokeStyle="#f2c14e";g.lineWidth=10;g.strokeRect(5,5,1014,246);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
- const m=mesh(new THREE.PlaneGeometry(19,3.2),mat(0xffffff,0.9,{map:t}),-10+Math.sin(-0.41)*6.65,3.1,36+Math.cos(-0.41)*6.65,false,true);m.rotation.y=Math.PI-0.41}
-// Altar of the Twelve Gods, the point from which all distances in Attica were measured
-{const x=-14,z=14,lime=ashlar(0xe6dcc6,{rows:3,cols:4}),relief=ashlar(0xf0e8d6,{rows:1,cols:2});
- const seg=(cx,cz,w,d)=>{B(new THREE.BoxGeometry(w,0.18,d),lime,cx,0.09,cz,0,0,0,1,1,1);B(new THREE.BoxGeometry(w-0.06,0.62,d-0.04),relief,cx,0.49,cz,0,0,0,1,1,1);
-   B(new THREE.BoxGeometry(w+0.12,0.1,d+0.14),M.marble,cx,0.85,cz,0,0,0,1,1,1);const L=Math.max(w,d),n=Math.max(1,Math.round(L/1.5));for(let k=0;k<=n;k++){const t=-L/2+k*L/n;B(new THREE.BoxGeometry(w>d?0.22:d+0.06,0.8,w>d?d+0.06:0.22),lime,cx+(w>d?t:0),0.4,cz+(w>d?0:t),0,0,0,1,1,1)}};
- for(const [dx,dz,w,d] of [[0,3,6,0.3],[-3,0,0.3,6],[3,0,0.3,6]]){seg(x+dx,z+dz,w,d);addBox(x+dx-w/2,x+dx+w/2,z+dz-d/2-0.1,z+dz+d/2+0.1)}
- for(const sx of[-1.9,1.9]){seg(x+sx,z-3,2.2,0.3);addBox(x+sx-1.1,x+sx+1.1,z-3.2,z-2.8)}
- mesh(rbox(1.6,1.1,1.1,0.12),M.marble,x,0.55,z+0.6);addBox(x-0.9,x+0.9,z,z+1.2);blk(x-3.5,x+3.5,z-3.5,z+3.5)}
-// south side: the Heliaia (the great law court enclosure), South Stoa I, the Southeast Fountain House
-{const x=-25,z=-47,W=12,D=12,wm=ashlar(0xd9cbb0,{rows:5,cols:6});const wall=(cx,cz,w,d)=>{mesh(new THREE.BoxGeometry(w,3.6,d),wm,cx,1.8,cz);mesh(new THREE.BoxGeometry(w+0.3,0.25,d+0.3),M.marble,cx,3.7,cz);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)};
- wall(x,z-D/2,W,0.7);wall(x-W/2,z,0.7,D);wall(x+W/2,z,0.7,D);wall(x-W/4-1.2,z+D/2,W/2-2.4,0.7);wall(x+W/4+1.2,z+D/2,W/2-2.4,0.7);
- for(const sx of[-1,1])mesh(new THREE.CylinderGeometry(0.4,0.45,3.6,16),M.column,x+sx*2,1.8,z+D/2);blk(x-W/2,x+W/2,z-D/2,z+D/2)}
-stoa({x:-3,z:-46,len:28,depth:7,n:12,rot:-0.13,glb:"m/stoa_south.glb"});blk(-18,12,-54,-44);
-{const x=15,z=-52,len=8;mesh(new THREE.BoxGeometry(len,4.2,0.5),M.cream,x,2.1,z-3.2);addBox(x-len/2,x+len/2,z-3.5,z-2.9);
- for(const sx of[-1,1]){mesh(new THREE.BoxGeometry(0.5,4.2,3.6),M.cream,x+sx*len/2,2.1,z-1.4);addBox(x+sx*len/2-0.3,x+sx*len/2+0.3,z-3.2,z+0.4)}
- for(let i=0;i<4;i++){const cx=x-len/2+1+i*(len-2)/3;mesh(new THREE.CylinderGeometry(0.32,0.36,3.6,16),M.column,cx,1.8,z+0.2);colliders.circ.push([cx,z+0.2,0.4])}
- mesh(rbox(len+0.4,0.5,4.2,0.1),M.marble,x,4.1,z-1.3);const rf=mesh(new THREE.BoxGeometry(len+0.8,0.24,4.8),M.tile,x,4.55,z-1.4);rf.rotation.x=0.18;
- mesh(rbox(len-1.2,0.7,1.4,0.12),M.marble,x,0.35,z-2.1);const w=mesh(new THREE.PlaneGeometry(len-1.6,1.1),M.water,x,0.66,z-2.1,false,true);w.rotation.x=-Math.PI/2;addBox(x-len/2+0.6,x+len/2-0.6,z-2.9,z-1.3);
- for(let i=0;i<3;i++){const sx=x-2.2+i*2.2;mesh(new THREE.SphereGeometry(0.18,12,10),M.gold,sx,1.9,z-2.85);const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,1.2,8),mat(0xbfe9ff,0.1,{transparent:true,opacity:0.7}));st.position.set(sx,1.25,z-2.7);scene.add(st)}blk(x-5,x+5,z-4,z+1)}
-// the Mint in the south-east corner, a square workshop court
-bldg({x:24,z:-54,rot:0,w:9,d:9,floors:1,style:"greek",col:0xd8c8a8});addBox(19.5,28.5,-58.5,-49.5);
-// the town around the square: blocks of houses along lanes, all facing the Agora
-const tree=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*0.85;placeGLB("m/tree_plane"+v+".glb",x,0,z,Math.random()*6.28,k);colliders.circ.push([x,z,0.5*k])},   // Blender trees (blender/tree.py)
- olive=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*1.1;placeGLB("m/tree_olive"+v+".glb",x,0,z,Math.random()*6.28,k);colliders.circ.push([x,z,0.45*k])};
-const house=(x,z,w,d,h,rot)=>{const v=["a","a","b","c"][Math.floor(Math.random()*4)],f=0.9+Math.random()*0.2;   // Blender town houses (blender/greek_house.py)
- placeGLB("m/ghouse_"+v+".glb",x,0,z,rot,[f,1,f]);const c=Math.cos(rot),s=Math.sin(rot),hw=3.9*f,hd=3.3*f,ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;addBox(x-ex,x+ex,z-ez,z+ez)};
-// THE TOWN. Athens around the Agora was a dense web of courtyard houses wall to wall, in irregular blocks between narrow lanes,
-// cut by the roads that ran out from the square: the Panathenaic Way to the Dipylon (NW) and up to the Acropolis (SE),
-// the road to the Pnyx through the potters' and smiths' quarter (SW), the roads north to the Acharnian gate and east.
-{const STR=[[-150,118,-47,49,7],[44,-66,62,-95,7],[-50,-64,-112,-150,4.5],[-28,-32,-50,-64,4.5],[10,-68,22,-150,4.5],[4,52,-8,150,5],[49,-12,150,-2,5],[38,51,92,104,4],[92,104,104,150,4],[-120,-40,-150,-48,4],[-96,40,-150,52,4],[-60,-90,-150,-100,3.5],[-20,100,-150,96,3.5],[60,120,150,118,3.5],[100,-60,150,-70,3.5],
-  [-50,53,50,53,4.2],[51,52,51,-68,4.2],[-48,-70,48,-70,4.2],[-30,53,-46,104,3.5],[51,22,112,30,3.5],[51,-40,100,-58,3.5],[-20,-70,-34,-112,3.5],[30,53,40,112,3.2]];
- const dseg=(x,z,s)=>{const [ax,az,bx,bz]=s,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-t*dx,z-az-t*dz)};
- // ground of the town: beaten earth, and the streets as paths
- {const e=new THREE.Mesh(new THREE.PlaneGeometry(296,302),mat(0xffffff,1));photo(e.material,"earth",{rep:46,tint:0xd4c4a6});e.rotation.x=-Math.PI/2;e.position.set(-2.5,0.006,0);e.receiveShadow=true;e.raycast=()=>{};scene.add(e);window.__EARTH=e}
- for(const [x0,z0,x1,z1,w] of STR){const Ln=Math.hypot(x1-x0,z1-z0),g=new THREE.PlaneGeometry(w,Ln+w*0.5);g.rotateX(-Math.PI/2);const r=new THREE.Mesh(g,M.path);r.rotation.y=Math.atan2(x1-x0,z1-z0);r.position.set((x0+x1)/2,0.02,(z0+z1)/2);r.receiveShadow=true;r.raycast=()=>{};scene.add(r)}
- const occ=(x,z,r)=>{for(const b of colliders.box)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;for(const c of colliders.circ)if(Math.hypot(x-c[0],z-c[1])<c[2]+r)return true;
-   for(const b of BLK)if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;return false};
- const TR=window.__TR={sq:0,out:0,st:0,occ:0};const L={a:[],b:[],c:[],a_lo:[],b_lo:[],c_lo:[]},HW=3.75,HD=3.25;let n=0;
- // blocks: 2 houses deep, 3-5 wide, on a grid that turns a little from quarter to quarter; lanes of ~2.6 m between blocks
- for(let bz=-146,rz=0;bz<=146;bz+=13.1+2.4+Math.random()*1.2,rz++)for(let bx=-146+(rz%2)*5,w=0;bx<=140;bx+=w*7.35+2.4+Math.random()*1.4){w=3+Math.floor(Math.random()*3);
-   const th=0.06*Math.sin(bx*0.031+1.3)+0.05*Math.cos(bz*0.027),c=Math.cos(th),s=Math.sin(th);const cx=bx+w*7.35/2;
-   for(let row=0;row<2;row++)for(let k=0;k<w;k++){const lx=(k-(w-1)/2)*7.35,lz=(row-0.5)*6.55,x=cx+lx*c+lz*s+(Math.random()-0.5)*0.2,z=bz-lx*s+lz*c;
-     if(x>-56&&x<53&&z>-71&&z<55){TR.sq++;continue}                                  // the open square and its stoas
-     if(x<-142||x>138||z<-145||z>146||Math.hypot(x-110,z-130)<42){TR.out++;continue}                                  // the hills begin
-     if(Math.hypot((x-70)/90,(z+150)/60)<1.05)continue;                     // the Acropolis rock
-     if(STR.some(q=>dseg(x,z,q)<q[4]/2+3.5)){TR.st++;continue}                       // keep the streets open
-     if(occ(x,z,0.4)){TR.occ++;continue}
-     if(Math.random()<0.07)continue;                                        // here and there an open yard or garden
-     const v=Math.random(),key=v<0.5?"a":v<0.78?"b":"c",f=0.94+Math.random()*0.1,ry=th+(row?0:Math.PI),hy=key==="b"?1:0.9+Math.random()*0.25;
-     const hi=x>-72&&x<69&&z>-87&&z<71;(hi?L[key]:L[key+'_lo']).push([x,0,z,ry,f,hy,f]);if(!hi&&(x<-98||x>94||z<-104||z>99))continue;const ex=Math.abs(c)*HW+Math.abs(s)*HD,ez=Math.abs(s)*HW+Math.abs(c)*HD;addBox(x-ex,x+ex,z-ez,z+ez);n++}}
- for(const k in L)instGLB("m/ghouse_"+k+".glb",L[k]);window.__TOWN=n}
-// market stalls on the open east side of the square, where the perishables were sold
-stall(14,6,-1.2,"#e8826a","#fff4dc");stall(19,11,-1.0,"#4c8fd6","#fff4dc");stall(17,-7,-1.4,"#5fb548","#fff4dc");stall(21,-1,-1.3,"#f2c14e","#fff4dc");
-[[13,7.6],[13.4,8.4],[18,12.6],[18.6,12],[15.6,-5.2],[20,0.6],[20.6,-0.2],[-25,17.5],[-24.6,18.3],[27,-23.6]].forEach(([x,z],i)=>{const m=mesh(ampG,i%4===3?M.blackclay:M.clay,x,0,z);m.scale.setScalar(rnd(1,1.4))});
-// Kimon's plane trees along the Way, and small lawns of shade in the open square
-{const W=window.__WAY;for(let q=1;q<3;q++){const [ax,az]=W[q],[bx,bz]=W[q+1],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;for(let t=5;t<L-2;t+=15)for(const sd of[-1,1]){const x=ax+dx*t+dz*sd*5,z=az+dz*t-dx*sd*5;if(free(x,z,2.5)&&Math.hypot(x+24,z-24.5)>4&&Math.hypot(x+14,z-14)>5&&Math.hypot(x+20,z-19)>3&&Math.abs(x)<46&&z>-62)tree(x,z,rnd(0.95,1.2))}}}
-[[16,17,4],[-12,-6,3.2],[26,-12,3.4],[-18,5,2.8],[6,-20,3]].forEach(([x,z,r])=>{const g=new THREE.Mesh(new THREE.CircleGeometry(r,40),M.grass);g.rotation.x=-Math.PI/2;g.position.set(x,0.028,z);g.receiveShadow=true;scene.add(g);
-  edgeRing(x,z,r,1.4,"lawn",{inside:0.3,solid:0.15,y:0.03});tree(x+rnd(-0.6,0.6),z+rnd(-0.6,0.6),rnd(0.85,1.1))});
-// beyond the town: olive groves, cypresses, the green flank of the hills
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-0.08,0.08),r=rnd(72,92);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;if(Math.abs(x)<92&&Math.abs(z)<98)continue;olive(x,z,rnd(1.1,1.6))}
-for(let i=0;i<12;i++){const a=rnd(0,6.28),r=rnd(70,88);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-70,z+150)<90)continue;cypress(x,z,rnd(5,7.5))}
-{const fl=new THREE.InstancedMesh(new THREE.SphereGeometry(0.09,8,6),mat(0xffffff,0.6),500);const m4=new THREE.Matrix4(),col=new THREE.Color();let k=0;
- for(let i=0;i<500;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90)}while(Math.abs(x-1)<47&&Math.abs(z)<47||Math.abs(x)<66&&Math.abs(z)<66&&!(z>58||z<-66||x>66));m4.makeTranslation(x,0.12,z);fl.setMatrixAt(k,m4);fl.setColorAt(k,col.set([0xffffff,0xf2c14e,0xe8826a,0xc05a9e,0x7aa8f0][i%5]));k++}scene.add(fl)}
-// Lykabettos to the north-east: a green hill with a pale rocky crown
-{const g=new THREE.Group();g.position.set(110,0,130);scene.add(g);
- const rock=new THREE.IcosahedronGeometry(1,3);const p=rock.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);if(v.y>0.55)v.y=0.55+(v.y-0.55)*0.6;p.setXYZ(i,v.x,v.y,v.z)}rock.computeVertexNormals();
- const r=new THREE.Mesh(rock,M.leaf2);r.scale.set(46,40,30);r.position.y=-4;g.add(r)}
-fire(-14,14.6);mesh(new THREE.BoxGeometry(3.4,1.4,3.4),ashlar(0xd8ccb0,{rows:2,cols:2}),-20,0.7,19);addBox(-21.7,-18.3,17.3,20.7);fire(-26.5,20,0,"torch");fire(-26.8,3,0,"torch");fire(-14,31,0,"torch");fire(-4,27.5,0,"torch");fire(-21.5,-19,0,"torch");fire(11,-47.5,0,"torch");fire(-8,-40,0,"torch");
- ;
+const segD=(x,z,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-t*dx,z-az-t*dz)};
+const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const polyD=(P,x,z)=>{let d=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];d=Math.min(d,segD(x,z,a[0],a[1],b[0],b[1]))}return d};
+const quiet=o=>{o.raycast=()=>{};return o};
+const flat=(P,m,y)=>{const s=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)/200+.5,q.getZ(i)/200+.5);const o=new THREE.Mesh(g,m);o.position.y=y;o.receiveShadow=true;scene.add(o);return o};
+// a road or channel as one ribbon with mitred bends
+const ribbon=(pts,w,m,y)=>{const n=pts.length,V=[],I=[],T=[];let run=0;for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],c=pts[i];let dx=b[0]-a[0],dz=b[1]-a[1];const L=Math.hypot(dx,dz);dx/=L;dz/=L;if(i)run+=Math.hypot(c[0]-pts[i-1][0],c[1]-pts[i-1][1]);
+  V.push(c[0]+dz*w/2,0,c[1]-dx*w/2,c[0]-dz*w/2,0,c[1]+dx*w/2);T.push(0,run/w,1,run/w);if(i<n-1)I.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(V,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(T,2));g.setIndex(I);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}g.setIndex(I);g.computeVertexNormals()}
+  const o=quiet(new THREE.Mesh(g,m));o.position.y=y;o.receiveShadow=true;scene.add(o);return o};
+const inst=(geo,m,n,f)=>{const dum=new THREE.Object3D(),im=quiet(new THREE.InstancedMesh(geo,m,n));for(let i=0;i<n;i++){dum.scale.set(1,1,1);dum.rotation.set(0,0,0);f(i,dum);dum.updateMatrix();im.setMatrixAt(i,dum.matrix)}im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+const along=(pts,step,f)=>{let k=0;for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/step));for(let j=0;j<n;j++){const t=(j+.5)/n;f(ax+(bx-ax)*t,az+(bz-az)*t,Math.atan2(bx-ax,bz-az),k++,L/n)}}};
+const wallC=(ax,az,bx,bz,r)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/(r*1.6)));for(let i=0;i<=n;i++)colliders.circ.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n,r])};
+// a modelled building at its place on the plan: th = direction its front faces; w,d in metres; h = height of its floor; cols = front columns
+const S=0.8;const put=(glb,px,py,th,o)=>{const [x,z]=U(px,py),y=o.y||0;placeGLB("m/"+glb+".glb",x,y,z,th,S);const c=Math.cos(th),s=Math.sin(th),L=(a,b)=>[x+a*S*c+b*S*s,z-a*S*s+b*S*c],w=o.w/2,d=o.d/2;
+  const f0=o.wallFront==null?0:o.wallFront;const A=L(-w+.4,-d+.4),B2=L(w-.4,-d+.4),C2=L(w-.4,d-f0),D2=L(-w+.4,d-f0);wallC(A[0],A[1],B2[0],B2[1],.45);wallC(B2[0],B2[1],C2[0],C2[1],.45);wallC(A[0],A[1],D2[0],D2[1],.45);
+  for(const q of o.cols||[]){const p=L(q[0],q[1]);colliders.circ.push([p[0],p[1],o.cr||.26])}for(const q of o.walls||[]){const a=L(q[0],q[1]),b=L(q[2],q[3]);wallC(a[0],a[1],b[0],b[1],.4)}
+  if(o.h){const R=Math.hypot(w,d)*S+1;floors.push({minx:x-R,maxx:x+R,minz:z-R,maxz:z+R,h:o.h*S,fn:(X,Z)=>{const dx=X-x,dz=Z-z,a=Math.abs(dx*c-dz*s)/S,b=Math.abs(dx*s+dz*c)/S,e=Math.min(w+.6-a,d+.6-b);return e<=0?0:y+o.h*S*Math.min(1,e/.8)}})}
+  const R=[[-w,-d],[w,-d],[w,d],[-w,d]].map(q=>L(q[0],q[1])),xs=R.map(q=>q[0]),zs=R.map(q=>q[1]);blk(Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs));return L};
+const row=(a,b,n,y)=>Array.from({length:n},(_,i)=>[a+(b-a)*i/(n-1),y]);
+const fence=(P,h,t,m)=>{along(P,4.5,(x,z,a,k,l)=>{const o=mesh(new THREE.BoxGeometry(t,h,l+.05),m,x,h/2,z);o.rotation.y=a;const c=mesh(new THREE.BoxGeometry(t+.18,.14,l+.05),M.marble,x,h+.05,z);c.rotation.y=a});for(let i=0;i<P.length-1;i++)wallC(P[i][0],P[i][1],P[i+1][0],P[i+1][1],.4)};
+const PP=L=>L.map(p=>U(p[0],p[1]));
+
+// ---- ground -------------------------------------------------------------------------------------------------------
+const OPEN=PP([[440,322],[452,262],[600,212],[740,168],[752,262],[770,345],[1035,965],[1050,1022],[905,1008],[660,955],[443,948],[480,790],[395,775],[366,640],[425,470]]);   // the open square and its public buildings
+const WAY=PP([[-60,-60],[170,85],[400,205],[560,290],[720,400],[830,590],[930,775],[1040,1010],[1100,1130],[1160,1290]]);
+const ROADS=[[WAY,9.5],[PP([[572,300],[545,430],[515,620],[500,738]]),7],[PP([[500,738],[440,850],[443,948],[380,1000],[300,1040],[180,1130],[60,1290]]),6],[PP([[500,738],[380,825],[262,935],[130,1030],[40,1150]]),5],
+  [PP([[443,948],[560,940],[660,958],[907,1010],[1051,1026],[1250,1060]]),5.5],[PP([[735,215],[770,150],[810,90],[860,-40]]),6],[PP([[740,250],[860,250],[1130,300],[1330,330]]),4],[PP([[950,772],[1080,780],[1330,800]]),4],[PP([[1078,775],[1085,560],[1095,440],[1130,300],[1140,90],[1160,-40]]),3.6],
+  [PP([[590,215],[575,130],[540,-40]]),3.6],[PP([[380,195],[430,120],[500,-40]]),3.6],[PP([[1110,1130],[1330,1160]]),3.4],[PP([[380,1000],[520,1055],[560,1130],[560,1290]]),3.6],[PP([[907,1010],[880,1120],[900,1290]]),3.4],[PP([[690,962],[720,1110],[700,1290]]),3.2]];
+const KOL=PP([[440,322],[458,400],[432,480],[388,545],[366,600],[372,690],[345,742],[250,800],[40,862],[-30,700],[-10,450],[60,365],[200,296],[290,262],[385,280]]);   // Kolonos Agoraios, traced from the scarp on the plan
+const KH=6.6,kolH=(x,z)=>{if(!inPoly(KOL,x,z))return 0;const t=Math.min(1,polyD(KOL,x,z)/11);return KH*t*t*(3-2*t)};
+{const gg=new THREE.PlaneGeometry(860,860,150,150);gg.rotateX(-Math.PI/2);const GP=gg.attributes.position;
+ for(let k=0;k<GP.count;k++){const x=GP.getX(k),z=GP.getZ(k);const dx=Math.max(0,-195-x,x-190),dz=Math.max(0,-135-z,z-258),d=Math.hypot(dx,dz);
+   if(d===0)GP.setY(k,-0.6);else{const t=Math.min(1,d/70);const n=0.55+0.9*fbm(x*0.014,z*0.014,4);const ac=Math.min(1,Math.hypot((x-150)/110,(z-330)/80));GP.setY(k,t*t*(3-2*t)*n*26*ac+fbm(x*0.05,z*0.05,7)*0.8*t-0.6*(1-t))}}
+ gg.computeVertexNormals();const g=quiet(new THREE.Mesh(gg,M.grass));g.receiveShadow=true;scene.add(g);
+ const e=quiet(new THREE.Mesh(new THREE.PlaneGeometry(392,400),mat(0xffffff,1)));photo(e.material,"earth",{rep:60,tint:0xd4c4a6});e.rotation.x=-Math.PI/2;e.position.set(-2.5,-0.05,61);e.receiveShadow=true;scene.add(e);
+ photo(M.plaza,"gravel",{rep:44,tint:0xdde4f2,ns:0.6});M.plaza.color.setHex(0xdde4f2);flat(OPEN,M.plaza,0.0);
+ ROADS.forEach(([p,w],i)=>ribbon(p,w,M.path,0.03+i*0.002));M.path.color.setHex(0xc4bba9);setTimeout(()=>M.path.color.setHex(0xc4bba9),4000);
+ // the hill as real relief, which can be walked: grass on top, bare rock where the scarp was cut back above the square
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;KOL.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});const W=x1-x0,D=z1-z0,h=new THREE.PlaneGeometry(W,D,72,72);h.rotateX(-Math.PI/2);h.translate((x0+x1)/2,0,(z0+z1)/2);const P=h.attributes.position;
+ for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k),y=kolH(x,z);P.setY(k,y>0?y+fbm(x*.2,z*.2,3)*.25*Math.min(1,y/2)-.03:-.4)}h.computeVertexNormals();const hm=quiet(new THREE.Mesh(h,M.grass));hm.receiveShadow=true;hm.castShadow=true;scene.add(hm);floors.push({minx:x0,maxx:x1,minz:z0,maxz:z1,h:KH,fn:kolH});
+ const rk=mat(0xc9bb9c,0.95);photo(rk,"rock",{k:1,tint:0xe0d3ba});inst(new THREE.DodecahedronGeometry(1,0),rk,150,(i,o)=>{const j=i%6,a=KOL[j],b=KOL[j+1],t=Math.random(),q=rnd(1,5),x=a[0]+(b[0]-a[0])*t-q,z=a[1]+(b[1]-a[1])*t+rnd(-1,1);o.position.set(x,kolH(x,z)-.1,z);o.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));const s=rnd(.4,1.3);o.scale.set(s,s*.7,s)}).castShadow=true}
+
+// ---- water: the Eridanos in its stone channel in front of the Painted Stoa, the Great Drain down the west side -----
+{const stoneM=mat(0xd8d0c0,0.95),darkM=mat(0x6b6458,1);const ER=PP([[545,273],[640,252],[735,229],[860,196],[1000,150]]),DR=PP([[556,274],[573,316],[545,480],[508,724]]),DB=PP([[508,724],[600,817],[895,788],[968,930]]),DS=PP([[508,724],[420,770],[340,850],[262,930]]);
+ ribbon(ER,2.6,M.water,0.05);for(const s of[-1.55,1.55])along(ER,1.3,(x,z,a,k,l)=>{const o=mesh(new THREE.BoxGeometry(.5,.34,l*.96),stoneM,x+Math.cos(a)*s,.14,z-Math.sin(a)*s);o.rotation.y=a});
+ for(const [px,py] of [[585,264],[668,245]]){const [x,z]=U(px,py),o=mesh(new THREE.BoxGeometry(3.4,.22,4.4),stoneM,x,.3,z);o.rotation.y=.23;floors.push({minx:x-1.9,maxx:x+1.9,minz:z-2.4,maxz:z+2.4,h:.42})}
+ for(const D of [DR,DB,DS]){ribbon(D,1.0,darkM,.055);const L=[];along(D,1.1,(x,z,a,k,l)=>L.push([x,z,a,k,l]));
+  inst(new THREE.BoxGeometry(.32,.2,1.04),stoneM,L.length*2,(i,o)=>{const q=L[i>>1],s=i%2?.66:-.66;o.position.set(q[0]+Math.cos(q[2])*s,.09,q[1]-Math.sin(q[2])*s);o.rotation.y=q[2]+rnd(-.03,.03);o.scale.y=rnd(.8,1.2)});
+  const cov=L.filter(q=>(q[3]*7)%11<7);inst(new THREE.BoxGeometry(1.6,.13,1),stoneM,cov.length,(i,o)=>{const q=cov[i];o.position.set(q[0],.14,q[1]);o.rotation.y=q[2]+rnd(-.05,.05)})}}
+
+// ---- the west side, north to south ---------------------------------------------------------------------------------
+const TW=1.3926;                                                                                                  // 100.2 deg: the front line of the west side faces a little south of east
+put("stoa_basileios",526,302,1.2146,{w:17.86,d:7.57,h:.45,cols:[-6.72,-4.8,-2.88,-.96,.96,2.88,4.8,6.72].map(x=>[x,3.4]),cr:.2});   // Royal Stoa (PD 1990)
+put("stoa_zeus",495.5,396,TW,{w:44.3,d:17.5,h:.68,wallFront:1.7,cr:.3,cols:[].concat([12.03,13.85,15.9,17.9,19.95,21.75,-12.03,-13.85,-15.9,-17.9,-19.95,-21.75].map(x=>[x,8.3]),[-12.03,-9.04,-6.02,-3.01,0,3.01,6.02,9.04,12.03].map(x=>[x,2.3]),[[12.03,6.3],[12.03,4.3],[-12.03,6.3],[-12.03,4.3]])});   // Stoa of Zeus (PD 24)
+{// Zeus Eleutherios on his round base, and the altar beside the drain
+ const [x,z]=U(517,400);for(let k=0;k<3;k++)mesh(new THREE.CylinderGeometry(2-k*.35,2-k*.35,.2,40),M.marble,x,.1+k*.2,z);mesh(new THREE.CylinderGeometry(.62,.68,1.25,28),M.marble,x,1.2,z);mesh(new THREE.CylinderGeometry(.8,.8,.12,28),M.marble,x,1.85,z);colliders.circ.push([x,z,1.7]);
+ const br=mat(0x8a6434,0.38,{metalness:0.75});const lim=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a),o=mesh(new THREE.CylinderGeometry(r1,r0,d.length(),10),br,0,0,0);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};const V=(a,b,c)=>new THREE.Vector3(x+Math.sin(TW)*c+Math.cos(TW)*a,1.9+b,z+Math.cos(TW)*c-Math.sin(TW)*a);
+ lim(V(.32,0,.3),V(.16,.62,.12),.09,.13);lim(V(.16,.62,.12),V(.09,1.15,0),.13,.17);lim(V(-.34,0,-.3),V(-.2,.6,-.1),.09,.13);lim(V(-.2,.6,-.1),V(-.09,1.15,0),.13,.17);lim(V(0,1.1,0),V(0,1.75,.02),.2,.29);lim(V(0,1.75,.02),V(0,1.98,.03),.1,.1);lim(V(.2,1.78,0),V(.7,1.86,.1),.1,.075);lim(V(.7,1.86,.1),V(1.2,1.84,.25),.075,.05);lim(V(-.2,1.78,0),V(-.68,1.8,-.12),.1,.075);lim(V(-.68,1.8,-.12),V(-1.05,2.05,-.1),.075,.05);mesh(new THREE.SphereGeometry(.17,16,12),br,0,0,0).position.copy(V(0,2.12,.04));lim(V(-1.0,2.0,-.45),V(-1.1,2.12,.3),.05,.05);
+ const [ax,az]=U(543,409);placeGLB("m/altar.glb",ax,0,az,TW,[1.2,.85,1]);wallC(ax,az-1.6,ax,az+1.6,1.0);blk(ax-3,ax+3,az-4,az+4)}
+{// the stone benches ("seats") cut into the foot of the hill: four rows, the oldest meeting place of the square
+ const a=U(441,460),b=U(424,570),st=ashlar(0xe0d4bc,{rows:1,cols:6}),an=Math.atan2(b[0]-a[0],b[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let k=0;k<4;k++){const o=mesh(new THREE.BoxGeometry(1.0,.42*(k+1),L),st,(a[0]+b[0])/2-k*1.0,.21*(k+1),(a[1]+b[1])/2);o.rotation.y=an}wallC(a[0]-1.6,a[1],b[0]-1.6,b[1],1.4)}
+put("old_bouleuterion",461,611,TW-Math.PI/2,{w:23.07,d:22.74,h:.22,cols:[-5.02,-2.51,0,2.51,5.02].map(x=>[x,10.9]),cr:.32,walls:[[-11,10.9,-7.2,10.9],[7.2,10.9,11,10.9],[-7,10.9,-3.3,10.9],[3.3,10.9,7,10.9],[-11,5.6,11,5.6]]});   // Old Bouleuterion, by now the Metroon; it faces SOUTH (PD 2679)
+put("new_bouleuterion",401,609,TW-Math.PI/2,{w:16.5,d:27,h:.3,cols:[-6.6,-3.96,-1.32,1.32,3.96,6.6].map(x=>[x,13]),cr:.27,walls:[[-8,8.6,8,8.6]]});
+{const [x,z]=U(428,697);placeGLB("m/tholos.glb",x,0,z,-.179,S);colliders.circ.push([x,z,7.7]);blk(x-8,x+8,z-8,z+8);                       // the Tholos, plain and round, with no porch (PD 77)
+ const wm=ashlar(0xd9cbb0,{rows:3,cols:5});fence(PP([[430,657],[463,660],[491,667],[495,700]]),2.2,.5,wm);fence(PP([[494,714],[432,752],[409,722]]),2.2,.5,wm);
+ const [kx,kz]=U(466,672);bldg({x:kx-1.5,z:kz+1.2,rot:-.18,w:4,d:3.6,floors:1,style:"greek",col:0xe0d2b6})}                              // its kitchen
+{const wm=ashlar(0xd3c4a6,{rows:4,cols:5});fence(PP([[349,744],[391,781],[337,837],[308,795],[349,744]]),3,.6,wm);const [x,z]=U(349,790);blk(x-13,x+13,z-13,z+13);   // the Strategeion (?), with its court
+ fence(PP([[364,836],[419,775],[503,738],[495,800],[454,862],[396,842]]),1.6,.5,wm)}
+{const [x,z]=U(472,790);placeGLB("m/ghouse_a.glb",x,0,z,Math.PI/2+.3,.9);wallC(x-1.8,z-2.6,x-1.8,z+2.6,2)}                              // the house of Simon the shoemaker, by the boundary stone
+for(const [px,py] of [[508,741],[502,800]]){const [x,z]=U(px,py);const o=mesh(new THREE.BoxGeometry(.36,1.0,.26),M.marble,x,.5,z);o.rotation.y=.2;colliders.circ.push([x,z,.3])}   // horoi: "I am the boundary of the Agora"
+
+// ---- Kolonos Agoraios: the Hephaisteion in its walled precinct ------------------------------------------------------
+{const [x,z]=U(303,470);const y=kolH(x,z)-.05;placeGLB("m/hephaisteion.glb",x,y,z,-.2425,S);const c=Math.cos(-.2425),s=Math.sin(-.2425),Q=[[-14,-6],[14,-6],[14,6],[-14,6]].map(q=>[x+q[0]*S*c+q[1]*S*s,z-q[0]*S*s+q[1]*S*c]);for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];wallC(a[0],a[1],b[0],b[1],1)}blk(x-18,x+18,z-14,z+14);
+ const wm=ashlar(0xd9cbb0,{rows:2,cols:5});const PR=PP([[243,497],[203,480],[292,388],[400,455],[383,537],[285,517],[252,502]]);along(PR,4,(X,Z,a,k,l)=>{const h=kolH(X,Z),o=mesh(new THREE.BoxGeometry(.5,2.4,l+.1),wm,X,h+.3,Z);o.rotation.y=a});
+ [[262,425],[285,412],[335,425],[362,445],[250,500],[290,505],[330,512],[362,520],[228,470]].forEach(p=>{const q=U(p[0],p[1]);cypress(q[0],q[1],rnd(5,6.5))})}
+
+// ---- the north side ---------------------------------------------------------------------------------------------------
+{const L=put("stoa_poikile",671,210,.2636,{w:45.8,d:12,h:.6,cols:row(-22.4,22.4,23,5.5),cr:.24});                                         // the Painted Stoa, on the plan's footprint, facing south across the river
+ const c=document.createElement("canvas");c.width=2048;c.height=256;const g=c.getContext("2d");const P=["#c98a5a","#8fa3b8","#b89a5a","#7f9a72"];for(let q=0;q<4;q++){const x0=q*512;g.fillStyle=P[q];g.fillRect(x0,0,512,256);g.fillStyle="rgba(255,240,210,.35)";g.fillRect(x0,170,512,86);
+  for(let i=0;i<22;i++){const x=x0+20+i*22+Math.sin(i*5+q)*6,y=150+Math.sin(i*3+q)*22,l=i%2?1:-1;g.fillStyle=["#7a2f22","#2f4f7a","#e9d9b0","#3c3a32"][(i+q)%4];g.beginPath();g.arc(x,y-34,8,0,6.3);g.fill();g.beginPath();g.ellipse(x,y,9,26,l*.18,0,6.3);g.fill();g.fillStyle="#c9a24a";g.beginPath();g.arc(x+l*9,y-4,11,0,6.3);g.fill();g.strokeStyle="#4a3420";g.lineWidth=2.5;g.beginPath();g.moveTo(x-l*4,y+10);g.lineTo(x+l*22,y-58);g.stroke()}g.strokeStyle="#5a3a22";g.lineWidth=12;g.strokeRect(x0+6,6,500,244)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const p=L(0,-5.2),m=mesh(new THREE.PlaneGeometry(33,2.7),mat(0xffffff,0.9,{map:t}),p[0],2.3,p[1],false,true);m.rotation.y=.2636}                      // Marathon, Oinoe, Troy, the Amazons
+{const [x,z]=U(571,228);mesh(rbox(2,1,3.6,.08),M.marble,x,.5,z);colliders.circ.push([x,z,1.6])}                                          // the altar of Aphrodite by the river
+
+// ---- in the open square ------------------------------------------------------------------------------------------------
+{// Altar of the Twelve Gods: a fenced enclosure about 9.8 m square, the zero point of all roads in Attica; the Eschara beside it
+ const [x,z]=U(641,383),a=.17,c=Math.cos(a),s=Math.sin(a),h=3.9,L=(p,q)=>[x+p*c+q*s,z-p*s+q*c],m=ashlar(0xe6dcc6,{rows:1,cols:3});
+ for(const [p,q,r,t] of [[-h,-h,h,-h],[-h,h,h,h],[-h,-h,-h,-.9],[-h,.9,-h,h],[h,-h,h,-.9],[h,.9,h,h]]){const A=L(p,q),B2=L(r,t);fence([A,B2],.95,.26,m)}
+ const o=mesh(rbox(2.2,1.1,3,.08),M.marble,x,.55,z);o.rotation.y=a;colliders.circ.push([x,z,1.7]);blk(x-5,x+5,z-5,z+5);fire(x,z,1.1);
+ const [ex,ez]=U(631,413);fence([[ex-1.6,ez-1.6],[ex+1.6,ez-1.6],[ex+1.6,ez+1.6],[ex-1.6,ez+1.6],[ex-1.6,ez-1.6]],.55,.24,m);mesh(new THREE.BoxGeometry(1.4,.5,1.4),M.marble,ex,.25,ez);blk(ex-3,ex+3,ez-3,ez+3)}
+{const [x,z]=U(586,337);mesh(new THREE.CylinderGeometry(.75,.85,.85,24,1,true),M.marble,x,.42,z).material.side=2;mesh(new THREE.CylinderGeometry(.62,.62,.04,24),M.water,x,.62,z);mesh(new THREE.TorusGeometry(.72,.12,8,28),M.marble,x,.86,z).rotation.x=Math.PI/2;
+ for(const s2 of[-.8,.8])mesh(new THREE.CylinderGeometry(.06,.07,2,8),M.wood,x+s2,1,z);mesh(new THREE.CylinderGeometry(.05,.05,1.9,8),M.wood,x,1.95,z).rotation.z=Math.PI/2;colliders.circ.push([x,z,.95]);blk(x-1.5,x+1.5,z-1.5,z+1.5)}   // the crossroads well
+{// the orchestra and the race track: a levelled strip about 185 m long with a stone starting line
+ const T=PP([[657,374],[706,369],[755,855],[708,861]]);flat(T,mat(0xc9b48c,1),.022);const k=mat(0xe8dfcc,0.9);for(const [a,b] of [[0,3],[1,2]]){along([T[a],T[b]],2.4,(x,z,r,i,l)=>{const o=mesh(new THREE.BoxGeometry(.16,.1,l*.94),k,x,.05,z);o.rotation.y=r})}along([T[0],T[1]],1.25,(x,z)=>mesh(new THREE.CylinderGeometry(.09,.1,1.0,10),M.wood,x,.5,z))}
+{const [x,z]=U(511,820);const b=ashlar(0xe6dccb,{rows:1,cols:6}),br=mat(0x7a5a30,0.4,{metalness:0.7});const o=mesh(new THREE.BoxGeometry(1.5,1.1,7.6),b,x,.55,z);o.rotation.y=.1;for(let i=0;i<10;i++){const zz=z-3.3+i*.73;mesh(new THREE.CylinderGeometry(.11,.17,1.15,8),br,x,1.65,zz);mesh(new THREE.SphereGeometry(.13,10,8),br,x,2.34,zz)}wallC(x,z-3.2,x,z+3.2,.9);blk(x-2,x+2,z-5,z+5)}   // the Eponymous Heroes (?), where the plan puts them for 400 BC
+
+// ---- the south side ----------------------------------------------------------------------------------------------------
+{const wm=ashlar(0xd9cbb0,{rows:5,cols:6});fence(PP([[540,850],[512,852],[519,934],[611,926],[603,845],[575,847]]),3.6,.7,wm);const [x,z]=U(561,889);blk(x-14,x+14,z-13,z+13)}   // the Aiakeion
+put("stoa_south",748,931,2.9266,{w:80.4,d:14.7,h:.2,cols:row(-38.3,38.3,45,7.05),cr:.15,walls:[[-40,-1.4,40,-1.4]]});                     // South Stoa I: 80 m, forty-five columns, sixteen rooms (PD 1622)
+put("fountain_se",890,976,2.9266,{w:17.8,d:6,h:.3,cols:[[-2.6,2.5],[0,2.5],[2.6,2.5]],cr:.27,walls:[[-8.6,2.6,-4.6,2.6],[4.6,2.6,8.6,2.6]]});
+{const wm=ashlar(0xd3c4a6,{rows:5,cols:6});fence(PP([[925,928],[1008,936],[1000,1012],[920,1005],[925,928]]),3.4,.7,wm);const [x,z]=U(963,967);blk(x-14,x+14,z-14,z+14);const [a,b]=U(942,988);bldg({x:a,z:b,rot:.09,w:12,d:9,floors:1,style:"greek",col:0xd8c8a8})}   // the Mint: a walled court with the workshop in one corner
+// ---- the east side -----------------------------------------------------------------------------------------------------
+{const wm=ashlar(0xd9cbb0,{rows:4,cols:6});fence(PP([[900,494],[974,516],[991,450],[873,416],[853,482],[888,491]]),3,.6,wm);const [x,z]=U(922,466);blk(x-19,x+19,z-14,z+14)}   // the law courts
+for(const [a,b,n] of [[[804,366],[874,381],5],[[894,372],[962,396],6]]){const A=U(...a),B2=U(...b),r=-Math.atan2(B2[1]-A[1],B2[0]-A[0]);for(let i=0;i<n;i++){const t=(i+.5)/n,x=A[0]+(B2[0]-A[0])*t,z=A[1]+(B2[1]-A[1])*t;const w=Math.hypot(B2[0]-A[0],B2[1]-A[1])/n;const g=mesh(new THREE.BoxGeometry(w-.05,3,4.2),M.cream,x,1.5,z);g.rotation.y=r;const d=mesh(new THREE.BoxGeometry(w*.62,2.1,.1),M.wood,x+Math.sin(r)*2.12,1.05,z+Math.cos(r)*2.12);d.rotation.y=r;const f=mesh(new THREE.BoxGeometry(w+.2,.2,5),M.tile,x,3.2,z);f.rotation.set(.12,r,0)}wallC(A[0],A[1],B2[0],B2[1],2.2)}   // the row of shops
+
+// ---- THE TOWN: courtyard houses wall to wall in blocks between the streets of the plan ---------------------------------
+const tree=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*0.85;placeGLB("m/tree_plane"+v+".glb",x,floorAt(x,z),z,Math.random()*6.28,k);colliders.circ.push([x,z,0.5*k])},
+ olive=(x,z,s)=>{const v=1+Math.floor(Math.random()*3),k=(s||1)*1.1;placeGLB("m/tree_olive"+v+".glb",x,floorAt(x,z),z,Math.random()*6.28,k);colliders.circ.push([x,z,0.45*k])};
+{const occ=(x,z,r)=>colliders.circ.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+r)||BLK.some(b=>x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r);
+ const L={a:[],b:[],c:[],a_lo:[],b_lo:[],c_lo:[]},HW=3.75,HD=3.25;let n=0;const put2=[];
+ for(let bz=-128,rz=0;bz<=250;bz+=13.1+2.4+Math.random()*1.2,rz++)for(let bx=-190+(rz%2)*5,w=0;bx<=182;bx+=w*7.35+2.4+Math.random()*1.4){w=3+Math.floor(Math.random()*3);
+   const th=0.06*Math.sin(bx*0.031+1.3)+0.05*Math.cos(bz*0.027)+(bz<-40?.2:0),c=Math.cos(th),s=Math.sin(th),cx=bx+w*7.35/2;
+   for(let r=0;r<2;r++)for(let k=0;k<w;k++){const lx=(k-(w-1)/2)*7.35,lz=(r-0.5)*6.55,x=cx+lx*c+lz*s+(Math.random()-0.5)*0.2,z=bz-lx*s+lz*c;
+     if(x<-188||x>184||z<-130||z>252||Math.hypot((x-150)/108,(z-330)/82)<1)continue;
+     if(inPoly(OPEN,x,z)||polyD(OPEN,x,z)<4.2||inPoly(KOL,x,z)||polyD(KOL,x,z)<4.2)continue;
+     if(ROADS.some(([p,q])=>{for(let i=0;i<p.length-1;i++)if(segD(x,z,p[i][0],p[i][1],p[i+1][0],p[i+1][1])<q/2+3.7)return true;return false}))continue;
+     if(occ(x,z,3.6)||Math.random()<0.06)continue;
+     const v=Math.random(),key=v<0.5?"a":v<0.78?"b":"c",f=0.94+Math.random()*0.1,ry=th+(r?0:Math.PI),hy=key==="b"?1:0.9+Math.random()*0.25,hi=polyD(OPEN,x,z)<17&&x>-70&&z<190;
+     (hi?L[key]:L[key+"_lo"]).push([x,-.05,z,ry,f,hy,f]);if(x>-155&&x<132&&z>-82&&z<212)put2.push([x,z,Math.abs(c)*HW+Math.abs(s)*HD,Math.abs(s)*HW+Math.abs(c)*HD]);n++}}
+ put2.forEach(q=>addBox(q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]));
+ for(const k in L){const cells={};L[k].forEach(e=>{const c=Math.floor(e[0]/75)+"_"+Math.floor(e[2]/75);(cells[c]=cells[c]||[]).push(e)});for(const c in cells)instGLB("m/ghouse_"+k+".glb",cells[c])}window.__TOWN=n}
+
+// ---- life of the square: stalls north of the Way, Kimon's plane trees, shade, jars, stones ------------------------------
+stall(18,-20,0,"#e8826a","#fff4dc");stall(24,-16.5,0,"#4c8fd6","#fff4dc");stall(30,-13,0,"#5fb548","#fff4dc");stall(36,-9,0,"#f2c14e","#fff4dc");
+[[16,18.6],[16.6,19.3],[22,15],[22.6,15.5],[28,11.4],[34,7.6],[34.6,8.2],[-13.6,11.8],[-10.6,9.2]].forEach(([x,z],i)=>{const m=mesh(ampG,i%4===3?M.blackclay:M.clay,x,0,-z);m.scale.setScalar(rnd(.8,1.1))});
+PP([[600,455],[625,520],[590,560],[628,610],[575,650],[620,700],[570,745],[640,770],[775,560],[800,660],[790,770],[845,745],[870,860],[930,880],[755,470],[545,800],[770,295],[700,300],[610,300],[640,640],[800,870],[585,500]]).forEach(([x,z])=>{if(free(x,z,2.2)&&Math.hypot(x+6,z-26)>9)tree(x,z,rnd(.95,1.25))});
+PP([[90,560],[130,640],[180,700],[110,480],[160,420],[210,640],[250,720],[60,620],[190,560]]).forEach(([x,z])=>olive(x,z,rnd(.9,1.3)));
+inst(new THREE.DodecahedronGeometry(.14,0),mat(0xd8d0c0,.95),700,(i,o)=>{let x,z,k=0;do{x=rnd(-60,115);z=rnd(-55,180)}while(!inPoly(OPEN,x,z)&&++k<30);o.position.set(x,.02,z);o.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));const s=rnd(.4,1.5);o.scale.set(s,s*.45,s)});
+inst((()=>{const g=new THREE.ConeGeometry(.04,.34,3);g.translate(0,.17,0);return g})(),mat(0x7d9a52,.9),4200,(i,o)=>{const c=Math.floor(i/9),r=q=>{const v=Math.sin(c*q)*43758.5453;return v-Math.floor(v)},j=Math.floor(r(3.1)*OPEN.length),a=OPEN[j],b=OPEN[(j+1)%OPEN.length],t=r(12.9898);o.position.set(a[0]+(b[0]-a[0])*t+(r(7.7)-.5)*3+rnd(-.3,.3),0,a[1]+(b[1]-a[1])*t+(r(5.3)-.5)*3+rnd(-.3,.3));o.rotation.set(rnd(-.35,.35),rnd(0,6),rnd(-.35,.35));o.scale.setScalar(rnd(.6,1.4))});
+for(let i=0;i<70;i++){const a=rnd(0,6.28),x=Math.cos(a)*rnd(205,250),z=61+Math.sin(a)*rnd(210,250);if(Math.hypot((x-150)/110,(z-330)/85)<1.1)continue;const v=1+i%3;placeGLB("m/tree_olive"+v+".glb",x,0,z,rnd(0,6),rnd(1.1,1.7))}
+fire(-23.2,-25.4,0,"torch");fire(-20.6,-15.2,0,"torch");fire(4,-35.5,0,"torch");fire(20,-39.5,0,"torch");fire(-27,30,0,"torch");
+// Lykabettos to the north-east
+{const g=new THREE.Group();g.position.set(240,0,-190);scene.add(g);const rock=new THREE.IcosahedronGeometry(1,3);const p=rock.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);if(v.y>0.55)v.y=0.55+(v.y-0.55)*0.6;p.setXYZ(i,v.x,v.y,v.z)}rock.computeVertexNormals();
+ const r=quiet(new THREE.Mesh(rock,M.leaf2));r.scale.set(70,62,48);r.position.y=-4;g.add(r)}
   // ---- the Acropolis on its rock to the south-east, the Parthenon on top: the view every Athenian in the Agora had ----
-  {const rockM=mat(0xb0a48c,0.95);photo(rockM,"rock",{k:1,tint:0xd8ccb4});const marb=M.marble,X=70,Z=-150,TOP=34;
+  {const rockM=mat(0xb0a48c,0.95);photo(rockM,"rock",{k:1,tint:0xd8ccb4});const marb=M.marble,X=150,Z=330,TOP=38;
    // the rock: a lumpy mesa with steep cliffs, made from a displaced cylinder
    const g=new THREE.CylinderGeometry(52,78,TOP,48,8,false);const P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k);const a=Math.atan2(z,x);
      const n=fbm(Math.cos(a)*3+y*0.05,Math.sin(a)*3,5)*10+fbm(x*0.05,z*0.05,9)*6;const r=Math.hypot(x,z);if(r>1){const f=(r+n*(0.3+0.7*(y+TOP/2)/TOP))/r;P.setX(k,x*f*(1.25));P.setZ(k,z*f*0.62)}if(y>TOP/2-0.1)P.setY(k,y+fbm(x*0.08,z*0.08,3)*1.2)}
@@ -387,9 +375,9 @@ fire(-14,14.6);mesh(new THREE.BoxGeometry(3.4,1.4,3.4),ashlar(0xd8ccb0,{rows:2,c
   if(id==="woman")return F.includes("woman")?"w30":!st.seen.woman?"w1":st.cards.includes("ignorance")?"w20":"w9";
   if(id==="socrates")return st.stage===0?"a3":st.stage===1?"s9":F.includes("socrates")?"s30":"s20";
   if(id==="euthyphro")return st.stage===1&&!NPC.euthyphro.walk?"c2":null},
- act(a,st,NPC){if(a==="euthArrive"){st.stage=1;const e=NPC.euthyphro;e.g.visible=true;e.g.position.set(-12,0,18);e.walk={pts:[[-22.6,22.4]],i:0}}
-  if(a==="euthLeave"){const e=NPC.euthyphro;e.walk={pts:[[-14,14],[0,0],[16,-16]],i:0,hide:true}}},
- restore(st,NPC){const e=NPC.euthyphro;e.walk=null;if(st.stage===1){e.g.visible=true;e.g.position.set(-22.6,0,22.4)}else e.g.visible=false},
+ act(a,st,NPC){if(a==="euthArrive"){st.stage=1;const e=NPC.euthyphro;e.g.visible=true;e.g.position.set(-12,0,-22);e.walk={pts:[[-20.8,-22.2]],i:0}}
+  if(a==="euthLeave"){const e=NPC.euthyphro;e.walk={pts:[[-14,-8],[-10,10],[-10,34]],i:0,hide:true}}},
+ restore(st,NPC){const e=NPC.euthyphro;e.walk=null;if(st.stage===1){e.g.visible=true;e.g.position.set(-20.8,0,-22.2)}else e.g.visible=false},
  goalText(st){if(st.stage<2)return GOALS[st.stage];const F=st.followers||[];if(F.length>=3)return"";return"Win people over to your school ("+F.length+"/3)"},
  goalTarget(st,NPC){if(st.stage===0)return NPC.socrates;if(st.stage===1)return NPC.euthyphro;const F=st.followers||[];
   const want=["socrates","woman","guard"].filter(id=>!F.includes(id)&&NPC[id]&&(id!=="woman"||st.cards.includes("ignorance"))&&(id!=="guard"||st.cards.includes("dilemma")));

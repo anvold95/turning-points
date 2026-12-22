@@ -137,5 +137,12 @@ def finish(OUT, samples=24):
         bpy.ops.object.bake(type="AO", target="VERTEX_COLORS"); print("AO baked")
     except Exception as e:
         print("AO bake failed:", e)
+    # vertex AO on big flat boxes spreads the black of a buried corner over the whole face: keep it as a gentle shade only
+    lo = float(os.environ.get("AOMIN", "0.62"))
+    import numpy as np
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o.data.color_attributes:
+            c = o.data.color_attributes[0]; v = np.empty(len(c.data) * 4, "f"); c.data.foreach_get("color", v); v = v.reshape(-1, 4)
+            v[:, :3] = lo + (1 - lo) * np.sqrt(np.clip(v[:, :3], 0, 1)); c.data.foreach_set("color", v.ravel())
     bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_attributes=True)
     print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB")

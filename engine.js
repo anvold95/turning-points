@@ -1503,7 +1503,7 @@ function verbDraw(c,keep){uiShown();const L=ERA.life,m=lifeMem(c),g=lifeGoods(c)
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
   else{if(can)B.push(["argue","⚔ Argue with "+(c.name||"them"),"","main"]);
     B.push(["chat","💬 Chat","what’s the talk?"]);if(L.game&&c.i%2===0)B.push(["game","🎲 Play "+L.game,"stake 2 "+L.coin]);
-    if(g[2]==="d")B.push(["sit","☕ Sit down together",g[0]+" · "+lifePrice(g[1])+" "+L.coin]);else if(!(g[2]==="w"&&st.local)&&!(g[2]==="c"&&st.cloak))B.push(["buy","🛒 Buy "+g[0],lifePrice(g[1])+" "+L.coin+(g[2]==="w"?" · wear it":g[2]==="c"?" · hides your face":"")]);
+    if(g[2]==="d")B.push(["sit","☕ Sit down together",g[0]+" · "+lifePrice(g[1])+" "+L.coin]);else if(!(g[2]==="w"&&st.local)&&!(g[2]==="c"&&st.cloak))B.push(["buy","🛒 Buy "+g[0],lifePrice(g[1])+" "+(lifePrice(g[1])===1?L.coin.replace(/s$/,""):L.coin)+(g[2]==="w"?" · wear it":g[2]==="c"?" · hides your face":"")]);
     if(st.items.length)B.push(["give","🎁 Give "+st.items[st.items.length-1],"a gift"]);
     if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);

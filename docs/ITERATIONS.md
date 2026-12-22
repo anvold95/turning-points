@@ -56,3 +56,14 @@ Overall review 2: 6.2 / 10 (first-time player 6, art director 6, game designer 6
 - D3 Trial and ending: Meletus' charge and cross-examination, five hold-outs shown and scored, a closing scene with Socrates for each verdict, the history after your own result, replay really resets and reshuffles claims and temperaments.
 - D4 History: amnesty instead of "looking for someone to blame", one false contradiction removed, jurors' roles, ten heroes, obols, and a full list of what is invented.
 - D5 QA: timeline scrolls on small phones, "Start again" cannot be double-tapped, the trial always starts at zero, reload keeps the closing votes, sticky Expose button, crossed-out wrong answers, duel resumes at the current round, puzzles can be left or played without a clock, fonts hosted with the game. Bot: Athens, Daliang and Today end; Athens can be lost.
+
+## E. Package
+Icon, install metadata, hosted fonts, trailer filmed frame by frame in the real game with synthesised music (`film/`), store page (`about.html`). A seller tried to sell it: the first argument came too late, one false number, a relative link preview.
+
+## F. Package review (five critics) and two last iterations
+Scores: teenager 5, trailer editor 6, page editor 7, teacher 6, games editor 5.5. Average 5.9.
+
+- F1 Trailer recut from 56 to 43 s: "Athens wants him dead" first, one argument with its real number of steps, four places instead of eight, the vote from six arguments actually played (five won, one lost), an address at the end. The first cut had used a weakened opponent and preset opinions; both are gone.
+- F2 Page and product: claims corrected, readable text on phones, taller pictures, lesson sheet (`lesson.html`), classroom version (`?class=1`, checked: no hitting, stealing, bribes, dice or wine), three.js hosted here (checked: no request leaves the site), sources and guesses listed for every chapter.
+
+Not tested: real phones, real players' time, sound by ear.

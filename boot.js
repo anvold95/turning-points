@@ -31,6 +31,7 @@ function ready(){
   loadCustoms();setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
+  if(saved&&/[?&]redo=1/.test(location.search)){const o=saved;saved=Object.assign(freshState(),{started:true,builds:o.builds||[],coins:o.coins,items:o.items});if(PROFILE.flags)delete PROFILE.flags[ERA.key]}
   if(saved&&saved.started){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
   getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
 }

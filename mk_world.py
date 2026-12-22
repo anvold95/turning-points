@@ -133,7 +133,7 @@ open('engine.js','w').write(s);print('unlock ok')
 s=open('engine.js').read()
 a='if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>show(n.win),()=>show(n.lose));return}'
 assert s.count(a)==1
-s=s.replace(a,'if(n.duel&&ERA.duels&&ERA.duels[n.duel]){if((st.duelsWon||{})[n.duel]){show(n.win);return}startDuel(ERA.duels[n.duel],()=>{st.duelsWon=st.duelsWon||{};if(!st.duelsWon[n.duel]){st.duelsWon[n.duel]=1;PROFILE.insight=(PROFILE.insight||0)+3;save();updInsight();flash(duelSwing(.06))}show(n.win)},()=>{duelSwing(-.03);show(n.lose)});return}')
+s=s.replace(a,'if(n.duel&&ERA.duels&&ERA.duels[n.duel]){if((st.duelsWon||{})[n.duel]){show(n.win);return}startDuel(ERA.duels[n.duel],()=>{st.duelsWon=st.duelsWon||{};if(!st.duelsWon[n.duel]){st.duelsWon[n.duel]=1;PROFILE.insight=(PROFILE.insight||0)+3;save();updInsight();flash(duelSwing(.06))}show(n.win)},()=>{duelSwing(-.08);show(n.lose)});return}')
 open('engine.js','w').write(s);print('duelins ok')
 
 s=open('engine.js').read()

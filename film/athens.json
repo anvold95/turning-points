@@ -276,7 +276,7 @@
     "<b>Then they vote.</b>"
    ]
   ],
-  "pre": "(()=>{const D=__dbg,s=D.st();D.input.mx=D.input.mz=0;document.getElementById('buildBtn').click();s.stage=2;s.storyDone=1;s.seenS={gods:1,law:1};s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};D.CITS.forEach((c,i)=>{c.op=i%2?.34:-.42;D.sw().ops[c.i]=c.op});document.getElementById('sight').style.display='none'})()",
+  "pre": "(()=>{const D=__dbg,s=D.st();D.input.mx=D.input.mz=0;s.stage=2;s.storyDone=1;s.seenS={gods:1,law:1};s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};D.CITS.forEach((c,i)=>{c.op=i%2?.34:-.42;D.sw().ops[c.i]=c.op});document.getElementById('sight').style.display='none'})()",
   "prewait": [
    "js:(()=>{for(let i=0;i<4;i++)__dbg.step(.05);document.getElementById('sway').click();document.getElementById('coY').click();for(let i=0;i<12;i++)__dbg.step(.1);return __dbg.mode()})()"
   ]

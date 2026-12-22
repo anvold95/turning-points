@@ -14,7 +14,7 @@ async def main():
     os.makedirs(OUT,exist_ok=True)
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CH,args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
-        ctx=await b.new_context(viewport={"width":360,"height":640},has_touch=True,is_mobile=True,device_scale_factor=DPR);pg=await ctx.new_page();pg.set_default_timeout(400000);await pg.add_init_script(INIT)
+        ctx=await b.new_context(viewport={"width":int(os.environ.get("W",360)),"height":int(os.environ.get("H",640))},has_touch=True,is_mobile=True,device_scale_factor=DPR);pg=await ctx.new_page();pg.set_default_timeout(400000);await pg.add_init_script(INIT)
         pg.on("pageerror",lambda e:print("PAGEERR",e,flush=True))
         async def route(r):
             u=r.request.url

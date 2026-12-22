@@ -12,7 +12,9 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(po
       else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
       THR.p.push(p)}})}
 function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;for(const F of THR.m)for(const k in F)F[k].n=0;
-  for(const p of THR.p){let k;if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
+  let ci=0;const G=THR.court;for(const p of THR.p){let k;if(G&&(G.no||[]).includes(ERA.throng.models[p.m]))continue;if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],j=i-[0,18,44,78][ring],a=G.a+(j/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11,tx=G.x+Math.sin(a)*rr,tz=G.z+Math.cos(a)*rr;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=tx;p.z=tz}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;k=(i*13+(THR.t*.9|0))%7===0?"t"+((THR.t*2+i|0)%2):"i"+((THR.t*.7+i*.37|0)%2)}
+    else if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;k="i0"}
+    else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
       const tx=a[0]+(b[0]-a[0])*p.u-uz*p.off,tz=a[1]+(b[1]-a[1])*p.u+ux*p.off;p.x+=(tx-p.x)*.35;p.z+=(tz-p.z)*.35;let w=Math.atan2(ux*p.d,uz*p.d)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=w*.3;k="w"+(((THR.t*p.sp*7.2+p.ph)|0)%6)}
     else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
     // step aside for the player

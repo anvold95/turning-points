@@ -33,7 +33,7 @@ function duelNpc(){const D=DUEL,id=D&&NPCOF[D.def.who];return id&&NPC[id]}
 function duelReact(k){try{const n=duelNpc();if(n)emote(n,k)}catch(e){}}
 function duelDone(){document.body.classList.remove("duelOn");camera.clearViewOffset()}
 function duelRound(){const D=DUEL,r=D.def.rounds[D.round];D.cards=[{id:r.claim.id,t:r.claim.t,k:"Their claim",thesis:1},...(r.given||[]).map(g=>({id:g.id,t:g.t,k:"They agreed"}))];D.sel=[];D.asked=new Set();D.say=r.open||"";D.tip="";D.pat=D.def.patience||(r.qs.length+2);D.patMax=D.pat;D.why=false;duelDraw()}
-function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
+function duelDraw(){{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
   el.innerHTML=`<div class="dh"><div class="df" style="background-image:url('${face}')"></div><div><div class="dn">${def.name}</div><div class="bar">${def.rounds.map((_,i)=>`<i class="${i<D.round?"off":""}"></i>`).join("")}</div></div>
    <div class="lau">${def.name.split(" ")[0]}’s patience<b>${"●".repeat(Math.max(0,D.pat))}<span style="opacity:.25">${"●".repeat(Math.max(0,D.patMax-D.pat))}</span></b></div></div>
    <div class="claim"><small>ROUND ${D.round+1} OF ${def.rounds.length} · ${def.name.toUpperCase()} CLAIMS</small>“${r.claim.t}”</div>

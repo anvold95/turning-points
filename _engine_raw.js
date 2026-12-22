@@ -482,8 +482,8 @@ function frame(now){
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
-  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
-  else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}
+  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
+  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(mode==="talk"&&focus&&player){const fp=focus.g.position;tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*2.5));
     camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));
@@ -521,7 +521,7 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
-  sightTick();throngTick(dt);cineTick(dt);if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
+  sightTick();throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else R.render(scene,camera);
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}resize()}}

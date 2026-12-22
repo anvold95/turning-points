@@ -57,7 +57,7 @@ function swayInit(){const C=ERA.crisis;if(!C||!CITS.length)return;if(swRedo){swR
   const tl=(()=>{let n=0;const F=PROFILE.flags||{};for(const k in F)if(k!==ERA.key)n+=F[k].good?0.05:-0.02;return n})();if(!st.sway)st.sway={clock:C.clock,ops:{},used:{},verdict:null};SW=st.sway;
   CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+((c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3))+tl).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.name=C.names&&C.names[c.i%C.names.length];c.used=!!SW.used[c.i]});swayHud()}
 function swayOn(){return SW&&!SW.verdict&&st.cards.some(k=>ERA.crisis.use[k])}
-function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" / "+tot+" "+C.noun+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
+function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" of "+tot+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
   $("swPips").innerHTML=Array.from({length:C.clock},(_,i)=>`<i class="${i<SW.clock?"":"off"}"></i>`).join("");Snd.tension(SW.verdict?0:SW.clock<=C.clock/2?(1-SW.clock/C.clock)*0.7:0)}
 function copStyle(el,op){el.style.width=((op+1)/2*100).toFixed(0)+"%";el.style.background=op>0.2?"#9fc07a":op>-0.3?"#e9c070":"#d0603f"}
 // ---------- the duel ----------
@@ -81,14 +81,14 @@ function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
   SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};{const ev=evFor(c.claim);if(ev&&(st.seenS||{})[ev.id]){DU.ev=ev;DU.conv=Math.max(2,DU.conv-1)}else if(ev)DU.need=ev}DU.line=duPick(TACT[DU.move].say);
-  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
+  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swClose").classList.remove("big2");$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
   $("swMove").innerHTML=claim?"⚔ Makes the claim":T.i+" "+T.n;$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.done?D.log:"";
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
-  if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
+  if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}${(st.own||{})[k]?"":" · untried"}</small></button>`).join("")}
   else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
@@ -108,7 +108,7 @@ function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,c
 function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
   if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7+(lifeStanding()>0.2?lifeNotice()*0.06:0)){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
     D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;lifeFame(7,true,1);citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
-    const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on"}
+    const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on";$("swClose").classList.add("big2")}
   else{c.op=Math.max(-1,c.op-0.25);SW.ops[c.i]=c.op;D.line=duPick(["We’re done here.","Enough. I know what I know.","Go and bother someone else."]);D.log+=`<p class="no">You lost your footing. ${c.name||"They"} walks away surer than before.</p>`;Snd.sting("lose");$("swClose").textContent="Walk away"}
   $("swMove").innerHTML=won?"💡 Changes mind":"🚶 Has had enough";$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";copStyle($("swOp"),c.op);
   $("swConv").innerHTML='<i>🛡🛡🛡</i>'.slice(0,won?99:0)||"🛡".repeat(D.conv);if(c.bub)c.bubT=won?3:0.1;if(SW.clock<=0)$("swClose").textContent=C.callBtn||"Time is up…";save();swayHud()}
@@ -122,7 +122,7 @@ function swayTrial(ask){const C=ERA.crisis;if(!SW||SW.verdict||mode!=="walk")ret
   if(ask){$("court").classList.remove("hidden");mode="court";$("court").innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+(C.early||"Call it now?")+' You still have '+SW.clock+' '+(SW.clock===1?"conversation":"conversations")+' left.</p><button class="big" id="coY">'+(C.callBtn||"Call it now")+'</button><button class="ghost" id="coN">Not yet</button></div>';$("coY").onclick=courtOpen;$("coN").onclick=()=>{$("court").classList.add("hidden");mode="walk"};return}
   courtOpen()}
 function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW=null;swayInit();if(!SW)return}
-  const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));
+  const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));document.body.classList.toggle("swayOn",!!on);
   if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
   nearCit=null;let best=2.3;
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(walking&&dp<best){best=dp;nearCit=c}

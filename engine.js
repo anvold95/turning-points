@@ -1361,7 +1361,7 @@ function swayInit(){const C=ERA.crisis;if(!C||!CITS.length)return;if(swRedo){swR
   const tl=(()=>{let n=0;const F=PROFILE.flags||{};for(const k in F)if(k!==ERA.key)n+=F[k].good?0.05:-0.02;return n})();if(!st.sway)st.sway={clock:C.clock,ops:{},used:{},verdict:null};SW=st.sway;
   CITS.forEach(c=>{if(SW.ops[c.i]==null)SW.ops[c.i]=+((c.i%4===1?rnd(0.3,0.6):rnd(-0.9,-0.3))+tl).toFixed(2);c.op=SW.ops[c.i];c.claim=C.claims[c.i%C.claims.length];c.role=C.roles[c.i%C.roles.length];c.name=C.names&&C.names[c.i%C.names.length];c.used=!!SW.used[c.i]});swayHud()}
 function swayOn(){return SW&&!SW.verdict&&st.cards.some(k=>ERA.crisis.use[k])}
-function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" / "+tot+" "+C.noun+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
+function swayHud(){const C=ERA.crisis,h=$("sway");if(!SW){h.classList.add("hidden");return}const v=swayVotes(),tot=C.total||501;$("swN").textContent=v;$("swOf").textContent=" of "+tot+" "+C.cause;$("swBar").style.width=(v/tot*100)+"%";
   $("swPips").innerHTML=Array.from({length:C.clock},(_,i)=>`<i class="${i<SW.clock?"":"off"}"></i>`).join("");Snd.tension(SW.verdict?0:SW.clock<=C.clock/2?(1-SW.clock/C.clock)*0.7:0)}
 function copStyle(el,op){el.style.width=((op+1)/2*100).toFixed(0)+"%";el.style.background=op>0.2?"#9fc07a":op>-0.3?"#e9c070":"#d0603f"}
 // ---------- the duel ----------
@@ -1385,14 +1385,14 @@ function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
   SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};{const ev=evFor(c.claim);if(ev&&(st.seenS||{})[ev.id]){DU.ev=ev;DU.conv=Math.max(2,DU.conv-1)}else if(ev)DU.need=ev}DU.line=duPick(TACT[DU.move].say);
-  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
+  $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swClose").classList.remove("big2");$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
   $("swMove").innerHTML=claim?"⚔ Makes the claim":T.i+" "+T.n;$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.done?D.log:"";
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
-  if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
+  if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}${(st.own||{})[k]?"":" · untried"}</small></button>`).join("")}
   else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
@@ -1412,7 +1412,7 @@ function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,c
 function duEnd(won){const C=ERA.crisis,D=DU,c=D.c,cl=c.claim;D.done=1;c.used=true;SW.used[c.i]=1;
   if(won){c.op=Math.min(0.85,c.op+1.15);let n=0;CITS.forEach(x=>{if(x!==c&&!x.used&&Math.hypot(x.x-c.x,x.z-c.z)<7+(lifeStanding()>0.2?lifeNotice()*0.06:0)){x.op=Math.min(0.6,x.op+0.12);SW.ops[x.i]=x.op;n++}});SW.ops[c.i]=c.op;const gain=swayVotes()-D.before;
     D.line=cl.win;D.log+=`<p class="ok">✦ +${gain} ${C.noun} ${C.cause}${n?" · "+n+" nearby overheard":""}</p>`;swD=1.9;lifeFame(7,true,1);citAct(c,"cheer");citSay(c,"💡","emo",4);Snd.sting("card");try{Snd.crowd(1)}catch(e){}
-    const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on"}
+    const w=$("swWin");w.innerHTML=`<b>${c.name||c.role} changes ${/w$/.test(c.model||"")?"her":"their"} mind</b><span>+${gain} ${C.noun}</span>`;w.className="";void w.offsetWidth;w.className="on";CITS.forEach((x,j)=>{if(x.state==="watch"&&x.op>-0.5)setTimeout(()=>{citAct(x,"cheer");citSay(x,"👏","emo",2.5)},200+j*150)});$("swClose").textContent="Walk on";$("swClose").classList.add("big2")}
   else{c.op=Math.max(-1,c.op-0.25);SW.ops[c.i]=c.op;D.line=duPick(["We’re done here.","Enough. I know what I know.","Go and bother someone else."]);D.log+=`<p class="no">You lost your footing. ${c.name||"They"} walks away surer than before.</p>`;Snd.sting("lose");$("swClose").textContent="Walk away"}
   $("swMove").innerHTML=won?"💡 Changes mind":"🚶 Has had enough";$("swClaim").textContent="“"+D.line+"”";$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";copStyle($("swOp"),c.op);
   $("swConv").innerHTML='<i>🛡🛡🛡</i>'.slice(0,won?99:0)||"🛡".repeat(D.conv);if(c.bub)c.bubT=won?3:0.1;if(SW.clock<=0)$("swClose").textContent=C.callBtn||"Time is up…";save();swayHud()}
@@ -1426,7 +1426,7 @@ function swayTrial(ask){const C=ERA.crisis;if(!SW||SW.verdict||mode!=="walk")ret
   if(ask){$("court").classList.remove("hidden");mode="court";$("court").innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+(C.early||"Call it now?")+' You still have '+SW.clock+' '+(SW.clock===1?"conversation":"conversations")+' left.</p><button class="big" id="coY">'+(C.callBtn||"Call it now")+'</button><button class="ghost" id="coN">Not yet</button></div>';$("coY").onclick=courtOpen;$("coN").onclick=()=>{$("court").classList.add("hidden");mode="walk"};return}
   courtOpen()}
 function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW=null;swayInit();if(!SW)return}
-  const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));
+  const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));document.body.classList.toggle("swayOn",!!on);
   if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
   nearCit=null;let best=2.3;
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(walking&&dp<best){best=dp;nearCit=c}
@@ -1610,11 +1610,12 @@ function citKnock(c,ang,force,down){c.kx=Math.sin(ang)*force;c.kz=Math.cos(ang)*
 function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*dt,nz=c.z+c.kz*dt;if(!blocked(nx,nz)){c.x=nx;c.z=nz}const f=Math.pow(0.004,dt);c.kx*=f;c.kz*=f;if(Math.hypot(c.kx,c.kz)<0.05)c.kx=c.kz=0}
     if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
       const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
+const CHDIM=({athens:.74,rome:.8,cordoba:.78,liang:.8,jerusalem:.78,paris1791:.82,konigsberg:.84})[ERA.key]||.86;   // white cloth and beards burn out in full sun
 // ---- draw less: skip what is too small on screen to see, and let only things near the player cast shadows ----
 let CULL=[],cullT=-1e9,cullN=0,cullF=0;const CULLK=matchMedia("(pointer:coarse)").matches?0.011:0.007,CULLV=new THREE.Vector3();
 function cullTick(){R.shadowMap.autoUpdate=false;if(cullF++%2===0)R.shadowMap.needsUpdate=true;
   const now=performance.now();if(now-cullT<350)return;cullT=now;
-  if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
+  if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.color&&!o.material.userData.dim){o.material.userData.dim=1;o.material.color.multiplyScalar(CHDIM)}if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
   const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
     if(r<d*CULLK)o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
 // ======================= THRONG =======================
@@ -1631,7 +1632,9 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(po
       else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
       THR.p.push(p)}})}
 function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;for(const F of THR.m)for(const k in F)F[k].n=0;
-  for(const p of THR.p){let k;if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
+  let ci=0;const G=THR.court;for(const p of THR.p){let k;if(G&&(G.no||[]).includes(ERA.throng.models[p.m]))continue;if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],j=i-[0,18,44,78][ring],a=G.a+(j/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11,tx=G.x+Math.sin(a)*rr,tz=G.z+Math.cos(a)*rr;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=tx;p.z=tz}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;k=(i*13+(THR.t*.9|0))%7===0?"t"+((THR.t*2+i|0)%2):"i"+((THR.t*.7+i*.37|0)%2)}
+    else if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;k="i0"}
+    else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
       const tx=a[0]+(b[0]-a[0])*p.u-uz*p.off,tz=a[1]+(b[1]-a[1])*p.u+ux*p.off;p.x+=(tx-p.x)*.35;p.z+=(tz-p.z)*.35;let w=Math.atan2(ux*p.d,uz*p.d)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=w*.3;k="w"+(((THR.t*p.sp*7.2+p.ph)|0)%6)}
     else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
     // step aside for the player
@@ -1677,10 +1680,11 @@ function dramaHold(){if(!ERA.crisis||!CITS.length||!SW||SW.verdict)return false;
 function dramaTarget(){if(!st.storyDone||!SW||SW.verdict)return null;let b=null,bd=1e9;for(const c of CITS){if(c.used||c.op>0.25)continue;const d=Math.hypot(c.x-st.px,c.z-st.pz);if(d<bd){bd=d;b=c}}return b}
 // ---- the climax: a last word, then the pebbles fall ----
 function courtOpen(){const C=ERA.crisis,V=$("court"),tot=C.total||501,ideas=st.cards.filter(k=>C.use[k]);mode="court";["act","buildBtn","stickBase","sway"].forEach(id=>$(id).classList.add("hidden"));document.body.classList.add("film");$("sight").classList.remove("on");
-  if(C.shot){CINE=[{cam:C.shot[0],look:C.shot[1],to:C.shot[2],d:26}];cineI=0;cineT=0}if(player)player.g.visible=!C.shot;V.classList.remove("hidden");
+  if(C.court){THR.court=C.court;const n=NPC[C.court.who];if(n){n._cp=[n.g.position.x,n.g.position.z,n.g.rotation.y];n.g.visible=true;n.walk=null;n.g.position.set(C.court.x,floorAt(C.court.x,C.court.z),C.court.z);n.g.rotation.y=C.court.a}CITS.forEach(c=>c.g.visible=false)}if(C.shot){CINE=[{cam:C.shot[0],look:C.shot[1],to:C.shot[2],d:26}];cineI=0;cineT=0}if(player)player.g.visible=!C.shot;V.classList.remove("hidden");
   const K=C.closing;let bonus=0,said="";
   const count=()=>{const a=Math.max(8,Math.min(tot-8,swayVotes()+bonus));courtCount(a,tot,said)};
   if(!K||!ideas.length){V.innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+C.call+'</p><button class="big" id="coGo">Watch the count</button></div>';$("coGo").onclick=count;return}
+  if(K.open&&!courtOpen.o){courtOpen.o=1;V.innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+K.open+'</p><button class="big" id="coSp">Speak</button></div>';$("coSp").onclick=()=>courtOpen();return}courtOpen.o=0;
   V.innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+K.q+'</p><div class="op">'+ideas.map(k=>'<button data-k="'+k+'"><small>✦ '+CARDS[k].title+'</small>“'+(K.say[k]||C.use[k].ask)+'”</button>').join("")+'</div></div>';
   V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,left=CITS.filter(c=>c.op<0.25),share=left.length?left.filter(c=>c.claim&&c.claim.weak===k).length/left.length:0.4;bonus=Math.round(tot*(0.01+0.09*share));said=k;Snd.chime(1);buzz(25);
     V.innerHTML='<div class="sheet card"><h2>'+(share>0.42?"That reached them":share>0.2?"Some of them lean in":"Few of them were asking that")+'</h2><p class="q">'+(share>0.42?"It answers what most of those still against were thinking. "+bonus+" "+C.noun+" change their minds as they stand up.":share>0.2?"It speaks to a part of them: "+bonus+" "+C.noun+" change their minds.":"Most of those still against had other reasons. Still, "+bonus+" "+C.noun+" hesitate.")+'</p><button class="big" id="coGo">Watch the count</button></div>';$("coGo").onclick=count})}
@@ -1695,8 +1699,10 @@ function courtCount(a,tot,said){const C=ERA.crisis,V=$("court"),b=tot-a;V.innerH
 function courtEnd(a,tot){const C=ERA.crisis,b=tot-a,r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,title:r.title,good:r.good?1:0,votes:a,total:tot};
   const gain=r.insight==null?1:r.insight;PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");buzz(r.good?[30,60,30,60,90]:[160]);CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
   $("court").querySelector("canvas").style.display="none";$("coQ").textContent="";$("coV").textContent=r.title;$("coX").textContent=r.text.replace("{a}",a).replace("{b}",b);const d=st.deeds||{},w=[];if(d.hit)w.push("struck "+d.hit);if(d.steal)w.push("picked "+d.steal+(d.steal>1?" purses":" purse"));if(d.bribe)w.push("paid for "+d.bribe+(d.bribe>1?" voices":" voice"));if(d.give)w.push("gave "+d.give+(d.give>1?" gifts":" gift"));
-  $("coH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"");$("coBt").innerHTML='<button class="big" id="coOk">'+(st.storyDone?"What happened next":"Continue")+'</button>';$("coOk").onclick=()=>{CINE=null;$("court").classList.add("hidden");document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(st.storyDone&&!st.ended)endGame()}}
+  $("coH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"");$("coBt").innerHTML='<button class="big" id="coOk">'+(st.storyDone?"What happened next":"Continue")+'</button>';$("coOk").onclick=()=>{CINE=null;$("court").classList.add("hidden");if(C.court){THR.court=null;const n=NPC[C.court.who];if(n&&n._cp){n.g.position.set(n._cp[0],0,n._cp[1]);n.g.rotation.y=n._cp[2]}CITS.forEach(c=>c.g.visible=true)}document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(st.storyDone&&!st.ended)endGame()}}
 function dramaEndItems(){const f=(PROFILE.flags||{})[ERA.key],C=ERA.crisis;if(!f||!C)return ERA.endItems;const r=C.verdicts.find(v=>v.flag===f.flag);return [["In your "+(ERA.place||"telling"),"<b>"+f.title+".</b> "+(r?r.text.replace("{a}",f.votes).replace("{b}",f.total-f.votes):"")]].concat([["<b style='color:var(--sky)'>In the history books</b>",""]],ERA.endItems)}
+// nobody may stand with the back of their head in the lens while others talk
+function occTick(){const on=mode==="talk"||mode==="sway"||mode==="court",cp=camera.position;const f=(n,g,x,z)=>{const d=Math.hypot(cp.x-x,cp.z-z);if(on&&d<1.35&&n!==focus&&g.visible){g.visible=false;n._occ=1}else if(n._occ&&(!on||d>1.55)){g.visible=true;n._occ=0}};for(const id in NPC)f(NPC[id],NPC[id].g,NPC[id].g.position.x,NPC[id].g.position.z);for(const c of CITS)if(c!==swT)f(c,c.g,c.x,c.z)}
 // ======================= PROPS =======================
 // Meshy-made trees, houses and vehicles, scattered where the hand-built scene leaves room.
 // Era config (optional override): props:[[model,height,count,radius,zone]]  zone: "edge" (houses) | "any"
@@ -1958,7 +1964,7 @@ function duelNpc(){const D=DUEL,id=D&&NPCOF[D.def.who];return id&&NPC[id]}
 function duelReact(k){try{const n=duelNpc();if(n)emote(n,k)}catch(e){}}
 function duelDone(){document.body.classList.remove("duelOn");camera.clearViewOffset()}
 function duelRound(){const D=DUEL,r=D.def.rounds[D.round];D.cards=[{id:r.claim.id,t:r.claim.t,k:"Their claim",thesis:1},...(r.given||[]).map(g=>({id:g.id,t:g.t,k:"They agreed"}))];D.sel=[];D.asked=new Set();D.say=r.open||"";D.tip="";D.pat=D.def.patience||(r.qs.length+2);D.patMax=D.pat;D.why=false;duelDraw()}
-function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
+function duelDraw(){{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
   el.innerHTML=`<div class="dh"><div class="df" style="background-image:url('${face}')"></div><div><div class="dn">${def.name}</div><div class="bar">${def.rounds.map((_,i)=>`<i class="${i<D.round?"off":""}"></i>`).join("")}</div></div>
    <div class="lau">${def.name.split(" ")[0]}’s patience<b>${"●".repeat(Math.max(0,D.pat))}<span style="opacity:.25">${"●".repeat(Math.max(0,D.patMax-D.pat))}</span></b></div></div>
    <div class="claim"><small>ROUND ${D.round+1} OF ${def.rounds.length} · ${def.name.toUpperCase()} CLAIMS</small>“${r.claim.t}”</div>
@@ -2197,8 +2203,8 @@ function frame(now){
   const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;jumpTick(dt);
   if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
-  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);tmp.set(2,innerWidth<innerHeight?-0.35:0.55,19.8);camPos.lerp(tmp2.set(2,innerWidth<innerHeight?1.05:1.0,innerWidth<innerHeight?24.2:23.0),Math.min(1,dt*3));camLook.lerp(tmp,Math.min(1,dt*3))}
-  else if(mode==="title"){const a=T*0.04;camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}
+  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
+  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+(swT.sell?2.05:1.35),fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+(swm&&swT&&swT.sell?1.95:1.28),st.pz-tmp.z*1.45+rz*1.3);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
     camLook.lerp(tmp2.set(fp.x,fp.y+(swm?1.22:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
@@ -2237,7 +2243,7 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);marketTick(dt);illuTick(dt);smokeTick(dt);swayTick();lifeTick();tableTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
-  sightTick();throngTick(dt);cineTick(dt);if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
+  sightTick();throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
@@ -2248,7 +2254,7 @@ requestAnimationFrame(frame);
 
 /* ======================= BOOT ======================= */
 const ERA_LIST=[["athens","index.html","I · Athens, 399 BC"],["liang","liang.html","II · Daliang, 320 BC"],["rome","rome.html","III · Carnuntum, 171"],["cordoba","cordoba.html","IV · Córdoba, 1180"],["konigsberg","konigsberg.html","V · Königsberg, 1784"],["paris1791","paris1791.html","VI · Paris, 1791"],["paris1943","paris1943.html","VII · Paris, 1943"],["jerusalem","jerusalem.html","VIII · Jerusalem, 1961"],["today","today.html","IX · Today"],["school","school.html","✦ Your School"]];
-const PLAYERS=[["pl_boy","Traveller"],["pl_girl","Traveller (girl)"]];
+const PLAYERS=[["pl_boy","Boy"],["pl_girl","Girl"]];
 if(PROFILE.char&&!PROFILE.char.startsWith("pl_"))delete PROFILE.char;
 let saved=null,choice=Math.max(0,PLAYERS.findIndex(p=>p[0]===PROFILE.char));
 // the plot for your school
@@ -2264,8 +2270,9 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
   $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
-  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;max-width:520px";$("title").appendChild(ch)}
-  ch.innerHTML=`<div style="width:100%;text-align:center;font:13px Marcellus,serif;color:#b9a88f;letter-spacing:.08em;margin-bottom:2px">OR JUMP TO ANY ERA</div>`+list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""} style="font:14px Marcellus,serif;padding:8px 14px;border-radius:18px;border:1px solid #e8c9a0;background:${e[0]===ERA.key?"#e8826a;color:#fff":"#fffaf0;color:#4a2f1c"};text-decoration:none">${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
+  if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").insertBefore(h,$("title").querySelector(".ch").nextSibling.nextSibling)}
+  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};$("title").appendChild(o);$("title").appendChild(ch)}
+  ch.innerHTML=list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""}>${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
   // in-game travel menu: jump between eras at any time
   if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
     const m=document.createElement("div");m.id="eraMenu";m.className="veil hidden";m.style.cssText="z-index:150";m.innerHTML=`<div class="card" style="max-width:420px;margin:auto;background:#1a120e;border:1px solid #d0703f66;border-radius:18px;padding:18px;color:#f1e6d2;font-family:Georgia,serif"><h2 style="font-family:Marcellus,serif;margin:0 0 4px;color:#e9a070">Travel through time</h2><p style="color:#b9a88f;margin:0 0 12px;font-size:14px">Your ideas and your school come with you. Progress in each era is kept.</p><div id="eraList" style="display:flex;flex-direction:column;gap:8px"></div><button id="eraClose" style="margin-top:12px;width:100%;padding:12px;border-radius:22px;border:1px solid #d0703f88;background:#120d0b;color:#f1e6d2;font:15px Georgia,serif">Stay here</button></div>`;document.body.appendChild(m);
@@ -2278,7 +2285,7 @@ function ready(){
   loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{lampLights()}catch(e){console.warn(e)}try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
-  if(saved&&saved.started&&!saved.ended)$("cont").classList.remove("hidden");
+  if(saved&&saved.started&&!saved.ended){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
   getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
 }
 function showCreator(){mode="creator";$("title").classList.add("hidden");$("creator").classList.remove("hidden");
@@ -2302,8 +2309,8 @@ function start(){
   pitch=-0.2;mode="walk";updateGoal();save();
   if(ERA.prologue&&!st.seen.__pro){st.seen.__pro=true;save();cine(ERA.prologue,()=>{if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;startScript(ERA.intro)}})}else if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
 function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("box").classList.remove("hidden");setMeter();show(id)}
-$("begin").onclick=()=>{Snd.start();if(PROFILE.char){st=freshState();start()}else showCreator()};
-$("cont").onclick=()=>{st=Object.assign(freshState(),saved);start()};
+$("begin").onclick=()=>{Snd.start();if(saved&&saved.started&&!saved.ended&&!$("begin").dataset.sure){$("begin").dataset.sure=1;$("begin").textContent="Lose this chapter’s progress?";return}if(PROFILE.char){st=freshState();start()}else showCreator()};
+$("cont").onclick=()=>{Snd.start();st=Object.assign(freshState(),saved);start()};
 $("again").onclick=()=>{const b=st.builds;st=freshState();st.builds=b;start()};
 $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)location.href=ERA.next};
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};

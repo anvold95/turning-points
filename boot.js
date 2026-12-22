@@ -1,6 +1,6 @@
 /* ======================= BOOT ======================= */
 const ERA_LIST=[["athens","index.html","I · Athens, 399 BC"],["liang","liang.html","II · Daliang, 320 BC"],["rome","rome.html","III · Carnuntum, 171"],["cordoba","cordoba.html","IV · Córdoba, 1180"],["konigsberg","konigsberg.html","V · Königsberg, 1784"],["paris1791","paris1791.html","VI · Paris, 1791"],["paris1943","paris1943.html","VII · Paris, 1943"],["jerusalem","jerusalem.html","VIII · Jerusalem, 1961"],["today","today.html","IX · Today"],["school","school.html","✦ Your School"]];
-const PLAYERS=[["pl_boy","Traveller"],["pl_girl","Traveller (girl)"]];
+const PLAYERS=[["pl_boy","Boy"],["pl_girl","Girl"]];
 if(PROFILE.char&&!PROFILE.char.startsWith("pl_"))delete PROFILE.char;
 let saved=null,choice=Math.max(0,PLAYERS.findIndex(p=>p[0]===PROFILE.char));
 // the plot for your school
@@ -16,8 +16,9 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
   $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
-  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;max-width:520px";$("title").appendChild(ch)}
-  ch.innerHTML=`<div style="width:100%;text-align:center;font:13px Marcellus,serif;color:#b9a88f;letter-spacing:.08em;margin-bottom:2px">OR JUMP TO ANY ERA</div>`+list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""} style="font:14px Marcellus,serif;padding:8px 14px;border-radius:18px;border:1px solid #e8c9a0;background:${e[0]===ERA.key?"#e8826a;color:#fff":"#fffaf0;color:#4a2f1c"};text-decoration:none">${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
+  if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").insertBefore(h,$("title").querySelector(".ch").nextSibling.nextSibling)}
+  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};$("title").appendChild(o);$("title").appendChild(ch)}
+  ch.innerHTML=list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""}>${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
   // in-game travel menu: jump between eras at any time
   if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
     const m=document.createElement("div");m.id="eraMenu";m.className="veil hidden";m.style.cssText="z-index:150";m.innerHTML=`<div class="card" style="max-width:420px;margin:auto;background:#1a120e;border:1px solid #d0703f66;border-radius:18px;padding:18px;color:#f1e6d2;font-family:Georgia,serif"><h2 style="font-family:Marcellus,serif;margin:0 0 4px;color:#e9a070">Travel through time</h2><p style="color:#b9a88f;margin:0 0 12px;font-size:14px">Your ideas and your school come with you. Progress in each era is kept.</p><div id="eraList" style="display:flex;flex-direction:column;gap:8px"></div><button id="eraClose" style="margin-top:12px;width:100%;padding:12px;border-radius:22px;border:1px solid #d0703f88;background:#120d0b;color:#f1e6d2;font:15px Georgia,serif">Stay here</button></div>`;document.body.appendChild(m);
@@ -30,7 +31,7 @@ function ready(){
   loadCustoms();setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
-  if(saved&&saved.started&&!saved.ended)$("cont").classList.remove("hidden");
+  if(saved&&saved.started&&!saved.ended){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
   getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
 }
 function showCreator(){mode="creator";$("title").classList.add("hidden");$("creator").classList.remove("hidden");
@@ -54,8 +55,8 @@ function start(){
   pitch=-0.2;mode="walk";updateGoal();save();
   if(ERA.prologue&&!st.seen.__pro){st.seen.__pro=true;save();cine(ERA.prologue,()=>{if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;startScript(ERA.intro)}})}else if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
 function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("box").classList.remove("hidden");setMeter();show(id)}
-$("begin").onclick=()=>{Snd.start();if(PROFILE.char){st=freshState();start()}else showCreator()};
-$("cont").onclick=()=>{st=Object.assign(freshState(),saved);start()};
+$("begin").onclick=()=>{Snd.start();if(saved&&saved.started&&!saved.ended&&!$("begin").dataset.sure){$("begin").dataset.sure=1;$("begin").textContent="Lose this chapter’s progress?";return}if(PROFILE.char){st=freshState();start()}else showCreator()};
+$("cont").onclick=()=>{Snd.start();st=Object.assign(freshState(),saved);start()};
 $("again").onclick=()=>{const b=st.builds;st=freshState();st.builds=b;start()};
 $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)location.href=ERA.next};
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};

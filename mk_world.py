@@ -177,7 +177,10 @@ open('engine.js','w').write(s);print('sound ok')
 s=open('engine.js').read()
 a='function loadCustoms(){loadRigged();if(!GL)return;'
 assert s.count(a)==1
-s=s.replace(a,open('_puppet.js').read()+a)
+s=s.replace(a,open('_puppet.js').read()+open('_dress.js').read()+a.replace('return;','return;',1))
+_q='for(const id in CUSTOM){const c=CUSTOM[id];loadModel(c.file)'
+assert s.count(_q)==1
+s=s.replace(_q,'for(const id in CUSTOM){const c=CUSTOM[id];if(c.rig){rigCustom(id,c);continue}loadModel(c.file)')
 a='const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}'
 assert s.count(a)==1,'portrait'
 s=s.replace(a,a+'if(w)puppetize(NPC[id],w,c)')

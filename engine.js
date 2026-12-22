@@ -1,5 +1,5 @@
 // ---- extra philosophers: merged into the era before anything else reads it ----
-(function(){for(const s of ERA.side||[]){ERA.npcs.push({id:s.id,who:s.who,x:s.x,z:s.z,rot:s.rot||0});(ERA.custom=ERA.custom||{})[s.id]={file:s.file,h:s.h||1.45,who:s.who,hue:s.hue,sink:s.sink};
+(function(){for(const s of ERA.side||[]){ERA.npcs.push({id:s.id,who:s.who,x:s.x,z:s.z,rot:s.rot||0});(ERA.custom=ERA.custom||{})[s.id]={file:s.file,h:s.h||1.45,who:s.who,hue:s.hue,sink:s.sink,rig:s.rig,wear:s.wear,scale:s.scale};
   ERA.who=ERA.who||{};ERA.who[s.who]=s.name;ERA.npcof=ERA.npcof||{};ERA.npcof[s.who]=s.id;(ERA.names=ERA.names||{})[s.id]=s.name;Object.assign(ERA.nodes,s.nodes);ERA.cards=Object.assign(ERA.cards||{},s.cards||{})}})();
 {
 const $=id=>document.getElementById(id);
@@ -624,6 +624,8 @@ function bldg(o){const st=o.style||"paris",P=STY[st];const w=o.w,d=o.d||8,fl=o.f
     if(P.cornice==="big"){mold(MOLD_BIG,w+0.02,T,0,h-0.05,zf,sb);for(let x=-w/2+0.3;x<w/2-0.2;x+=0.55)bbox(0.12,0.12,0.3,T,x,h+0.29,zf+0.15,0,sb)}
     else if(P.cornice==="small")mold([[-PEN,0],[0.12,0],[0.18,0.08],[0.3,0.16],[0.3,0.3],[-PEN,0.3]],w+0.02,T,0,h-0.05,zf,sb);
     else if(P.cornice==="flat")bbox(w+0.04,0.35,0.5,T,0,h+0.12,zf-0.1,0,sb)}
+  // the back of a terrace is plain, but people live behind it: simple windows, a back door
+  if(o.sides===false&&st!=="modern"&&st!=="greek"&&!o.blind){const sb=new THREE.Matrix4().makeRotationY(Math.PI).premultiply(base),zb=d/2-TH+0.01,bn=Math.max(1,Math.round(w/2.3)),bb=w/bn;for(let f=0;f<fl;f++){const y0=f===0?0:gh+(f-1)*fh;for(let b=0;b<bn;b++){const x=-w/2+bb*(b+.5);if(f===0&&b===0){bbox(1.15,2.3,.1,T,x,1.15,zb,0,sb);bbox(.9,2.15,.12,smat("x","wood"),x,1.08,zb+.02,0,sb);continue}const wh=Math.min(P.winH,1.5),yy=y0+P.sill+wh/2;bbox(P.winW+.24,wh+.24,.08,T,x,yy,zb,0,sb);bbox(P.winW,wh,.1,GLASS,x,yy,zb+.02,0,sb);bbox(.06,wh,.12,T,x,yy,zb+.02,0,sb);bbox(P.winW,.06,.12,T,x,yy+wh*.12,zb+.02,0,sb)}}}
   // corner pilasters / quoins where neighbours meet
   if(st==="jerusalem")for(const sx of[-1,1])for(let y=0.2;y<h-0.4;y+=0.62){const big=Math.round(y/0.62)%2===0;bbox(big?0.62:0.4,0.56,0.08,smat(st,"base"),sx*(w/2-(big?0.31:0.2)),y+0.28,d/2+0.04-PEN,0,base)}
   roofOf(st,P,o,w,d,h,fl,base,nb,bay,sides);
@@ -1189,14 +1191,17 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 const PSKY=new THREE.Mesh(new THREE.SphereGeometry(640,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:{sd:{value:new THREE.Vector3(...LP.dir).normalize()},t:{value:0},top:{value:new THREE.Color().setRGB(...(ERA.skyTop||[.035,.21,.76]))},mid:{value:new THREE.Color().setRGB(...(ERA.skyMid||[.2,.5,.93]))},hor:{value:new THREE.Color().setRGB(...(ERA.skyHor||[.62,.8,.95]))}},
  vertexShader:"varying vec3 vP;void main(){vP=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
  fragmentShader:`uniform vec3 sd,top,mid,hor;uniform float t;varying vec3 vP;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return vn(p)*.55+vn(p*2.3+7.)*.28+vn(p*6.1+3.)*.17;}
+float vp(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(h2(vec2(a,i.y)),h2(vec2(b,i.y)),f.x),mix(h2(vec2(a,i.y+1.)),h2(vec2(b,i.y+1.)),f.x),f.y);}
+// wraps round the horizon: w cells make one full turn
+float fb(vec2 p,float w){return vp(p,w)*.5+vp(p*2.+vec2(0.,7.),w*2.)*.27+vp(p*4.+vec2(0.,3.),w*4.)*.14+vp(p*8.+vec2(0.,5.),w*8.)*.09;}
+#define TU .15915494
 void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.75,y));
  // broad washes in the blue, like water left on paper
- float az=atan(d.x,d.z);vec2 q=vec2(az*2.2,y*5.);c*=.93+.14*fb(q*1.6+2.);
+ float az=atan(d.x,d.z)*TU;c*=.93+.14*fb(vec2(az*22.,y*8.+2.),22.);
  // big heaped clouds low in the sky, thin ones above; flat bases, lit tops
- float a=az+t*.004;float cl=fb(vec2(a*2.6,y*6.5))+.10*vn(vec2(a*14.,y*26.));float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
- float sh=fb(vec2(a*2.6,y*6.5-.42));vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
- float th=smoothstep(.6,.78,fb(vec2(a*5.,y*3.+20.)))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
+ float a=az+t*.0006;float cl=fb(vec2(a*26.,y*9.5),26.)+.10*vp(vec2(a*104.,y*34.),104.);float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
+ float sh=fb(vec2(a*26.,y*9.5-.42),26.);vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
+ float th=smoothstep(.6,.78,fb(vec2(a*32.,y*3.+20.),32.))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
  float g=max(dot(d,sd),0.);c+=vec3(1.,.78,.42)*(pow(g,22.)*.16+pow(g,260.)*.55);
  gl_FragColor=vec4(min(c,vec3(1.25)),1.);
  #include <tonemapping_fragment>
@@ -1656,7 +1661,7 @@ function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if
     else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
     // step aside for the player
     const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
-    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<1.7)continue;THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
+    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<(mode==="title"||mode==="creator"?5:1.7))continue;THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
   for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
 // ======================= DRAMA =======================
 // The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
@@ -1720,7 +1725,7 @@ function courtEnd(a,tot){const C=ERA.crisis,b=tot-a,r=C.verdicts.find(x=>a/tot>=
   {const P=[];const lo=CITS.filter(c=>c.op<.25&&c.name&&c.claim).sort((x,y)=>y.op-x.op).slice(0,2);if(SW.clock>=3&&!r.good)P.push("You left "+SW.clock+" conversations unused.");if(bribeHit)P.push("Someone shouted that votes had been bought. It cost you "+bribeHit+".");lo.forEach(c=>P.push("<b>"+c.name+"</b> stayed against: “"+c.claim.t+"” “"+(CARDS[c.claim.weak]||{}).title+"” might have reached them."));$("coX").innerHTML+=(P.length?"<br><span class=\"why\">"+P.join("<br>")+"</span>":"")}$("coH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"");$("coBt").innerHTML='<button class="big" id="coOk">'+(st.storyDone?"What happened next":"Continue")+'</button>';$("coOk").onclick=()=>{CINE=null;$("court").classList.add("hidden");if(C.court){THR.court=null;const n=NPC[C.court.who];if(n&&n._cp){n.g.position.set(n._cp[0],0,n._cp[1]);n.g.rotation.y=n._cp[2]}CITS.forEach(c=>c.g.visible=true)}document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(st.storyDone&&!st.ended)endGame()}}
 function dramaEndItems(){const f=(PROFILE.flags||{})[ERA.key],C=ERA.crisis;if(!f||!C)return ERA.endItems;const r=C.verdicts.find(v=>v.flag===f.flag);return [["In your "+(ERA.place||"telling"),"<b>"+f.title+".</b> "+(r?r.text.replace("{a}",f.votes).replace("{b}",f.total-f.votes):"")]].concat([["<b style='color:var(--sky)'>In the history books</b>",""]],ERA.endItems)}
 // nobody may stand with the back of their head in the lens while others talk
-function occTick(){if(nearCit&&(nearClaim||(typeof nearAct!=='undefined'&&nearAct))){const k=nearClaim?Math.hypot(nearClaim.front.x-st.px,nearClaim.front.z-st.pz):1.2;if(k<1.7&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)>.7)nearCit=null}const on=mode==="talk"||mode==="sway"||mode==="court",cp=camera.position;const f=(n,g,x,z)=>{const d=Math.hypot(cp.x-x,cp.z-z);if(on&&d<1.35&&n!==focus&&g.visible){g.visible=false;n._occ=1}else if(n._occ&&(!on||d>1.55)){g.visible=true;n._occ=0}};for(const id in NPC)f(NPC[id],NPC[id].g,NPC[id].g.position.x,NPC[id].g.position.z);for(const c of CITS)if(c!==swT)f(c,c.g,c.x,c.z)}
+function occTick(){if(nearCit&&(nearClaim||(typeof nearAct!=='undefined'&&nearAct))){const k=nearClaim?Math.hypot(nearClaim.front.x-st.px,nearClaim.front.z-st.pz):1.2;if(k<1.7&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)>.7)nearCit=null}const on=!window.__camO&&(mode==="talk"||mode==="sway"||mode==="court"||mode==="creator"||mode==="title"),R=mode==="creator"||mode==="title"?4.6:1.35,cp=camera.position;const f=(n,g,x,z)=>{const d=Math.hypot(cp.x-x,cp.z-z);if(on&&d<R&&n!==focus&&g.visible){g.visible=false;n._occ=1}else if(n._occ&&(!on||d>R+.2)){g.visible=true;n._occ=0}};for(const id in NPC)f(NPC[id],NPC[id].g,NPC[id].g.position.x,NPC[id].g.position.z);for(const c of CITS)if(c!==swT)f(c,c.g,c.x,c.z)}
 // ---- a floating mark over sights you have not seen, so exploring has something to walk toward ----
 let SMK=null;function sightMarks(){const S=ERA.sights;if(!S)return;if(!SMK){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle="#fbf6e9";g.strokeStyle="#2b3a2f";g.lineWidth=6;g.beginPath();g.arc(64,64,48,0,6.3);g.fill();g.stroke();g.fillStyle="#3a78b8";g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?11:36;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.fill();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
     SMK=S.map(s=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.position.set(s.x,floorAt(s.x,s.z)+3.4,s.z);m.raycast=()=>{};scene.add(m);return [m,s]})}
@@ -1888,7 +1893,12 @@ function emote(id,kind,d){const a=typeof id==="string"?NPC[id]:id;if(a&&a.pup)a.
 function autoEmote(n,text){const id=NPCOF[n.who];if(!id||!text)return;
   const k=n.emo||(/^(No[,.! ]|Never|Nonsense|Not )/.test(text)?"no":/^(Yes|Exactly|Good|True|Indeed|Right|Closer|A fine)/.test(text)?"nod":/!/.test(text.slice(0,45))?"jump":/\?\s*$/.test(text)?"tilt":null);
   if(k)emote(id,k,k==="jump"?0.45:0.9)}
-function loadCustoms(){loadRigged();if(!GL)return;for(const id in CUSTOM){const c=CUSTOM[id];loadModel(c.file).then(g=>{const w=swapModel(id,g);if(w&&c.hue)w.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});if(w){const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}if(w)puppetize(NPC[id],w,c)}).catch(e=>console.warn("custom model",id,e))}}
+// ======================= DRESS: the named people wear their own time =======================
+// custom:{id:{file:"cit_*",rig:true,h,who,hue}}
+function rigCustom(id,c){return getModel(c.file).then(g=>{const a=NPC[id];if(!a)return;const o=THREE.SkeletonUtils.clone(g.scene);if(c.hue)o.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});
+  attachRig(a,{scene:o,animations:g.animations},c.scale||1);a.mixer.update(.01);
+  {const pr=THREE.SkeletonUtils.clone(o);const f=portraitOf(pr,1.42);if(f)FACE[c.who]=f}}).catch(e=>console.warn("rig custom",id,e))}
+function loadCustoms(){loadRigged();if(!GL)return;for(const id in CUSTOM){const c=CUSTOM[id];if(c.rig){rigCustom(id,c);continue}loadModel(c.file).then(g=>{const w=swapModel(id,g);if(w&&c.hue)w.traverse(m=>{if(m.isMesh&&m.material&&m.material.map){m.material=m.material.clone();m.material.map=redye(m.material.map,c.hue,1)}});if(w){const f=portraitOf(w.clone(true),c.h);if(f)FACE[c.who]=f}if(w)puppetize(NPC[id],w,c)}).catch(e=>console.warn("custom model",id,e))}}
 // ---------- portraits for the dialogue box, rendered once from the chibi heads ----------
 function portraitOf(obj,h){try{const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.setSize(160,160);pr.outputEncoding=THREE.sRGBEncoding;
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb09070,1.1));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(1,2,3);sc.add(d);sc.add(obj);
@@ -2232,7 +2242,7 @@ function frame(now){
   const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;jumpTick(dt);
   if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
-  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
+  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
   else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+(swT.sell?2.05:1.35),fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+(swm&&swT&&swT.sell?1.95:1.28),st.pz-tmp.z*1.45+rz*1.3);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;

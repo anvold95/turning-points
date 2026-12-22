@@ -4,7 +4,7 @@ const CARDS={
  sprouts:{title:"The four sprouts",tag:"Mengzi (Mencius)",body:"Anyone who suddenly sees a child about to fall into a well feels alarm and compassion, before any thought of reward. That feeling is a sprout of goodness. Every person has such sprouts; they need tending, like seedlings.",glyph:g('<path d="M32 46V28M32 30c-8-2-12-8-12-12 6 0 12 4 12 12zM32 30c8-2 12-8 12-12-6 0-12 4-12 12z" stroke="#e9a070" stroke-width="2" fill="none"/>')},
  profit:{title:"Why speak of profit?",tag:"Mengzi",body:"If the king asks ‘what profits my state?’, ministers ask ‘what profits my family?’ and everyone asks ‘what profits me?’, and the state tears itself apart. Lead with humaneness and rightness instead.",glyph:g('<circle cx="32" cy="32" r="10" fill="none" stroke="#e9a070" stroke-width="2"/><path d="M28 32h8" stroke="#e9a070" stroke-width="2"/>')},
  names:{title:"Call things by their right names",tag:"Confucius",body:"If names are not correct, words don’t match reality, and nothing can be done well. A raid called a ‘gift’ or a war called ‘peacekeeping’ hides the truth and lets wrongs go on.",glyph:g('<rect x="22" y="18" width="20" height="28" fill="none" stroke="#e9a070" stroke-width="2"/><path d="M26 26h12M26 32h12M26 38h8" stroke="#e9a070" stroke-width="2"/>')}};
-const WHO={O:"Lady Wen, court official",M:"Mengzi",R:"Minister Bai"};
+const WHO={O:"Wen, court official",M:"Mengzi",R:"Minister Bai"};
 const NPCOF={O:"wen",M:"mengzi",R:"bai"};
 const NODES={
  i1:{who:"N",t:"Time moves on, and across the world. Daliang, capital of the state of Liang, about 320 BC. China is split into warring states, and kings collect philosophers the way they collect swords.",next:"i2"},
@@ -32,8 +32,8 @@ const GOALS=["Talk to the court official","Find Mengzi under the willows","Debat
 return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 BC",chapter:"Chapter II · The Child at the Well",sub:"Daliang, state of Liang, about 320 BC",where:"Daliang, c. 320 BC",note:"About 12 minutes · Mengzi, Zhuangzi and the warring states",stepIn:"Step into Daliang",
  start:[0,20,0],walkBox:[-129,129,-105,121],plot:{x:-15,z:14},need:2,dustColor:0xfff0d8,hills:0x8a9a62,leaf:0x6a9a48,grassH:0.6,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
- custom:{wen:{file:"woman_chibi",h:1.42,who:"O",hue:160},mengzi:{file:"socrates_chibi",h:1.42,who:"M",hue:210},bai:{file:"c_marcus",h:1.45,who:"R",hue:40}},
- names:{wen:"Lady Wen",mengzi:"Mengzi",bai:"Minister Bai"},
+ custom:{wen:{file:"cit_liang_m",rig:true,scale:.97,who:"O",hue:110},mengzi:{file:"cit_liang_m",rig:true,who:"M",hue:-45},bai:{file:"cit_liang_m",rig:true,scale:1.05,who:"R",hue:150}},
+ names:{wen:"Wen",mengzi:"Mengzi",bai:"Minister Bai"},
  place:"Daliang",hook:"The granaries are full.<br>The villages are starving.<br>Change the court’s mind before dusk.",titleCam:[[1, 2.8, 12], [0, 8, -50]],
  throng:{"n": 80, "models": ["liang_m"], "knots": [[4, 4], [-4, 6], [8, -3], [-7, 3], [10, 8], [-12, -6], [3, 16], [-4, 22], [0, -24], [7, -28], [-7, -28], [-26, -91], [-17, -92], [-8, -91], [1, -92], [10, -91], [19, -92], [0, 34], [5, 46], [-5, 56], [36, -6], [-38, -6], [60, -7]], "paths": [[[0, 116], [0, 60], [0, 22], [2, -6]], [[-120, -6], [-60, -6], [-20, -6], [20, -6], [70, -6], [120, -6]], [[2, -22], [0, -28], [-4, -27]], [[-34, -92], [36, -92]], [[-19, 24], [-19, 110]], [[19, 24], [19, 110]]]},
  prologue:[{"cam": [0, 46, 34], "look": [0, 2, -50], "to": [0, 30, 16], "lookTo": [0, 6, -60], "d": 7, "t": "Daliang, about 320 BC. China is split into warring states, and kings collect philosophers the way they collect swords."}, {"cam": [-8, 2.4, -20], "look": [0, 8, -52], "to": [4, 2.0, -24], "lookTo": [0, 12, -60], "d": 6, "t": "King Hui has lost battles, land and his eldest son. He wants to know how to win."}, {"cam": [9, 2.2, 12], "look": [-9, 1.2, -3], "to": [3, 1.9, 5], "lookTo": [-10, 1.2, -4], "d": 6, "t": "Today he receives a follower of Confucius, who will not talk about winning at all."}],
@@ -69,8 +69,8 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
     {t:"Calling an invasion of a neighbour ‘restoring harmony’",lane:1,why:"A war renamed as peace."},{t:"Calling a son who cares for his old parents ‘filial’",lane:0,why:"The name fits."},
     {t:"Calling a minister who flatters the king ‘loyal’",lane:1,why:"Loyalty sometimes means telling the king hard truths."},{t:"Calling a promise kept ‘trustworthy’",lane:0,why:"The name fits the act."},
     {t:"Calling forced labour on the walls ‘an honour’",lane:1,why:"Nobody asked for this ‘honour’."},{t:"Calling a teacher who learns from students ‘wise’",lane:0,why:"Confucius would agree."}],
-   winTitle:"Lady Wen bows",winText:"“You would make a good court historian. Correct names first; then everything else can be put right.”",loseText:"“Look at what each thing actually is, then at what it’s called.”"}],
- side:[{id:"zhuangzi",who:"Z",name:"Zhuangzi",file:"euthyphro_chibi",hue:150,x:2,z:-14.2,rot:0.1,start:"zh1",after:"zh9",
+   winTitle:"Wen bows",winText:"“You would make a good court historian. Correct names first; then everything else can be put right.”",loseText:"“Look at what each thing actually is, then at what it’s called.”"}],
+ side:[{id:"zhuangzi",who:"Z",name:"Zhuangzi",file:"cit_liang_m",rig:true,hue:-110,x:2,z:-14.2,rot:0.1,start:"zh1",after:"zh9",
   cards:{fish:{title:"The joy of fish",tag:"Zhuangzi",body:"‘You’re not a fish, how do you know the fish are happy?’ ‘You’re not me, how do you know I don’t know?’ Every view comes from somewhere. Hold your certainties lightly, and enjoy the river.",glyph:g('<path d="M16 32c8-10 20-10 28 0-8 10-20 10-28 0zM44 32l8-6v12z" fill="none" stroke="#e9a070" stroke-width="2"/><circle cx="24" cy="30" r="2" fill="#e9a070"/>')}},
   nodes:{zh1:{who:"Z",t:"Zhuangzi. I came to visit my old friend Huizi, the king’s minister. We stood on this bridge and I said: look how happily the fish swim!",next:"zh2"},
    zh2:{who:"Z",t:"Huizi said: you are not a fish, how do you know the fish are happy? What would you have answered?",choices:[["You’re not me, so how do you know I don’t know that the fish are happy?","zh3"],["He’s right. We can’t know anything.","zh2h"]]},
@@ -164,7 +164,7 @@ put("temple",62,-56,0);addBox(51.6,72.4,-62.8,-49.2);{const T0=62,A0=-62;const w
  endItems:[["The Mengzi","The book of Mengzi opens with exactly this scene: King Hui of Liang asks what Mengzi will profit his state, and Mengzi asks why the king must speak of profit."],["The well","Mengzi’s child-at-the-well example became one of the most famous arguments in Chinese philosophy for innate human goodness."],["The fish","Zhuangzi’s exchange with Huizi on the bridge over the Hao river is in the Zhuangzi, chapter 17."],["Confucius","Mengzi saw himself as Confucius’s follower. The ‘rectification of names’ comes from the Analects."]],
  endQ:"When did you last do something good with no thought of reward? What made you do it?",
  nextHTML:"<b style=\"font-family:Marcellus,serif;color:var(--clay2)\">Next · Carnuntum, 171</b><br>Five centuries later, on the edge of another empire, a Roman emperor writes notes to himself in a freezing camp.",
- credits:"Lady Wen and Minister Bai are invented. Mengzi’s and Zhuangzi’s lines are written for the game, built on the Mengzi (1A1, 2A6) and the Zhuangzi (ch. 1, 2 and 17).",
+ credits:"Wen and Minister Bai are invented. Mengzi’s and Zhuangzi’s lines are written for the game, built on the Mengzi (1A1, 2A6) and the Zhuangzi (ch. 1, 2 and 17).",
  travelTitle:"Ready to travel on",travelText:"Minister Bai and Mengzi have joined your school. Westward and five centuries on, a Stoic emperor is writing in a tent.",
  next:"rome.html"};
 })();

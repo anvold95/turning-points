@@ -31,7 +31,7 @@ const GOALS=["Talk to the scribe","Find Ibn Rushd in the orange courtyard","Answ
 return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
  start:[0,0.5,0],plot:{x:20,z:-19},walkBox:[-61,57,-57,94],need:2,dustColor:0xfff2d8,hills:0xb0a070,leaf:0x4f7f3a,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
- custom:{yusuf:{file:"euthyphro_chibi",h:1.42,who:"Y",hue:60},ibnrushd:{file:"c_galen",h:1.45,who:"I",hue:35},abubakr:{file:"socrates_chibi",h:1.4,who:"Q",hue:120}},
+ custom:{yusuf:{file:"cit_cordoba_m",rig:true,scale:.96,who:"Y",hue:60},ibnrushd:{file:"cit_cordoba_m",rig:true,who:"I",hue:-60},abubakr:{file:"cit_cordoba_m",rig:true,scale:1.03,who:"Q",hue:150}},
  names:{yusuf:"Yusuf",ibnrushd:"Ibn Rushd",abubakr:"Abu Bakr"},
  place:"Córdoba",hook:"They are bringing the books out.<br>Someone has a torch.<br>Talk to them.",titleCam:[[5.44, 1.9, 5], [5.44, 2.6, 60]],
  throng:{"n": 90, "models": ["cordoba_m", "cordoba_w"], "knots": [[-12, -8], [8, -10], [-6, -18], [14, -20], [-22, -12], [24, -14], [6, 8], [-5, 14], [11, 20], [-16, 24], [0, 34], [16, 40], [-22, 52], [-36, -20], [36, -22], [-10, -51], [14, -52], [30, -53], [-30, -52], [57, -10]], "paths": [[[-60, -54.5], [0, -54.5], [56, -54.5]], [[56, -50], [55, 20], [55, 86]], [[-44, -18], [44, -18]], [[5.4, -4], [5.4, 30], [5.4, 70]], [[-10.9, -4], [-10.9, 34], [-21.8, 68]]]},

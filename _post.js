@@ -61,14 +61,17 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 const PSKY=new THREE.Mesh(new THREE.SphereGeometry(640,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:{sd:{value:new THREE.Vector3(...LP.dir).normalize()},t:{value:0},top:{value:new THREE.Color().setRGB(...(ERA.skyTop||[.035,.21,.76]))},mid:{value:new THREE.Color().setRGB(...(ERA.skyMid||[.2,.5,.93]))},hor:{value:new THREE.Color().setRGB(...(ERA.skyHor||[.62,.8,.95]))}},
  vertexShader:"varying vec3 vP;void main(){vP=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
  fragmentShader:`uniform vec3 sd,top,mid,hor;uniform float t;varying vec3 vP;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return vn(p)*.55+vn(p*2.3+7.)*.28+vn(p*6.1+3.)*.17;}
+float vp(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(h2(vec2(a,i.y)),h2(vec2(b,i.y)),f.x),mix(h2(vec2(a,i.y+1.)),h2(vec2(b,i.y+1.)),f.x),f.y);}
+// wraps round the horizon: w cells make one full turn
+float fb(vec2 p,float w){return vp(p,w)*.5+vp(p*2.+vec2(0.,7.),w*2.)*.27+vp(p*4.+vec2(0.,3.),w*4.)*.14+vp(p*8.+vec2(0.,5.),w*8.)*.09;}
+#define TU .15915494
 void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.75,y));
  // broad washes in the blue, like water left on paper
- float az=atan(d.x,d.z);vec2 q=vec2(az*2.2,y*5.);c*=.93+.14*fb(q*1.6+2.);
+ float az=atan(d.x,d.z)*TU;c*=.93+.14*fb(vec2(az*22.,y*8.+2.),22.);
  // big heaped clouds low in the sky, thin ones above; flat bases, lit tops
- float a=az+t*.004;float cl=fb(vec2(a*2.6,y*6.5))+.10*vn(vec2(a*14.,y*26.));float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
- float sh=fb(vec2(a*2.6,y*6.5-.42));vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
- float th=smoothstep(.6,.78,fb(vec2(a*5.,y*3.+20.)))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
+ float a=az+t*.0006;float cl=fb(vec2(a*26.,y*9.5),26.)+.10*vp(vec2(a*104.,y*34.),104.);float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
+ float sh=fb(vec2(a*26.,y*9.5-.42),26.);vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
+ float th=smoothstep(.6,.78,fb(vec2(a*32.,y*3.+20.),32.))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
  float g=max(dot(d,sd),0.);c+=vec3(1.,.78,.42)*(pow(g,22.)*.16+pow(g,260.)*.55);
  gl_FragColor=vec4(min(c,vec3(1.25)),1.);
  #include <tonemapping_fragment>

@@ -56,6 +56,8 @@ function bldg(o){const st=o.style||"paris",P=STY[st];const w=o.w,d=o.d||8,fl=o.f
     if(P.cornice==="big"){mold(MOLD_BIG,w+0.02,T,0,h-0.05,zf,sb);for(let x=-w/2+0.3;x<w/2-0.2;x+=0.55)bbox(0.12,0.12,0.3,T,x,h+0.29,zf+0.15,0,sb)}
     else if(P.cornice==="small")mold([[-PEN,0],[0.12,0],[0.18,0.08],[0.3,0.16],[0.3,0.3],[-PEN,0.3]],w+0.02,T,0,h-0.05,zf,sb);
     else if(P.cornice==="flat")bbox(w+0.04,0.35,0.5,T,0,h+0.12,zf-0.1,0,sb)}
+  // the back of a terrace is plain, but people live behind it: simple windows, a back door
+  if(o.sides===false&&st!=="modern"&&st!=="greek"&&!o.blind){const sb=new THREE.Matrix4().makeRotationY(Math.PI).premultiply(base),zb=d/2-TH+0.01,bn=Math.max(1,Math.round(w/2.3)),bb=w/bn;for(let f=0;f<fl;f++){const y0=f===0?0:gh+(f-1)*fh;for(let b=0;b<bn;b++){const x=-w/2+bb*(b+.5);if(f===0&&b===0){bbox(1.15,2.3,.1,T,x,1.15,zb,0,sb);bbox(.9,2.15,.12,smat("x","wood"),x,1.08,zb+.02,0,sb);continue}const wh=Math.min(P.winH,1.5),yy=y0+P.sill+wh/2;bbox(P.winW+.24,wh+.24,.08,T,x,yy,zb,0,sb);bbox(P.winW,wh,.1,GLASS,x,yy,zb+.02,0,sb);bbox(.06,wh,.12,T,x,yy,zb+.02,0,sb);bbox(P.winW,.06,.12,T,x,yy+wh*.12,zb+.02,0,sb)}}}
   // corner pilasters / quoins where neighbours meet
   if(st==="paris"||st==="jerusalem")for(const sx of[-1,1])for(let y=0.2;y<h-0.4;y+=0.62){const big=Math.round(y/0.62)%2===0;bbox(big?0.62:0.4,0.56,0.08,smat(st,"base"),sx*(w/2-(big?0.31:0.2)),y+0.28,d/2+0.04-PEN,0,base)}
   roofOf(st,P,o,w,d,h,fl,base,nb,bay,sides);

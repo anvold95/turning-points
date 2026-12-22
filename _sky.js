@@ -1,6 +1,6 @@
 // ---- physical sky + sun (Preetham scattering), drives env reflections and fog colour ----
 let SKY=null;
-try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens:{turb:6,ray:1.4,mie:0.005,g:0.8},rome:{turb:14,ray:3,mie:0.02,g:0.75},paris1791:{turb:9,ray:2.2,mie:0.008,g:0.82},paris1943:{turb:12,ray:3.5,mie:0.012,g:0.85},jerusalem:{turb:4,ray:1,mie:0.004,g:0.8},today:{turb:8,ray:2.6,mie:0.006,g:0.85}})[ERA.key]||{});
+try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens:{turb:6,ray:1.4,mie:0.005,g:0.8},rome:{turb:5,ray:1.5,mie:0.004,g:0.8},paris1791:{turb:9,ray:2.2,mie:0.008,g:0.82},paris1943:{turb:12,ray:3.5,mie:0.012,g:0.85},jerusalem:{turb:4,ray:1,mie:0.004,g:0.8},today:{turb:8,ray:2.6,mie:0.006,g:0.85}})[ERA.key]||{});
   SKY=new THREE.Sky();SKY.scale.setScalar(700);const u=SKY.material.uniforms;u.turbidity.value=SP.turb;u.rayleigh.value=SP.ray;u.mieCoefficient.value=SP.mie;u.mieDirectionalG.value=SP.g;u.sunPosition.value.set(...LP.dir).normalize();
   SKY.material.fog=false;scene.traverse(o=>{if(o.isMesh&&o.material===SKYMAT)o.visible=false});scene.add(SKY);
   const es=new THREE.Scene();const s2=new THREE.Sky();s2.scale.setScalar(50);s2.material.uniforms=u;es.add(s2);const gnd=new THREE.Mesh(new THREE.CircleGeometry(49,24),new THREE.MeshBasicMaterial({color:new THREE.Color(LP.hemi[1]).multiplyScalar(.35)}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-1;es.add(gnd);
@@ -10,7 +10,7 @@ try{if(THREE.Sky){const SP=Object.assign({turb:7,ray:2,mie:0.005,g:0.8},({athens
     R.setRenderTarget(rt);R.render(es,cam);const buf=new Float32Array(4*16);R.readRenderTargetPixels(rt,0,0,4,4,buf);R.setRenderTarget(null);let r=0,g=0,b=0;for(let i=0;i<16;i++){r+=buf[i*4];g+=buf[i*4+1];b+=buf[i*4+2]}
     if(r>0&&isFinite(r)){const c=new THREE.Color(r/16,g/16,b/16);scene.fog.color.copy(c)}rt.dispose()}catch(e){console.warn("fogcol",e)}
   R.toneMapping=tm;
-  const fogK=({rome:1.2,paris1943:0.85,jerusalem:0.8})[ERA.key]||1;scene.fog.density*=fogK}}catch(e){console.warn("sky",e)}
+  const fogK=({rome:1,paris1943:0.85,jerusalem:0.8})[ERA.key]||1;scene.fog.density*=fogK}}catch(e){console.warn("sky",e)}
 // ---- parallax occlusion mapping: grooves and stones get real depth from the texture's height ----
 function pomify(m,depth){if(m.userData.pom)return;m.userData.pom=1;const k=depth;
   m.onBeforeCompile=sh=>{sh.uniforms.pomH={value:k};

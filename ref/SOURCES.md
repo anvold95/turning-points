@@ -10,3 +10,6 @@
 | Saint-Germain-des-Pres | A. Lenoir, Statistique monumentale de Paris, coupe longitudinale + facade laterale (Paris Musees, via Wikimedia Commons, public domain) | section and side elevation |
 | Koenigsberg cathedral | structurae.net (length 88.5 m, nave 32.14 m, south tower 50.75 m); no measured drawing opened yet | overall dimensions only |
 | Great Mosque of Cordoba, arcades | E. Camps Cazorla, Modulo, proporciones y composicion (CSIC 1953), diagram via cordobamosque.commons.gc.cuny.edu | elevation of the double arcade |
+| Carnuntum legionary fortress | Heritage 4 (2021) fig. 2, LBI ArchPro model after Becker & Harl | plan |
+| Roman fort buildings, sections | Durham e-thesis 4555, ch. 4 | measured reconstruction heights: ambulatory, cross-hall, gates, granaries, verandahs |
+| Xianyang palace platform no. 6 | thepaper.cn 10833937 (Shaanxi Academy of Archaeology) | terrace 11.3 m high, hall c. 1000 m2, base c. 16000 m2 |

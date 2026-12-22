@@ -13,3 +13,4 @@
 | Carnuntum legionary fortress | Heritage 4 (2021) fig. 2, LBI ArchPro model after Becker & Harl | plan |
 | Roman fort buildings, sections | Durham e-thesis 4555, ch. 4 | measured reconstruction heights: ambulatory, cross-hall, gates, granaries, verandahs |
 | Xianyang palace platform no. 6 | thepaper.cn 10833937 (Shaanxi Academy of Archaeology) | terrace 11.3 m high, hall c. 1000 m2, base c. 16000 m2 |
+| Fontaine des Innocents and market | Wellcome Collection 30419i, wood engraving "Marche des Innocens" | perspective elevation, scaled by figures (+-10 %) |

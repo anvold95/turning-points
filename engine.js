@@ -1384,7 +1384,7 @@ function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
-  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};DU.line=duPick(TACT[DU.move].say);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};{const ev=evFor(c.claim);if(ev&&(st.seenS||{})[ev.id]){DU.ev=ev;DU.conv=Math.max(2,DU.conv-1)}else if(ev)DU.need=ev}DU.line=duPick(TACT[DU.move].say);
   $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
@@ -1392,7 +1392,7 @@ function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[
   citSay(c,claim?"⚔":T.i,"emo intent",999);
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
-  if(claim){$("swQ").textContent="Their claim. Which idea answers it?";$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
+  if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${(st.own||{})[k]?C.use[k].fits:"half-understood · try it"}</small></button>`).join("")}
   else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
@@ -1421,16 +1421,10 @@ function swayGather(c){let n=0;const base=Math.atan2(st.px-c.x,st.pz-c.z);CITS.f
 function swayCrowd(c,good){CITS.forEach((x,j)=>{if(x.state!=="watch")return;const agree=good?x.op>-0.5:x.op<0;setTimeout(()=>{if(x.state!=="watch")return;citSay(x,good?(agree?["👏","🤔","💡"][j%3]:"😒"):(agree?"😏":"😬"),"emo",2.4);citAct(x,good&&agree?"cheer":"talk")},300+j*180)})}
 function swayClose(){const c=swT;swT=null;DU=null;$("swWin").className="";if(c&&c.bub)c.bubT=0;if(player)player.g.visible=true;camera.clearViewOffset();$("swayV").classList.add("hidden");if(c){c.gT=1.3}mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(SW&&SW.clock<=0&&!SW.verdict)setTimeout(()=>swayTrial(false),500)}
 document.getElementById("swClose").onclick=swayClose;
-function swayTrial(ask){const C=ERA.crisis,V=$("trialV"),tot=C.total||501;if(!SW||SW.verdict||mode!=="walk")return;mode="sway";$("act").classList.add("hidden");$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("sway").classList.add("hidden");
-  $("trT").textContent=C.title;$("trV").textContent="";$("trX").textContent="";$("trH").textContent="";$("trA").textContent="0";$("trB").textContent="0";$("trAl").textContent=C.cause;$("trBl").textContent=C.against||"against";V.classList.remove("hidden");
-  const run=()=>{$("trS").textContent=C.count;$("trBtns").innerHTML="";const a=swayVotes(),b=tot-a,t0=performance.now(),iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/2600),e=u*u*(3-2*u);$("trA").textContent=Math.round(a*e);$("trB").textContent=Math.round(b*e);Snd.tick();
-      if(u>=1){clearInterval(iv);const r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,title:r.title,good:r.good?1:0,votes:a,total:tot};
-        const gain=r.insight==null?1:r.insight;if(gain){PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
-        $("trV").textContent=r.title;$("trX").textContent=r.text.replace("{a}",a).replace("{b}",b);{const d=st.deeds||{},w=[];if(d.hit)w.push("struck "+d.hit);if(d.steal)w.push("picked "+d.steal+(d.steal>1?" purses":" purse"));if(d.bribe)w.push("paid for "+d.bribe+(d.bribe>1?" voices":" voice"));if(d.give)w.push("gave "+d.give+(d.give>1?" gifts":" gift"));$("trH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"")}$("trBtns").innerHTML='<button id="trOk">Continue</button>';
-        $("trOk").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();flash(gain?"✦ +"+gain+" insight":"✦")}}},60)};
-  if(ask){$("trS").textContent=(C.early||"Call it now?")+" You still have "+SW.clock+" "+(SW.clock===1?"conversation":"conversations")+" left.";$("trBtns").innerHTML='<button id="trGo">'+(C.callBtn||"Call it now")+'</button> <button class="alt" id="trNo">Not yet</button>';
-    $("trGo").onclick=run;$("trNo").onclick=()=>{V.classList.add("hidden");mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal()}}
-  else{$("trS").textContent=C.call;$("trBtns").innerHTML='<button id="trGo">Watch</button>';$("trGo").onclick=run}}
+function swayTrial(ask){const C=ERA.crisis;if(!SW||SW.verdict||mode!=="walk")return;
+  if(!st.storyDone){flash(C.wait||"Time is up out here, but the story is not done. Follow the arrow first.");return}
+  if(ask){$("court").classList.remove("hidden");mode="court";$("court").innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+(C.early||"Call it now?")+' You still have '+SW.clock+' '+(SW.clock===1?"conversation":"conversations")+' left.</p><button class="big" id="coY">'+(C.callBtn||"Call it now")+'</button><button class="ghost" id="coN">Not yet</button></div>';$("coY").onclick=courtOpen;$("coN").onclick=()=>{$("court").classList.add("hidden");mode="walk"};return}
+  courtOpen()}
 function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW=null;swayInit();if(!SW)return}
   const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));
   if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
@@ -1471,7 +1465,7 @@ function lifeGoods(c){if(c.sell)return c.sell.g;const g=ERA.life.goods;return g[
 function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");
-  $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");$("vbSay").textContent="";verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
+  $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");{const m=lifeMem(c),pool=CITCFG.gossip.filter(x=>x[1]===0||(x[1]>0)===(c.op>0)),g=pool[Math.floor(Math.random()*pool.length)],hi=m.hit?"You again. Keep your hands where I can see them.":(c.used&&c.op>0.25)?"I keep thinking about what you said.":g?g[0]:"Yes?";verbSay(c,hi);if(g&&hi===g[0]){(st.heard=st.heard||{})[g[0]]=1;updateGoal()}}c.dark=0;verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
 function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
   const want=lifeWant(c);if(want&&!m.fav&&!m.hit){const have=st.items.indexOf(want);B.push(["fav",have>=0?"🤝 “You found "+want+"!”":"🙋 “Could you find me "+want+"?”",have>=0?"hand it over":"a favour"])}
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
@@ -1482,6 +1476,7 @@ function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=
     if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
     B.push(["push","✋ Push","","dark"]);B.push(["steal","🫳 Pick their purse","","dark"]);B.push(["hit","👊 Hit","","dark"])}
+  if(!c.dark&&B.some(b=>b[3]==="dark")){for(let i=B.length-1;i>=0;i--)if(B[i][3]==="dark")B.splice(i,1);B.push(["dark","⋯ Other ways","not all of them kind"])}
   $("vbG").innerHTML=B.map(b=>`<button data-v="${b[0]}" class="${b[3]||""}">${b[1]}${b[2]?"<small>"+b[2]+"</small>":""}</button>`).join("");
   $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>verbDo(c,b.dataset.v))}
 // every third person is short of something that somebody else here sells
@@ -1490,6 +1485,7 @@ function verbClose(){const c=swT;$("verbV").classList.add("hidden");if(DU)return
 function verbSay(c,t,cls){$("vbSay").textContent=(c.name||"They")+": “"+t+"”";citAct(c,cls==="con"?"angry":"talk")}
 function lifeWear(){GARB&&(GARB.for=null)}
 function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;
+  if(v==="dark"){c.dark=1;verbDraw(c);return}
   if(v==="game"){gameOpen(c);return}
   if(v==="fav"){const want=lifeWant(c),k=st.items.indexOf(want);if(k<0){verbSay(c,"If you come across "+want+", think of me. I’d be in your debt.");m.asked=1;save();return}
     st.items.splice(k,1);m.fav=1;m.gift=1;lifeOp(c,0.45,0.5);lifeDeed("give",c);wayAdd("bene",3);lifeFame(5,true,1);st.coins+=2;verbSay(c,"You remembered! Here, take this for your trouble. And if anyone asks, I’ll speak for you.");citSay(c,"💛","emo",3);Snd.sting("card");lifeVoice("give");save();if(SW)swayHud();verbDraw(c);return}
@@ -1621,6 +1617,86 @@ function cullTick(){R.shadowMap.autoUpdate=false;if(cullF++%2===0)R.shadowMap.ne
   if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
   const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
     if(r<d*CULLK)o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
+// ======================= THRONG =======================
+// The rest of the town: dozens of background people. Each is drawn from ten held poses baked in Blender (blender/throng.py) and shown "on threes",
+// like cel animation, so a crowd costs a handful of draw calls. Knots of talkers, and walkers going somewhere along the streets.
+// Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...]}
+const THR={m:[],p:[],t:0,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
+function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
+  Promise.all(T.models.map(n=>loadGLB("m/th_"+n+".glb").catch(()=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const cap=Math.ceil(N/gl.length)+1;
+    gl.forEach(g=>{const F={};g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const k=o.name.split("_")[0].replace(/[^a-z0-9]/gi,""),geo=new THREE.BufferGeometry();{const G=o.geometry,V=new THREE.Vector3(),NM=new THREE.Matrix3().getNormalMatrix(o.matrixWorld),A=G.attributes.position,B2=G.attributes.normal,p2=new Float32Array(A.count*3),n2=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){V.fromBufferAttribute(A,i).applyMatrix4(o.matrixWorld).toArray(p2,i*3);if(B2)V.fromBufferAttribute(B2,i).applyMatrix3(NM).normalize().toArray(n2,i*3)}geo.setAttribute('position',new THREE.BufferAttribute(p2,3));geo.setAttribute('normal',new THREE.BufferAttribute(n2,3));if(G.attributes.uv)geo.setAttribute('uv',G.attributes.uv);geo.setIndex(G.index)}const mt=o.material;mt.metalness=0;mt.roughness=.85;const im=new THREE.InstancedMesh(geo,mt,cap);im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);F[k]=im});THR.m.push(F)});
+    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[];
+    for(let i=0;i<N;i++){const p={m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],ph:Math.random()*6,ox:0,oz:0,sp:rnd(.75,1.25)};
+      if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(-1.6,1.6);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=0}
+      else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
+      THR.p.push(p)}})}
+function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;for(const F of THR.m)for(const k in F)F[k].n=0;
+  for(const p of THR.p){let k;if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
+      const tx=a[0]+(b[0]-a[0])*p.u-uz*p.off,tz=a[1]+(b[1]-a[1])*p.u+ux*p.off;p.x+=(tx-p.x)*.35;p.z+=(tz-p.z)*.35;let w=Math.atan2(ux*p.d,uz*p.d)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=w*.3;k="w"+(((THR.t*p.sp*7.2+p.ph)|0)%6)}
+    else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
+    // step aside for the player
+    const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
+    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
+  for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
+// ======================= DRAMA =======================
+// The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
+// Era config (all optional): prologue:[{cam,look,to,lookTo,t,d}], sights:[{id,x,z,r,name,t,ev}], crisis.closing:{q,say:{cardId:line}}, crisis.shot:[cam,look,to]
+let CINE=null,cineT=0,cineI=0,cineDone=null;
+(function(){const css=document.createElement("style");css.textContent=`
+#cine{position:fixed;inset:0;z-index:140;pointer-events:none;opacity:0;transition:opacity .5s}#cine.on{opacity:1;pointer-events:auto}
+#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:11%;background:#17140f}#cine:before{top:0}#cine:after{bottom:0}
+#cine u{position:absolute;left:0;right:0;bottom:11%;height:38%;background:linear-gradient(#17140f00,#17140fcc)}#cine p{position:absolute;left:7%;right:7%;bottom:15%;margin:0;text-align:center;font:500 23px/1.38 Alegreya,Georgia,serif;color:#fffaf0;text-shadow:0 2px 6px #000,0 0 26px #000,0 0 50px #000c;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}#cine p.on{opacity:1;transform:none}
+#cine i{position:absolute;right:16px;bottom:3.6%;font:14px Marcellus,serif;color:#fffaf0cc;font-style:normal}
+#sight{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 178px);z-index:7;padding:12px 16px;opacity:0;transform:translateY(-14px) scale(.97);transition:all .5s cubic-bezier(.2,1.3,.4,1);pointer-events:none}#sight.on{opacity:1;transform:none}
+#sight b{display:block;font:20px Marcellus,serif;color:var(--leaf)}#sight span{display:block;font:16px/1.4 Alegreya,Georgia,serif;margin-top:3px}#sight em{display:block;margin-top:6px;font:14px Marcellus,serif;font-style:normal;color:var(--sky)}
+#menuB{min-width:46px}#menuL{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:9;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:170px}#menuL.hidden{display:none}
+#menuL button{min-height:46px;text-align:left;padding:8px 16px;border-radius:16px;font-size:16px}
+#court{position:fixed;inset:0;z-index:205;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}#court.hidden{display:none}
+#court .sheet{pointer-events:auto;padding:16px 16px 14px;text-align:center;font-family:Alegreya,Georgia,serif}#court h2{margin:0 0 4px;font:25px Marcellus,serif;color:var(--ink)}#court .q{font-size:17.5px;line-height:1.4;margin:0 0 10px}
+#court .op{display:grid;gap:8px}#court .op button{padding:11px 14px;border-radius:14px;text-align:left;font:16.5px/1.32 Alegreya,Georgia,serif;background:var(--paper);border:1.5px solid #2b3a2f66;color:var(--ink)}#court .op small{display:block;font:12.5px Marcellus,serif;color:var(--sky);margin-bottom:2px}
+#court .ur{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}#court canvas{width:100%;height:210px;display:block}#court .n{font:44px/1 Marcellus,serif}#court .n.a{color:#2f7d49}#court .n.b{color:#b0472f}#court .l{font-size:14px;color:var(--dim)}
+#court .v{font:24px/1.2 Marcellus,serif;color:var(--ink);min-height:30px;margin:4px 0}#court .x{font-size:17px;line-height:1.42;margin:4px 0 8px}#court .h{font-size:14.5px;color:var(--dim);font-style:italic;margin:0 0 10px}`;document.head.appendChild(css);
+ const mk=(id,html,c)=>{const e=document.createElement("div");e.id=id;e.className=c||"";e.innerHTML=html;document.body.appendChild(e);return e};
+ mk("cine","<u></u><p></p><i>tap ▸</i>").addEventListener("click",()=>cineNext());mk("sight","","card");mk("court","","hidden");
+ // one menu button instead of a row of settings over the sky
+ setTimeout(()=>{const top=$("top"),m=mk("menuL","","card hidden"),b=document.createElement("button");b.id="menuB";b.textContent="☰";b.setAttribute("aria-label","Menu");const mv=()=>["erasBtn","snd","artBtn"].forEach(id=>{const e=$(id);if(e&&e.parentNode!==m)m.appendChild(e)});mv();setTimeout(mv,1500);setTimeout(mv,6000);top.appendChild(b);b.onclick=()=>{mv();m.classList.toggle("hidden");Snd.click()};document.addEventListener("pointerdown",e=>{if(!e.target.closest("#menuL,#menuB"))m.classList.add("hidden")});m.addEventListener("click",e=>{if(e.target.id==="erasBtn")m.classList.add("hidden")})},0)})();
+// ---- filmed shots: the camera glides from cam to `to`, one line of text each, tap to go on ----
+function cine(shots,done){CINE=shots;cineI=-1;cineDone=done;$("cine").classList.add("on");document.body.classList.add("film");mode="cine";cineNext()}
+function cineNext(){if(!CINE)return;const p=$("cine").querySelector("p");cineI++;cineT=0;p.classList.remove("on");if(cineI>=CINE.length){CINE=null;$("cine").classList.remove("on");document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";const d=cineDone;cineDone=null;if(d)d();return}
+  const t=CINE[cineI].t;setTimeout(()=>{p.innerHTML=t||"";p.classList.add("on")},cineI?260:500);if(CINE[cineI].s)try{Snd.sting(CINE[cineI].s)}catch(e){}}
+function cineTick(dt){if(!CINE)return;const s=CINE[cineI];if(!s)return;cineT+=dt;if(player&&mode==="cine")player.g.visible=!!s.p;const d=s.d||6,u=Math.min(1,cineT/d),e=u*u*(3-2*u),L=(a,b)=>b?a.map((v,i)=>v+(b[i]-v)*e):a,c=L(s.cam,s.to),l=L(s.look,s.lookTo);camera.position.set(c[0],c[1],c[2]);camera.lookAt(l[0],l[1],l[2]);if(cineT>d+1.2)cineNext()}
+// ---- sights: come close and you have seen it; what you have seen is evidence in an argument ----
+let sightT=0;
+function sightTick(){const S=ERA.sights;if(!S||mode!=="walk")return;const n=performance.now();if(n-sightT<260)return;sightT=n;st.seenS=st.seenS||{};for(const s of S)if(!st.seenS[s.id]&&Math.hypot(s.x-st.px,s.z-st.pz)<(s.r||9)){st.seenS[s.id]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}save();sightShow(s);break}}
+function sightShow(s){const v=$("sight"),k=Object.keys(st.seenS).length;v.innerHTML="<b>"+s.name+"</b><span>"+s.t+"</span><em>"+(s.ev?"✦ Evidence: "+s.ev:"✦ Seen")+" · "+k+" of "+ERA.sights.length+"</em>";v.classList.add("on");Snd.sting("card");buzz(18);clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>v.classList.remove("on"),9000)}
+function evFor(cl){const S=ERA.sights;return S&&cl&&cl.ev?S.find(s=>s.id===cl.ev):null}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+// ---- after the last scene of the story: not the end yet, the crowd decides ----
+function dramaHold(){if(!ERA.crisis||!CITS.length||!SW||SW.verdict)return false;st.storyDone=1;st.stage=ERA.endStage||2;save();endTalk();
+  setTimeout(()=>{if(SW.clock<=0){swayTrial(false);return}const C=ERA.crisis;$("sight").innerHTML="<b>"+(C.afterT||C.title)+"</b><span>"+(C.after||"Now it is up to the people here. Talk to those who are still against, and change their minds before time runs out.")+"</span><em>⚖ "+SW.clock+" conversations left</em>";$("sight").classList.add("on");Snd.sting("objection");clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>$("sight").classList.remove("on"),11000);updateGoal()},900);return true}
+function dramaTarget(){if(!st.storyDone||!SW||SW.verdict)return null;let b=null,bd=1e9;for(const c of CITS){if(c.used||c.op>0.25)continue;const d=Math.hypot(c.x-st.px,c.z-st.pz);if(d<bd){bd=d;b=c}}return b}
+// ---- the climax: a last word, then the pebbles fall ----
+function courtOpen(){const C=ERA.crisis,V=$("court"),tot=C.total||501,ideas=st.cards.filter(k=>C.use[k]);mode="court";["act","buildBtn","stickBase","sway"].forEach(id=>$(id).classList.add("hidden"));document.body.classList.add("film");$("sight").classList.remove("on");
+  if(C.shot){CINE=[{cam:C.shot[0],look:C.shot[1],to:C.shot[2],d:26}];cineI=0;cineT=0}if(player)player.g.visible=!C.shot;V.classList.remove("hidden");
+  const K=C.closing;let bonus=0,said="";
+  const count=()=>{const a=Math.max(8,Math.min(tot-8,swayVotes()+bonus));courtCount(a,tot,said)};
+  if(!K||!ideas.length){V.innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+C.call+'</p><button class="big" id="coGo">Watch the count</button></div>';$("coGo").onclick=count;return}
+  V.innerHTML='<div class="sheet card"><h2>'+C.title+'</h2><p class="q">'+K.q+'</p><div class="op">'+ideas.map(k=>'<button data-k="'+k+'"><small>✦ '+CARDS[k].title+'</small>“'+(K.say[k]||C.use[k].ask)+'”</button>').join("")+'</div></div>';
+  V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,left=CITS.filter(c=>c.op<0.25),share=left.length?left.filter(c=>c.claim&&c.claim.weak===k).length/left.length:0.4;bonus=Math.round(tot*(0.01+0.09*share));said=k;Snd.chime(1);buzz(25);
+    V.innerHTML='<div class="sheet card"><h2>'+(share>0.42?"That reached them":share>0.2?"Some of them lean in":"Few of them were asking that")+'</h2><p class="q">'+(share>0.42?"It answers what most of those still against were thinking. "+bonus+" "+C.noun+" change their minds as they stand up.":share>0.2?"It speaks to a part of them: "+bonus+" "+C.noun+" change their minds.":"Most of those still against had other reasons. Still, "+bonus+" "+C.noun+" hesitate.")+'</p><button class="big" id="coGo">Watch the count</button></div>';$("coGo").onclick=count})}
+function courtCount(a,tot,said){const C=ERA.crisis,V=$("court"),b=tot-a;V.innerHTML='<div class="sheet card"><p class="q" id="coQ">'+C.count+'</p><div class="ur"><div><div class="n a" id="coA">0</div><div class="l">'+C.cause+'</div></div><div><div class="n b" id="coB">0</div><div class="l">'+(C.against||"against")+'</div></div></div><canvas width="720" height="420"></canvas><div class="v" id="coV"></div><div class="x" id="coX"></div><div class="h" id="coH"></div><div id="coBt"></div></div>';
+  const cv=V.querySelector("canvas"),g=cv.getContext("2d"),P=[],pile=[0,0],T0=performance.now();
+  // the order the pebbles come out: shuffled, so the lead changes hands; the last nine drop one at a time
+  const ord=[];for(let i=0;i<a;i++)ord.push(0);for(let i=0;i<b;i++)ord.push(1);for(let i=ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+  let n=0,A=0,B=0,acc=0,last=T0,done=false;const urn=(x,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x-84,190);g.bezierCurveTo(x-120,250,x-110,370,x-58,404);g.lineTo(x+58,404);g.bezierCurveTo(x+110,370,x+120,250,x+84,190);g.closePath();g.fill();g.fillStyle="#0003";g.beginPath();g.ellipse(x,190,84,17,0,0,6.3);g.fill();g.strokeStyle="#fff6";g.lineWidth=5;g.beginPath();g.moveTo(x-96,262);g.lineTo(x+96,262);g.moveTo(x-103,286);g.lineTo(x+103,286);g.stroke()};
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-T0)/1000,rem=ord.length-n;acc+=dt*(rem>120?70+el*38:rem>9?46:rem>0?1.7:0);while(acc>=1&&n<ord.length){acc--;const s=ord[n++];s?B++:A++;P.push({x:(s?540:180)+(Math.random()-.5)*60,y:-20-Math.random()*40,v:180,s});if(n%3===0||rem<=9){Snd.tick()}if(rem<=9){Snd.thud();buzz(12)}}
+    $("coA").textContent=A;$("coB").textContent=B;g.clearRect(0,0,720,420);for(const p of P){p.v+=1500*dt;p.y+=p.v*dt;g.fillStyle=p.s?"#8a5a30":"#b98a4a";g.beginPath();g.ellipse(p.x,p.y,10,8,0,0,6.3);g.fill()}for(let i=P.length-1;i>=0;i--)if(P[i].y>188)P.splice(i,1);urn(180,"#3f8a5a");urn(540,"#a8563c");
+    if(n<ord.length||P.length){if(!$("court").classList.contains("hidden"))requestAnimationFrame(step);return}if(!done){done=true;setTimeout(()=>courtEnd(a,tot),700)}};requestAnimationFrame(step);cv.onclick=()=>{while(ord.length-n>9){ord[n++]?B++:A++}}}
+function courtEnd(a,tot){const C=ERA.crisis,b=tot-a,r=C.verdicts.find(x=>a/tot>=x.min)||C.verdicts[C.verdicts.length-1];SW.verdict=r.flag;SW.votes=a;PROFILE.flags=PROFILE.flags||{};PROFILE.flags[ERA.key]={flag:r.flag,title:r.title,good:r.good?1:0,votes:a,total:tot};
+  const gain=r.insight==null?1:r.insight;PROFILE.insight=(PROFILE.insight||0)+gain;try{updInsight()}catch(e){}save();Snd.tension(0);Snd.sting(r.good?"win":"lose");buzz(r.good?[30,60,30,60,90]:[160]);CITS.forEach(c=>{c.state="greet";c.prev="stand";c.gT=7;citAct(c,(c.op>0)===!!r.good?"cheer":"angry")});
+  $("court").querySelector("canvas").style.display="none";$("coQ").textContent="";$("coV").textContent=r.title;$("coX").textContent=r.text.replace("{a}",a).replace("{b}",b);const d=st.deeds||{},w=[];if(d.hit)w.push("struck "+d.hit);if(d.steal)w.push("picked "+d.steal+(d.steal>1?" purses":" purse"));if(d.bribe)w.push("paid for "+d.bribe+(d.bribe>1?" voices":" voice"));if(d.give)w.push("gave "+d.give+(d.give>1?" gifts":" gift"));
+  $("coH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"");$("coBt").innerHTML='<button class="big" id="coOk">'+(st.storyDone?"What happened next":"Continue")+'</button>';$("coOk").onclick=()=>{CINE=null;$("court").classList.add("hidden");document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(st.storyDone&&!st.ended)endGame()}}
+function dramaEndItems(){const f=(PROFILE.flags||{})[ERA.key],C=ERA.crisis;if(!f||!C)return ERA.endItems;const r=C.verdicts.find(v=>v.flag===f.flag);return [["In your "+(ERA.place||"telling"),"<b>"+f.title+".</b> "+(r?r.text.replace("{a}",f.votes).replace("{b}",f.total-f.votes):"")]].concat([["<b style='color:var(--sky)'>In the history books</b>",""]],ERA.endItems)}
 // ======================= PROPS =======================
 // Meshy-made trees, houses and vehicles, scattered where the hand-built scene leaves room.
 // Era config (optional override): props:[[model,height,count,radius,zone]]  zone: "edge" (houses) | "any"
@@ -1877,14 +1953,17 @@ function setMeter(){$("meter").classList.toggle("hidden",!st.meter);$("goal").cl
  const el=document.createElement("div");el.id="duel";el.className="hidden";document.body.appendChild(el)})();
 let DUEL=null;
 function startDuel(def,win,lose){const el=document.getElementById("duel");$("box").classList.add("hidden");$("meter").classList.add("hidden");
-  DUEL={def,round:0,cards:[],sel:[],asked:new Set(),win,lose,why:false};el.classList.remove("hidden");duelRound()}
+  DUEL={def,round:0,cards:[],sel:[],asked:new Set(),win,lose,why:false};el.classList.remove("hidden");document.body.classList.add("duelOn");camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.25,innerWidth,innerHeight);duelRound()}
+function duelNpc(){const D=DUEL,id=D&&NPCOF[D.def.who];return id&&NPC[id]}
+function duelReact(k){try{const n=duelNpc();if(n)emote(n,k)}catch(e){}}
+function duelDone(){document.body.classList.remove("duelOn");camera.clearViewOffset()}
 function duelRound(){const D=DUEL,r=D.def.rounds[D.round];D.cards=[{id:r.claim.id,t:r.claim.t,k:"Their claim",thesis:1},...(r.given||[]).map(g=>({id:g.id,t:g.t,k:"They agreed"}))];D.sel=[];D.asked=new Set();D.say=r.open||"";D.tip="";D.pat=D.def.patience||(r.qs.length+2);D.patMax=D.pat;D.why=false;duelDraw()}
 function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
   el.innerHTML=`<div class="dh"><div class="df" style="background-image:url('${face}')"></div><div><div class="dn">${def.name}</div><div class="bar">${def.rounds.map((_,i)=>`<i class="${i<D.round?"off":""}"></i>`).join("")}</div></div>
    <div class="lau">${def.name.split(" ")[0]}’s patience<b>${"●".repeat(Math.max(0,D.pat))}<span style="opacity:.25">${"●".repeat(Math.max(0,D.patMax-D.pat))}</span></b></div></div>
    <div class="claim"><small>ROUND ${D.round+1} OF ${def.rounds.length} · ${def.name.toUpperCase()} CLAIMS</small>“${r.claim.t}”</div>
    <div class="say">${D.say||""}</div>
-   <div class="lbl">ON THE TABLE · tap two that can’t both be true · each question costs patience, a wrong accusation costs two</div>
+   <div class="lbl">${D.cards.length<2?"Ask him something first":"Tap two that can’t both be true"}</div>
    <div class="cards">${D.cards.map(c=>`<div class="card ${c.thesis?"thesis":""} ${D.sel.includes(c.id)?"sel":""}" data-id="${c.id}"><span class="k">${c.k}</span>${c.t}</div>`).join("")}</div>
    <button class="go" ${D.sel.length===2?"":"disabled"}>⚡ Expose the contradiction</button>
    <div class="tip ${D.tip?"":"hidden"}"><b>Socrates:</b> ${D.tip}</div>
@@ -1897,14 +1976,14 @@ function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.get
   el.querySelector(".go").onclick=()=>duelExpose()}
 function duelExpose(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const ok=r.pairs.some(p=>p.includes(D.sel[0])&&p.includes(D.sel[1]));
   const sels=[...el.querySelectorAll(".card.sel")];
-  if(ok){sels.forEach(c=>c.classList.add("crack"));Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
-  else{sels.forEach(c=>c.classList.add("bad"));Snd.thud();D.pat-=2;D.sel=[];
+  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
+  else{sels.forEach(c=>c.classList.add("bad"));duelReact("no");buzz(90);Snd.thud();D.pat-=2;D.sel=[];
     const hasBoth=r.pairs.some(p=>p.every(id=>D.cards.some(c=>c.id===id)));D.tip=hasBoth?r.hint:(r.hint0||"You don’t have both pieces yet. Ask more questions.");D.say=`${D.def.name}: “${r.scoff||"Those don’t contradict each other at all."}”`;
     if(D.pat<=0)return setTimeout(duelLose,500);setTimeout(duelDraw,420)}}
-function duelCrack(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.classList.add("on");Snd.chime(2);
-  setTimeout(()=>{L.classList.remove("on");D.round++;if(D.round>=D.def.rounds.length){el.classList.add("hidden");$("box").classList.remove("hidden");$("meter").classList.remove("hidden");DUEL=null;D.win();return}
+function duelCrack(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.classList.add("on");Snd.chime(2);duelReact("tilt");
+  setTimeout(()=>{L.classList.remove("on");D.round++;if(D.round>=D.def.rounds.length){el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");DUEL=null;D.win();return}
     duelRound();DUEL.say=r.crack?`${D.def.name}: “${r.crack}”`:"";duelDraw()},3200)}
-function duelLose(){const D=DUEL,el=document.getElementById("duel");D.say=`${D.def.name} has lost patience with you.`;D.tip="";duelDraw();setTimeout(()=>{el.classList.add("hidden");$("box").classList.remove("hidden");$("meter").classList.remove("hidden");const l=D.lose;DUEL=null;l()},1400)}
+function duelLose(){const D=DUEL,el=document.getElementById("duel");D.say=`${D.def.name} has lost patience with you.`;D.tip="";duelDraw();setTimeout(()=>{el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");const l=D.lose;DUEL=null;l()},1400)}
 
 // ======================= CLAIMS IN THE WORLD =======================
 // Inscriptions, posters, headlines and adverts that make a claim. Walk up, question the people around, expose the contradiction: +1 insight.
@@ -2058,9 +2137,9 @@ function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((i
 function goalText(){return ERA.goalText(st,NPC)}
 
 function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
-function goalTarget(){return ERA.goalTarget(st,NPC)}
+function goalTarget(){return (typeof dramaTarget==="function"&&dramaTarget())||ERA.goalTarget(st,NPC)}
 
-function endGame(){st.stage=ERA.endStage||2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");
+function endGame(){if(!st.ended&&typeof dramaHold==="function"&&dramaHold())return;try{setTexts()}catch(e){}st.stage=ERA.endStage||2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");
   $("endIdeas").innerHTML=ideasHTML();$("endV").classList.remove("hidden");$("endV").scrollTop=0;Snd.chime(0)}
 
 /* ======================= BUILDING ======================= */
@@ -2094,8 +2173,9 @@ function jumpTick(dt){if(JMP.v!==0||JMP.y>0){JMP.v-=16*dt;JMP.y+=JMP.v*dt;if(JMP
   const show=(mode==="walk"||mode==="build");if(show!==JMP.shown){JMP.shown=show;const b=document.getElementById("jumpBtn");if(b)b.style.display=show?"":"none"}}
 {const b=document.getElementById("jumpBtn");if(b){const go=e=>{e.preventDefault();e.stopPropagation();jump()};b.addEventListener("pointerdown",go);b.addEventListener("touchstart",go,{passive:false})}}
 
+let STEP=0;   // tests: run one tick of the game without drawing it
 function frame(now){
-  const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;
+  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;T+=dt;
   let mx=input.mx,mz=input.mz;const k=input.keys;
   if(k["w"]||k["arrowup"])mz=-1;if(k["s"]||k["arrowdown"])mz=1;if(k["a"]||k["arrowleft"])mx=-1;if(k["d"]||k["arrowright"])mx=1;
   if(stick.id==="t"&&Math.hypot(input.mx,input.mz)<0.15&&performance.now()-stickHold>350){mz=-1;mx=0}
@@ -2157,6 +2237,7 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);marketTick(dt);illuTick(dt);smokeTick(dt);swayTick();lifeTick();tableTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
+  sightTick();throngTick(dt);cineTick(dt);if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
@@ -2179,7 +2260,7 @@ let saved=null,choice=Math.max(0,PLAYERS.findIndex(p=>p[0]===PROFILE.char));
 function setTexts(){document.title="The Turning Points · "+ERA.short;
   $("title").querySelector(".ch").textContent=ERA.chapter;$("title").querySelector(".sub").textContent=ERA.sub;
   $("top").querySelector(".where").firstChild.textContent=ERA.where+" ";
-  $("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(ERA.endItems).map(([a,b])=>`<li><span>${a}</span><div>${b}</div></li>`).join("");
+  $("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(typeof dramaEndItems==="function"?dramaEndItems():ERA.endItems).map(([a,b])=>`<li><span>${a}</span><div>${b}</div></li>`).join("");
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
   $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
@@ -2194,7 +2275,7 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
     $("eraClose").onclick=()=>m.classList.add("hidden")}}
 function ready(){
   for(const n of ERA.npcs){NPC[n.id]=makeActor(n.id,LOOKS[n.id]?n.id:{},n.x,n.z,n.rot||0);if(n.hidden)NPC[n.id].g.visible=false;if(LOOKS[n.id])FACE[n.who]=portrait(LOOKS[n.id])}
-  loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{lampLights()}catch(e){console.warn(e)}try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}PLACE_Q.forEach(f=>f());setTexts();
+  loadCustoms();try{spawnCrowd()}catch(e){console.warn(e)}try{lampLights()}catch(e){console.warn(e)}try{spawnProps()}catch(e){console.warn(e)}try{spawnCitizens()}catch(e){console.warn(e)}try{spawnClaims();updInsight()}catch(e){console.warn("claims",e)}try{spawnActivities()}catch(e){console.warn("acts",e)}setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
   if(saved&&saved.started&&!saved.ended)$("cont").classList.remove("hidden");
@@ -2219,7 +2300,7 @@ function start(){
   st.followers=st.followers||[];regroup(true);
   $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;
   pitch=-0.2;mode="walk";updateGoal();save();
-  if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
+  if(ERA.prologue&&!st.seen.__pro){st.seen.__pro=true;save();cine(ERA.prologue,()=>{if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;startScript(ERA.intro)}})}else if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
 function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("box").classList.remove("hidden");setMeter();show(id)}
 $("begin").onclick=()=>{Snd.start();if(PROFILE.char){st=freshState();start()}else showCreator()};
 $("cont").onclick=()=>{st=Object.assign(freshState(),saved);start()};
@@ -2228,5 +2309,5 @@ $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)loca
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();
-window.__dbg={Snd,emote,CITS,MK,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
+window.__dbg={Snd,emote,CITS,MK,PROPS,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,R,moonL,scene,camera,carModel,CROWD,setPitch:(p)=>{pitch=p},info:()=>JSON.stringify(R.info.render),gt:()=>{const t=goalTarget();return t?t.id:null},input,step:dt=>{const l=last;STEP=1;frame(l+dt*1000);last=performance.now()},dbgTap:(x,y)=>{ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const h=ray.ray.intersectPlane(gPlane,hitP);return JSON.stringify({h,o:ray.ray.origin,d:ray.ray.direction,mode,look})},walk:()=>walkTo,tapT:(x,y)=>{look={id:null,x,y,sx:x,sy:y,t0:performance.now()};maybeTap(x,y);return walkTo},st:()=>st,NPC,startTalk,advance,choose,tp:(x,z,y)=>{st.px=x;st.pz=z;st.yaw=y},mode:()=>mode,cur:()=>curId,placed,addPiece,enterBuild,exitBuild,pl:()=>player};
 }

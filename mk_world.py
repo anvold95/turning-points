@@ -89,7 +89,7 @@ assert s.count(a)==1
 s=s.replace(a,'$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearClaim)challengeClaim(nearClaim)};')
 a='$("endV").querySelector("ol").innerHTML=ERA.endItems.map('
 assert s.count(a)==1
-s=s.replace(a,'$("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(ERA.endItems).map(')
+s=s.replace(a,'$("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(typeof dramaEndItems==="function"?dramaEndItems():ERA.endItems).map(')
 open('engine.js','w').write(s);print('claims ok')
 
 s=open('engine.js').read()
@@ -223,7 +223,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_props.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')

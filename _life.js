@@ -31,7 +31,7 @@ function lifeGoods(c){if(c.sell)return c.sell.g;const g=ERA.life.goods;return g[
 function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT=c;swD=2.9;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");
-  $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");$("vbSay").textContent="";verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
+  $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");{const m=lifeMem(c),pool=CITCFG.gossip.filter(x=>x[1]===0||(x[1]>0)===(c.op>0)),g=pool[Math.floor(Math.random()*pool.length)],hi=m.hit?"You again. Keep your hands where I can see them.":(c.used&&c.op>0.25)?"I keep thinking about what you said.":g?g[0]:"Yes?";verbSay(c,hi);if(g&&hi===g[0]){(st.heard=st.heard||{})[g[0]]=1;updateGoal()}}c.dark=0;verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
 function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
   const want=lifeWant(c);if(want&&!m.fav&&!m.hit){const have=st.items.indexOf(want);B.push(["fav",have>=0?"🤝 “You found "+want+"!”":"🙋 “Could you find me "+want+"?”",have>=0?"hand it over":"a favour"])}
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
@@ -42,6 +42,7 @@ function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=
     if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
     B.push(["push","✋ Push","","dark"]);B.push(["steal","🫳 Pick their purse","","dark"]);B.push(["hit","👊 Hit","","dark"])}
+  if(!c.dark&&B.some(b=>b[3]==="dark")){for(let i=B.length-1;i>=0;i--)if(B[i][3]==="dark")B.splice(i,1);B.push(["dark","⋯ Other ways","not all of them kind"])}
   $("vbG").innerHTML=B.map(b=>`<button data-v="${b[0]}" class="${b[3]||""}">${b[1]}${b[2]?"<small>"+b[2]+"</small>":""}</button>`).join("");
   $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>verbDo(c,b.dataset.v))}
 // every third person is short of something that somebody else here sells
@@ -50,6 +51,7 @@ function verbClose(){const c=swT;$("verbV").classList.add("hidden");if(DU)return
 function verbSay(c,t,cls){$("vbSay").textContent=(c.name||"They")+": “"+t+"”";citAct(c,cls==="con"?"angry":"talk")}
 function lifeWear(){GARB&&(GARB.for=null)}
 function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;
+  if(v==="dark"){c.dark=1;verbDraw(c);return}
   if(v==="game"){gameOpen(c);return}
   if(v==="fav"){const want=lifeWant(c),k=st.items.indexOf(want);if(k<0){verbSay(c,"If you come across "+want+", think of me. I’d be in your debt.");m.asked=1;save();return}
     st.items.splice(k,1);m.fav=1;m.gift=1;lifeOp(c,0.45,0.5);lifeDeed("give",c);wayAdd("bene",3);lifeFame(5,true,1);st.coins+=2;verbSay(c,"You remembered! Here, take this for your trouble. And if anyone asks, I’ll speak for you.");citSay(c,"💛","emo",3);Snd.sting("card");lifeVoice("give");save();if(SW)swayHud();verbDraw(c);return}

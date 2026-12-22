@@ -28,4 +28,18 @@ html,body{background:#cfe3d2}
 #title a[href][data-cur]{background:var(--grain),linear-gradient(#4f9e66,#3a8352)!important;color:#fbf6e9!important;border-color:#2b5a3a!important}
 #who,#panel .name{color:var(--leaf)!important;opacity:1!important}#line{color:var(--ink)!important}#line.narr{color:#5a6a5a!important}#more{color:var(--sky)!important}
 #choices{background:transparent!important}#top .where small,#top .where i{color:var(--leaf)!important}
+/* ---- every overlay is paper with ink text: nothing light on light, nothing dark on dark ---- */
+#verbV .say,#swayV .out p,#swayV .q,#swayV .du,#gameV,#gameV *,#tblV,#act2 .sub,#act2 .fb,#act2 .score,#act2 h2,#duel .say,#duel .lbl,#duel .qs .lbl,#duel .lau,#duel .lau b{color:var(--ink)!important}
+#verbV .say{font-size:18px!important;font-style:normal!important;line-height:1.36;margin:6px 0 10px!important;font-family:Alegreya,Georgia,serif}
+#swayV .out .you,#swayV .out .you b{color:var(--sky)!important}#swayV .out .ok{color:#2f7d49!important;font-weight:600}#swayV .out .no{color:#a5401f!important}#swayV .out .them b{color:var(--dim)!important}#swayV .q .ev{display:inline-block;color:#2f7d49;font-weight:600;margin-top:4px}#swayV .q small{font-size:14px;color:var(--sky)}
+#swayV .cards.ideas button b{color:var(--leaf)!important}#swayV .cards button small,#verbV .g button small{color:#55634f!important;opacity:1!important}#swayV .close,#verbV .g button.main{background:var(--grain),linear-gradient(#4f9e66,#3a8352)!important;color:#fbf6e9!important}
+#act2{background:var(--grain),#f3eedff5!important;color:var(--ink)!important}
+#sway{font-weight:600}#sway b{color:var(--leaf)!important}#sway .pips i{background:var(--leaf)!important}#sway .pips i.off{background:#c9cfbf!important}#purse b{color:var(--leaf)!important}
+body.film #top,body.film #goal,body.film #stickBase,body.film #buildBtn,body.film #hint,body.film #purse,body.film #jumpBtn,body.film #sway,body.film #act,body.film #pickB,body.film #also,body.film .cop,body.film .cbub{visibility:hidden!important}
+#duel{inset:auto 0 0 0!important;max-height:67vh;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)!important;background:var(--grain),linear-gradient(var(--paper),var(--paper2))!important;color:var(--ink)!important;border-radius:22px 22px 0 0;border-top:1.5px solid #2b3a2f55;box-shadow:0 -12px 40px #2b3a2f44;font-family:Alegreya,Georgia,serif!important}
+#duel .df{display:none!important}#duel .dn{font-size:20px!important;color:var(--sky)!important}#duel .bar i{background:var(--leaf)!important}#duel .bar i.off{background:#c9cfbf!important}
+#duel .claim{background:#fffdf5!important;border:1.5px solid #2b3a2f44;font-size:19px!important;color:var(--ink)!important;box-shadow:none!important}#duel .claim small{color:var(--dim)!important}
+#duel .say:empty{display:none}#duel .say{font-size:16.5px!important}#duel .card{font-size:15.5px!important;box-shadow:0 3px 10px #2b3a2f22!important;padding:9px 11px!important}#duel .card.sel{border:2.5px solid #c25f2e!important;background:#fff3e4!important}
+#duel .go{background:linear-gradient(#d9743f,#b9531f)!important;font-size:18px!important}#duel .qs button{font-size:16.5px!important;min-height:46px;border-radius:16px!important}#duel .learn{background:#fffdf5!important;color:var(--ink)!important;font-size:18px;border:2px solid var(--leaf)}#duel .learn b{color:var(--leaf)!important;font-size:21px}
+body.duelOn #top,body.duelOn #goal,body.duelOn #purse,body.duelOn #sway{visibility:hidden!important}
 </style>

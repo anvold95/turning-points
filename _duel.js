@@ -28,14 +28,17 @@
  const el=document.createElement("div");el.id="duel";el.className="hidden";document.body.appendChild(el)})();
 let DUEL=null;
 function startDuel(def,win,lose){const el=document.getElementById("duel");$("box").classList.add("hidden");$("meter").classList.add("hidden");
-  DUEL={def,round:0,cards:[],sel:[],asked:new Set(),win,lose,why:false};el.classList.remove("hidden");duelRound()}
+  DUEL={def,round:0,cards:[],sel:[],asked:new Set(),win,lose,why:false};el.classList.remove("hidden");document.body.classList.add("duelOn");camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.25,innerWidth,innerHeight);duelRound()}
+function duelNpc(){const D=DUEL,id=D&&NPCOF[D.def.who];return id&&NPC[id]}
+function duelReact(k){try{const n=duelNpc();if(n)emote(n,k)}catch(e){}}
+function duelDone(){document.body.classList.remove("duelOn");camera.clearViewOffset()}
 function duelRound(){const D=DUEL,r=D.def.rounds[D.round];D.cards=[{id:r.claim.id,t:r.claim.t,k:"Their claim",thesis:1},...(r.given||[]).map(g=>({id:g.id,t:g.t,k:"They agreed"}))];D.sel=[];D.asked=new Set();D.say=r.open||"";D.tip="";D.pat=D.def.patience||(r.qs.length+2);D.patMax=D.pat;D.why=false;duelDraw()}
 function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
   el.innerHTML=`<div class="dh"><div class="df" style="background-image:url('${face}')"></div><div><div class="dn">${def.name}</div><div class="bar">${def.rounds.map((_,i)=>`<i class="${i<D.round?"off":""}"></i>`).join("")}</div></div>
    <div class="lau">${def.name.split(" ")[0]}’s patience<b>${"●".repeat(Math.max(0,D.pat))}<span style="opacity:.25">${"●".repeat(Math.max(0,D.patMax-D.pat))}</span></b></div></div>
    <div class="claim"><small>ROUND ${D.round+1} OF ${def.rounds.length} · ${def.name.toUpperCase()} CLAIMS</small>“${r.claim.t}”</div>
    <div class="say">${D.say||""}</div>
-   <div class="lbl">ON THE TABLE · tap two that can’t both be true · each question costs patience, a wrong accusation costs two</div>
+   <div class="lbl">${D.cards.length<2?"Ask him something first":"Tap two that can’t both be true"}</div>
    <div class="cards">${D.cards.map(c=>`<div class="card ${c.thesis?"thesis":""} ${D.sel.includes(c.id)?"sel":""}" data-id="${c.id}"><span class="k">${c.k}</span>${c.t}</div>`).join("")}</div>
    <button class="go" ${D.sel.length===2?"":"disabled"}>⚡ Expose the contradiction</button>
    <div class="tip ${D.tip?"":"hidden"}"><b>Socrates:</b> ${D.tip}</div>
@@ -48,11 +51,11 @@ function duelDraw(){const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.get
   el.querySelector(".go").onclick=()=>duelExpose()}
 function duelExpose(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const ok=r.pairs.some(p=>p.includes(D.sel[0])&&p.includes(D.sel[1]));
   const sels=[...el.querySelectorAll(".card.sel")];
-  if(ok){sels.forEach(c=>c.classList.add("crack"));Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
-  else{sels.forEach(c=>c.classList.add("bad"));Snd.thud();D.pat-=2;D.sel=[];
+  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
+  else{sels.forEach(c=>c.classList.add("bad"));duelReact("no");buzz(90);Snd.thud();D.pat-=2;D.sel=[];
     const hasBoth=r.pairs.some(p=>p.every(id=>D.cards.some(c=>c.id===id)));D.tip=hasBoth?r.hint:(r.hint0||"You don’t have both pieces yet. Ask more questions.");D.say=`${D.def.name}: “${r.scoff||"Those don’t contradict each other at all."}”`;
     if(D.pat<=0)return setTimeout(duelLose,500);setTimeout(duelDraw,420)}}
-function duelCrack(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.classList.add("on");Snd.chime(2);
-  setTimeout(()=>{L.classList.remove("on");D.round++;if(D.round>=D.def.rounds.length){el.classList.add("hidden");$("box").classList.remove("hidden");$("meter").classList.remove("hidden");DUEL=null;D.win();return}
+function duelCrack(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.classList.add("on");Snd.chime(2);duelReact("tilt");
+  setTimeout(()=>{L.classList.remove("on");D.round++;if(D.round>=D.def.rounds.length){el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");DUEL=null;D.win();return}
     duelRound();DUEL.say=r.crack?`${D.def.name}: “${r.crack}”`:"";duelDraw()},3200)}
-function duelLose(){const D=DUEL,el=document.getElementById("duel");D.say=`${D.def.name} has lost patience with you.`;D.tip="";duelDraw();setTimeout(()=>{el.classList.add("hidden");$("box").classList.remove("hidden");$("meter").classList.remove("hidden");const l=D.lose;DUEL=null;l()},1400)}
+function duelLose(){const D=DUEL,el=document.getElementById("duel");D.say=`${D.def.name} has lost patience with you.`;D.tip="";duelDraw();setTimeout(()=>{el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");const l=D.lose;DUEL=null;l()},1400)}

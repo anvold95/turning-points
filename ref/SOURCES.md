@@ -7,3 +7,4 @@
 | South Stoa I | PD 1622 (DA 2712), W. B. Dinsmoor Jr. 1967 | front elevation |
 | Old Bouleuterion | PD 2679 (DA 4127), R. C. Anderson 1992, 1:50 | front elevation |
 | Tholos area | PD 77 (DA 4148), J. Travlos 1939 | plan (height is conjecture) |
+| Saint-Germain-des-Pres | A. Lenoir, Statistique monumentale de Paris, coupe longitudinale + facade laterale (Paris Musees, via Wikimedia Commons, public domain) | section and side elevation |

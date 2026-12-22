@@ -30,7 +30,7 @@ const NODES={
  m30:{who:"M",t:"Tend the sprouts. Every day a little.",exit:true}};
 const GOALS=["Talk to the court official","Find Mengzi under the willows","Debate Minister Bai at the bridge","Return to Mengzi"];
 return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 BC",chapter:"Chapter II · The Child at the Well",sub:"Daliang, state of Liang, about 320 BC",where:"Daliang, c. 320 BC",note:"About 12 minutes · Mengzi, Zhuangzi and the warring states",stepIn:"Step into Daliang",
- start:[0,20,0],plot:{x:-14,z:14},need:2,intro:"i1",dustColor:0xfff0d8,hills:0x8a9a62,leaf:0x6a9a48,grassH:0.6,
+ start:[0,20,0],walkBox:[-129,129,-105,121],plot:{x:-15,z:14},need:2,intro:"i1",dustColor:0xfff0d8,hills:0x8a9a62,leaf:0x6a9a48,grassH:0.6,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{wen:{file:"woman_chibi",h:1.42,who:"O",hue:160},mengzi:{file:"socrates_chibi",h:1.42,who:"M",hue:210},bai:{file:"c_marcus",h:1.45,who:"R",hue:40}},
  names:{wen:"Lady Wen",mengzi:"Mengzi",bai:"Minister Bai"},
@@ -76,7 +76,7 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
    zh4:{who:"Z",t:"I once dreamed I was a butterfly. Or perhaps a butterfly is now dreaming it’s me. Either way, I’ll come to your school, if I don’t wander off.",act:"follow:zhuangzi",exit:true},zh9:{who:"Z",t:"The fish are still happy. I checked.",exit:true}}}],
  build(H){with(H){
   const earth=mat(0xffffff,0.95,{map:tex(256,(g2,S)=>{g2.fillStyle="#b8a07a";g2.fillRect(0,0,S,S);for(let i=0;i<900;i++){g2.fillStyle=["#a8906a","#c4ae88","#9c8662"][i%3];g2.globalAlpha=0.6;g2.beginPath();g2.ellipse(Math.random()*S,Math.random()*S,rnd(2,8),rnd(1,4),Math.random()*3,0,6.3);g2.fill()}g2.globalAlpha=1},[60,60])});
-  photo(earth,"earth",{rep:80,tint:0xd6cbb8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(earth,"earth",{rep:240,tint:0xd6cbb8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(900,900),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8c8478";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(30,${rnd(4,10)}%,${rnd(44,56)}%)`;g2.fillRect(x*32+2,y*32+2,28,28)}},[12,12])});
   {const p=new THREE.Mesh(new THREE.PlaneGeometry(26,19),flag);p.rotation.x=-Math.PI/2;p.position.set(0,0.01,-0.5);p.receiveShadow=true;scene.add(p)}
   const red=mat(0x9a2a22,0.45);photo(red,"lacquer",{k:2,tint:0xffffff}),tileM=shingles(0x4a4e52,{rows:12,cols:10,round:1,tile:1.0,r:0.6}),wood=mat(0x6a4a2e,0.7),stoneM=ashlar(0x9a9488,{rows:3,cols:3}),plasterM=plaster(0xe8dcc2,{tile:3});
@@ -96,24 +96,22 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
     B(roofG,roofM,0,ry0,0,0,0,0,1,1,1,bm);B(roofG.clone().scale(0.985,0.97,0.985).translate(0,-0.12,0),mat(0x5a3a22,0.8,{side:THREE.BackSide}),0,ry0,0,0,0,0,1,1,1,bm);bbox(w-d*0.6+0.4,0.4,0.5,mat(0x2a2c30,0.5),0,ry0+rh+0.15,0,0,bm);
     for(const sx of[-1,1]){B(new THREE.ConeGeometry(0.25,0.9,6),mat(0x2a2c30,0.5),sx*(w/2-d*0.3+0.2),ry0+rh+0.6,0,0,0,sx*0.4,1,1,1,bm);for(const sz of[-1,1])B(new THREE.ConeGeometry(0.15,0.8,6),tileM,sx*W2*0.98,ry0+0.95,sz*D2*0.98,0,sz*0.6,-sx*0.6,1,1,1,bm)}
     colliders.circ.push([x,z,Math.max(w,d)*0.55+0.8])}
-  // ==== DALIANG, capital of Wei (Liang), c. 320 BC, laid out after the ideal capital of the Kaogong ji and the excavated Warring States capitals
-  // (Handan, Yan Xiadu): a rectangular rammed-earth wall with gates, the palace hall raised on a stepped rammed-earth terrace (tai) at the north
-  // of the axis, the court in front of it, the ancestral temple to the east and the altar of soil and grain to the west, walled wards of
-  // courtyard houses along a grid of streets. North is -z.
-  {const em=mat(0xc2a878,0.95);photo(em,"earth",{k:1,tint:0xe6d2ac});const edge=mat(0x8a7a5a,0.9);
-   [[26,18,1.4],[22,15,1.2],[19,12.5,1.0]].reduce((y,[w,d,h])=>{mesh(new THREE.BoxGeometry(w,h,d),em,0,y+h/2,-31);mesh(new THREE.BoxGeometry(w+0.2,0.15,d+0.2),edge,0,y+h-0.05,-31);return y+h},0);
-   // a broad stair up the south face of the terrace
-   for(let k=0;k<12;k++)mesh(new THREE.BoxGeometry(5,0.3,0.6),stoneM,0,0.15+k*0.3,-21.6-k*0.38);
-   floors.push({minx:-2.5,maxx:2.5,minz:-26.2,maxz:-21.3,fn:(x,z)=>Math.min(3.6,Math.max(0,(-21.3-z)/4.9*3.6))});floors.push({minx:-9.5,maxx:9.5,minz:-37.25,maxz:-24.75,h:3.6});
-   addBox(-13,-2.6,-40,-22);addBox(2.6,13,-40,-22);addBox(-13,13,-40,-37.6)}
-  hall(0,-32,16,9,0,true,3.6);
-  // the town around the palace square: courtyard houses behind rammed-earth walls, a well, carts, haystacks
-  {const wallM=mat(0xc8b48a,0.95);photo(wallM,"earth",{k:1,tint:0xe6d6b4});
-   // walled wards of courtyard houses south of the court, gates onto the streets
-   const houses=[[-30,14,Math.PI/2],[-30,28,Math.PI/2],[-18,14,-Math.PI/2],[-18,28,-Math.PI/2],[18,14,Math.PI/2],[18,28,Math.PI/2],[30,14,-Math.PI/2],[30,28,-Math.PI/2]];
-   for(const [x,z,r] of houses){hall(x,z,7,5,r,false);
-     const fx=Math.sin(r),fz=Math.cos(r),rx=Math.cos(r),rz=-Math.sin(r);for(const sd of[-1,1]){const cx=x+fx*5.2+rx*sd*3.1,cz=z+fz*5.2+rz*sd*3.1;bbox(3.6,1.9,0.45,wallM,cx,0.95,cz,r)}
-     for(const sd of[-1,1]){const cx=x+fx*2.6+rx*sd*5,cz=z+fz*2.6+rz*sd*5;bbox(0.45,1.9,5.6,wallM,cx,0.95,cz,r)}}
+  // ==== DALIANG, capital of Wei, c. 320 BC. One scale: 1 m = 0.8 units; buildings in blender/liang.py ====
+  // The city itself lies 10 m under modern Kaifeng and has never been dug, so the plan follows the Kaogong ji (court in front, market behind, ancestral
+  // temple left, altar of soil right, streets on a grid) and excavated capitals (Handan, Xianyang). North is -z.
+  const KM=0.8,put=(n,x,z,ry)=>placeGLB("m/l_"+n+".glb",x,0,z,ry||0,KM);
+  put("tai",0,-62,0);
+  {const PZ=y=>-62-y*KM,X1=3.36;   // blender -y is game +z
+   floors.push({minx:-X1,maxx:X1,minz:PZ(-16.3),maxz:PZ(-40),fn:(x,z)=>Math.max(0,Math.min(9.04,(PZ(-40)-z)/(23.7*KM)*9.04)),h:9.04});floors.push({minx:-17.6,maxx:17.6,minz:-62-13.2,maxz:-62+13.05,h:9.04});
+   for(const q of[-1,1]){addBox(q>0?3.7:-25.8,q>0?25.8:-3.7,-83,-41);addBox(q>0?3.3:-4,q>0?4:-3.3,-43,-29.4)}addBox(-26,26,-83,-75);
+   for(const q of[-1,1])colliders.box&&0;for(let i=0;i<=9;i++){const x=(-16+i*32/9)*KM;colliders.circ.push([x,-62+11*KM,0.35]);}}
+  put("que",-13,-24,0);put("que",13,-24,0);addBox(-15.2,-10.8,-26.2,-21.8);addBox(10.8,15.2,-26.2,-21.8);
+  const wallM=mat(0xc8b48a,0.95);photo(wallM,"earth",{k:1,tint:0xe6d6b4});
+  // walled wards of courtyard houses on the street grid
+  {const L=[];for(const q of[-1,1])for(let c=0;c<6;c++)for(let k=0;k<7;k++){const x=q*(27+c*16.4+(c>1?5:0)+(c>3?5:0)),z=(c<2?31:9)+k*20.6-(c>=2?20.6:0)+(k>2?5:0);if(z>116||Math.abs(x)>124)continue;const f=k%2;L.push([x,0,z,f?Math.PI:0,KM,KM,KM]);
+      const s=f?-1:1;addBox(x-7.5,x-6.9,z-9.8,z+9.8);addBox(x+6.9,x+7.5,z-9.8,z+9.8);addBox(x-7.5,x+7.5,z-s*9.8-0.4,z-s*9.8+0.4);addBox(x-7.5,x-1.2,z+s*9.6-0.3,z+s*9.6+0.3);addBox(x+1.2,x+7.5,z+s*9.6-0.3,z+s*9.6+0.3);addBox(x-6.6,x+6.6,z-s*9.4-0.2,z-s*4.2+0.2);addBox(x-7,x-3.4,z-2,z+5.8);addBox(x+3.4,x+7,z-2,z+5.8)}
+   const cl={};for(const e of L){const k=Math.round(e[0]/45)+"_"+Math.round(e[2]/45);(cl[k]=cl[k]||[]).push(e)}for(const k in cl)instGLB("m/l_house.glb",cl[k])}
+  {
    // well
    {const w=mesh(new THREE.CylinderGeometry(0.9,1.0,0.8,20,1,true),stoneM,-8,0.4,8);w.material=stoneM;mesh(new THREE.CircleGeometry(0.85,20),M.water,-8,0.3,8).rotation.x=-Math.PI/2;for(const sx of[-0.9,0.9])mesh(new THREE.BoxGeometry(0.12,1.8,0.12),M.wood,-8+sx,0.9,8);mesh(new THREE.CylinderGeometry(0.08,0.08,2,8),M.wood,-8,1.7,8).rotation.z=Math.PI/2;colliders.circ.push([-8,8,1.2])}
    // haystacks and grain jars
@@ -121,22 +119,23 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
    for(let i=0;i<6;i++){const x=12+i*0.9,z=-6+(i%2)*0.8;const j=mesh(ampG,mat(0x6a4a32,0.7),x,0,z);j.scale.setScalar(1.6)}
   }
 // the ancestral temple of the house of Wei, east of the palace, in its own walled court
-hall(25,-26,11,7,0,false);{const wm=mat(0xc8b48a,0.95);photo(wm,"earth",{k:1,tint:0xe6d6b4});const W=(cx,cz,w,d)=>{bbox(w,2.4,d,wm,cx,1.2,cz,0);bbox(w+0.4,0.2,d+0.6,M.tile||wm,cx,2.5,cz,0);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)};
- W(25,-33,16,0.6);W(17.2,-25.5,0.6,15);W(32.8,-25.5,0.6,15);W(20,-18,6,0.6);W(30,-18,6,0.6);
+put("temple",62,-56,0);addBox(51.6,72.4,-62.8,-49.2);{const T0=62,A0=-62;const wm=mat(0xc8b48a,0.95);photo(wm,"earth",{k:1,tint:0xe6d6b4});const W=(cx,cz,w,d)=>{bbox(w,2.4,d,wm,cx,1.2,cz,0);bbox(w+0.4,0.2,d+0.6,M.tile||wm,cx,2.5,cz,0);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)};
+ W(T0,-74,40,0.8);W(T0-20,-55,0.8,38);W(T0+20,-55,0.8,38);W(T0-12,-36,16,0.8);W(T0+12,-36,16,0.8);
  // the altar of soil and grain to the west: a square earthen mound in the five colours of the directions, a low wall with four gates, a sacred tree
- const cols=[[0,0,0xd8b84a],[1,0,0x3a7a6a],[0,1,0xb8432e],[-1,0,0xece6d8],[0,-1,0x2a2622]];mesh(new THREE.BoxGeometry(10,0.6,10),stoneM,-25,0.3,-25);
- for(const [dx,dz,c] of cols)mesh(new THREE.BoxGeometry(dx||dz?3:3.4,0.5,dx||dz?3:3.4),mat(c,0.95),-25+dx*3.2,0.85,-25+dz*3.2);for(const [dx,dz] of [[1,1],[1,-1],[-1,1],[-1,-1]])mesh(new THREE.BoxGeometry(3,0.45,3),mat(0xb09a72,0.95),-25+dx*3.2,0.82,-25+dz*3.2);
- addBox(-30.2,-19.8,-30.2,-19.8);for(const [cx,cz,w,d] of [[-25,-33,6,0.5],[-25,-17,6,0.5],[-33,-25,0.5,6],[-17,-25,0.5,6]]){bbox(w,1.2,d,wm,cx,0.6,cz,0);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)}
- tree(-33,-17,1.2)}
-  // rammed-earth city wall in the distance
-  {const em=mat(0xb09a72,0.95);photo(em,"earth",{k:1,tint:0xe0d2b4});const X0=-46,X1=46,Z0=-52,Z1=44;const run=(x0,z0,x1,z1,gap)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);for(const [t0,t1] of (gap?[[0,L/2-4],[L/2+4,L]]:[[0,L]])){const m=(t0+t1)/2;bbox(3.4,6,t1-t0,em,x0+(x1-x0)*m/L,3,z0+(z1-z0)*m/L,a)}};
-   run(X0,Z0,X1,Z0,false);run(X0,Z1,X1,Z1,true);run(X0,Z0,X0,Z1,true);run(X1,Z0,X1,Z1,true);addBox(X0-2,X1+2,Z0-2,Z0+2);addBox(X0-2,X1+2,Z1-2,Z1+2);addBox(X0-2,X0+2,Z0,Z1);addBox(X1-2,X1+2,Z0,Z1);
-   // timber gate towers over the openings
-   for(const [gx,gz,r] of [[0,Z1,0],[X0,(Z0+Z1)/2,Math.PI/2],[X1,(Z0+Z1)/2,Math.PI/2]])hall(gx,gz,9,4,r,false,6)}
+ const cols=[[0,0,0xd8b84a],[1,0,0x3a7a6a],[0,1,0xb8432e],[-1,0,0xece6d8],[0,-1,0x2a2622]];mesh(new THREE.BoxGeometry(12,0.6,12),stoneM,A0,0.3,-56);
+ for(const [dx,dz,c] of cols)mesh(new THREE.BoxGeometry(dx||dz?3:3.4,0.5,dx||dz?3:3.4),mat(c,0.95),A0+dx*3.2,0.85,-56+dz*3.2);for(const [dx,dz] of [[1,1],[1,-1],[-1,1],[-1,-1]])mesh(new THREE.BoxGeometry(3,0.45,3),mat(0xb09a72,0.95),A0+dx*3.2,0.82,-56+dz*3.2);
+ addBox(A0-6.2,A0+6.2,-62.2,-49.8);for(const [cx,cz,w,d] of [[A0-9.5,-72,13,0.6],[A0+9.5,-72,13,0.6],[A0-9.5,-40,13,0.6],[A0+9.5,-40,13,0.6],[A0-16,-65.5,0.6,13],[A0-16,-46.5,0.6,13],[A0+16,-65.5,0.6,13],[A0+16,-46.5,0.6,13]]){bbox(w,1.2,d,wm,cx,0.6,cz,0);addBox(cx-w/2,cx+w/2,cz-d/2,cz+d/2)}
+ for(const [x,z] of [[-74,-68],[-50,-68],[-74,-44],[-50,-44]])tree(x,z,1.5)}
+  // the city wall of rammed earth, nine metres high, a gate where each main street meets it
+  {const X0=-136,X1=136,Z0=-112,Z1=128,W=[],G=[[0,Z1,0],[X0,-2,-Math.PI/2],[X1,-2,Math.PI/2],[0,Z0,Math.PI]];
+   const run=(x0,z0,x1,z1,ry)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/16);for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+0.5)/n,z=z0+(z1-z0)*(i+0.5)/n;let px=x,pz=z,s=L/n/16;const g=G.find(g=>Math.hypot(g[0]-x,g[1]-z)<L/n/2+9.5);if(g)continue;W.push([px,0,pz,ry,KM*s,KM,KM])}
+     for(const g of G)if(Math.hypot(g[0]-x0,g[1]-z0)+Math.hypot(g[0]-x1,g[1]-z1)<L+1)for(const q of[-1,1])W.push([g[0]+q*(x1-x0)/L*19,0,g[1]+q*(z1-z0)/L*19,ry,KM*1.05,KM,KM])};
+   run(X0,Z1,X1,Z1,0);run(X0,Z0,X1,Z0,Math.PI);run(X0,Z0,X0,Z1,-Math.PI/2);run(X1,Z0,X1,Z1,Math.PI/2);const cl={};for(const e of W){const k=Math.round(e[0]/80)+"_"+Math.round(e[2]/80);(cl[k]=cl[k]||[]).push(e)}for(const k in cl)instGLB("m/l_wall.glb",cl[k]);
+   for(const [x,z,r2] of G)put("gate",x,z,r2)}
   // the Hao river with a stone arch bridge, willows along it
-  {const river=new THREE.Mesh(new THREE.PlaneGeometry(200,6),(()=>{const w=M.water.clone();w.color.set(0x2e5a52);w.opacity=1;w.transparent=false;w.envMapIntensity=0.35;w.roughness=0.12;return w})());river.rotation.x=-Math.PI/2;river.position.set(0,0.04,-14);river.receiveShadow=true;for(const ez of[-17.2,-10.8]){const k=new THREE.Mesh(new THREE.PlaneGeometry(200,0.5),stoneM);k.rotation.x=-Math.PI/2;k.position.set(0,0.05,ez);k.receiveShadow=true;scene.add(k)};scene.add(river);
+  {const river=new THREE.Mesh(new THREE.PlaneGeometry(276,6),(()=>{const w=M.water.clone();w.color.set(0x2e5a52);w.opacity=1;w.transparent=false;w.envMapIntensity=0.35;w.roughness=0.12;return w})());river.rotation.x=-Math.PI/2;river.position.set(0,0.04,-14);river.receiveShadow=true;for(const ez of[-17.2,-10.8]){const k=new THREE.Mesh(new THREE.PlaneGeometry(276,0.5),stoneM);k.rotation.x=-Math.PI/2;k.position.set(0,0.05,ez);k.receiveShadow=true;scene.add(k)};scene.add(river);
    for(let k=-3;k<=3;k++){const t=k/3,y=0.5*(1-t*t);bbox(3.2,0.3,1.45,stoneM,2,y,-14+k*1.4,0);for(const sx of[-1.5,1.5])bbox(0.22,0.55,1.45,stoneM,2+sx,y+0.42,-14+k*1.4,0)}for(const sx of[-1.5,1.5])for(const sz of[-4.9,4.9]){B(new THREE.CylinderGeometry(0.16,0.2,1.3,8),stoneM,2+sx,0.65,-14+sz,0,0,0,1,1,1)}
-   addBox(-100,0.4,-17,-11);addBox(3.6,100,-17,-11);floors.push({minx:0.4,maxx:3.6,minz:-19.4,maxz:-8.6,fn:(x,z)=>{const t=(z+14)/5.4;return Math.max(0,0.66*(1-t*t))}});
+   addBox(-140,0.4,-17,-11);addBox(3.6,140,-17,-11);floors.push({minx:0.4,maxx:3.6,minz:-19.4,maxz:-8.6,fn:(x,z)=>{const t=(z+14)/5.4;return Math.max(0,0.66*(1-t*t))}});
    const fm=mat(0xe86a2a,0.4);for(let i=0;i<10;i++){const f=mesh(new THREE.SphereGeometry(0.12,8,6),fm,rnd(-12,14),0.0,-14+rnd(-2,2),false,false);f.scale.set(2.2,0.6,0.9);f.rotation.y=Math.random()*6}}
   const willow=(x,z)=>{const t=organicTree(x,z,1.15,{col:0x8ab04a});};for(const x of [-14,-8,10,16])willow(x,-9.6);
   for(const [x,z] of [[-12,10],[12,10],[-20,4],[20,4]])tree(x,z,1.0);
@@ -145,9 +144,10 @@ hall(25,-26,11,7,0,false);{const wm=mat(0xc8b48a,0.95);photo(wm,"earth",{k:1,tin
   for(const [x,z] of [[-5,-8.5],[9,-8.5],[-6,6],[6,6]]){bbox(0.6,0.3,0.6,stoneM,x,0.15,z);B(new THREE.CylinderGeometry(0.12,0.15,0.9,8),stoneM,x,0.75,z,0,0,0,1,1,1);bbox(0.6,0.5,0.6,stoneM,x,1.45,z);B(new THREE.ConeGeometry(0.55,0.45,4),stoneM,x,1.95,z,Math.PI/4,0,0,1,1,1);B(new THREE.BoxGeometry(0.3,0.25,0.62),LAMPGLOW,x,1.45,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.5])}
   stall(-8,13,0.4,"#9a2a22","#f2e6c8");stall(9,14,-0.3,"#2a6a5a","#f2e6c8");
   // the market behind the palace ("court in front, market behind", Kaogong ji): rows of stalls between the terrace and the north wall
-  for(let k=0;k<5;k++)for(const sz of[-1,1])stall(-16+k*8,-46+sz*2.6,sz>0?Math.PI:0,["#9a2a22","#2a6a5a","#c9a85a","#3a4a6a","#7a3a2a"][k],"#f2e6c8");
+  for(let k=0;k<7;k++)for(const sz of[-1,1])stall(-27+k*9,-95+sz*3.6,sz>0?Math.PI:0,["#9a2a22","#2a6a5a","#c9a85a","#3a4a6a","#7a3a2a"][k%5],"#f2e6c8");
   try{photo(flag,"paving",{k:1,tint:0xc4beb2});}catch(e){console.warn("photo",e)}
  ;
+  edgeRect(-4.5,4.5,-28,-17.4,1.2,"paving",{tint:0xc4beb2});edgeRect(-6,6,9,118,1.4,"mud",{tint:0xd8c4a0,y:0.018});edgeRect(-128,128,-8.5,-3.5,1.4,"mud",{tint:0xd8c4a0,y:0.016});
   edgeRect(-13,13,-10,9,2.6,"paving",{tint:0xc4beb2});
  }},
  startNode(id,st,NPC){const F=st.followers||[];

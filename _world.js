@@ -293,9 +293,9 @@ function hills(col,inner){const g=new THREE.RingGeometry(inner||75,420,96,24);co
 
 // ---- grass: curved tapered blades with a root-to-tip gradient, wind, and blades that part around the player ----
 const WIND={value:0};const PPOS={value:new THREE.Vector3(0,-99,0)};
-function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=11;
+function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=8;
   for(let k=0;k<nb;k++){const a=Math.random()*6.283,ox=Math.cos(a)*rnd(0,0.11),oz=Math.sin(a)*rnd(0,0.11),fa=Math.random()*6.283;const h=rnd(0.14,0.32),w0=rnd(0.012,0.02),lean=rnd(0.03,0.1);
-    const dx=Math.cos(fa),dz=Math.sin(fa),px=-dz,pz=dx;const S=4;
+    const dx=Math.cos(fa),dz=Math.sin(fa),px=-dz,pz=dx;const S=2;
     for(let s=0;s<=S;s++){const t=s/S;const w=w0*Math.pow(1-t,0.75);const cx=ox+dx*lean*t*t,cz=oz+dz*lean*t*t,cy=h*t*(1-0.08*t);
       const c=[0.10+0.32*t,0.22+0.45*t,0.06+0.16*t];
       if(s<S){P.push(cx-px*w,cy,cz-pz*w,cx+px*w,cy,cz+pz*w);C.push(...c,...c)}else{P.push(cx,cy,cz);C.push(...c)}}
@@ -304,7 +304,7 @@ function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=11;
   const n=new Float32Array(P.length);for(let i=0;i<n.length;i+=3){n[i]=0;n[i+1]=1;n[i+2]=0}g.setAttribute("normal",new THREE.BufferAttribute(n,3));return g}
 function grassField(){const ground=[];scene.traverse(o=>{if(o.isMesh&&o.material===M.grass)ground.push(o)});if(!ground.length)return;scene.updateMatrixWorld(true);
   const flat=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.y<0.25&&bb.max.y-bb.min.y<0.2)flat.push(o)}});
-  const mob=matchMedia("(pointer:coarse)").matches;const N=mob?42000:70000;const blade=bladeTuft();
+  const mob=matchMedia("(pointer:coarse)").matches;const N=mob?20000:36000;const blade=bladeTuft();
   const gm=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:0.75,side:THREE.DoubleSide,emissive:0x2a3a08,emissiveIntensity:0.0});
   gm.onBeforeCompile=sh=>{sh.uniforms.wind=WIND;sh.uniforms.ppos=PPOS;sh.vertexShader="uniform float wind;uniform vec3 ppos;varying float vTip;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  float hh=clamp(position.y/0.32,0.,1.);vTip=hh;vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);

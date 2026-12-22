@@ -23,16 +23,22 @@ TILE = M("roof", (0.84, 0.80, 0.72), 0.6)
 DARK = M("inside_dark", (0.12, 0.1, 0.09), 0.9)
 
 D = 1.02 * KS                  # lower column diameter
-R0, R1 = D / 2, D / 2 * 0.8
+R0, R1 = D / 2, D / 2 * 0.776
+LOW = bool(int(os.environ.get("LOW", "0")))      # far view: coarse flutes, no guttae, no lion heads
+AX = float(os.environ.get("AX", "2.583"))        # normal axial spacing; the corner bays are contracted (Hephaisteion 2.583 / 2.413, Dinsmoor)
 STEP = 0.36 * KS
 # krepidoma: three steps
 for k in range(3):
     box(f"step{k}", L + 2.2 - k * 0.7, W + 2.2 - k * 0.7, STEP, (0, 0, STEP * (k + 0.5)), MARB2, bevel=0.025)
 Z0 = STEP * 3
-e = 0.75 * KS                  # inset of corner column axes from the stylobate edge
+e = 0.567 * KS                  # inset of corner column axes from the stylobate edge
 NSX = NS if not PRO else max(3, round((L - 2 * e) / ((W - 2 * e) / (NF - 1))) + 1)
-xs = [-L / 2 + e + i * (L - 2 * e) / (NSX - 1) for i in range(NSX)]
-ys = [-W / 2 + e + i * (W - 2 * e) / (NF - 1) for i in range(NF)]
+def axes(total, n):
+    if PRO: return [-total / 2 + e + i * (total - 2 * e) / (n - 1) for i in range(n)]
+    c = (total - 2 * e - (n - 3) * AX) / 2; a = [-total / 2 + e, -total / 2 + e + c]
+    for _ in range(n - 3): a.append(a[-1] + AX)
+    return a + [total / 2 - e]
+xs = axes(L, NSX); ys = axes(W, NF)
 cols = set()
 for x in ([] if PRO else xs):
     for y in (ys[0], ys[-1]):
@@ -42,12 +48,12 @@ for y in ys:
         cols.add((round(x, 3), round(y, 3)))
 CAP = 0.55 * KS
 for i, (x, y) in enumerate(sorted(cols)):
-    fluted_shaft(f"col{i}", CH - CAP, R0, R1, 20, MARB, (x, y, Z0))
+    fluted_shaft(f"col{i}", CH - CAP, R0, R1, 20, MARB, (x, y, Z0), **(dict(seg=20, rings=3) if LOW else dict(seg=60, rings=5)))
     # echinus (cushion) and abacus
-    lathe(f"ech{i}", [(R1 * 0.98, 0), (R1 * 1.02, 0.04), (R1 * 1.02, 0.07), (R1 * 1.05, 0.09), (R1 * 1.35, 0.27), (R1 * 1.42, 0.33), (0, 0.33)], MARB, (x, y, Z0 + CH - CAP), seg=40)
+    lathe(f"ech{i}", [(R1 * 0.98, 0), (R1 * 1.02, 0.04), (R1 * 1.02, 0.07), (R1 * 1.05, 0.09), (R1 * 1.35, 0.27), (R1 * 1.42, 0.33), (0, 0.33)], MARB, (x, y, Z0 + CH - CAP), seg=12 if LOW else 32)
     box(f"aba{i}", R1 * 2.95, R1 * 2.95, 0.22, (x, y, Z0 + CH - 0.11), MARB, bevel=0.015)
 ZA = Z0 + CH                  # top of the capitals
-AH, FH, GH = 0.9 * KS, 0.95 * KS, 0.42 * KS  # architrave, frieze, geison heights
+AH, FH, GH = 0.745 * KS, 0.828 * KS, 0.33 * KS  # architrave, frieze, geison heights
 inset = 0.05
 for side in (-1, 1):
     # long sides
@@ -73,16 +79,16 @@ def triglyphs(axis_pos, fixed, along_x, outward):
     for k, p in enumerate(pos):
         x, y = (p, fixed) if along_x else (fixed, p)
         ox, oy = (0, outward * 0.49) if along_x else (outward * 0.49, 0)
-        sx, sy = (0.62, 0.1) if along_x else (0.1, 0.62)
+        sx, sy = (0.515 * KS, 0.1) if along_x else (0.1, 0.515 * KS)
         box(f"tg{along_x}{outward}{k}", sx, sy, FH, (x + ox, y + oy, ZF + FH / 2), BLUE)
         # two vertical grooves and two half-grooves read as three bars: dark slots
-        for g in (-0.1, 0.1):
+        for g in (-0.086 * KS, 0.086 * KS):
             gx, gy = (g, 0) if along_x else (0, g)
             box(f"tgs{along_x}{outward}{k}{g}", 0.05 if along_x else 0.03, 0.03 if along_x else 0.05, FH * 0.82, (x + ox + gx + (0 if along_x else outward * 0.04), y + oy + gy + (outward * 0.04 if along_x else 0), ZF + FH * 0.45), DARK)
         # regula and guttae under the taenia
         box(f"reg{along_x}{outward}{k}", sx, sy, 0.06, (x + ox, y + oy, ZT - 0.03), BLUE)
-        for q in range(6):
-            t = -0.25 + q * 0.1
+        for q in range(0 if LOW else 6):
+            t = (-0.215 + q * 0.086) * KS
             gx, gy = (t, 0) if along_x else (0, t)
             lathe(f"gut{along_x}{outward}{k}{q}", [(0.03, 0), (0.025, -0.06), (0, -0.06)], MARB, (x + ox + gx, y + oy + gy, ZT - 0.06), seg=8)
 
@@ -93,15 +99,15 @@ for side in (-1, 1):
 ZG = ZF + FH
 # geison (horizontal cornice) projecting, with mutules (flat plates with guttae) on its soffit
 for side in (-1, 1):
-    box(f"geis_l{side}", L - 2 * e + 2.2, 1.6, GH, (0, side * (W / 2 - e + 0.2), ZG + GH / 2), MARB, bevel=0.02)
-    box(f"geis_f{side}", 1.6, W - 2 * e + 2.2, GH, (side * (L / 2 - e + 0.2), 0, ZG + GH / 2), MARB, bevel=0.02)
+    box(f"geis_l{side}", L + 0.73, 1.25, GH, (0, side * (W / 2 + 0.365 - 0.625), ZG + GH / 2), MARB, bevel=0.02)
+    box(f"geis_f{side}", 1.25, W + 0.73 - 2.5, GH, (side * (L / 2 + 0.365 - 0.625), 0, ZG + GH / 2), MARB, bevel=0.02)
     for k, x in enumerate(xs[:-1]):
         for p in (x, x + (xs[1] - xs[0]) / 2):
             box(f"mut{side}{k}{p}", 0.62, 0.55, 0.05, (p, side * (W / 2 - e + 0.62), ZG - 0.02), BLUE)
 # cella: peripteral -> pronaos and opisthodomos in antis; prostyle -> solid walls with a door behind the porch
 t = 0.7 * KS; hC = ZA - Z0 - 0.2 * KS
 if not PRO:
-    CW, CL = W - 2 * e - 3.4 * KS, L - 2 * e - 5.0 * KS
+    CW = W - 2 * e - 4.7 * KS; CL = 2 * (xs[-3] - 0.35 * KS)     # pronaos antae in line with the third flank columns
     box("cella_n", CL - 4.0 * KS, t, hC, (0, CW / 2 - t / 2, Z0 + 0.2 * KS + hC / 2), MARB2, bevel=0.01)
     box("cella_s", CL - 4.0 * KS, t, hC, (0, -CW / 2 + t / 2, Z0 + 0.2 * KS + hC / 2), MARB2, bevel=0.01)
     for sx in (-1, 1):
@@ -128,7 +134,7 @@ box("ceiling", L - 2 * e + 0.6 * KS, W - 2 * e + 0.6 * KS, 0.25 * KS, (0, 0, ZG 
 ZR = ZG + GH
 PH = W * 0.14
 for side in (-1, 1):
-    half = W / 2 - e + 1.1
+    half = W / 2 + 0.42
     prism(f"tymp{side}", [(-half + 0.4, 0), (half - 0.4, 0), (0, PH - 0.3)], 0.5, MARB2, (side * (L / 2 - e - 0.05), 0, ZR), rx=math.pi / 2, rz=math.pi / 2)
     # sculpture blocks in the tympanon (simplified figure groups)
     for k in range(-4, 5):
@@ -140,19 +146,19 @@ for side in (-1, 1):
         o = box(f"rake{side}{s2}", 1.0, ln + 0.3, 0.32, (side * (L / 2 - e + 0.25), s2 * half / 2, ZR + PH / 2 + 0.1), MARB, bevel=0.02)
         o.rotation_euler = (-s2 * ang, 0, 0)
 # the roof: two slopes, marble pan tiles with cover-tile ridges, a ridge beam, lion-head spouts along the sima, acroteria
-half = W / 2 - e + 1.1
+half = W / 2 + 0.42
 ln = math.hypot(half, PH); ang = math.atan2(PH, half)
 for s2 in (-1, 1):
-    o = box(f"roof{s2}", L - 2 * e + 2.4, ln + 0.25, 0.18, (0, s2 * half / 2, ZR + PH / 2 + 0.22), TILE)
+    o = box(f"roof{s2}", L + 0.9, ln + 0.25, 0.18, (0, s2 * half / 2, ZR + PH / 2 + 0.22), TILE)
     o.rotation_euler = (-s2 * ang, 0, 0)
-    n = int((L - 2 * e + 2.2) / 0.62)
+    n = int((L + 0.7) / (1.4 if LOW else 0.62))
     for k in range(n):
-        x = -(L - 2 * e + 2.2) / 2 + 0.31 + k * 0.62
+        x = -(L + 0.7) / 2 + 0.31 + k * (1.4 if LOW else 0.62)
         c = box(f"cov{s2}{k}", 0.16, ln + 0.2, 0.14, (x, s2 * half / 2, ZR + PH / 2 + 0.36), TILE, bevel=0.06)
         c.rotation_euler = (-s2 * ang, 0, 0)
-        if k % 2 == 0:
+        if k % 2 == 0 and not LOW:
             lathe(f"lion{s2}{k}", [(0.12, 0), (0.14, 0.1), (0.09, 0.22), (0, 0.24)], MARB, (x, s2 * (half + 0.05), ZR + 0.08), seg=10)
-box("ridge", L - 2 * e + 2.4, 0.35, 0.3, (0, 0, ZR + PH + 0.18), TILE, bevel=0.05)
+box("ridge", L + 0.9, 0.35, 0.3, (0, 0, ZR + PH + 0.18), TILE, bevel=0.05)
 for side in (-1, 1):
     lathe(f"akro{side}", [(0.45, 0), (0.5, 0.2), (0.25, 0.6), (0.4, 0.9), (0, 1.1)], MARB, (side * (L / 2 - e + 0.4), 0, ZR + PH + 0.1), seg=12)
     for s2 in (-1, 1):

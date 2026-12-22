@@ -428,14 +428,14 @@ const GLB_CACHE={};
 function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
 // leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
 function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
-const GLB_PHOTO={brick_red:["brick",0.45,null],brick_dark:["brick",0.45,null],limestone:["ashlar",0.3,null],stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],snow:null,paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null]};
+const GLB_PHOTO={brick_red:["brick",0.45,null],brick_dark:["brick",0.45,null],limestone:["ashlar",0.3,null],stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],snow:null,earth_wall:["earth",0.3,0xe6d2ac],lacquer:null,tiles_grey:["slate",0.4,0xd2c6b4],bronze:null,paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null]};
 // place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
 function instGLB(url,list){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,sz]: one draw call per mesh of the asset
   loadGLB(url).then(src=>{const g=src.clone(true);g.updateMatrixWorld(true);const T=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
     g.traverse(m=>{if(!m.isMesh)return;const mt=m.material,P2=GLB_PHOTO[mt.name];if(m.geometry.attributes.color)mt.vertexColors=true;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
       const im=new THREE.InstancedMesh(m.geometry,mt,list.length);im.castShadow=im.receiveShadow=true;
       list.forEach((e,i)=>{T.compose(P.set(e[0],e[1],e[2]),Q.setFromAxisAngle(Y,e[3]),S.set(e[4],e[5],e[6]));T.multiply(m.matrixWorld);im.setMatrixAt(i,T)});
-      const bb=new THREE.Box3();list.forEach(e=>bb.expandByPoint(P.set(e[0],e[1]+3,e[2])));const gs=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gs.setAttribute(k,m.geometry.attributes[k]);gs.setIndex(m.geometry.index);gs.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());m.geometry.computeBoundingSphere();gs.boundingSphere.radius+=3+(m.geometry.boundingSphere.radius+m.geometry.boundingSphere.center.length())*m.matrixWorld.getMaxScaleOnAxis()*Math.max(...list.map(e=>Math.max(e[4],e[5],e[6])));im.geometry=gs;scene.add(im)})})}
+      const bb=new THREE.Box3();list.forEach(e=>bb.expandByPoint(P.set(e[0],e[1]+3,e[2])));const gs=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gs.setAttribute(k,m.geometry.attributes[k]);gs.setIndex(m.geometry.index);gs.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());m.geometry.computeBoundingSphere();gs.boundingSphere.radius+=3+(m.geometry.boundingSphere.radius+m.geometry.boundingSphere.center.length())*m.matrixWorld.getMaxScaleOnAxis()*Math.max(...list.map(e=>Math.max(e[4],e[5],e[6])));im.geometry=gs;im.frustumCulled=true;scene.add(im)})})}
 function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=ry||0;if(Array.isArray(sc))root.scale.set(sc[0],sc[1],sc[2]);else root.scale.setScalar(sc||1);scene.add(root);
   loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,n=mt.name;
       if(n==="glass"){m.material=GLASS;return}
@@ -784,9 +784,9 @@ function hills(col,inner){const g=new THREE.RingGeometry(inner||75,420,96,24);co
 
 // ---- grass: curved tapered blades with a root-to-tip gradient, wind, and blades that part around the player ----
 const WIND={value:0};const PPOS={value:new THREE.Vector3(0,-99,0)};
-function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=11;
+function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=8;
   for(let k=0;k<nb;k++){const a=Math.random()*6.283,ox=Math.cos(a)*rnd(0,0.11),oz=Math.sin(a)*rnd(0,0.11),fa=Math.random()*6.283;const h=rnd(0.14,0.32),w0=rnd(0.012,0.02),lean=rnd(0.03,0.1);
-    const dx=Math.cos(fa),dz=Math.sin(fa),px=-dz,pz=dx;const S=4;
+    const dx=Math.cos(fa),dz=Math.sin(fa),px=-dz,pz=dx;const S=2;
     for(let s=0;s<=S;s++){const t=s/S;const w=w0*Math.pow(1-t,0.75);const cx=ox+dx*lean*t*t,cz=oz+dz*lean*t*t,cy=h*t*(1-0.08*t);
       const c=[0.10+0.32*t,0.22+0.45*t,0.06+0.16*t];
       if(s<S){P.push(cx-px*w,cy,cz-pz*w,cx+px*w,cy,cz+pz*w);C.push(...c,...c)}else{P.push(cx,cy,cz);C.push(...c)}}
@@ -795,7 +795,7 @@ function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=11;
   const n=new Float32Array(P.length);for(let i=0;i<n.length;i+=3){n[i]=0;n[i+1]=1;n[i+2]=0}g.setAttribute("normal",new THREE.BufferAttribute(n,3));return g}
 function grassField(){const ground=[];scene.traverse(o=>{if(o.isMesh&&o.material===M.grass)ground.push(o)});if(!ground.length)return;scene.updateMatrixWorld(true);
   const flat=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.y<0.25&&bb.max.y-bb.min.y<0.2)flat.push(o)}});
-  const mob=matchMedia("(pointer:coarse)").matches;const N=mob?42000:70000;const blade=bladeTuft();
+  const mob=matchMedia("(pointer:coarse)").matches;const N=mob?20000:36000;const blade=bladeTuft();
   const gm=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:0.75,side:THREE.DoubleSide,emissive:0x2a3a08,emissiveIntensity:0.0});
   gm.onBeforeCompile=sh=>{sh.uniforms.wind=WIND;sh.uniforms.ppos=PPOS;sh.vertexShader="uniform float wind;uniform vec3 ppos;varying float vTip;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  float hh=clamp(position.y/0.32,0.,1.);vTip=hh;vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);
@@ -1614,6 +1614,13 @@ function citKnock(c,ang,force,down){c.kx=Math.sin(ang)*force;c.kz=Math.cos(ang)*
 function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*dt,nz=c.z+c.kz*dt;if(!blocked(nx,nz)){c.x=nx;c.z=nz}const f=Math.pow(0.004,dt);c.kx*=f;c.kz*=f;if(Math.hypot(c.kx,c.kz)<0.05)c.kx=c.kz=0}
     if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
       const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
+// ---- draw less: skip what is too small on screen to see, and let only things near the player cast shadows ----
+let CULL=[],cullT=-1e9,cullN=0,cullF=0;const CULLK=matchMedia("(pointer:coarse)").matches?0.011:0.007,CULLV=new THREE.Vector3();
+function cullTick(){R.shadowMap.autoUpdate=false;if(cullF++%2===0)R.shadowMap.needsUpdate=true;
+  const now=performance.now();if(now-cullT<350)return;cullT=now;
+  if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
+  const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
+    if(r<d*CULLK)o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
 // ======================= PROPS =======================
 // Meshy-made trees, houses and vehicles, scattered where the hand-built scene leaves room.
 // Era config (optional override): props:[[model,height,count,radius,zone]]  zone: "edge" (houses) | "any"
@@ -2150,7 +2157,7 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   if(ERA.tick)ERA.tick(dt,T);worldTick(T);PPOS.value.set(st.px,0,st.pz);crowdTick(dt);citizenTick(dt);marketTick(dt);illuTick(dt);smokeTick(dt);swayTick();lifeTick();tableTick();claimTick(T);activityTick(T);if(player)contact(player.g,0.9);for(const id in NPC)contact(NPC[id].g,0.9);moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
-  grade.uniforms.t.value=T%10;
+  cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
   if(mode!=="walk"){frames=0;fpsT=0}

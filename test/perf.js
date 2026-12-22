@@ -1,0 +1,5 @@
+(async()=>{const D=__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8&&D.mode()!=="walk";i++){D.advance();await w(200)}await w(3000);
+const R=D.R;R.info.autoReset=false;const A=[];const s0=R.shadowMap.enabled;
+for(const k of [0,1,2,3]){D.camera.rotation.y+=k?1.57:0;D.camera.updateMatrixWorld();const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.info.reset();R.render(D.scene,D.camera);A.push(R.info.render.calls+"c/"+Math.round(R.info.render.triangles/1000)+"k");R.shadowMap.autoUpdate=true;R.info.reset();R.render(D.scene,D.camera);A.push("sh "+R.info.render.calls+"c/"+Math.round(R.info.render.triangles/1000)+"k");R.shadowMap.autoUpdate=sa}
+R.info.autoReset=true;const T=[];D.scene.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);T.push([Math.round(n/1000),(o.material.name||"")+(o.isInstancedMesh?"*"+o.count:""),o.castShadow?1:0])}});T.sort((a,b)=>b[0]-a[0]);
+return A.join(" ")+" | tex "+R.info.memory.textures+" geo "+R.info.memory.geometries+" meshes "+T.length+" | "+JSON.stringify(T.slice(0,8))})()

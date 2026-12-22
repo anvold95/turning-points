@@ -31,3 +31,18 @@ B8 Trial was two numbers on black. Now the men of the city stand round Socrates,
 B9 Title was a washed-out list, the character you choose was not visible, and Begin wiped a saved chapter. Rebuilt; Continue is first; Start again asks.
 B10 Citizens opened a grid of nine buttons. They now greet you with what they are saying; the unkind choices sit behind "Other ways"; Socrates and others no longer burn out white; no head blocks the camera.
 Bot: Athens plays start to verdict to ending (ended=true, verdict recorded).
+
+## C. Review 1 (five critics) and ten iterations
+
+Overall review 1: 5.2 / 10 (first-time player 5, game designer 5.5, art director 5, historian 6.5, mobile QA 4). Strong writing and a real climax; the vote was won too early, choices were decoration, three ordinary actions froze or stranded the game, and the south of the square was a desert.
+
+- C1 First-timer: the opponent's claim first, one right idea needed, choose your own words, sight markers, trial waits for the reader. Checked by playing.
+- C2 QA: Build froze the picture (cloned materials); winning a stele locked the game; reloading lost the ending; one tap wiped a finished game; double taps punched people. All fixed; Build, resume and full run checked.
+- C3 Design: the vote is no longer won before it starts; duels move votes; a wrong stance costs; people have temperaments; wrong ideas are not greyed out; the last speech shows who is still against you; bribes tempt and can be exposed; losing tells you why. Bot runs now end on both sides of the line.
+- C4 Sky: the painted sky had a hard seam in every era. Now wraps. Checked in all eras.
+- C5 Other eras: title and first view checked for all; four new filmed openings (Königsberg, Paris 1943, Jerusalem, today); cameras inside walls moved.
+- C6 People in the wrong century: Kant wore a tie, Mengzi was Socrates in a Greek cloak, Ibn Rushd a Roman doctor. All now wear their own time and use real walk and talk animation.
+- C7 Blind back walls got windows and doors (all terraces, all eras).
+- C8 Athens furnished: grass and flowers, leafy planes, ivy, jurors' benches and urns, wooden stands, runners on a laned track, sellers, jars, bronze heroes; glaring ground toned down.
+- C9 Duels are filmed face to face. Purse no longer hides behind the vote bar.
+- C10 The closing question can be answered, and answers back. All nine eras run to the end with the bot.

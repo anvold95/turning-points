@@ -4,9 +4,9 @@
 let CINE=null,cineT=0,cineI=0,cineDone=null;
 (function(){const css=document.createElement("style");css.textContent=`
 #cine{position:fixed;inset:0;z-index:140;pointer-events:none;opacity:0;transition:opacity .5s}#cine.on{opacity:1;pointer-events:auto}
-#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:11%;background:#17140f}#cine:before{top:0}#cine:after{bottom:0}
-#cine u{position:absolute;left:0;right:0;bottom:11%;height:38%;background:linear-gradient(#17140f00,#17140fcc)}#cine p{position:absolute;left:7%;right:7%;bottom:15%;margin:0;text-align:center;font:500 23px/1.38 Alegreya,Georgia,serif;color:#fffaf0;text-shadow:0 2px 6px #000,0 0 26px #000,0 0 50px #000c;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}#cine p.on{opacity:1;transform:none}
-#cine i{position:absolute;right:16px;bottom:3.6%;font:14px Marcellus,serif;color:#fffaf0cc;font-style:normal}
+#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:5.5%;background:#17140f}#cine:before{top:0}#cine:after{bottom:0}
+#cine u{position:absolute;left:0;right:0;bottom:5.5%;height:40%;background:linear-gradient(#17140f00,#17140fcc)}#cine p{position:absolute;left:7%;right:7%;bottom:10%;margin:0;text-align:center;font:500 23px/1.38 Alegreya,Georgia,serif;color:#fffaf0;text-shadow:0 2px 6px #000,0 0 26px #000,0 0 50px #000c;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}#cine p.on{opacity:1;transform:none}
+#cine i{position:absolute;right:16px;bottom:1.6%;font:14px Marcellus,serif;color:#fffaf0cc;font-style:normal}
 #sight{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 178px);z-index:7;padding:12px 16px;opacity:0;transform:translateY(-14px) scale(.97);transition:all .5s cubic-bezier(.2,1.3,.4,1);pointer-events:none}#sight.on{opacity:1;transform:none}
 #sight b{display:block;font:20px Marcellus,serif;color:var(--leaf)}#sight span{display:block;font:16px/1.4 Alegreya,Georgia,serif;margin-top:3px}#sight em{display:block;margin-top:6px;font:14px Marcellus,serif;font-style:normal;color:var(--sky)}
 #menuB{min-width:46px}#menuL{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:9;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:170px}#menuL.hidden{display:none}
@@ -27,7 +27,7 @@ function cineNext(){if(!CINE)return;const p=$("cine").querySelector("p");cineI++
 function cineTick(dt){if(!CINE)return;const s=CINE[cineI];if(!s)return;cineT+=dt;if(player&&mode==="cine")player.g.visible=!!s.p;const d=s.d||6,u=Math.min(1,cineT/d),e=u*u*(3-2*u),L=(a,b)=>b?a.map((v,i)=>v+(b[i]-v)*e):a,c=L(s.cam,s.to),l=L(s.look,s.lookTo);camera.position.set(c[0],c[1],c[2]);camera.lookAt(l[0],l[1],l[2]);if(cineT>d+1.2)cineNext()}
 // ---- sights: come close and you have seen it; what you have seen is evidence in an argument ----
 let sightT=0;
-let hintW=0;function hintTick(dt){if(hintW<0||mode!=="walk")return;if(plMove>.8)hintW+=dt;if(hintW>2.2){hintW=-1;$("hint").style.transition="opacity .8s";$("hint").style.opacity=0}}
+let hintW=0,goalK="",goalT0=0;function hintTick(dt){{const g=$("goalT"),k=g?g.textContent:"";if(k!==goalK){goalK=k;goalT0=T;document.body.classList.remove("goalMin")}else if(T-goalT0>6)document.body.classList.add("goalMin")}if(hintW<0||mode!=="walk")return;if(plMove>.8)hintW+=dt;if(hintW>2.2){hintW=-1;$("hint").style.transition="opacity .8s";$("hint").style.opacity=0}}
 function sightTick(){const S=ERA.sights;if(!S||mode!=="walk")return;const n=performance.now();if(n-sightT<260)return;sightT=n;st.seenS=st.seenS||{};for(const s of S)if(!st.seenS[s.id]&&Math.hypot(s.x-st.px,s.z-st.pz)<(s.r||9)){st.seenS[s.id]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}save();sightShow(s);break}}
 function sightShow(s){const v=$("sight"),k=Object.keys(st.seenS).length;v.innerHTML="<b>"+s.name+"</b><span>"+s.t+"</span><em>"+(s.ev?"✦ Evidence: "+s.ev:"✦ Seen")+" · "+k+" of "+ERA.sights.length+"</em>";v.classList.add("on");Snd.sting("card");buzz(18);clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>v.classList.remove("on"),9000)}
 function evFor(cl){const S=ERA.sights;return S&&cl&&cl.ev?S.find(s=>s.id===cl.ev):null}

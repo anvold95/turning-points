@@ -51,7 +51,7 @@ function duelDraw(){{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def
   el.querySelector(".go").onclick=()=>duelExpose()}
 function duelExpose(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const ok=r.pairs.some(p=>p.includes(D.sel[0])&&p.includes(D.sel[1]));
   const sels=[...el.querySelectorAll(".card.sel")];
-  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
+  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Those two don’t fit. Why not?";setTimeout(duelDraw,500)}
   else{sels.forEach(c=>c.classList.add("bad"));duelReact("no");buzz(90);Snd.thud();D.pat-=2;D.sel=[];
     const hasBoth=r.pairs.some(p=>p.every(id=>D.cards.some(c=>c.id===id)));D.tip=hasBoth?r.hint:(r.hint0||"You don’t have both pieces yet. Ask more questions.");D.say=`${D.def.name}: “${r.scoff||"Those don’t contradict each other at all."}”`;
     if(D.pat<=0)return setTimeout(duelLose,500);setTimeout(duelDraw,420)}}

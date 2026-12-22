@@ -463,6 +463,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
  #endif
  vIW=(modelMatrix*iw).xyz;vIN=normalize(mat3(modelMatrix)*objectNormal);}`);
     sh.fragmentShader="uniform float illuU;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
+      +"vec3 dab(vec2 p,float a,float L,float W){float c=cos(a),s=sin(a);vec2 q=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);q.y+=(inz(q*.9)-.5)*W*.7;float r=floor(q.y/W);q.x+=ih(vec2(r,3.7))*L*3.;float k=floor(q.x/L);float fx=fract(q.x/L),fy=fract(q.y/W);float e=inz(vec2(q.x*5.,r*9.+q.y*2./W))*.16;float m=smoothstep(.0,.10,fx-e*.6)*smoothstep(.0,.16,1.-fx-e)*smoothstep(.0,.2,fy-e*.7)*smoothstep(.0,.2,1.-fy-e*.6);return vec3(ih(vec2(k,r)+.5),m,ih(vec2(r,k)*1.7+9.1));}\n"
       +sh.fragmentShader.replace("#include <map_fragment>",`#ifdef USE_MAP
  vec4 sampledDiffuseColor=texture2D(map,vUv);if(illuU>0.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuAvg.y).rgb;diffuseColor*=sampledDiffuseColor;
 #endif`).replace("#include <normal_fragment_maps>","if(illuU<0.5){\n#include <normal_fragment_maps>\n}").replace("#include <output_fragment>",`if(illuU>0.5){
@@ -473,31 +474,24 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
    if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.22,.07),vec3(.36,.56,.18),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
    float s=clamp((dot(outgoingLight,vec3(.3,.59,.11))/la-0.25)/1.7,0.,1.);
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
-   // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
-   vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
-   float fq=mix(6.,3.,smoothstep(6.,40.,d));float wob=inz(p*0.8)*0.7;
-   float a1=0.85+inz(p*0.08)*0.5;vec2 r1=vec2(cos(a1),sin(a1));
-   float l1=fract(dot(p,r1)*fq+wob);vec2 q1=vec2(dot(p,vec2(-r1.y,r1.x)),dot(p,r1));float dash=smoothstep(0.25,0.6,inz(vec2(q1.x*0.9,q1.y*fq*0.35)));
-   float m1=(1.-smoothstep(0.16,0.46,abs(l1-0.5)))*dash;
-   float a2=a1+1.2;vec2 r2=vec2(cos(a2),sin(a2));float l2=fract(dot(p,r2)*fq*0.9+wob*0.7);float m2=1.-smoothstep(0.06,0.22,abs(l2-0.5));
-   float dark=1.-v;float fade=(1.-smoothstep(25.,70.,d)*0.6)*mix(0.45,1.,smoothstep(2.,9.,d));
-   // gouache: big soft blotches of colour variation, so flat walls read as painted not printed
-   float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.22)+vec3(mot*0.03,0.,-mot*0.04);
-   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.18),vec3(0.));
-   // warm light, cool violet-blue shadow, in steps
-   vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.5,.62,.98)*0.74+vec3(.01,.025,.07);
-   vec3 base=mix(shd,lit,smoothstep(0.38,0.6,v));
-   vec3 ink=pow(pa,vec3(1.25))*vec3(0.32,0.45,0.85)+vec3(0.,0.01,0.04);
-   // pencil: a light directional grain over every surface, proper hatching in shadow, cross-hatch in the deepest
-   float hatch=m1*(0.16+0.6*smoothstep(0.3,0.5,dark))+m2*smoothstep(0.5,0.62,dark)*0.55;hatch*=fade;
-   vec3 col=mix(base,ink,clamp(hatch,0.,1.)*0.62);
-   col=mix(col,col*1.12+0.06,m1*smoothstep(0.7,0.92,s)*0.3*fade);col*=0.96+0.08*inz(p*3.);
-   // every stroke carries its own hue, like layered coloured pencils: some warmer/yellower, some cooler/bluer
-   float sid=floor(dot(p,r1)*fq+wob)+floor(q1.x*0.6)*17.;float h=fract(sin(sid*12.9898)*43758.5453);
-   vec3 tint=h<0.3?vec3(1.1,1.06,.84):(h<0.62?vec3(.84,.95,1.16):(h<0.85?vec3(.92,1.08,.9):vec3(1.06,.92,1.)));
-   {float sat=max(pa.r,max(pa.g,pa.b))-min(pa.r,min(pa.g,pa.b));col=mix(col,col*tint,m1*0.55*fade*(0.25+0.75*smoothstep(0.06,0.3,sat)));}
-   // light seeping through: the gaps between strokes are a little brighter and warmer, so the surface flickers stroke to stroke
-   col=mix(col,col*vec3(1.1,1.08,1.)+vec3(.04,.04,.03),(1.-m1)*dash*0.35*fade);
+   vec3 an=abs(vIN);bool up=an.y>max(an.x,an.z);vec2 p=up?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
+   // brushwork: broad, short, overlapping dabs lying on the surface; each has its own value and hue. Along the course on walls, wandering on the ground
+   float big=up?1.:0.;float ang=up?inz(p*.045)*3.2:.06+(inz(p*.25)-.5)*.3;
+   vec3 b1=dab(p,ang,mix(.62,1.5,big),mix(.17,.44,big)),b2=dab(p*1.03+7.7,ang+.55,mix(.42,.95,big),mix(.12,.29,big));
+   float px=length(fwidth(p));float fade=(1.-smoothstep(16.,46.,d))*(1.-smoothstep(.06,.22,px))*mix(.55,1.,smoothstep(1.5,6.,d));
+   // gouache: big soft blotches, so flat walls read as painted not printed; the ground wanders between peach, ochre and a little rose
+   float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.2)+vec3(mot*0.03,0.,-mot*0.04);
+   if(up&&illuAvg.z<0.5){float g1=inz(p*.055),g2=inz(p*.11+40.);pa*=mix(vec3(1.),mix(vec3(1.14,.98,.86),vec3(1.05,.93,.97),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.85);pa*=1.+.16*(g2-.5);}
+   float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.24),vec3(0.));
+   // warm light, cool violet-blue shadow; the edge between them is broken up by the brush
+   float vb=v+((b1.x-.5)*.10+(b2.x-.5)*.08*b2.y)*fade;
+   vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.56,.64,.98)*0.8+vec3(.015,.025,.07);
+   vec3 col=mix(shd,lit,smoothstep(0.40,0.58,vb));
+   float sat=max(pa.r,max(pa.g,pa.b))-min(pa.r,min(pa.g,pa.b));float hu=.35+.65*smoothstep(.04,.25,sat);
+   vec3 t1=b1.z<.34?vec3(1.12,1.03,.86):(b1.z<.67?vec3(.92,.98,1.13):vec3(1.05,.96,1.05)),t2=b2.z<.4?vec3(1.10,1.06,.9):(b2.z<.75?vec3(.9,1.0,1.12):vec3(1.1,.95,.98));
+   col*=mix(vec3(1.),t1*(.92+.17*b1.x),b1.y*fade*hu*.85);col*=mix(vec3(1.),t2*(.92+.18*b2.x),b2.y*fade*hu*.8);
+   // light seeping through where the strokes do not quite meet
+   col=mix(col,col*vec3(1.12,1.09,1.)+vec3(.03,.028,.018),(1.-b1.y)*fade*.5);col*=0.97+0.06*inz(p*2.);
    outgoingLight=col*1.2+totalEmissiveRadiance;}
 #include <output_fragment>`);};
   m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.needsUpdate=true}
@@ -505,7 +499,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 const ILLU_AVG=new WeakMap();function illuAvgOf(t){if(!t||!t.image)return null;if(ILLU_AVG.has(t.image))return ILLU_AVG.get(t.image);const im=t.image;if(!(im.width>0))return null;
   try{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];gg+=d[i+1];b+=d[i+2];n++}if(!n)n=1;
     const lin=x=>Math.pow(x/n/255,2.2);const v=new THREE.Vector3(lin(r),lin(gg),lin(b));ILLU_AVG.set(im,v);return v}catch(e){return null}}
-let ILLU_T=0;function illuTick(dt){ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,(m.vertexColors&&m.emissive&&m.emissive.getHex()===0x2a3a08)||m===M.grass?1:0)}})})}
+let ILLU_T=0;function illuTick(dt){if(typeof pskyTick==='function')pskyTick();ILLUU.value=ILLU?1:0;if(scene.fog){if(!scene.userData.fog0)scene.userData.fog0={c:scene.fog.color.clone(),d:scene.fog.density};const f0=scene.userData.fog0;if(ILLU){scene.fog.color.setRGB(.6,.7,.82);scene.fog.density=f0.d*0.75}else{scene.fog.color.copy(f0.c);scene.fog.density=f0.d}}const now=performance.now();if(now<ILLU_T)return;ILLU_T=now+1200;scene.traverse(o=>{if(o.material&&!o.isSkinnedMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{illuPatch(m);if(m.userData&&m.userData.illuAvg&&m.userData.illuMap!==m.map){m.userData.illuMap=m.map;const t=m.map;m.userData.illuAvg.value.set(0,t?(t.isPhoto?8:(t.userData&&t.userData.cv)?5:0):0,(m.vertexColors&&m.emissive&&m.emissive.getHex()===0x2a3a08)||m===M.grass?1:0)}})})}
 var ILLU=(()=>{try{const q=new URLSearchParams(location.search).get("art");if(q!==null)return +q;const v=localStorage.getItem("tp-art2");return v===null?1:+v}catch(e){return 1}})();
 var ILLUU={value:ILLU};function plaster(col,opt){opt=opt||{};const c=new THREE.Color(col);const hx="#"+c.getHexString();
   const cv=cvs(256,(g,S)=>{g.fillStyle=hx;g.fillRect(0,0,S,S);const im=g.getImageData(0,0,S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=fbm(x/40,y/40,1.7)*0.09+fbm(x/6,y/6,7.3)*0.035+(opt.streak?Math.max(0,fbm(x/9,y/90,2))*-0.08:0);const i=(y*S+x)*4;for(let k=0;k<3;k++)im.data[i+k]=Math.max(0,Math.min(255,im.data[i+k]*(1+n)))}g.putImageData(im,0,0)});
@@ -1138,9 +1132,9 @@ try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&R.capabilities.isWebGL2){con
   const C=new THREE.EffectComposer(R,rt);C.addPass(new THREE.RenderPass(scene,camera));
   const BL=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),ERA.bloom||0.35,0.45,1.4);if(hf)C.addPass(BL);
   const WARM=({athens:[1.07,1.0,0.9],rome:[0.95,1.0,1.07],paris1791:[1.08,1.0,0.88],paris1943:[0.9,0.97,1.12],jerusalem:[1.05,1.0,0.93],today:[1.08,0.98,0.88]})[ERA.key]||[1,1,1];
-  const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
+  const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},aoOn:{value:1},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
    vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float illu;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform vec2 sunUV;varying vec2 vUv;
+   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float illu,aoOn;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform vec2 sunUV;varying vec2 vUv;
 vec3 RRT(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));c*=exp/0.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.,1.);}
 vec3 srgb(vec3 c){return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,step(c,vec3(0.0031308)));}
@@ -1158,22 +1152,18 @@ float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 
 
- // the illustrated sky: a flat painted gradient with soft gouache clouds instead of the physical sky
- if(illu>0.5&&dr>0.99999){float y=vUv.y;vec3 top=vec3(0.03,0.2,0.78),hor=vec3(0.45,0.68,0.95);vec3 sk=mix(hor,top,smoothstep(0.35,1.0,y));
-   float cl=vnoise(vec2(vUv.x*3.,y*7.)+vec2(t*0.005,0.))*0.6+vnoise(vec2(vUv.x*9.,y*18.))*0.3+vnoise(vec2(vUv.x*30.,y*50.))*0.1;float cm=smoothstep(0.5,0.58,cl)*smoothstep(0.35,0.7,y);
-   sk=mix(sk,mix(vec3(0.97,0.97,0.95),vec3(0.82,0.86,0.92),smoothstep(0.62,0.5,cl+0.08*(1.-y))),cm);c=sk*1.15;}
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
  // which is what makes objects sit in the world instead of floating on it
- if(dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=0.75/z0;float rr=hash(vUv*7.31)*6.283;
-   for(int i=0;i<12;i++){float fi=float(i);float a=fi*2.39996+rr;float r=rad*(0.25+0.75*fract(fi*0.618+hash(vUv)*0.3));vec2 o=vec2(cos(a)/aspect,sin(a))*r;
+ if(aoOn>0.5&&dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=0.75/z0;float rr=.4;
+   for(int i=0;i<12;i++){float fi=float(i);float a=fi*2.39996+rr;float r=rad*(0.25+0.75*fract(fi*0.618));vec2 o=vec2(cos(a)/aspect,sin(a))*r;
      float zs=lin(texture2D(tDepth,vUv+o).r);float d=z0-zs;occ+=step(0.04,d)*(1.-smoothstep(0.6,2.2,d));}
-   float ao=occ/12.;c*=1.-ao*0.62*(1.-smoothstep(40.,70.,z0));}}
+   float ao=smoothstep(0.08,1.,occ/12.);c*=1.-ao*0.62*(1.-smoothstep(40.,70.,z0));}}
  // pencil contour: where the depth jumps (silhouettes, the edge of a roof against the wall behind) a soft, broken coloured-pencil line
  if(illu>0.5&&dr<0.99999){float z0=lin(dr);float px=0.0013*(0.8+0.5*vnoise(vUv*vec2(40.,70.)));float mx=0.;
    for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 o=vec2(cos(a)*px,sin(a)*px*aspect);float zs=lin(texture2D(tDepth,vUv+o).r);mx=max(mx,(zs-z0)/z0);}
    float ln=smoothstep(0.05,0.16,mx)*(0.55+0.45*vnoise(vUv*vec2(160.,260.)))*(1.-smoothstep(30.,90.,z0));c=mix(c,c*vec3(.38,.4,.52),ln*0.75);}
  // distance blur (soft depth of field on the far background)
- float bl=(dr>0.99999?0.6:smoothstep(40.,150.,lin(dr)))*(illu>0.5?0.3:1.);if(bl>0.02){vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*0.785+hash(vUv)*0.5;vec2 o=vec2(cos(a),sin(a)*aspect)*bl*0.0045;acc+=texture2D(tDiffuse,vUv+o).rgb;}c=acc/9.;}
+ float bl=illu>0.5?0.:(dr>0.99999?0.6:smoothstep(40.,150.,lin(dr)));if(bl>0.02){vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*0.785+hash(vUv)*0.5;vec2 o=vec2(cos(a),sin(a)*aspect)*bl*0.0045;acc+=texture2D(tDiffuse,vUv+o).rgb;}c=acc/9.;}
  // sun rays: march toward the sun through sky pixels only, so buildings and trees cut the beams
  if(sunVis>0.01&&illu<0.5){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
@@ -1181,19 +1171,38 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.03+c*0.95;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.12),0.,1.);c=0.04+c*0.95;
    {vec3 h=rgb2hsv(c);
     float gm=smoothstep(.18,.22,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.40,.235,smoothstep(.25,.85,h.z)),gm*0.5);h.y=mix(h.y,min(h.y*1.05+.03,.62),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
-    float om=smoothstep(.062,.09,h.x)*(1.-smoothstep(.15,.18,h.x));h.y=mix(h.y,min(h.y*0.6,0.36),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
+    float om=smoothstep(.062,.09,h.x)*(1.-smoothstep(.15,.18,h.x));h.y=mix(h.y,min(h.y*0.74,0.42),om*0.85);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
     float rm=(1.-smoothstep(.05,.085,h.x)+smoothstep(.93,.97,h.x))*smoothstep(.45,.75,h.y);h.y=mix(h.y,h.y*.8,rm);
     float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x))*smoothstep(.1,.25,h.y);h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}
    }
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));if(illu<0.5)c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
-  C.addPass(GP);window.__GP=GP;const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
+  C.addPass(GP);window.__GP=GP;window.__lowq=()=>{BL.enabled=false;GP.uniforms.aoOn.value=0};const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);
     GP.uniforms.sunUV.value.set(sv.x*0.5+0.5,sv.y*0.5+0.5);GP.uniforms.sunVis.value=Math.max(0,facing-0.2)/0.8*(sv.z<1?1:0);GP.uniforms.aspect.value=camera.aspect;C.render()},
     setSize(w,h){C.setSize(w,h)},setPixelRatio(p){C.setPixelRatio(p)}};
   if(!C.renderTarget2.depthTexture){C.renderTarget2.depthTexture=new THREE.DepthTexture(4,4);C.renderTarget2.depthTexture.type=THREE.UnsignedIntType}}}catch(e){console.warn("post",e)}
+
+// ---- the painted sky: a real dome in the world (clouds stay put when you turn), blue in every direction, a small warm glow at the sun ----
+const PSKY=new THREE.Mesh(new THREE.SphereGeometry(640,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:{sd:{value:new THREE.Vector3(...LP.dir).normalize()},t:{value:0},top:{value:new THREE.Color().setRGB(...(ERA.skyTop||[.035,.21,.76]))},mid:{value:new THREE.Color().setRGB(...(ERA.skyMid||[.2,.5,.93]))},hor:{value:new THREE.Color().setRGB(...(ERA.skyHor||[.62,.8,.95]))}},
+ vertexShader:"varying vec3 vP;void main(){vP=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
+ fragmentShader:`uniform vec3 sd,top,mid,hor;uniform float t;varying vec3 vP;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.55+vn(p*2.3+7.)*.28+vn(p*6.1+3.)*.17;}
+void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.75,y));
+ // broad washes in the blue, like water left on paper
+ float az=atan(d.x,d.z);vec2 q=vec2(az*2.2,y*5.);c*=.93+.14*fb(q*1.6+2.);
+ // big heaped clouds low in the sky, thin ones above; flat bases, lit tops
+ float a=az+t*.004;float cl=fb(vec2(a*2.6,y*6.5))+.10*vn(vec2(a*14.,y*26.));float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
+ float sh=fb(vec2(a*2.6,y*6.5-.42));vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
+ float th=smoothstep(.6,.78,fb(vec2(a*5.,y*3.+20.)))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
+ float g=max(dot(d,sd),0.);c+=vec3(1.,.78,.42)*(pow(g,22.)*.16+pow(g,260.)*.55);
+ gl_FragColor=vec4(min(c,vec3(1.25)),1.);
+ #include <tonemapping_fragment>
+ #include <encodings_fragment>
+}`}));PSKY.frustumCulled=false;PSKY.renderOrder=-10;PSKY.raycast=()=>{};PSKY.onBeforeRender=()=>{PSKY.material.uniforms.t.value=performance.now()/1000};scene.add(PSKY);
+function pskyTick(){PSKY.visible=!!ILLU;PSKY.position.copy(camera.position);if(typeof SKY!=="undefined"&&SKY)SKY.visible=!ILLU}
 const grade={uniforms:{t:{value:0}}};let useComp=true;
 function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(DPR);R.setSize(w,h,false);comp.setPixelRatio(DPR);comp.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?62:50;camera.updateProjectionMatrix()}
 addEventListener("resize",resize);resize();
@@ -1610,14 +1619,15 @@ function citKnock(c,ang,force,down){c.kx=Math.sin(ang)*force;c.kz=Math.cos(ang)*
 function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*dt,nz=c.z+c.kz*dt;if(!blocked(nx,nz)){c.x=nx;c.z=nz}const f=Math.pow(0.004,dt);c.kx*=f;c.kz*=f;if(Math.hypot(c.kx,c.kz)<0.05)c.kx=c.kz=0}
     if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
       const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
-const CHDIM=({athens:.74,rome:.8,cordoba:.78,liang:.8,jerusalem:.78,paris1791:.82,konigsberg:.84})[ERA.key]||.86;   // white cloth and beards burn out in full sun
+const CHDIM=.92;   // see charPatch: a soft shoulder keeps white cloth and beards from burning out
+function charPatch(m){if(m.userData.cp)return;m.userData.cp=1;const pv=m.onBeforeCompile,pk=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <output_fragment>','{vec3 o=outgoingLight*vec3(.98,.95,.92);float L=max(o.r,max(o.g,o.b));float k=.40,n=L<k?L:k+(L-k)/(1.+(L-k)*1.9);outgoingLight=o*(n/max(L,.0001));}\n#include <output_fragment>')};m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|cp';m.needsUpdate=true}
 // ---- draw less: skip what is too small on screen to see, and let only things near the player cast shadows ----
 let CULL=[],cullT=-1e9,cullN=0,cullF=0;const CULLK=matchMedia("(pointer:coarse)").matches?0.011:0.007,CULLV=new THREE.Vector3();
 function cullTick(){R.shadowMap.autoUpdate=false;if(cullF++%2===0)R.shadowMap.needsUpdate=true;
   const now=performance.now();if(now-cullT<350)return;cullT=now;
-  if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.color&&!o.material.userData.dim){o.material.userData.dim=1;o.material.color.multiplyScalar(CHDIM)}if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
+  if(cullN--<=0){cullN=14;CULL.length=0;scene.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.color&&!o.material.userData.dim){o.material.userData.dim=1;o.material.color.multiplyScalar(CHDIM);charPatch(o.material)}if(!o.isMesh||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
   const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
-    if(r<d*CULLK)o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
+    if(r<d*CULLK&&!(d>150&&r>1.5))o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
 // ======================= THRONG =======================
 // The rest of the town: dozens of background people. Each is drawn from ten held poses baked in Blender (blender/throng.py) and shown "on threes",
 // like cel animation, so a crowd costs a handful of draw calls. Knots of talkers, and walkers going somewhere along the streets.
@@ -1639,7 +1649,7 @@ function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if
     else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
     // step aside for the player
     const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
-    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
+    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<1.7)continue;THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
   for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
 // ======================= DRAMA =======================
 // The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
@@ -1647,9 +1657,9 @@ function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if
 let CINE=null,cineT=0,cineI=0,cineDone=null;
 (function(){const css=document.createElement("style");css.textContent=`
 #cine{position:fixed;inset:0;z-index:140;pointer-events:none;opacity:0;transition:opacity .5s}#cine.on{opacity:1;pointer-events:auto}
-#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:11%;background:#17140f}#cine:before{top:0}#cine:after{bottom:0}
-#cine u{position:absolute;left:0;right:0;bottom:11%;height:38%;background:linear-gradient(#17140f00,#17140fcc)}#cine p{position:absolute;left:7%;right:7%;bottom:15%;margin:0;text-align:center;font:500 23px/1.38 Alegreya,Georgia,serif;color:#fffaf0;text-shadow:0 2px 6px #000,0 0 26px #000,0 0 50px #000c;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}#cine p.on{opacity:1;transform:none}
-#cine i{position:absolute;right:16px;bottom:3.6%;font:14px Marcellus,serif;color:#fffaf0cc;font-style:normal}
+#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:5.5%;background:#17140f}#cine:before{top:0}#cine:after{bottom:0}
+#cine u{position:absolute;left:0;right:0;bottom:5.5%;height:40%;background:linear-gradient(#17140f00,#17140fcc)}#cine p{position:absolute;left:7%;right:7%;bottom:10%;margin:0;text-align:center;font:500 23px/1.38 Alegreya,Georgia,serif;color:#fffaf0;text-shadow:0 2px 6px #000,0 0 26px #000,0 0 50px #000c;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}#cine p.on{opacity:1;transform:none}
+#cine i{position:absolute;right:16px;bottom:1.6%;font:14px Marcellus,serif;color:#fffaf0cc;font-style:normal}
 #sight{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 178px);z-index:7;padding:12px 16px;opacity:0;transform:translateY(-14px) scale(.97);transition:all .5s cubic-bezier(.2,1.3,.4,1);pointer-events:none}#sight.on{opacity:1;transform:none}
 #sight b{display:block;font:20px Marcellus,serif;color:var(--leaf)}#sight span{display:block;font:16px/1.4 Alegreya,Georgia,serif;margin-top:3px}#sight em{display:block;margin-top:6px;font:14px Marcellus,serif;font-style:normal;color:var(--sky)}
 #menuB{min-width:46px}#menuL{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:9;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:170px}#menuL.hidden{display:none}
@@ -1670,7 +1680,7 @@ function cineNext(){if(!CINE)return;const p=$("cine").querySelector("p");cineI++
 function cineTick(dt){if(!CINE)return;const s=CINE[cineI];if(!s)return;cineT+=dt;if(player&&mode==="cine")player.g.visible=!!s.p;const d=s.d||6,u=Math.min(1,cineT/d),e=u*u*(3-2*u),L=(a,b)=>b?a.map((v,i)=>v+(b[i]-v)*e):a,c=L(s.cam,s.to),l=L(s.look,s.lookTo);camera.position.set(c[0],c[1],c[2]);camera.lookAt(l[0],l[1],l[2]);if(cineT>d+1.2)cineNext()}
 // ---- sights: come close and you have seen it; what you have seen is evidence in an argument ----
 let sightT=0;
-let hintW=0;function hintTick(dt){if(hintW<0||mode!=="walk")return;if(plMove>.8)hintW+=dt;if(hintW>2.2){hintW=-1;$("hint").style.transition="opacity .8s";$("hint").style.opacity=0}}
+let hintW=0,goalK="",goalT0=0;function hintTick(dt){{const g=$("goalT"),k=g?g.textContent:"";if(k!==goalK){goalK=k;goalT0=T;document.body.classList.remove("goalMin")}else if(T-goalT0>6)document.body.classList.add("goalMin")}if(hintW<0||mode!=="walk")return;if(plMove>.8)hintW+=dt;if(hintW>2.2){hintW=-1;$("hint").style.transition="opacity .8s";$("hint").style.opacity=0}}
 function sightTick(){const S=ERA.sights;if(!S||mode!=="walk")return;const n=performance.now();if(n-sightT<260)return;sightT=n;st.seenS=st.seenS||{};for(const s of S)if(!st.seenS[s.id]&&Math.hypot(s.x-st.px,s.z-st.pz)<(s.r||9)){st.seenS[s.id]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}save();sightShow(s);break}}
 function sightShow(s){const v=$("sight"),k=Object.keys(st.seenS).length;v.innerHTML="<b>"+s.name+"</b><span>"+s.t+"</span><em>"+(s.ev?"✦ Evidence: "+s.ev:"✦ Seen")+" · "+k+" of "+ERA.sights.length+"</em>";v.classList.add("on");Snd.sting("card");buzz(18);clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>v.classList.remove("on"),9000)}
 function evFor(cl){const S=ERA.sights;return S&&cl&&cl.ev?S.find(s=>s.id===cl.ev):null}
@@ -1983,7 +1993,7 @@ function duelDraw(){{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def
   el.querySelector(".go").onclick=()=>duelExpose()}
 function duelExpose(){const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const ok=r.pairs.some(p=>p.includes(D.sel[0])&&p.includes(D.sel[1]));
   const sels=[...el.querySelectorAll(".card.sel")];
-  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Got him. Now say why.";setTimeout(duelDraw,500)}
+  if(ok){sels.forEach(c=>c.classList.add("crack"));duelReact("jump");buzz(30);try{Snd.crowd(1)}catch(e){}Snd.chime(1);const why=r.why||[r.learn[1],"Because one of the two statements is simply a lie.","Because the two cards are about different topics."];const opts=why.slice().sort(()=>Math.random()-0.5);D.why={right:why[0],opts};D.tip="";D.say="Those two don’t fit. Why not?";setTimeout(duelDraw,500)}
   else{sels.forEach(c=>c.classList.add("bad"));duelReact("no");buzz(90);Snd.thud();D.pat-=2;D.sel=[];
     const hasBoth=r.pairs.some(p=>p.every(id=>D.cards.some(c=>c.id===id)));D.tip=hasBoth?r.hint:(r.hint0||"You don’t have both pieces yet. Ask more questions.");D.say=`${D.def.name}: “${r.scoff||"Those don’t contradict each other at all."}”`;
     if(D.pat<=0)return setTimeout(duelLose,500);setTimeout(duelDraw,420)}}
@@ -2018,7 +2028,7 @@ function claimTick(T){nearClaim=null;alsoTick(T);let best=2.4;for(const k of CLA
     if(done||mode!=="walk")continue;const d=Math.hypot(k.front.x-st.px,k.front.z-st.pz);if(d<best){best=d;nearClaim=k}}}
 function challengeClaim(k){if(mode!=="walk")return;mode="talk";walkTo=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");
   const back=()=>{mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("box").classList.add("hidden")};
-  startDuel({who:"none",name:k.c.label,lives:2,rounds:[k.c.round]},()=>{st.claimsDone[k.i]=1;st.insight=(st.insight||0)+1;PROFILE.insight=(PROFILE.insight||0)+1;save();updInsight();back();flash("✦ +1 insight · claim exposed ("+Object.keys(st.claimsDone).length+"/"+ERA.claims.length+")");Snd.chime(2)},
+  startDuel({who:"none",name:k.c.label,lives:2,rounds:[k.c.round]},()=>{st.claimsDone=st.claimsDone||{};st.claimsDone[k.i]=1;st.insight=(st.insight||0)+1;PROFILE.insight=(PROFILE.insight||0)+1;save();updInsight();back();flash("✦ +1 insight · claim exposed ("+Object.keys(st.claimsDone).length+"/"+ERA.claims.length+")");Snd.chime(2)},
     ()=>{back();flash("You’ll need better questions. Try again.")})}
 
 // ======================= ERA ACTIVITIES =======================
@@ -2247,7 +2257,7 @@ function frame(now){
   sightTick();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else{R.toneMapping=THREE.ACESFilmicToneMapping;R.render(scene,camera)}
-  frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
+  frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<24&&window.__lowq)window.__lowq();if(fps<14)useComp=false;if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);resize()}}
   if(mode!=="walk"){frames=0;fpsT=0}
   requestAnimationFrame(frame);
 }

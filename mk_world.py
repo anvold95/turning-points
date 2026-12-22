@@ -146,7 +146,7 @@ open('engine.js','w').write(s);print('stall ok')
 s=open('engine.js').read()
 a='if(fps<22){useComp=false}'
 assert s.count(a)==1
-s=s.replace(a,'if(fps<22){useComp=false}if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);')
+s=s.replace(a,'if(fps<24&&window.__lowq)window.__lowq();if(fps<14)useComp=false;if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);')
 open('engine.js','w').write(s);print('perf ok')
 
 s=open('engine.js').read()

@@ -21,5 +21,5 @@ function claimTick(T){nearClaim=null;let best=2.4;for(const k of CLAIMS){const d
     if(done||mode!=="walk")continue;const d=Math.hypot(k.front.x-st.px,k.front.z-st.pz);if(d<best){best=d;nearClaim=k}}}
 function challengeClaim(k){if(mode!=="walk")return;mode="talk";walkTo=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");
   const back=()=>{mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("box").classList.add("hidden")};
-  startDuel({who:"none",name:k.c.label,lives:2,rounds:[k.c.round]},()=>{st.claimsDone[k.i]=1;st.insight=(st.insight||0)+1;save();back();flash("✦ +1 insight · claim exposed ("+Object.keys(st.claimsDone).length+"/"+ERA.claims.length+")");Snd.chime(2)},
+  startDuel({who:"none",name:k.c.label,lives:2,rounds:[k.c.round]},()=>{st.claimsDone=st.claimsDone||{};st.claimsDone[k.i]=1;st.insight=(st.insight||0)+1;save();back();flash("✦ +1 insight · claim exposed ("+Object.keys(st.claimsDone).length+"/"+ERA.claims.length+")");Snd.chime(2)},
     ()=>{back();flash("You’ll need better questions. Try again.")})}

@@ -349,7 +349,7 @@ function tMove(e){e.preventDefault();
 function tEnd(e){for(const t of e.changedTouches){if(t.identifier===look.id){maybeTap(t.clientX,t.clientY);look.id=null}}}
 canvas.addEventListener("touchstart",tStart,{passive:false});canvas.addEventListener("touchmove",tMove,{passive:false});
 canvas.addEventListener("touchend",tEnd);canvas.addEventListener("touchcancel",tEnd);
-document.addEventListener("touchmove",e=>{if(mode==="walk"||mode==="build")e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if((mode==="walk"||mode==="build")&&!(e.target.closest&&e.target.closest("#pal,#menuL,#eraMenu,.veil")))e.preventDefault()},{passive:false});
 let hintT=null;function hideHint(){if(hintT)return;hintT=setTimeout(()=>$("hint").style.opacity=0,2500)}
 
 function collide(x,z,r){
@@ -444,8 +444,8 @@ function removePiece(p){scene.remove(p.o);if(p.col){const i=colliders.circ.index
 function saveBuilds(){st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)]);save()}
 function buildSpot(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);const x=Math.round((st.px+fx*3.2)*2)/2,z=Math.round((st.pz+fz*3.2)*2)/2;return[x,z]}
 function targetPiece(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let best=null,bd=4;for(const p of placed){const dx=p.x-st.px,dz=p.z-st.pz,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/Math.max(d,0.01)>0.5){bd=d;best=p}}return best}
-function enterBuild(){if(mode!=="walk")return;mode="build";document.body.classList.add("building");$("buildUI").classList.remove("hidden");$("act").classList.add("hidden");$("goal").classList.add("hidden");$("buildBtn").textContent="Done";renderPalette();ghostFor(buildSel)}
-function exitBuild(){mode="walk";setTimeout(()=>regroup(false),50);document.body.classList.remove("building");$("buildUI").classList.add("hidden");$("buildBtn").textContent="Build";if(ghost){scene.remove(ghost);ghost=null}setMeter();saveBuilds()}
+function enterBuild(){document.body.classList.add("building");if(mode!=="walk")return;mode="build";document.body.classList.add("building");$("buildUI").classList.remove("hidden");$("act").classList.add("hidden");$("goal").classList.add("hidden");$("buildBtn").textContent="Done";renderPalette();ghostFor(buildSel)}
+function exitBuild(){document.body.classList.remove("building");mode="walk";setTimeout(()=>regroup(false),50);document.body.classList.remove("building");$("buildUI").classList.add("hidden");$("buildBtn").textContent="Build";if(ghost){scene.remove(ghost);ghost=null}setMeter();saveBuilds()}
 function renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}
 $("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;buildSel=b.dataset.k;renderPalette();ghostFor(buildSel);Snd.click()});
 $("bRot").onclick=()=>{buildRot+=Math.PI/4;Snd.click()};
@@ -521,14 +521,15 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
-  sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
+  sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else R.render(scene,camera);
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}resize()}}
   if(mode!=="walk"){frames=0;fpsT=0}
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frameS);
 }
-requestAnimationFrame(frame);
+let frameErr=0;function frameS(now){try{frame(now)}catch(e){if(frameErr++<5)console.error("frame",e);requestAnimationFrame(frameS)}}   // one bad thing may not stop the game
+requestAnimationFrame(frameS);
 
 /* ======================= BOOT ======================= */
 let saved=null;

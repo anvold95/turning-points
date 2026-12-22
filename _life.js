@@ -32,7 +32,7 @@ function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT
   $("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}if(c.bub)c.bub.classList.remove("on");
   $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");{const m=lifeMem(c),pool=CITCFG.gossip.filter(x=>x[1]===0||(x[1]>0)===(c.op>0)),g=(pool.filter(x=>!(st.said||{})[x[0]])[0]||pool[Math.floor(Math.random()*pool.length)]),hi=m.hit?"You again. Keep your hands where I can see them.":(c.used&&c.op>0.25)?"I keep thinking about what you said.":g?g[0]:"Yes?";verbSay(c,hi);if(g&&hi===g[0]){(st.said=st.said||{})[g[0]]=1;(st.heard=st.heard||{})[g[0]]=1;updateGoal()}}c.dark=0;verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
-function verbDraw(c,keep){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
+function verbDraw(c,keep){uiShown();const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
   const want=lifeWant(c);if(want&&!m.fav&&!m.hit){const have=st.items.indexOf(want);B.push(["fav",have>=0?"🤝 “You found "+want+"!”":"🙋 “Could you find me "+want+"?”",have>=0?"hand it over":"a favour"])}
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
   else{if(can)B.push(["argue","⚔ Argue with "+(c.name||"them"),"","main"]);
@@ -64,7 +64,7 @@ function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math
     else if(g[2]==="w"){st.local=1;lifeWear();verbSay(c,"It suits you. Now you look like you belong here.");flash("👕 Dressed like a local: nobody calls you a stranger")}
     else{st.items.push(g[0]);verbSay(c,pick(["A pleasure.","Good choice.","Come again."]))}}
   else if(v==="give"){plAct("give",Math.atan2(c.x-st.px,c.z-st.pz));const it=st.items.pop();m.gift=1;lifeOp(c,waySchool().k==="bene"?0.3:0.15,0.3);lifeDeed("give",c);wayAdd("bene",2);lifeFame(3,true,1);verbSay(c,"For me? "+it[0].toUpperCase()+it.slice(1)+"… thank you.");citSay(c,"💛","emo",3);Snd.chime(1);lifeVoice("give")}
-  else if(v==="bribe"){plAct("reach",Math.atan2(c.x-st.px,c.z-st.pz));st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);lifeOp(c,0.5,0.5);const n=lifeSeen(c,-0.15,7,"🤨");lifeFame(5,false,n);verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
+  else if(v==="bribe"){plAct("reach",Math.atan2(c.x-st.px,c.z-st.pz));st.coins-=3;lifeDeed("bribe",c);wayAdd("merch",2);m.bribed=1;lifeOp(c,0.95,0.7);const n=lifeSeen(c,-0.04,7,"🤨");lifeFame(5,false,n);verbSay(c,"…I didn’t see you, and you didn’t see me.");lifeVoice("bribe");if(n)flash(n+" saw the coins change hands")}
   else if(v==="sorry"){wayAdd("bene",2);m.sorry=1;m.hit=0;m.hits=0;m.wrong=0;lifeOp(c,0.3,0);lifeDeed("sorry",c);lifeFame(3,true,1);verbSay(c,"…All right. It took something to say that.");lifeVoice("sorry");Snd.chime(0)}
   else if(v==="push"){wayAdd("fist",1);m.wrong=1;lifeDeed("push",c);lifeOp(c,-0.25);lifeSeen(c,-0.05,6,"😯");const a=Math.atan2(c.x-st.px,c.z-st.pz);setTimeout(()=>{plAct("push",a);setTimeout(()=>citKnock(c,a,4.2,false),160)},380);citSay(c,"Hey!","con",2.5);citAct(c,"angry");Snd.thud();lifeVoice("push");close=true}
   else if(v==="steal"){if(m.robbed){$("vbSay").textContent="Their purse is already light.";return}let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));const seen=CITS.some(x=>x!==c&&Math.hypot(x.x-c.x,x.z-c.z)<5);
@@ -99,7 +99,7 @@ function emotePl(){try{player.g.position.y+=0.0}catch(e){}}
 // a tap on someone beside you: once = turn to them (menu), twice quickly = strike
 function lifeTap(x,y){if(!ERA.life||!CITS.length)return false;let best=null,bd=46;for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);if(dp>2.6)continue;_cv.set(c.x,c.g.position.y+0.75,c.z).project(camera);if(_cv.z>1)continue;const d=Math.hypot((_cv.x+1)/2*innerWidth-x,(1-_cv.y)/2*innerHeight-y);if(d<bd){bd=d;best=c}}
   if(!best)return false;const now=performance.now();clearTimeout(lifeTapTimer);
-  if(lifeTapC===best&&now-lifeTapT<420){lifeTapC=best;lifeTapT=now;lifeHit(best);return true}
+  if(lifeTapC===best&&now-lifeTapT<420)return true;   // a second quick tap is impatience, not a punch
   lifeTapC=best;lifeTapT=now;lifeTapTimer=setTimeout(()=>{if(mode==="walk"&&performance.now()-lifeTapT>=400&&Math.hypot(best.x-st.px,best.z-st.pz)<3)verbOpen(best)},430);return true}
 // ---------- school of thought: what you do most is who you become ----------
 const WAYS={quest:{n:"The Questioner",i:"❓",perk:"your first wrong idea in a duel costs nothing"},stead:{n:"The Steadfast",i:"🗿",perk:"a fourth heart in every duel"},bene:{n:"The Benefactor",i:"💛",perk:"gifts open people twice as far"},

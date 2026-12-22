@@ -89,7 +89,7 @@ assert s.count(a)==1
 s=s.replace(a,'$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else if(nearClaim)challengeClaim(nearClaim)};')
 a='$("endV").querySelector("ol").innerHTML=ERA.endItems.map('
 assert s.count(a)==1
-s=s.replace(a,'$("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+" · insight "+(st.insight||0)+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(typeof dramaEndItems==="function"?dramaEndItems():ERA.endItems).map(')
+s=s.replace(a,'$("endV").querySelector("ol").innerHTML=(ERA.claims?[["Claims you exposed",Object.keys(st.claimsDone||{}).length+" of "+ERA.claims.length+(Object.keys(st.claimsDone||{}).length<ERA.claims.length?". There are still claims out there; keep exploring before you travel on.":". You questioned everything.")]]:[]).concat(typeof dramaEndItems==="function"?dramaEndItems():ERA.endItems).map(')
 open('engine.js','w').write(s);print('claims ok')
 
 s=open('engine.js').read()
@@ -133,7 +133,7 @@ open('engine.js','w').write(s);print('unlock ok')
 s=open('engine.js').read()
 a='if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>show(n.win),()=>show(n.lose));return}'
 assert s.count(a)==1
-s=s.replace(a,'if(n.duel&&ERA.duels&&ERA.duels[n.duel]){startDuel(ERA.duels[n.duel],()=>{st.duelsWon=st.duelsWon||{};if(!st.duelsWon[n.duel]){st.duelsWon[n.duel]=1;PROFILE.insight=(PROFILE.insight||0)+3;save();updInsight();flash("✦ +3 insight · duel won")}show(n.win)},()=>show(n.lose));return}')
+s=s.replace(a,'if(n.duel&&ERA.duels&&ERA.duels[n.duel]){if((st.duelsWon||{})[n.duel]){show(n.win);return}startDuel(ERA.duels[n.duel],()=>{st.duelsWon=st.duelsWon||{};if(!st.duelsWon[n.duel]){st.duelsWon[n.duel]=1;PROFILE.insight=(PROFILE.insight||0)+3;save();updInsight();flash(duelSwing(.12))}show(n.win)},()=>{duelSwing(-.03);show(n.lose)});return}')
 open('engine.js','w').write(s);print('duelins ok')
 
 s=open('engine.js').read()

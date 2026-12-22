@@ -31,7 +31,7 @@ function ready(){
   loadCustoms();setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
   $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
-  if(saved&&saved.started&&!saved.ended){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
+  if(saved&&saved.started){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
   getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
 }
 function showCreator(){mode="creator";$("title").classList.add("hidden");$("creator").classList.remove("hidden");
@@ -52,10 +52,10 @@ function start(){
   if(ERA.restore)ERA.restore(st,NPC);
   st.followers=st.followers||[];regroup(true);
   $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;
-  pitch=-0.2;mode="walk";updateGoal();save();
+  st.claimsDone=st.claimsDone||{};st.actsDone=st.actsDone||{};st.meter=false;pitch=-0.2;mode="walk";updateGoal();save();if(!st.ended&&st.storyDone)setTimeout(()=>{if(mode!=="walk"||!SW)return;if(SW.verdict)endGame();else if(SW.clock<=0||st.closed)courtOpen()},1500);
   if(ERA.prologue&&!st.seen.__pro){st.seen.__pro=true;save();cine(ERA.prologue,()=>{if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;startScript(ERA.intro)}})}else if(ERA.intro&&!st.seen.__intro){st.seen.__intro=true;setTimeout(()=>{mode="walk";startScript(ERA.intro)},700)}}
 function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("box").classList.remove("hidden");setMeter();show(id)}
-$("begin").onclick=()=>{Snd.start();if(saved&&saved.started&&!saved.ended&&!$("begin").dataset.sure){$("begin").dataset.sure=1;$("begin").textContent="Lose this chapter’s progress?";return}if(PROFILE.char){st=freshState();start()}else showCreator()};
+$("begin").onclick=()=>{Snd.start();if(saved&&saved.started&&!$("begin").dataset.sure){$("begin").dataset.sure=1;$("begin").textContent="Lose this chapter’s progress?";return}if(PROFILE.char){st=freshState();start()}else showCreator()};
 $("cont").onclick=()=>{Snd.start();st=Object.assign(freshState(),saved);start()};
 $("again").onclick=()=>{const b=st.builds;st=freshState();st.builds=b;start()};
 $("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)location.href=ERA.next};

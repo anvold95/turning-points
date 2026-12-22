@@ -181,7 +181,7 @@
   "name": "a6",
   "sec": 2.4,
   "ui": true,
-  "pre": "(()=>{const D=__dbg,s=D.st();document.getElementById('duel').classList.add('hidden');document.body.classList.remove('duelOn');s.stage=2;s.storyDone=0})()",
+  "pre": "(()=>{const D=__dbg,s=D.st();document.getElementById('duel').classList.add('hidden');document.body.classList.remove('duelOn');D.input.mx=D.input.mz=0;D.tp(-2,14,2.4)})()",
   "cap": [
    [
     0.1,
@@ -191,7 +191,48 @@
    ]
   ],
   "prewait": [
-   "js:location.pathname"
+   "js:(()=>{for(let i=0;i<4;i++)__dbg.step(.05);document.getElementById('buildBtn').click();return __dbg.mode()})()",
+   "js:(()=>{const D=__dbg,s=D.st();window.__X=[s.px,s.pz];window.__P=q=>{s.px=__X[0]-.675*3.6+q*.737;s.pz=__X[1]+.737*3.6+q*.675;D.step(.05);[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Place').click();s.px=__X[0];s.pz=__X[1]};document.getElementById('hint').style.display='none';return 1})()"
+  ],
+  "at": [
+   [
+    0.15,
+    "__P(-3.3)"
+   ],
+   [
+    0.6,
+    "__P(-1.1)"
+   ],
+   [
+    1.05,
+    "__P(1.1)"
+   ],
+   [
+    1.5,
+    "__P(3.3)"
+   ]
+  ],
+  "cam": [
+   [
+    4.4,
+    3.0,
+    8.6
+   ],
+   [
+    -4.6,
+    1.9,
+    16.8
+   ],
+   [
+    3.2,
+    2.6,
+    9.0
+   ],
+   [
+    -4.8,
+    2.0,
+    17
+   ]
   ]
  },
  {
@@ -234,13 +275,26 @@
     "era",
     "<b>Then they vote.</b>"
    ]
+  ],
+  "pre": "(()=>{const D=__dbg,s=D.st();D.input.mx=D.input.mz=0;document.getElementById('buildBtn').click();s.stage=2;s.storyDone=1;s.seenS={gods:1,law:1};s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};D.CITS.forEach((c,i)=>{c.op=i%2?.34:-.42;D.sw().ops[c.i]=c.op});document.getElementById('sight').style.display='none'})()",
+  "prewait": [
+   "js:(()=>{for(let i=0;i<4;i++)__dbg.step(.05);document.getElementById('sway').click();document.getElementById('coY').click();for(let i=0;i<12;i++)__dbg.step(.1);return __dbg.mode()})()"
   ]
  },
  {
   "name": "a8",
   "sec": 4.8,
   "ui": true,
-  "cap": []
+  "cap": [],
+  "prewait": [
+   "js:(document.getElementById('coSp').click(),1)",
+   0.4,
+   "js:(document.querySelector('#court [data-k=ignorance]').click(),1)",
+   0.4,
+   "js:(window.__camO=null,document.getElementById('coGo').click(),1)",
+   3.2,
+   "js:document.getElementById('coA').textContent"
+  ]
  },
  {
   "name": "a9",

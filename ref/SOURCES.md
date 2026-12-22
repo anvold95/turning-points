@@ -9,3 +9,4 @@
 | Tholos area | PD 77 (DA 4148), J. Travlos 1939 | plan (height is conjecture) |
 | Saint-Germain-des-Pres | A. Lenoir, Statistique monumentale de Paris, coupe longitudinale + facade laterale (Paris Musees, via Wikimedia Commons, public domain) | section and side elevation |
 | Koenigsberg cathedral | structurae.net (length 88.5 m, nave 32.14 m, south tower 50.75 m); no measured drawing opened yet | overall dimensions only |
+| Great Mosque of Cordoba, arcades | E. Camps Cazorla, Modulo, proporciones y composicion (CSIC 1953), diagram via cordobamosque.commons.gc.cuny.edu | elevation of the double arcade |

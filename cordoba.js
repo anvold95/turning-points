@@ -29,7 +29,7 @@ const NODES={
  b30:{who:"I",t:"In Latin they will call me ‘the Commentator’. I quite like that.",exit:true}};
 const GOALS=["Talk to the scribe","Find Ibn Rushd in the orange courtyard","Answer Abu Bakr by the fountain","Return to Ibn Rushd"];
 return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
- start:[0,0.5,0],plot:{x:25,z:10},need:2,intro:"i1",dustColor:0xfff2d8,hills:0xb0a070,leaf:0x4f7f3a,
+ start:[0,0.5,0],plot:{x:20,z:-19},walkBox:[-61,57,-57,94],need:2,intro:"i1",dustColor:0xfff2d8,hills:0xb0a070,leaf:0x4f7f3a,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{yusuf:{file:"euthyphro_chibi",h:1.42,who:"Y",hue:60},ibnrushd:{file:"c_galen",h:1.45,who:"I",hue:35},abubakr:{file:"socrates_chibi",h:1.4,who:"Q",hue:120}},
  names:{yusuf:"Yusuf",ibnrushd:"Ibn Rushd",abubakr:"Abu Bakr"},
@@ -76,7 +76,7 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   // north is -z, the river and the qibla to the south (+z). The court of oranges (sahn) lies north, galleries on three sides and the minaret
   // of Abd al-Rahman III on its north wall; the prayer hall to the south is a forest of columns carrying double tiers of red-and-white horseshoe
   // arches, the aisles running toward the qibla wall, each under its own gabled roof; the mihrab in the middle of the south wall.
-  // West across the street: the walls of the Alcázar. South: the Roman bridge and the Calahorra. Compressed about 4:1.
+  // West across the street: the walls of the Alcázar. South: the Roman bridge and the Calahorra. One scale, 1 m = 0.8 units: 19 aisles of 6.8 m, 32 columns deep at 2.90 m (Camps Cazorla's measured drawing of the arcade).
   const hsGeo=(()=>{const s=new THREE.Shape();s.absarc(0,0,1.75,-0.35,Math.PI+0.35,false);s.lineTo(Math.cos(Math.PI+0.35)*1.4,Math.sin(Math.PI+0.35)*1.4);s.absarc(0,0,1.4,Math.PI+0.35,-0.35,true);
     const ag=new THREE.ExtrudeGeometry(s,{depth:0.5,bevelEnabled:false,curveSegments:24});ag.translate(0,0,-0.25);const uv=ag.attributes.uv,p=ag.attributes.position;for(let k=0;k<uv.count;k++){const a=Math.atan2(p.getY(k),p.getX(k));uv.setXY(k,0.5+Math.cos(a)*0.5,Math.max(0,Math.sin(a))*0.5+0.5)}return ag})();
   const roofA=smat("andalus","roofM"),colG=new THREE.CylinderGeometry(0.22,0.25,3.4,14),capG=new THREE.CylinderGeometry(0.36,0.28,0.32,14);
@@ -87,66 +87,68 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
     const L=(n-1)*sp;const seg=(a,b)=>{if(b>a)bbox(b-a,8.2,1.0,wallM,(a+b)/2,4.1,-4.6,0,bm)};if(gap!=null){seg(-0.6,gap-1.6);seg(gap+1.6,L+0.6);bbox(3.6,2.2,1.0,wallM,gap,7.1,-4.6,0,bm);B(hsGeo,vous,gap,4.3,-4.1,0,0,0,1,1,1,bm)}else seg(-0.6,L+0.6);
     bbox(L+1.4,0.45,5.4,stoneM,L/2,8.4,-2.2,0,bm)}
   const colL=[];const wbox=(bm,lx0,lx1,lz0,lz1)=>{const P=[[lx0,lz0],[lx1,lz0],[lx0,lz1],[lx1,lz1]].map(([a,b])=>new THREE.Vector3(a,0,b).applyMatrix4(bm));addBox(Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),Math.min(...P.map(p=>p.z)),Math.max(...P.map(p=>p.z)))};
-  // north gallery (front at z=-11), west and east galleries (fronts at x=-17 and x=17)
-  {const bm=T(-16.2,-11,0);gallery(bm,10,3.6,13.6);for(let i=0;i<10;i++)colliders.circ.push([-16.2+i*3.6,-11,0.35]);wbox(bm,-0.6,11.4,-5.1,-4.1);wbox(bm,15.8,33,-5.1,-4.1)}
-  {const bm=T(-17,-8,Math.PI/2);gallery(bm,4,3.4,5.1);for(let i=0;i<4;i++)colliders.circ.push([-17,-8+i*3.4,0.35]);}
-  addBox(-22.1,-21.1,-16,-6.6);addBox(-22.1,-21.1,-3.4,2.5);
-  {const bm=T(17,2.2,-Math.PI/2);gallery(bm,4,3.4,5.1);for(let i=0;i<4;i++)colliders.circ.push([17,2.2-i*3.4,0.35]);}
-  addBox(21.1,22.1,-16,-6.8);addBox(21.1,22.1,-3.6,2.5);
-  // the prayer hall: x -19..19, z 2..30
-  {const X0=-19,X1=19,Z0=2,Z1=30,H=9,sp=3.8,nl=18,AW=(X1-X0)/(nl+1),MX=X0+AW*5.5;  // 19 aisles after Almanzor; the mihrab stays on the axis of the first 11
-   for(const [x,ry] of [[X0,Math.PI/2],[X1,-Math.PI/2]]){bbox(1.2,H,Z1-Z0,wallM,x,H/2,(Z0+Z1)/2,0);for(let z=Z0+1;z<Z1;z+=3.8)bbox(1.0,H-1,1.0,stoneM,x+(x<0?-0.9:0.9),(H-1)/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
-   bbox(X1-X0+1.2,H,1.2,wallM,0,H/2,Z1,0);for(let x=X0+2;x<X1;x+=3.8)bbox(1.0,H-1,1.0,stoneM,x,(H-1)/2,Z1+0.9,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
-   // the columns and the two tiers of arches, the arcades running north-south
-   // the arcade lines are modelled in Blender (blender/cordoba_arcade.py): columns, double horseshoe arches of red brick and white stone
-   for(let k=0;k<nl;k++){const x=X0+AW*(k+1);placeGLB("m/cordoba_arcade.glb",x,0,Z0+0.4,0,1);for(let z=Z0+0.4;z<Z1-1;z+=sp)colliders.circ.push([x,z,0.32])}
-   // a gabled tile roof over every aisle
-   for(let k=0;k<=nl;k++){const x0=X0+AW*k,x1=X0+AW*(k+1),w=x1-x0,cx=(x0+x1)/2,rh=1.0,L=Math.hypot(w/2+0.2,rh),ang=Math.atan2(rh,w/2+0.2);
-     for(const sd of[-1,1]){const g=new THREE.BoxGeometry(L,0.16,Z1-Z0+1.2);g.translate(-sd*L/2,0,0);g.rotateZ(-sd*ang);B(g,roofA,cx+sd*(w/2+0.2),H+0.05,(Z0+Z1)/2,0,0,0,1,1,1)}}
-   bbox(X1-X0,0.12,Z1-Z0,mat(0x8a5a3a,0.9),0,H-0.06,(Z0+Z1)/2,0);
+  // the court is as wide as the hall (103 units) and 46 deep; galleries on the north, west and east
+  {const bm=T(-50,-40,0);gallery(bm,29,3.57,33);for(let i=0;i<29;i++)colliders.circ.push([-50+i*3.57,-40,0.3]);wbox(bm,-0.6,31.4,-5.1,-4.1);wbox(bm,34.6,100.6,-5.1,-4.1)}
+  {const bm=T(-46,-36,Math.PI/2);gallery(bm,11,3.57,17.8);for(let i=0;i<11;i++)colliders.circ.push([-46,-36+i*3.57,0.3])}addBox(-51.2,-50,-46,-20);addBox(-51.2,-50,-16.4,2.5);
+  {const bm=T(46,-0.3,-Math.PI/2);gallery(bm,11,3.57,17.8);for(let i=0;i<11;i++)colliders.circ.push([46,-0.3-i*3.57,0.3])}addBox(50,51.2,-46,-20);addBox(50,51.2,-16.4,2.5);
+  {const AW=5.44,X0=-51.7,X1=51.7,NB=32,SP=2.32,Z0=2,Z1=Z0+NB*SP+1.4,H=7.4,MX=X0+AW*5.5;  // 19 aisles after Almanzor; the mihrab stays on the axis of the first 11
+   for(const x of [X0,X1]){bbox(1.2,H+0.6,Z1-Z0,wallM,x,(H+0.6)/2,(Z0+Z1)/2,0);for(let z=Z0+2;z<Z1;z+=7)bbox(1.6,H,1.8,stoneM,x+(x<0?-1.2:1.2),H/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
+   bbox(X1-X0+1.2,H+0.6,1.2,wallM,0,(H+0.6)/2,Z1,0);for(let x=X0+3;x<X1;x+=7)bbox(1.8,H,1.6,stoneM,x,H/2,Z1+1.2,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
+   // the forest of columns: 18 arcades of 32 bays (blender/cordoba_bay.py), drawn as instances in cells of eight bays so what is behind you is not drawn
+   {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
+    for(const c in cells)instGLB("m/cbay"+c[0]+".glb",cells[c])}
+   // the front to the court: every aisle open under one great horseshoe arch
+   for(let k=0;k<=18;k++)B(hsGeo,vous,X0+AW*(k+0.5),3.7,Z0-0.4,0,0,0,1.42,1.3,1.3);bbox(X1-X0,1.7,0.9,wallM,0,H-0.25,Z0-0.4,0);for(let k=0;k<=19;k++){bbox(0.9,3.7,0.9,stoneM,X0+AW*k,1.85,Z0-0.4,0)}
+   // a gabled tile roof over every aisle, painted beams under it
+   for(let k=0;k<19;k++){const w=AW,cx=X0+AW*(k+0.5),rh=1.5,L=Math.hypot(w/2+0.15,rh),ang=Math.atan2(rh,w/2+0.15);
+     for(const sd of[-1,1]){const g=new THREE.BoxGeometry(L,0.16,Z1-Z0+1);g.translate(-sd*L/2,0,0);g.rotateZ(-sd*ang);B(g,roofA,cx+sd*(w/2+0.15),H+0.1,(Z0+Z1)/2,0,0,0,1,1,1)}
+     bbox(w-0.6,0.1,Z1-Z0,mat(0x8a5a3a,0.9),cx,H-0.35,(Z0+Z1)/2,0)}
+   {const bm2=mat(0x5a3420,0.9);const n=Math.floor((Z1-Z0)/1.6),im=new THREE.InstancedMesh(new THREE.BoxGeometry(X1-X0,0.22,0.2),bm2,n),m4=new THREE.Matrix4();for(let i=0;i<n;i++)im.setMatrixAt(i,m4.makeTranslation(0,H-0.5,Z0+0.8+i*1.6));im.raycast=()=>{};scene.add(im)}
+   {const g=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,Z1-Z0),mat(0xd8c4a0,0.9));photo(g.material,"paving",{rep:26,tint:0xe0cfae});g.rotation.x=-Math.PI/2;g.position.set(0,0.02,(Z0+Z1)/2);g.receiveShadow=true;scene.add(g)}
+   for(let k=1;k<18;k+=3)for(let z=10;z<Z1-4;z+=16){const x=X0+AW*(k+0.5);mesh(new THREE.CylinderGeometry(0.012,0.012,2.6,5),M.gold,x,5.7,z,false,false);mesh(new THREE.TorusGeometry(0.55,0.05,6,24),M.gold,x,4.4,z,false,false).rotation.x=Math.PI/2;for(let q=0;q<8;q++){const a=q*0.785;mesh(new THREE.SphereGeometry(0.07,8,6),mat(0xffe0a0,0.4,{emissive:0xffb050,emissiveIntensity:1.6}),x+Math.cos(a)*0.55,4.36,z+Math.sin(a)*0.55,false,false)}}
    // the mihrab: a horseshoe niche framed in gold mosaic in the qibla wall
-   {const gold=mat(0xd8a640,0.35,{metalness:0.5,emissive:0x5a3a08}),z=Z1-0.62;bbox(4.4,6.4,0.2,gold,MX,3.2,z,0);bbox(2.2,3.4,0.25,mat(0x241a12,0.9),MX,1.9,z-0.05,0);B(hsGeo,gold,MX,3.6,z-0.2,0,0,0,0.75,0.9,1);
-    for(let k=0;k<7;k++)bbox(0.4,0.6,0.22,vous,MX-1.6+k*0.53,5.8,z-0.06,0);
-    // the ribbed dome of al-Hakam II's maqsura in front of the mihrab, rising over the roofs
-    const dm=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,8,0,Math.PI*2,0,Math.PI/2),mat(0xd8c8a8,0.8));dm.position.set(MX,H+0.9,Z1-4);scene.add(dm);mesh(new THREE.CylinderGeometry(2.3,2.3,1.0,8),wallM,MX,H+0.5,Z1-4)}}
-  // the minaret of Abd al-Rahman III on the north wall
-  {const mx=-2,mz=-17;bbox(4,18,4,stoneM,mx,9,mz);bbox(4.6,0.5,4.6,stoneM,mx,18.2,mz);bbox(2.6,4,2.6,wallM,mx,20.5,mz);B(new THREE.ConeGeometry(1.8,2.5,4),roofA,mx,23.7,mz,Math.PI/4,0,0,1,1,1);B(new THREE.SphereGeometry(0.3,12,10),M.gold,mx,25.2,mz,0,0,0,1,1,1);
-   for(let k=0;k<3;k++)B(new THREE.CylinderGeometry(0.4,0.4,0.05,16,1,false,0,Math.PI),GLASS,mx,6+k*4,mz+2.03,Math.PI/2,0,0,1,1,1);colliders.circ.push([mx,mz,2.6])}
+   {const gold=mat(0xd8a640,0.35,{metalness:0.5,emissive:0x5a3a08}),z=Z1-0.62;bbox(4.4,6.2,0.2,gold,MX,3.1,z,0);bbox(2.2,3.4,0.25,mat(0x241a12,0.9),MX,1.9,z-0.05,0);B(hsGeo,gold,MX,3.6,z-0.2,0,0,0,0.75,0.9,1);
+    for(let k=0;k<7;k++)bbox(0.4,0.6,0.22,vous,MX-1.6+k*0.53,5.7,z-0.06,0);
+    for(const [dx,dz,r] of [[0,-3.6,2.7],[-5.4,-3.6,2.2],[5.4,-3.6,2.2],[0,-29,2.6]]){const dm=new THREE.Mesh(new THREE.SphereGeometry(r,8,6,0,Math.PI*2,0,Math.PI/2),roofA);dm.scale.y=0.75;dm.position.set(MX+dx,H+2.6,Z1+dz);dm.castShadow=true;scene.add(dm);mesh(new THREE.CylinderGeometry(r+0.1,r+0.1,2.4,8),wallM,MX+dx,H+1.5,Z1+dz)}}}
+  // the minaret of Abd al-Rahman III on the north wall, 47 m high: twin windows in tiers, a second stage, the gilded apples on top
+  {const mx=-21.8,mz=-47.5;bbox(6.8,26,6.8,stoneM,mx,13,mz);bbox(7.5,0.6,7.5,stoneM,mx,26.2,mz);for(let q=0;q<5;q++)for(const [dx,dz] of [[-3.2+q*1.6,-3.3],[-3.2+q*1.6,3.3],[-3.3,-3.2+q*1.6],[3.3,-3.2+q*1.6]])bbox(0.8,1,0.8,stoneM,mx+dx,27,mz+dz,0);bbox(3.8,7,3.8,wallM,mx,30,mz);bbox(4.3,0.4,4.3,stoneM,mx,33.6,mz);
+   {const dm=mesh(new THREE.SphereGeometry(1.9,16,10,0,6.3,0,1.6),roofA,mx,33.8,mz)}for(let k=0;k<3;k++)mesh(new THREE.SphereGeometry(0.42-k*0.09,12,10),M.gold,mx,36+k*0.75,mz);
+   for(let t=0;t<4;t++)for(const sx of[-1.1,1.1]){const y=5+t*5.4;B(hsGeo,vous,mx+sx,y+1.5,mz+3.35,0,0,0,0.42,0.42,0.5);bbox(0.95,1.7,0.12,mat(0x2a2018,0.9),mx+sx,y+0.75,mz+3.4,0)}colliders.circ.push([mx,mz,4])}
   // the court of oranges: rows of orange trees in their irrigation rings, a fountain for ablutions
-  for(const x of[-12,-4,4,12])for(const z of[-6.5,-1.5]){tree(x,z,0.95);const fm=mat(0xf28a1a,0.4);for(let k=0;k<16;k++){const a=Math.random()*6.28,r=rnd(0.9,1.5),y=rnd(2.3,3.6);mesh(new THREE.SphereGeometry(0.08,8,6),fm,x+Math.cos(a)*r,y,z+Math.sin(a)*r,false,false)}
+  for(const x of[-40,-32,-24,-16,16,24,32,40])for(const z of[-31,-23,-15,-7]){tree(x,z,0.95);const fm=mat(0xf28a1a,0.4);for(let k=0;k<16;k++){const a=Math.random()*6.28,r=rnd(0.9,1.5),y=rnd(2.3,3.6);mesh(new THREE.SphereGeometry(0.08,8,6),fm,x+Math.cos(a)*r,y,z+Math.sin(a)*r,false,false)}
     const ring=new THREE.Mesh(new THREE.RingGeometry(0.4,0.9,16),stoneM);ring.rotation.x=-Math.PI/2;ring.position.set(x,0.03,z);scene.add(ring)}
-  {mesh(new THREE.CylinderGeometry(1.6,1.8,0.6,8),stoneM,0,0.3,-8.5);const w=mesh(new THREE.CircleGeometry(1.45,8),M.water,0,0.61,-8.5,false,true);w.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.2,0.3,1.0,8),stoneM,0,0.8,-8.5);colliders.circ.push([0,-8.5,1.9])}
+  {mesh(new THREE.CylinderGeometry(1.6,1.8,0.6,8),stoneM,0,0.3,-22);const w=mesh(new THREE.CircleGeometry(1.45,8),M.water,0,0.61,-22,false,true);w.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.2,0.3,1.0,8),stoneM,0,0.8,-22);colliders.circ.push([0,-22,1.9])}
   // the Alcázar walls to the west, across the street: crenellated rammed-earth walls with square towers, a garden of palms inside
   {const aw=plaster(0xd8c09a,{tile:3});const wl=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);bbox(1.4,7,L,aw,(x0+x1)/2,3.5,(z0+z1)/2,a);for(let t=0.8;t<L;t+=1.6)bbox(1.5,0.8,0.7,aw,x0+(x1-x0)*t/L,7.4,z0+(z1-z0)*t/L,a);addBox(Math.min(x0,x1)-0.7,Math.max(x0,x1)+0.7,Math.min(z0,z1)-0.7,Math.max(z0,z1)+0.7)};
-   wl(-30,-6,-30,40);wl(-30,-6,-58,-6);for(const z of[-6,6,18,30,40])bbox(3.4,9,3.4,aw,-30,4.5,z,0);for(const x of[-42,-54])bbox(3.4,9,3.4,aw,x,4.5,-6,0);
-   for(const [x,z] of [[-40,6],[-46,14],[-38,24],[-50,30]])cypress(x,z,6.5)}
+   wl(-66,-10,-66,80);wl(-66,-10,-104,-10);for(const z of[-10,5,20,35,50,65,80])bbox(3.8,10,3.8,aw,-66,5,z,0);for(const x of[-79,-92,-104])bbox(3.8,10,3.8,aw,x,5,-10,0);
+   for(const [x,z] of [[-76,6],[-82,14],[-74,24],[-86,30],[-78,48],[-90,60]])cypress(x,z,6.5)}
   // whitewashed houses in blocks along narrow lanes: north of the mosque and east of it
-  for(let x=-24;x<=34;x+=8.6)bldg({x:x+rnd(-0.6,0.6),z:-27,rot:0,w:rnd(6.8,8),d:8,floors:Math.random()<0.5?1:2,style:"andalus",col:[0xf6f1e8,0xf3ead8,0xf8f4ec,0xefe4cc][Math.abs(Math.round(x))%4],sides:false});
-  for(let x=-20;x<=34;x+=8.6)bldg({x:x+rnd(-0.6,0.6),z:-37,rot:Math.PI,w:rnd(6.8,8),d:8,floors:2,style:"andalus",col:[0xf3ead8,0xf8f4ec][Math.abs(Math.round(x))%2],sides:false});
-  for(let z=-18;z<=36;z+=8.6)bldg({x:32,z:z+rnd(-0.6,0.6),rot:-Math.PI/2,w:rnd(6.8,8),d:8,floors:Math.random()<0.5?1:2,style:"andalus",col:[0xf6f1e8,0xefe4cc,0xf8f4ec][Math.abs(Math.round(z))%3],sides:false});
-  stall(-10,-20.5,0.05,"#2f5a7a","#f4ecd8");stall(16,-20.5,-0.05,"#b8402e","#f4ecd8");
-  const potM=mat(0xb8603a,0.8),flM=mat(0xd0283a,0.6);for(const [x,z] of [[-20,-21.5],[-6,-21.5],[4,-21.5],[24,-21.5],[27,-12],[27,0],[27,12],[27,24]]){mesh(new THREE.CylinderGeometry(0.22,0.16,0.35,10),potM,x,0.18,z);for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(0.08,8,6),flM,x+rnd(-0.15,0.15),0.42+rnd(0,0.1),z+rnd(-0.15,0.15))}
+  for(let x=-100;x<=84;x+=8.6)bldg({x:x+rnd(-0.6,0.6),z:-61,rot:0,w:rnd(6.8,8),d:8,floors:Math.random()<0.5?1:2,style:"andalus",col:[0xf6f1e8,0xf3ead8,0xf8f4ec,0xefe4cc][Math.abs(Math.round(x))%4],sides:false});
+  for(let x=-100;x<=84;x+=8.6)for(const [zz] of [[-70.5],[-86]])bldg({x:x+rnd(-0.6,0.6),z:zz,rot:Math.PI,w:rnd(6.8,8),d:8,floors:2,style:"andalus",col:[0xf3ead8,0xf8f4ec][Math.abs(Math.round(x))%2],sides:false});
+  for(let z=-50;z<=84;z+=8.6)for(const [xx,rr] of [[63,-1],[72.4,1],[88,-1]])bldg({x:xx,z:z+rnd(-0.6,0.6),rot:rr*Math.PI/2,w:rnd(6.8,8),d:8,floors:Math.random()<0.5?1:2,style:"andalus",col:[0xf6f1e8,0xefe4cc,0xf8f4ec][Math.abs(Math.round(z))%3],sides:false});
+  stall(-10,-53.5,0.05,"#2f5a7a","#f4ecd8");stall(16,-53.5,-0.05,"#b8402e","#f4ecd8");
+  const potM=mat(0xb8603a,0.8),flM=mat(0xd0283a,0.6);for(const [x,z] of [[-20,-55.5],[-6,-55.5],[4,-55.5],[24,-55.5],[58.2,-12],[58.2,0],[58.2,12],[58.2,24]]){mesh(new THREE.CylinderGeometry(0.22,0.16,0.35,10),potM,x,0.18,z);for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(0.08,8,6),flM,x+rnd(-0.15,0.15),0.42+rnd(0,0.1),z+rnd(-0.15,0.15))}
  ;
   // ---- beyond the roofs to the south: the Guadalquivir, the Roman bridge, the Calahorra tower and the great Albolafia water wheel ----
   {const water=M.water.clone();water.color.set(0x4a5a3c);water.opacity=1;water.transparent=false;water.envMapIntensity=0.4;water.roughness=0.15;
-   const rv=new THREE.Mesh(new THREE.PlaneGeometry(220,22),water);rv.rotation.x=-Math.PI/2;rv.position.set(0,0.03,56);scene.add(rv);
+   const rv=new THREE.Mesh(new THREE.PlaneGeometry(420,22),water);rv.rotation.x=-Math.PI/2;rv.position.set(0,0.03,108);scene.add(rv);
    const st=ashlar(0xc8a878,{rows:5,cols:3}),st2=ashlar(0xb8946a,{rows:3,cols:2}),A=ARCH,dk=mat(0x1a1612,0.9);
    // the bridge: a long stone deck on round arches with cutwaters, from the city gate across to the Calahorra
    {const bx=-12;const arches=[];for(let k=0;k<6;k++)arches.push({x:-10.5+k*4.2,y:-1.2,w:3.0,h:4.8});
-    for(const sd of[-1,1]){const bm=A.mtx(bx+sd*3.2,0,56,sd*Math.PI/2);A.put(A.wall(26,5.2,0.8,arches,-1.2),st,bm);for(const h of arches)A.voussoirs(h,{m:st2,n:11,depth:0.4},bm);A.course(26,4,[[0.15,0],[0.2,0.15],[0,0.3]],st2,bm)}
-    B(new THREE.BoxGeometry(6.4,0.5,26),st,bx,4.25,56,0,0,0,1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(0.5,1.0,26),st,bx+sx*3.0,4.9,56,0,0,0,1,1,1);
-    for(let k=0;k<5;k++){const z=56-10.5+2.1+k*4.2;const c=new THREE.CylinderGeometry(0.01,1.6,3.6,3,1);c.rotateY(Math.PI/6);c.rotateX(Math.PI/2);c.scale(1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(1.6,3.2,1.4),st2,bx+sx*3.6,0.6,z,0,0,0,1,1,1)}
+    for(const sd of[-1,1]){const bm=A.mtx(bx+sd*3.2,0,108,sd*Math.PI/2);A.put(A.wall(26,5.2,0.8,arches,-1.2),st,bm);for(const h of arches)A.voussoirs(h,{m:st2,n:11,depth:0.4},bm);A.course(26,4,[[0.15,0],[0.2,0.15],[0,0.3]],st2,bm)}
+    B(new THREE.BoxGeometry(6.4,0.5,26),st,bx,4.25,108,0,0,0,1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(0.5,1.0,26),st,bx+sx*3.0,4.9,108,0,0,0,1,1,1);
+    for(let k=0;k<5;k++){const z=108-10.5+2.1+k*4.2;const c=new THREE.CylinderGeometry(0.01,1.6,3.6,3,1);c.rotateY(Math.PI/6);c.rotateX(Math.PI/2);c.scale(1,1,1);for(const sx of[-1,1])B(new THREE.BoxGeometry(1.6,3.2,1.4),st2,bx+sx*3.6,0.6,z,0,0,0,1,1,1)}
     // the Calahorra: a squat fortified gate tower with battlements at the far end
-    B(new THREE.BoxGeometry(10,12,9),st,bx,6,71.5,0,0,0,1,1,1);for(let q=0;q<8;q++)for(const sz of[-1,1])B(new THREE.BoxGeometry(0.9,1.2,0.8),st,bx-4.4+q*1.26,12.6,71.5+sz*4.2,0,0,0,1,1,1);
-    for(const sx of[-1,1])B(new THREE.CylinderGeometry(2.4,2.6,13,20),st,bx+sx*5.6,6.5,71.5,0,0,0,1,1,1);B(new THREE.BoxGeometry(3.2,4.6,0.3),dk,bx,2.3,67.05,0,0,0,1,1,1)}
+    B(new THREE.BoxGeometry(10,12,9),st,bx,6,123.5,0,0,0,1,1,1);for(let q=0;q<8;q++)for(const sz of[-1,1])B(new THREE.BoxGeometry(0.9,1.2,0.8),st,bx-4.4+q*1.26,12.6,123.5+sz*4.2,0,0,0,1,1,1);
+    for(const sx of[-1,1])B(new THREE.CylinderGeometry(2.4,2.6,13,20),st,bx+sx*5.6,6.5,123.5,0,0,0,1,1,1);B(new THREE.BoxGeometry(3.2,4.6,0.3),dk,bx,2.3,119.05,0,0,0,1,1,1)}
    // the Albolafia mill: a stone mill house on the bank and its huge wooden water wheel, turning
-   {const wx=16,wz=47.5,R=7.2,wm=mat(0x5a4030,0.8);photo(wm,"wood",{k:1,tint:0xa07a58});B(new THREE.BoxGeometry(9,7,7),st,wx+6,3.5,wz+1,0,0,0,1,1,1);B(new THREE.BoxGeometry(1.4,10,9),st,wx-1.2,5,wz+1,0,0,0,1,1,1);
+   {const wx=16,wz=99.5,R=7.2,wm=mat(0x5a4030,0.8);photo(wm,"wood",{k:1,tint:0xa07a58});B(new THREE.BoxGeometry(9,7,7),st,wx+6,3.5,wz+1,0,0,0,1,1,1);B(new THREE.BoxGeometry(1.4,10,9),st,wx-1.2,5,wz+1,0,0,0,1,1,1);
     const wheel=new THREE.Group();wheel.position.set(wx-3.2,R+0.4,wz+1);scene.add(wheel);const add=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;wheel.add(o);return o};
     for(const sx of[-0.6,0.6]){const t=add(new THREE.TorusGeometry(R,0.16,8,48),wm);t.rotation.y=Math.PI/2;t.position.x=sx;const t2=add(new THREE.TorusGeometry(R*0.35,0.12,6,24),wm);t2.rotation.y=Math.PI/2;t2.position.x=sx}
     for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const sp=add(new THREE.BoxGeometry(0.16,R*2,0.16),wm);sp.rotation.x=a;if(k<16){const pd=add(new THREE.BoxGeometry(1.5,0.12,0.9),wm);pd.position.set(0,Math.cos(a)*R,Math.sin(a)*R);pd.rotation.x=a}
       const pot=add(new THREE.CylinderGeometry(0.22,0.16,0.5,10),CLAY||wm);pot.position.set(0.95,Math.cos(a+0.2)*R,Math.sin(a+0.2)*R);pot.rotation.x=a}
     add(new THREE.CylinderGeometry(0.35,0.35,3.2,12),wm).rotation.z=Math.PI/2;window.__wheel=wheel}
-   for(const [x,z] of [[-30,42],[-22,40],[30,41],[40,43],[4,41]]){const t=mesh(new THREE.CylinderGeometry(0.18,0.26,9,8),mat(0x6a5440,0.9),x,4.5,z);t.material.userData.photoAs="bark";for(let k=0;k<9;k++){const a=k/9*Math.PI*2;const f=mesh(new THREE.ConeGeometry(0.4,3.6,4),mat(0x4a6a30,0.7),x+Math.cos(a)*1.4,8.8,z+Math.sin(a)*1.4);f.rotation.z=Math.cos(a)*1.3;f.rotation.x=-Math.sin(a)*1.3;f.scale.set(1,1,0.15)}}}
+   for(const [x,z] of [[-30,90],[-22,89],[30,90],[40,91],[4,90],[58,-30],[59,40],[-58,30]]){const t=mesh(new THREE.CylinderGeometry(0.18,0.26,9,8),mat(0x6a5440,0.9),x,4.5,z);t.material.userData.photoAs="bark";for(let k=0;k<9;k++){const a=k/9*Math.PI*2;const f=mesh(new THREE.ConeGeometry(0.4,3.6,4),mat(0x4a6a30,0.7),x+Math.cos(a)*1.4,8.8,z+Math.sin(a)*1.4);f.rotation.z=Math.cos(a)*1.3;f.rotation.x=-Math.sin(a)*1.3;f.scale.set(1,1,0.15)}}}
  }},
  tick(dt){if(window.__wheel)window.__wheel.rotation.x-=dt*0.18},
  startNode(id,st,NPC){const F=st.followers||[];

@@ -8,3 +8,5 @@ A5 Paris 1943, Saint-Germain-des-Pres. Wrong: axis north-south (east-west), four
 A5b Athens bot plays the whole chapter in the new city (ended=true).
 A6 Koenigsberg. Wrong: mirrored town; an invisible wall along the whole bank made all seven bridges unreachable in the chapter whose puzzle is the seven bridges; Kneiphof 20 units deep so the cathedral could not fit. Re-laid (east = -x), Kneiphof 57 deep with the Langgasse and Schmiedegasse, new Blender cathedral at the sourced 88.5 / 32.14 / 50.75 m. Its widths and niches are not from a drawing.
 A7 Palette, all eras. Wrong: the grade turned brick peach and grass neon. Ochre band no longer touches brick, greens capped, reds capped.
+A6b Koenigsberg bot plays the whole chapter in the new town (ended=true).
+A8 Cordoba. Wrong: aisles half as wide as the column spacing (really 2.3 times as wide), hall 28 deep, arches from memory. New bay from Camps Cazorla's construction drawing (radii, centres, heights read off, checked side by side), 18 arcades x 32 bays = 576 columns at true scale, instanced; court, minaret, Alcazar, houses and river moved to fit.

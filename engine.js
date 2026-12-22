@@ -428,7 +428,7 @@ const GLB_CACHE={};
 function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
 // leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
 function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
-const GLB_PHOTO={stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null]};
+const GLB_PHOTO={brick_red:["brick",0.45,null],brick_dark:["brick",0.45,null],limestone:["ashlar",0.3,null],stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null]};
 // place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
 function instGLB(url,list){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,sz]: one draw call per mesh of the asset
   loadGLB(url).then(src=>{const g=src.clone(true);g.updateMatrixWorld(true);const T=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
@@ -470,7 +470,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 
    alb=clamp(alb,vec3(0.02),vec3(1.5));
    // grass in the painted world is lush: dry straw and olive tones are pulled to lime in the light and deep green below
-   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.26,.06),vec3(.42,.68,.16),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
+   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.22,.07),vec3(.36,.56,.18),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
    float s=clamp((dot(outgoingLight,vec3(.3,.59,.11))/la-0.25)/1.7,0.,1.);
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow
@@ -1180,8 +1180,9 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
  if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);
  if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.03+c*0.95;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.12),0.,1.);c=0.04+c*0.95;
    {vec3 h=rgb2hsv(c);
-    float gm=smoothstep(.18,.22,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.43,.21,smoothstep(.25,.8,h.z)),gm*0.6);h.y=mix(h.y,min(h.y*1.35+.12,.88),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
-    float om=smoothstep(.025,.06,h.x)*(1.-smoothstep(.15,.18,h.x));h.y=mix(h.y,min(h.y*0.45,0.3),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
+    float gm=smoothstep(.18,.22,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.40,.235,smoothstep(.25,.85,h.z)),gm*0.5);h.y=mix(h.y,min(h.y*1.05+.03,.62),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
+    float om=smoothstep(.062,.09,h.x)*(1.-smoothstep(.15,.18,h.x));h.y=mix(h.y,min(h.y*0.6,0.36),om*0.8);h.z=mix(h.z,min(h.z*1.03+.02,1.),om*0.6);h.x=mix(h.x,0.09,om*0.3);
+    float rm=(1.-smoothstep(.05,.085,h.x)+smoothstep(.93,.97,h.x))*smoothstep(.45,.75,h.y);h.y=mix(h.y,h.y*.8,rm);
     float bm=smoothstep(.46,.52,h.x)*(1.-smoothstep(.72,.78,h.x))*smoothstep(.1,.25,h.y);h.y=mix(h.y,min(h.y*1.3+.05,.9),bm);
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}

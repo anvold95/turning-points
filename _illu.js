@@ -21,7 +21,7 @@ function illuPatch(m){if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMe
 
    alb=clamp(alb,vec3(0.02),vec3(1.5));
    // grass in the painted world is lush: dry straw and olive tones are pulled to lime in the light and deep green below
-   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.26,.06),vec3(.42,.68,.16),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
+   if(illuAvg.z>0.5){float gl=dot(alb,vec3(.3,.59,.11));alb=mix(alb,mix(vec3(.07,.22,.07),vec3(.36,.56,.18),smoothstep(0.08,0.45,gl)),0.8);}float la=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),0.02);
    float s=clamp((dot(outgoingLight,vec3(.3,.59,.11))/la-0.25)/1.7,0.,1.);
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    // pencil strokes: lines across the dominant plane of the surface, wobbling, broken into dashes, two directions in deep shadow

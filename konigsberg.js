@@ -31,7 +31,7 @@ const NODES={
  k30:{who:"K",t:"Half past three. Always half past three.",exit:true}};
 const GOALS=["Talk to the clockmaker","Find Kant under the lime trees","Wake Johann up at the bridge","Go back to Kant"];
 return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],short:"Königsberg 1784",chapter:"Chapter V · Dare to Think",sub:"Königsberg, 1784",where:"Königsberg, 1784",note:"About 12 minutes · Kant, the Enlightenment and seven bridges",stepIn:"Step into Königsberg",
- start:[0,20,0],plot:{x:-14,z:14},need:2,intro:"i1",dustColor:0xfff0d0,hills:0x7a9a58,leaf:0x5e8e40,
+ start:[0,20,0],plot:{x:-14,z:14},walkBox:[-100,98,-99,24],need:2,intro:"i1",dustColor:0xfff0d0,hills:0x7a9a58,leaf:0x5e8e40,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{clock:{file:"c_galen",h:1.42,who:"C",hue:200},kant:{file:"c_journalist",h:1.38,who:"K",hue:280},johann:{file:"c_waiter",h:1.45,who:"J",hue:120}},
  names:{clock:"Herr Lampe",kant:"Immanuel Kant",johann:"Johann"},
@@ -79,28 +79,28 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
    ha4:{who:"H",t:"Your school sounds like it argues with its founders. Then I belong there.",act:"follow:hamann",exit:true},ha9:{who:"H",t:"Reason needs language, and language is never pure. Tell Kant I said so.",exit:true}}}],
  build(H){with(H){
   const cob=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8e8a82";g2.fillRect(0,0,S,S);for(let y=0;y<10;y++)for(let x=0;x<10;x++){g2.fillStyle=`hsl(${rnd(20,40)},${rnd(5,12)}%,${rnd(52,66)}%)`;g2.beginPath();g2.ellipse(x*25.6+12.8+(y%2)*12.8,y*25.6+12.8,10.5,10,0,0,6.3);g2.fill()}},[120,120])});
-  photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(cob,"cobble",{rep:95,tint:0xffffff});const gr=new THREE.Mesh(new THREE.PlaneGeometry(420,420),cob);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   // the Pregel along the south, a grassy embankment with lime trees (the "philosophers' walk")
   const bankG=new THREE.Mesh(new THREE.PlaneGeometry(300,6),M.grass);bankG.rotation.x=-Math.PI/2;bankG.position.set(0,0.01,-17);bankG.receiveShadow=true;scene.add(bankG);
-  bbox(300,0.8,0.6,ashlar(0x8a857c,{rows:2}),0,-0.3,-20.3);addBox(-150,150,-21,-19.8);
+  bbox(300,0.8,0.6,ashlar(0x8a857c,{rows:2}),0,-0.3,-20.3);
   for(let x=-30;x<=30;x+=6)tree(x+rnd(-0.5,0.5),-16.5+rnd(-0.5,0.5),1.25);
   // ==== THE PREGEL AND THE SEVEN BRIDGES, after the town plan Euler used in 1736 (Merian's view; the 1763 plan) ====
-  // north is +z. The Altstadt with the castle is the north bank (the square). The river comes from the east in two arms, the Old Pregel (north)
+  // north is +z and EAST IS -x (with east at +x the whole town was a mirror image). The Altstadt with the castle is the north bank (the square). The river comes from the east in two arms, the Old Pregel (north)
   // and the New Pregel (south), around the Lomse; a short channel separates the Lomse from the Kneiphof island with the cathedral, and west of the
   // Kneiphof the arms join. Seven bridges: Krämer and Schmiede (Altstadt-Kneiphof), Grüne and Köttel (Kneiphof-south bank), Honig (Kneiphof-Lomse),
   // Holz (Altstadt-Lomse), Hohe (Lomse-south bank).
   const WM=(()=>{const w=M.water.clone();w.color.set(0x1c3030);w.opacity=1;w.transparent=false;w.envMapIntensity=0.3;w.roughness=0.1;return w})(),quay=ashlar(0x8a857c,{rows:2});
   const pool=(x0,x1,z0,z1)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),WM);p.rotation.x=-Math.PI/2;p.position.set((x0+x1)/2,0.03,(z0+z1)/2);p.receiveShadow=true;scene.add(p)};
-  const NA=[-29,-19],SA=[-59,-49],CH=[6,12],KX=-94;
-  pool(-160,160,NA[0],NA[1]);pool(-160,160,SA[0],SA[1]);pool(-160,KX,SA[1],NA[0]);pool(CH[0],CH[1],SA[1],NA[0]);
+  const NA=[-29,-19],SA=[-96,-86],CH=[-62,-56],KX=100;
+  pool(-160,160,NA[0],NA[1]);pool(-160,160,SA[0],SA[1]);pool(KX,160,SA[1],NA[0]);pool(CH[0],CH[1],SA[1],NA[0]);
   // quays: stone edges along every bank
-  for(const [x0,x1,z] of [[-160,160,NA[1]],[KX,CH[0],NA[0]],[CH[1],160,NA[0]],[KX,CH[0],SA[1]],[CH[1],160,SA[1]],[-160,160,SA[0]]])bbox(x1-x0,0.8,0.6,quay,(x0+x1)/2,-0.3,z+(z===NA[1]?-0.3:z===SA[0]?0.3:0));
-  for(const x of[KX,CH[0],CH[1]])bbox(0.6,0.8,SA[1]-NA[0],quay,x+(x===CH[1]?0.3:-0.3),-0.3,(SA[1]+NA[0])/2);
+  for(const [x0,x1,z] of [[-160,160,NA[1]],[CH[1],KX,NA[0]],[-160,CH[0],NA[0]],[CH[1],KX,SA[1]],[-160,CH[0],SA[1]],[-160,160,SA[0]]])bbox(x1-x0,0.8,0.6,quay,(x0+x1)/2,-0.3,z+(z===NA[1]?-0.3:z===SA[0]?0.3:0));
+  for(const x of[KX,CH[0],CH[1]])bbox(0.6,0.8,SA[1]-NA[0],quay,x+(x===CH[0]?-0.3:x===KX?-0.3:0.3),-0.3,(SA[1]+NA[0])/2);
   // the river is not walkable except over the bridges: collision boxes with gaps where the bridges stand
-  const BR={north:[-31,-9,30],south:[-31,-9,30]};
+  const BR={north:[31,9,-75],south:[31,9,-75]};
   const runWithGaps=(z0,z1,gaps)=>{let x=-160;for(const g of [...gaps].sort((a,b)=>a-b)){addBox(x,g-1.9,z0,z1);x=g+1.9}addBox(x,160,z0,z1)};
-  runWithGaps(NA[0]-0.2,NA[1]+0.2,BR.north);runWithGaps(SA[0]-0.2,SA[1]+0.2,BR.south);addBox(-160,KX+0.2,SA[1],NA[0]);
-  addBox(CH[0]-0.2,CH[1]+0.2,SA[1],-41);addBox(CH[0]-0.2,CH[1]+0.2,-37,NA[0]);
+  runWithGaps(NA[0]-0.2,NA[1]+0.2,BR.north);runWithGaps(SA[0]-0.2,SA[1]+0.2,BR.south);addBox(KX-0.2,160,SA[1],NA[0]);
+  addBox(CH[0]-0.2,CH[1]+0.2,SA[1],-61.9);addBox(CH[0]-0.2,CH[1]+0.2,-58.1,NA[0]);
   // a bridge: deck rising to a gentle hump, railings with posts, piers in the water; timber or stone
   function bridge(x,z,len,alongX,stone){const W=3.6,dk=stone?ashlar(0x9a948a,{rows:1,cols:6}):M.wood,rail=stone?ashlar(0x8a857c,{rows:1}):M.darkwood;
     const bm=new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,alongX?Math.PI/2:0,0)),new THREE.Vector3(1,1,1));
@@ -110,49 +110,36 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
     const fn=alongX?((px,pz)=>0.4+0.45*Math.sin(Math.PI*Math.min(1,Math.max(0,(px-x+len/2)/len)))):((px,pz)=>0.4+0.45*Math.sin(Math.PI*Math.min(1,Math.max(0,(pz-z+len/2)/len))));
     floors.push(alongX?{minx:x-len/2,maxx:x+len/2,minz:z-W/2,maxz:z+W/2,fn}:{minx:x-W/2,maxx:x+W/2,minz:z-len/2,maxz:z+len/2,fn});
     if(alongX){addBox(x-len/2,x+len/2,z-W/2-0.4,z-W/2);addBox(x-len/2,x+len/2,z+W/2,z+W/2+0.4)}else{addBox(x-W/2-0.4,x-W/2,z-len/2,z+len/2);addBox(x+W/2,x+W/2+0.4,z-len/2,z+len/2)}}
-  bridge(-31,-24,12,false,false);  // Krämerbrücke
-  bridge(-9,-24,12,false,true);    // Schmiedebrücke
-  bridge(30,-24,12,false,false);   // Holzbrücke
-  bridge(-31,-54,12,false,true);   // Grüne Brücke
-  bridge(-9,-54,12,false,false);   // Köttelbrücke
-  bridge(30,-54,12,false,true);    // Hohe Brücke
-  bridge(9,-39,9,true,false);      // Honigbrücke
+  bridge(31,-24,12,false,false);  // Krämerbrücke
+  bridge(9,-24,12,false,true);    // Schmiedebrücke
+  bridge(-75,-24,12,false,false);   // Holzbrücke
+  bridge(31,-91,12,false,true);   // Grüne Brücke
+  bridge(9,-91,12,false,false);   // Köttelbrücke
+  bridge(-75,-91,12,false,true);    // Hohe Brücke
+  bridge(-59,-60,9,true,false);      // Honigbrücke
   // the Kneiphof: merchants' houses along the Langgasse at its west end; the Lomse: tall timber-framed warehouses; the south bank's suburb
   // the Kneiphof as Merian drew it (1652): a long island packed with gabled merchants' houses on both sides of the Langgasse, a cross street, the cathedral at the east end
-  {const hc=[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a];let k=0;for(let x=-90;x<=-44;x+=6.2){if(Math.abs(x+67)<3)continue;
-     bldg({x,z:-33.4,rot:Math.PI,w:5.8,d:7.4,floors:4,style:"hansa",col:hc[k%5],sides:false});bldg({x,z:-44.6,rot:0,w:5.8,d:7.4,floors:k%3?4:3,style:"hansa",col:hc[(k+2)%5],sides:false});k++}
-   const lg=new THREE.Mesh(new THREE.PlaneGeometry(52,3.6),cob);lg.rotation.x=-Math.PI/2;lg.position.set(-67,0.02,-39);scene.add(lg)}
-  // the Lomse: meadows and gardens divided by ditches and hedges, a few houses along the river
-  {for(let x=18;x<=44;x+=7.4)bldg({x,z:-33.6,rot:0,w:6.4,d:7,floors:3,style:"hansa",col:[0x7a5236,0x6e4a30,0x8a5a3a][Math.round(x)%3],sides:false});
-   const mead=new THREE.Mesh(new THREE.PlaneGeometry(150,11),M.grass);mead.rotation.x=-Math.PI/2;mead.position.set(87,0.025,-43.5);mead.receiveShadow=true;scene.add(mead);
-   for(let x=26;x<160;x+=16){mesh(new THREE.BoxGeometry(0.4,0.05,11),mat(0x3c5a4a,0.3),x,0.03,-43.5,false,true);for(let z=-48;z<=-39;z+=1.5)mesh(new THREE.SphereGeometry(0.5,8,6),M.leaf2||M.grass,x+0.6,0.35,z,false,false)}}
-  for(let x=-70;x<=60;x+=7.6)if(Math.abs(x+31)>4&&Math.abs(x+9)>4&&Math.abs(x-30)>4)bldg({x,z:-65,rot:0,w:6.8,d:9,floors:3,style:"hansa",col:[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a][Math.abs(Math.round(x))%5],sides:false});
+  {const hc=[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a];let k=0;const H=(x,z,rot,w)=>{k++;bldg({x,z,rot,w:w||5.9,d:7.4,floors:k%3?4:3,style:"hansa",col:hc[k%5],sides:false});const a=Math.abs(Math.sin(rot))>.5;addBox(x-(a?3.7:3),x+(a?3.7:3),z-(a?3:3.7),z+(a?3:3.7))};
+   // the Langgasse runs north-south from the Kraemer to the Gruene bridge, the Schmiedegasse from the Schmiede to the Koettel bridge; two more lanes west of them
+   for(const z of [-33,-39.2,-45.4,-51.6,-63.4,-69.6,-75.8,-82])for(const [x,r] of [[37,-1],[25,1],[15.6,-1],[55,1],[67,-1],[79,1],[91,-1],[43.9,1]])H(x,z,r*Math.PI/2);
+   for(const z of [-32.7,-39,-77,-83])H(2.4,z,Math.PI/2);for(const x of [-6,-12.4,-18.8,-25.2,-31.6,-38,-44.4,-50.4]){H(x,-33.2,Math.PI);H(x,-82.4,0)}
+   const lane=(x0,x1,z0,z1)=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M.path);g.rotation.x=-Math.PI/2;g.position.set((x0+x1)/2,0.02,(z0+z1)/2);g.receiveShadow=true;scene.add(g)};lane(29.2,32.8,-85.6,-29.4);lane(7.2,10.8,-85.6,-29.4);lane(-54,98,-59.4,-55.6);lane(-12,46,-14,-9);
+   for(const [x,z] of [[29.6,-48],[32.4,-70],[7.6,-46],[10.4,-74],[5,-66],[-20,-40.5],[-40,-76]])lamp(x,z);
+   const yard=new THREE.Mesh(new THREE.PlaneGeometry(54,32),M.grass);yard.rotation.x=-Math.PI/2;yard.position.set(-27.5,0.015,-58);yard.receiveShadow=true;scene.add(yard);for(const [x,z] of [[-14,-42.5],[-26,-43],[-39,-42.5],[-12,-73.5],[-24,-73],[-46,-73.5]])tree(x,z,1.15);
+   // the south bank (the Vordere Vorstadt) and the Lomse: timber warehouses by the water, then gardens and meadows with ditches
+   for(let x=-92;x<=96;x+=7.2)if(Math.abs(x-31)>4&&Math.abs(x-9)>4&&Math.abs(x+75)>4){H(x,-102,0,6.6);H(x,-112,Math.PI,6.6)}
+   for(let x=-70.5;x>=-120;x-=7.4)if(Math.abs(x+75)>5){bldg({x,z:-33.6,rot:Math.PI,w:6.4,d:7,floors:3,style:"hansa",col:[0x7a5236,0x6e4a30,0x8a5a3a][Math.abs(Math.round(x))%3],sides:false});addBox(x-3.2,x+3.2,-37.2,-30)}
+   const mead=new THREE.Mesh(new THREE.PlaneGeometry(96,46),M.grass);mead.rotation.x=-Math.PI/2;mead.position.set(-111,0.022,-62);mead.receiveShadow=true;scene.add(mead);
+   for(let x=-84;x>-156;x-=14){mesh(new THREE.BoxGeometry(0.5,0.05,44),mat(0x3c5a4a,0.3),x,0.03,-62,false,true);for(let z=-82;z<=-42;z+=4)mesh(new THREE.SphereGeometry(0.55,8,6),M.leaf2||M.grass,x-0.7,0.35,z,false,false)}
+   // more of the Altstadt along the river, either side of the market
+   for(const x of [40,46.6,53.2,59.8,66.4,73,79.6,-40,-46.6,-53.2,-59.8,-66.4,-83,-89.6]){H(x,-11.5,Math.PI,6.4);H(x,3,0,6.4);H(x,12.5,Math.PI,6.4)}}
   // Hanseatic brick gables around the square
   const cols=[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a];
   for(let i=0;i<11;i++){const a=Math.PI*0.08+i/10*Math.PI*0.84;const x=Math.cos(a)*30,z=Math.sin(a)*24+2;if(z<-10)continue;bldg({x,z,rot:-a-Math.PI/2,w:rnd(6.2,7.4),d:9,floors:Math.random()<0.5?3:4,style:"hansa",col:cols[i%5],sides:false})}
   for(const sx of[-1,1])for(let k=0;k<3;k++){const x=sx*(32+k*0.2),z=-4-k*7;bldg({x,z,rot:sx>0?-Math.PI/2:Math.PI/2,w:6.8,d:9,floors:3,style:"hansa",col:cols[(k+2)%5],sides:false})}
   // the cathedral on the Kneiphof island across the river
-  {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),lime=plaster(0xe8e0cc),rf=smat("hansa","roofM"),dk=mat(0x17140f,0.9),cu=mat(0x4f7a68,0.5,{metalness:0.35}),x=-34,z=-39,T=10,H=22,A=ARCH;
-   // the west tower: brick walls with tall pointed openings, lime-washed blind arches, corner buttresses, a copper spire
-   for(let k=0;k<4;k++){const a=k*Math.PI/2,W=k%2?T-1.6:T,bm=A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a);
-     A.put(A.wall(W,7,1.0,k===0?[{x:0,y:0,w:2.6,h:4.6,kind:"pointed"}]:[],0),cm,bm);if(k===0){A.recess({x:0,y:0,w:2.6,h:4.6,kind:"pointed"},0.9,mat(0x3a2414,0.7),bm);for(let r=0;r<4;r++)A.put(new THREE.TorusGeometry(1.45+r*0.18,0.08,5,16,Math.PI).translate(0,3.3,0.02+r*-0.06),r%2?cm2:cm,bm)}
-     const bl=[{x:-2.3,y:8,w:1.4,h:5.2,kind:"pointed"},{x:0,y:8,w:1.4,h:5.2,kind:"pointed"},{x:2.3,y:8,w:1.4,h:5.2,kind:"pointed"}];
-     A.put(A.wall(W,7,1.0,bl,7),cm,bm);for(const h of bl)A.recess(h,0.35,lime,bm);
-     const op=[{x:-1.5,y:15.2,w:1.3,h:4.8,kind:"pointed"},{x:1.5,y:15.2,w:1.3,h:4.8,kind:"pointed"}];A.put(A.wall(W,8,1.0,op,14),cm,bm);for(const h of op){A.louvres(h,mat(0x3a3a3a,0.6),bm)}
-     for(const y of[7,14])A.course(W,y,[[0.1,0],[0.16,0.12],[0,0.24]],cm2,bm);A.corbels(W,H,cm2,bm,0.45);A.course(W,H,[[0.12,0],[0.3,0.25],[0,0.4]],cm2,bm);
-     for(const sx of[-1,1])A.buttress(sx*(W/2-0.5),1.0,1.1,18,4,cm,bm)}
-   B(new THREE.BoxGeometry(T-2,8,T-2),dk,x,18,z,0,0,0,1,1,1);
-   A.spire(x,H+0.4,z,5.4,17,cu,cu,dk);
-   // the nave and choir: a brick hall with tall pointed traceried windows between stepped buttresses, a steep tiled roof, a stepped east gable
-   {const nx=x+20,NL=30,NW=12,NH=12;for(const sd of[-1,1]){const bm=A.mtx(nx,0,z+sd*NW/2,sd>0?0:Math.PI);const wins=[];for(let k=0;k<5;k++)wins.push({x:-NL/2+3.5+k*5.8,y:2.6,w:2.2,h:7.6,kind:"pointed"});
-       A.put(A.wall(NL,NH,0.9,wins,0),cm,bm);for(const h of wins){A.recess(h,0.5,GLASS,bm);A.put(new THREE.BoxGeometry(0.1,h.h-1.1,0.1).translate(h.x,h.y+(h.h-1.1)/2,-0.25),lime,bm);A.put(new THREE.TorusGeometry(0.5,0.05,5,12).translate(h.x,h.y+h.h-0.85,-0.25),lime,bm)}
-       for(let k=0;k<6;k++)A.buttress(-NL/2+0.6+k*5.8,0.9,1.2,10.5,3,cm,bm);A.corbels(NL,NH,cm2,bm,0.5);A.course(NL,NH,[[0.12,0],[0.25,0.2],[0,0.32]],cm2,bm)}
-    {const bm=A.mtx(nx+NL/2,0,z,Math.PI/2);A.put(A.wall(NW,NH,0.9,[{x:0,y:3,w:3,h:7.5,kind:"pointed"}],0),cm,bm);A.recess({x:0,y:3,w:3,h:7.5,kind:"pointed"},0.5,GLASS,bm);
-     // stepped gable with lime-washed blind lancets
-     for(let k=0;k<6;k++){const w=NW-k*2,h=1.6;A.put(new THREE.BoxGeometry(w,h,0.9).translate(0,NH+h/2+k*h,-0.45),cm,bm);A.put(new THREE.BoxGeometry(0.7,0.5,1.0).translate(w/2-0.35,NH+(k+1)*h+0.25,-0.45),cm2,bm);A.put(new THREE.BoxGeometry(0.7,0.5,1.0).translate(-w/2+0.35,NH+(k+1)*h+0.25,-0.45),cm2,bm);
-       if(k<5)for(const sx of(w>4?[-w/4,w/4]:[0])){const p=A.holePath(new THREE.Shape(),sx,NH+k*h+0.2,0.6,1.3,"pointed");A.put(new THREE.ShapeGeometry(p,8).translate(0,0,0.02),lime,bm)}}}
-    for(const sd of[-1,1]){const L=Math.hypot(NW/2+0.5,7.5),ang=Math.atan2(7.5,NW/2+0.5);const r=new THREE.BoxGeometry(NL,0.25,L);r.translate(0,0,-sd*L/2);r.rotateX(sd*ang);r.translate(nx-0.3,NH-0.15,z+sd*(NW/2+0.5));B(r,rf,0,0,0,0,0,0,1,1,1)}}
-   B(new THREE.BoxGeometry(28,11,10),dk,x+20,5.6,z,0,0,0,1,1,1);addBox(x-T/2-1,x+T/2+1,z-T/2-1,z+T/2+1);addBox(x+5,x+36,z-7,z+7)}
+  // (blender/kdom.py) 88.5 m long at 0.6: the west front faces the Schmiedegasse, the choir points east toward the Honey Bridge
+  placeGLB("m/kdom.glb",1.5,0,-58,Math.PI,0.6);addBox(-4.4,2.8,-67.4,-48.6);addBox(-30,-4.2,-66.8,-49.2);addBox(-50.5,-29.8,-62.6,-53.4);
   for(const [x,z] of [[-8,4],[8,4],[-4,-12],[12,-10]])lamp(x,z);
   // a pump and a market cart
   {B(new THREE.CylinderGeometry(0.25,0.3,1.6,10),IRON,2,0.8,2);B(new THREE.TorusGeometry(0.3,0.05,6,12,Math.PI),IRON,2.3,1.5,2,0,0,Math.PI/2);colliders.circ.push([2,2,0.5])}
@@ -172,22 +159,22 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
      const sl=new THREE.CylinderGeometry(0.32,0.32,4.6,10);sl.rotateZ(Math.PI/2);add(sl,sail,0,4.0,L*0.12-0.6);
      for(const sd of[-1,1])add(new THREE.CylinderGeometry(0.012,0.012,9.5,4),rope,sd*1.1,5,L*0.12-1.5,-0.32,0,sd*0.12);
      for(let k=0;k<5;k++)add(new THREE.BoxGeometry(0.6,0.5,0.6),mat(0x8a6a44,0.8),(k%2-0.5)*0.9,1.15,-L*0.2+k*0.7);add(new THREE.CylinderGeometry(0.35,0.35,0.9,12),mat(0x6a4a2a,0.8),0.6,1.3,-L*0.32)};
-   barge(-20,-26.6,Math.PI/2,13);barge(16,-26.8,-Math.PI/2+0.06,10);barge(60,-56.5,Math.PI/2,12);
+   barge(20,-26.6,Math.PI/2,13);barge(-16,-26.8,-Math.PI/2+0.06,10);barge(60,-93.4,Math.PI/2,12);
    // mooring posts on the embankment
    for(const x of[-30,-14,18,34])mesh(new THREE.CylinderGeometry(0.16,0.2,1.4,10),M.darkwood,x,0.4,-20.8);
    // Königsberg Castle: the great brick tower with its pointed spire, and a long wing, over the roofs to the north
-   {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),dk=mat(0x17140f,0.9),rf=mat(0x3c4a3e,0.6,{metalness:0.3}),A=ARCH,x=-56,z=50,T=13,H=46;
+   {const cm=brick(0x8a3e2a),cm2=brick(0x6e3020),dk=mat(0x17140f,0.9),rf=mat(0x3c4a3e,0.6,{metalness:0.3}),A=ARCH,x=56,z=50,T=13,H=46;
     for(let k=0;k<4;k++){const a=k*Math.PI/2,W=k%2?T-2:T,bm=A.mtx(x+Math.sin(a)*T/2,0,z+Math.cos(a)*T/2,a);const ws=[];for(let r=0;r<4;r++)ws.push({x:0,y:8+r*9,w:1.6,h:4.4,kind:"pointed"});
       A.put(A.wall(W,H,1.2,ws,0),cm,bm);for(const h of ws){A.recess(h,0.8,dk,bm);A.voussoirs(h,{m:cm2,n:9,depth:0.3},bm)}for(const y of[7,16,25,34])A.course(W,y,[[0.12,0],[0.2,0.14],[0,0.28]],cm2,bm);A.corbels(W,H,cm2,bm,0.5);
       for(const sx of[-1,1])A.buttress(sx*(W/2-0.6),1.2,1.3,30,4,cm,bm);for(let q=0;q<5;q++)A.put(new THREE.BoxGeometry(1.2,1.6,1.2).translate(-W/2+1.2+q*(W-2.4)/4,H+0.8,-0.6),cm,bm)}
     A.spire(x,H,z,6.8,24,rf,rf,dk);
     // the castle as a quadrangle round its great courtyard (Saemann/Bläser, the homage of 1786): the Gothic west wing with stepped gables and the
     // castle church, the long baroque east wing with even rows of windows, the south wing toward the town, the north wing; the tower at the south-west corner
-    bldg({x:-22,z:54.5,rot:Math.PI,w:56,d:9,floors:4,style:"paris",col:0xe8dcc4,sides:false});
-    bldg({x:-22,z:89.5,rot:0,w:56,d:9,floors:4,style:"paris",col:0xe2d4ba,sides:false});
-    bldg({x:3.5,z:72,rot:-Math.PI/2,w:44,d:9,floors:4,style:"paris",col:0xeee2cc,sides:false});
-    for(let k=0;k<6;k++)bldg({x:-48,z:56+k*6.4,rot:Math.PI/2,w:6.2,d:10,floors:4,style:"hansa",col:[0x8a3e2a,0x9a4a32][k%2],sides:false});
-    addBox(-54,8,50,94)}}
+    bldg({x:22,z:54.5,rot:Math.PI,w:56,d:9,floors:4,style:"paris",col:0xe8dcc4,sides:false});
+    bldg({x:22,z:89.5,rot:0,w:56,d:9,floors:4,style:"paris",col:0xe2d4ba,sides:false});
+    bldg({x:-3.5,z:72,rot:Math.PI/2,w:44,d:9,floors:4,style:"paris",col:0xeee2cc,sides:false});
+    for(let k=0;k<6;k++)bldg({x:48,z:56+k*6.4,rot:-Math.PI/2,w:6.2,d:10,floors:4,style:"hansa",col:[0x8a3e2a,0x9a4a32][k%2],sides:false});
+    addBox(-8,54,50,94)}}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="clock"){if(st.stage===0)return "c1";return "c9"}

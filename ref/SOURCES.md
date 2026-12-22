@@ -8,3 +8,4 @@
 | Old Bouleuterion | PD 2679 (DA 4127), R. C. Anderson 1992, 1:50 | front elevation |
 | Tholos area | PD 77 (DA 4148), J. Travlos 1939 | plan (height is conjecture) |
 | Saint-Germain-des-Pres | A. Lenoir, Statistique monumentale de Paris, coupe longitudinale + facade laterale (Paris Musees, via Wikimedia Commons, public domain) | section and side elevation |
+| Koenigsberg cathedral | structurae.net (length 88.5 m, nave 32.14 m, south tower 50.75 m); no measured drawing opened yet | overall dimensions only |

@@ -521,7 +521,7 @@ function frame(now){
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
-  sightTick();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
+  sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frame),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else R.render(scene,camera);
   frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}resize()}}

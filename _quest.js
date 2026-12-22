@@ -5,8 +5,8 @@
 function questRaw(){const C=ERA.crisis;if(!C)return [];st.own=st.own||{};return st.cards.filter(k=>C.use[k]&&!st.own[k])}
 function questText(){const C=ERA.crisis;if(!C||!CITS.length)return null;if(SW&&SW.verdict)return null;const heard=Object.keys(st.heard||{}).length;
   if(!st.cards.some(k=>C.use[k])){return heard<2?"👂 Listen in on people talking ("+heard+"/2)":null}
-  const raw=questRaw();if(raw.length&&SW&&SW.clock>0)return "💭 Try “"+CARDS[raw[0]].title+"” on someone · "+SW.clock+" left";
-  return SW?"⚖ "+(C.goal||C.title)+" · "+SW.clock+" left":null}
+  const raw=questRaw();if(raw.length&&SW&&SW.clock>0){const w=weakFor(raw[0]);return "💭 Try “"+CARDS[raw[0]].title+"” on "+(w&&w.name||"someone")}
+  return SW?st.storyDone?"⚖ Win over the "+C.noun+" · "+SW.clock+" talks left":null:null}
 function questOwn(k){st.own=st.own||{};if(st.own[k])return;st.own[k]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}setTimeout(()=>{const v=$("voice");v.innerHTML="<b>Internalised</b>“"+CARDS[k].title+"” is yours now.<br><small>You have used it, not just heard it. +1 insight</small>";v.style.top=mode==="sway"?"7%":"30%";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5000)},2400);save()}
 function questRemark(n,s){try{const who=Object.keys(NPCOF)[0];if(NPCOF[who]!==n.id||!NODES[s])return s;st.rem=st.rem||{};const d=st.deeds||{},R=[];
     if(SW&&SW.verdict&&!st.rem.v){const f=(PROFILE.flags||{})[ERA.key]||{};R.push(["v",f.good?"So it went our way. They tell me that was your doing. You changed minds one at a time; there is no other way it is ever done.":"I heard how it ended. You tried to change minds one at a time. That it was not enough does not make it wrong."])}

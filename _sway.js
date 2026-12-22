@@ -75,12 +75,13 @@ const STANCE={ask:{i:"❓",n:"Ask",d:"a real question",you:"What would it take t
  room:{i:"🤲",n:"Give room",d:"wait, let it pass",you:"(You say nothing, and wait.)",bad:"Nothing to say? Thought so."}};
 let DU=null,swD=2.6;
 function duPick(a){return a[Math.floor(Math.random()*a.length)]}
+const SAID=[];function duLine(k){const P=TACT[k].say,f=P.filter(x=>!SAID.includes(x)),l=duPick(f.length?f:P);SAID.push(l);if(SAID.length>9)SAID.shift();return l}
 function duTactic(c,not){let pool=c.op<-0.6?["dig","personal","crowd","dodge"]:["dodge","crowd","dig","personal"];if(st.local&&!lifeHooded())pool=pool.filter(k=>k!=="personal");let k;do{k=duPick(pool)}while(k===not);return k}
 function swayOpen(c){const C=ERA.crisis;if(!swayOn()||SW.clock<=0)return;
   if(c.op>0.25&&!c.used){c.used=true;SW.used[c.i]=1;save();citSay(c,C.ally||"I’m already on your side. Go and talk to the others.","pro",4);citAct(c,"talk");return}
   mode="sway";swT=c;swD=2.6;if(innerWidth<innerHeight)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("act").classList.add("hidden");$("hint").style.opacity=0;input.mx=input.mz=0;walkTo=null;
   c.state="greet";c.prev="stand";c.gT=999;if(c.mate){c.mate.mate=null;c.mate.state="stand";c.mate=null}citAct(c,"talk");if(c.bub)c.bub.classList.remove("on");swayGather(c);
-  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:duTactic(c),line:"",log:"",done:0,before:swayVotes()};{const ev=evFor(c.claim);if(ev&&(st.seenS||{})[ev.id]){DU.ev=ev;DU.conv=Math.max(2,DU.conv-1)}else if(ev)DU.need=ev}DU.line=duPick(TACT[DU.move].say);
+  SW.clock--;const mem=(st.cit||{})[c.i]||{};DU={c,conv:Math.min(3,(mem.gift?2:3)-(waySchool().k==="fist"?1:0)-(lifeNotice()>50&&lifeStanding()>0.3?1:0)+(lifeHooded()?1:0)),comp:waySchool().k==="stead"?4:3,move:"claim",line:"",log:"",done:0,hit:0,before:swayVotes()};{const ev=evFor(c.claim);if(ev&&(st.seenS||{})[ev.id]){DU.ev=ev;DU.conv=Math.max(2,DU.conv-1)}else if(ev)DU.need=ev}DU.line=c.claim.t;
   $("swRole").innerHTML=c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role;$("swClose").textContent="Walk away";$("swClose").classList.remove("big2");$("swayV").classList.remove("hidden");Snd.click();save();swayHud();duRender()}
 function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[D.move];
   $("swConv").innerHTML="🛡".repeat(Math.max(0,D.conv))+'<i>'+"🛡".repeat(3-Math.max(0,D.conv))+'</i>';$("swComp").innerHTML="♥".repeat(Math.max(0,D.comp))+'<i>'+"♥".repeat(Math.max(0,3-Math.max(0,D.comp)))+'</i>';
@@ -89,16 +90,19 @@ function duRender(){const C=ERA.crisis,D=DU,c=D.c,claim=D.move==="claim",T=TACT[
   if(D.done){$("swCards").innerHTML="";$("swQ").textContent="";return}
   const hand=st.cards.filter(k=>C.use[k]);
   if(claim){$("swQ").innerHTML="Their claim. Which idea answers it?"+(D.ev?"<br><b class=\"ev\">✦ You have seen it yourself: "+D.ev.ev+"</b>":D.need?"<br><small>You would argue this better if you had seen "+D.need.the+".</small>":"");$("swCards").className="cards ideas";$("swCards").innerHTML=hand.map(k=>`<button data-k="${k}" ${D.tried&&D.tried[k]?"disabled":""}><b>${CARDS[k].title}</b><small>${C.use[k].fits}${(st.own||{})[k]?"":" · untried"}</small></button>`).join("")}
-  else{$("swQ").textContent="A move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
+  else{$("swQ").innerHTML="<b>"+T.n+".</b> That is a move, not an argument. How do you meet it?";$("swCards").className="cards stances";$("swCards").innerHTML=Object.keys(STANCE).map(k=>`<button data-s="${k}"><span>${STANCE[k].i}</span><b>${STANCE[k].n}</b><small>${STANCE[k].d}</small></button>`).join("")}
   $("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>duPlay(b.dataset.k,b.dataset.s))}
+// the idea is only the direction: now say it. One line really answers the claim; the others are the replies people reach for first
+function duSay(){const D=DU,cl=D.c.claim,k=D.say,L=[cl.you].concat(cl.alt.filter(x=>!(D.bad||{})[x])).sort(()=>Math.random()-.5);$("swQ").innerHTML="✦ "+CARDS[k].title+". <b>What do you say?</b>"+(D.ev?"<br><b class=\"ev\">You have seen it yourself: "+D.ev.ev+"</b>":"");$("swCards").className="cards";
+  $("swCards").innerHTML=L.map((t,i)=>`<button data-i="${i}">“${t}”</button>`).join("");$("swCards").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=L[+b.dataset.i];if(t===cl.you){duPlay(k);return}(D.bad=D.bad||{})[t]=1;D.comp--;D.say=null;duFx(false);Snd.thud();citAct(D.c,"angry");swayCrowd(D.c,false);D.log=`<p class="you"><b>You</b>${t}</p><p class="them"><b>${D.c.name||D.c.role}</b>${duPick(["That is not what I said.","And how does that answer me?","You are only saying the opposite."])}</p><p class="no">Right idea, wrong words. Does your line touch the exact thing this claim leans on?</p>`;$("swOut").innerHTML=D.log;$("swCards").innerHTML="";$("swQ").textContent="";if(D.comp<=0)return duEnd(false);setTimeout(()=>{if(DU===D&&!D.done)duRender()},3000)})}
 function duFx(good){const v=$("swayV");v.classList.remove("hitG","hitB");void v.offsetWidth;v.classList.add(good?"hitG":"hitB");const f=$("swFlash");f.className=good?"g":"b";void f.offsetWidth;f.classList.add("on")}
 function duPlay(k,sk){const C=ERA.crisis,D=DU;if(!D||D.done)return;const c=D.c,cl=c.claim;let good;
-  if(D.move==="claim"){good=k===cl.weak;
-    if(good){wayAdd("quest",2);questOwn(k);D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
+  if(D.move==="claim"){good=k===cl.weak;if(good&&cl.alt&&!D.say){D.say=k;Snd.click();duSay();return}D.say=null;
+    if(good){wayAdd("quest",2);questOwn(k);D.hit=1;D.conv-=2;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${cl.you}</p>`;citSay(c,"💡","emo",2)}
     else{if(waySchool().k==="quest"&&!D.free){D.free=1}else D.comp--;(D.tried=D.tried||{})[k]=1;D.log=`<p class="you"><b>You · ${CARDS[k].title}</b>${C.use[k].ask}</p><p class="them"><b>${c.name||c.role}</b>${cl.miss||C.miss||"That doesn’t answer what I said."}</p><p class="no">That idea works ${C.use[k].fits}. Listen again: what is this claim leaning on?</p>`}
-    if(good&&D.conv>0){D.move="waver";D.line=duPick(TACT.waver.say)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duPick(TACT[D.move].say)}}
+    if(good&&D.conv>0){D.move=Math.random()<.4?"waver":duTactic(c);D.line=duLine(D.move)}else if(!good){D.back=1;D.move=duTactic(c);D.line=duLine(D.move)}}
   else{const T=TACT[D.move],S=STANCE[sk];good=T.fit===sk;
-    if(good){wayAdd(sk==="ask"?"quest":"stead",1);D.conv--;D.log=`<p class="you"><b>You · ${S.n}</b>${D.move==="dig"?S.you:sk==="hold"?S.you:S.you}</p><p class="them"><b>${c.name||c.role}</b>${T.ok}</p>`}
+    if(good){wayAdd(sk==="ask"?"quest":"stead",1);if(D.hit||D.conv>1)D.conv--;D.log=`<p class="you"><b>You · ${S.n}</b>${D.move==="dig"?S.you:sk==="hold"?S.you:S.you}</p><p class="them"><b>${c.name||c.role}</b>${T.ok}</p>`}
     else{D.comp--;D.log=`<p class="you"><b>You · ${S.n}</b>${S.you}</p><p class="them"><b>${c.name||c.role}</b>${S.bad}</p><p class="no">${T.why}</p>`}
     if(D.conv>0){D.move="claim";D.line=cl.t}}
   duFx(good);swayCrowd(c,good);if(good){Snd.chime(1);citAct(c,"talk")}else{Snd.thud();citAct(c,"angry");citSay(c,"😠","emo",1.5)}

@@ -119,27 +119,24 @@
    "js:(document.getElementById('act').click(),1)",
    0.6,
    "Argue",
-   1.0,
-   "js:(()=>{for(let i=0;i<40;i++)__dbg.step(.05);__dbg.du().conv=1;return __C.claim.t})()"
+   "js:(()=>{for(let i=0;i<40;i++)__dbg.step(.05);__dbg.du().conv=1;return 1})()",
+   "Know what you",
+   0.5,
+   "js:(()=>{const c=__C,a=c.g.rotation.y+.28,p=c.g.position;window.__camO=[[p.x+Math.sin(a)*1.75,p.y+1.42,p.z+Math.cos(a)*1.75],[p.x,p.y+.62,p.z]];return __C.name})()"
   ],
   "at": [
    [
-    1.3,
-    "tap:Know what you"
+    1.9,
+    "(()=>{const b=[...document.querySelectorAll('#swCards button')].find(b=>b.textContent.includes(__C.claim.you.slice(0,12)));b.style.background='#cfe6c8'})()"
    ],
    [
-    2.9,
-    "(()=>{const b=[...document.querySelectorAll('#swCards button')].find(b=>b.textContent.includes(__C.claim.you.slice(0,12)));b&&b.click()})()"
+    2.15,
+    "(()=>{const b=[...document.querySelectorAll('#swCards button')].find(b=>b.textContent.includes(__C.claim.you.slice(0,12)));b.click()})()"
    ]
   ],
-  "cap": [
-   [
-    0.1,
-    4.7,
-    "top",
-    "<span class=cb>Find what they believe.</span>"
-   ]
-  ]
+  "cap": [],
+  "clean": true,
+  "keep": true
  },
  {
   "name": "a5",
@@ -168,14 +165,8 @@
     "[...document.querySelectorAll('#duel .go')].find(b=>!b.closest('.learn')).click()"
    ]
   ],
-  "cap": [
-   [
-    0.1,
-    4.7,
-    "top",
-    "<span class=cb>Find what doesn’t fit.</span>"
-   ]
-  ]
+  "cap": [],
+  "clean": true
  },
  {
   "name": "a6",

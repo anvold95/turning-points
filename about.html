@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Turning Points: change minds, not hit points</title>
 <meta name="description" content="A free 3D game for your phone. Walk the Agora of 399 BC, argue with the people who will judge Socrates, and see if you can turn the vote.">
-<meta property="og:title" content="The Turning Points"><meta property="og:description" content="One old man. 501 votes. Change their minds before the water runs out."><meta property="og:image" content="press/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1580e0"><link rel="icon" href="press/icon-192.png">
+<meta property="og:title" content="The Turning Points"><meta property="og:description" content="One old man. 501 votes. Change their minds before the water runs out."><meta property="og:image" content="https://anvold95.github.io/turning-points/press/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1580e0"><link rel="icon" href="press/icon-192.png">
 <style>
 @font-face{font-family:Marcellus;font-display:swap;src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format("woff2")}
@@ -15,30 +15,31 @@ h1,h2,h3,.btn,.yr{font-family:Marcellus,Georgia,serif;font-weight:400}h1,h2,h3,p
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a2c58d9,#0a2c5866 60%,#0a2c5800)}
 .in{position:relative;max-width:1080px;margin:auto}.hero .in{display:grid;gap:34px;align-items:center}
 h1{font-size:clamp(46px,9vw,88px);line-height:1;text-wrap:balance}.hook{font-size:clamp(23px,3.4vw,31px);line-height:1.3;margin:20px 0 10px;max-width:18em}.sub{max-width:34em;margin-bottom:26px}
-.btn{display:inline-block;min-height:56px;padding:14px 30px;border-radius:28px;background:linear-gradient(#3d8a55,#2c6b41);color:#fffaf0;text-decoration:none;font-size:21px;box-shadow:0 8px 26px #0a2c5866}.btn:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.btn{display:inline-block;min-height:56px;padding:14px 30px;border-radius:28px;background:linear-gradient(#34784a,#2a6540);color:#fffaf0;text-decoration:none;font-size:21px;box-shadow:0 8px 26px #0a2c5866}.btn:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
 .meta{font-size:17px;margin-top:14px;opacity:.95}
 .phone{width:min(300px,78vw);margin:auto;border-radius:26px;overflow:hidden;border:7px solid #fffaf0;box-shadow:0 24px 60px #06182f99;background:#0b1626;aspect-ratio:9/16}.phone video{width:100%;height:100%;object-fit:cover}
 section{padding:58px 22px}h2{font-size:clamp(32px,5vw,46px);line-height:1.12;text-wrap:balance;margin-bottom:14px}.lead{max-width:36em;font-size:21px}
-.how{display:grid;gap:30px;margin-top:32px}.how figure{margin:0}.how img{border-radius:18px;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}.how h3{font-size:25px;margin:14px 0 4px}
+.how{display:grid;gap:30px;margin-top:32px}.how figure{margin:0}.how img{border-radius:18px;width:100%;aspect-ratio:9/16;object-fit:cover}.how h3{font-size:25px;margin:14px 0 4px}
 .eras{background:#efe6cd}.strip{display:grid;grid-auto-flow:column;grid-auto-columns:min(240px,66vw);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:26px -22px 0;padding:0 22px 14px}
 .strip a{scroll-snap-align:start;color:#fffaf0;text-decoration:none;border-radius:18px;overflow:hidden;position:relative;display:block;aspect-ratio:9/15;background:#123}.strip img{width:100%;height:100%;object-fit:cover}.strip div{position:absolute;inset:auto 0 0;padding:60px 16px 14px;background:linear-gradient(#0000,#0b1626e0)}.yr{font-size:23px;line-height:1.15}.strip i{display:block;font-size:18px;line-height:1.25;margin-top:4px}
 .two{display:grid;gap:34px}ul{margin:12px 0 0;padding:0;list-style:none}li{padding:11px 0;border-top:1.5px solid var(--line)}li b{font-weight:600}
 .end{background:var(--leaf);color:#fffaf0;text-align:center}.end .btn{background:#fffaf0;color:var(--ink)}.end p{max-width:30em;margin:0 auto 24px}
 footer{padding:26px 22px 40px;font-size:16.5px;max-width:1080px;margin:auto}
-@media(min-width:820px){.hero{padding:64px 40px}.hero .in{grid-template-columns:1.25fr .75fr}.how{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr;gap:60px}section{padding:84px 40px}}
+@media(min-width:820px){.hero{padding:64px 40px}.hero .in{grid-template-columns:1.25fr .75fr}.how{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr;gap:60px}section{padding:84px 40px}.strip{margin:26px 0 0;padding:0 max(0px,calc((100% - 1080px)/2)) 14px}}
+@media(max-width:819px){.hero:before{background:linear-gradient(#0a2c58e0 62%,#0a2c5866)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="hero"><div class="in"><div>
 <h1>The Turning Points</h1>
 <p class="hook">One old man. 501 votes. Change their minds before the water runs out.</p>
 <p class="sub">A 3D game for your phone. You walk through Athens in 399 BC, talk to the people who will judge Socrates, and win them over with ideas instead of weapons.</p>
-<a class="btn" href="index.html">Play Athens</a><p class="meta">Free. No account, no ads, nothing to install. About 15 minutes.</p></div>
-<div class="phone"><video src="press/trailer.mp4" poster="press/poster.jpg" controls playsinline preload="metadata" aria-label="Trailer, 56 seconds, with music and captions"></video></div></div></header>
+<a class="btn" href="index.html">Play Athens</a><p class="meta">Free. No account, no ads, nothing to install.</p></div>
+<div class="phone"><video src="press/trailer.mp4" poster="press/poster.jpg" controls playsinline preload="metadata" aria-label="Trailer, 42 seconds, with music and captions"></video></div></div></header>
 <section><div class="in"><h2>You can’t win by shouting</h2><p class="lead">Every person in the square believes something. Find out what it leans on, choose the idea that reaches it, and read their temper: a proud man digs in when pushed, an anxious one needs to be heard.</p>
 <div class="how"><figure><img src="press/s1.jpg" alt="An argument with Sophron the stonecutter, with three possible replies" loading="lazy"><figcaption><h3>Argue</h3>Pick your idea, then your words. The crowd listens in, and Meletus is winning them back while you talk.</figcaption></figure>
 <figure><img src="press/s2.jpg" alt="A debate with Euthyphro, two statements marked as clashing" loading="lazy"><figcaption><h3>Catch the contradiction</h3>Ask until two of Euthyphro’s own answers can’t both be true. Then say why.</figcaption></figure>
-<figure><img src="press/s3.jpg" alt="Pebbles falling into two urns, 250 against 245" loading="lazy"><figcaption><h3>Face the count</h3>One pebble at a time. In history Socrates lost by about thirty votes. In your Athens, that’s up to you.</figcaption></figure></div></div></section>
-<section class="eras"><div class="in"><h2>Nine places where thinking changed</h2><p class="lead">Your ideas travel with you. What you learned from Socrates will be tested by an emperor, a judge and a woman the revolution forgot.</p></div>
+<figure><img src="press/s3.jpg" alt="The pebbles are counted into two urns, for Socrates and to convict" loading="lazy"><figcaption><h3>Face the count</h3>One pebble at a time. In the real trial, about thirty changed votes would have saved him.</figcaption></figure></div></div></section>
+<section class="eras"><div class="in"><h2>Nine places where thinking changed</h2><p class="lead">Your ideas travel with you. What you learned from Socrates will be tested by an emperor, a judge and a woman the revolution forgot. Start with Athens, the most finished. The other eight are playable from start to end, but still in progress.</p></div>
 <div class="strip">
 <a href="index.html"><img src="press/e_athens.jpg" alt="Socrates in front of the Royal Stoa" loading="lazy"><div><span class="yr">Athens, 399 BC</span><i>Is it right because they say so?</i></div></a>
 <a href="liang.html"><img src="press/e_liang.jpg" alt="The terrace palace of Daliang" loading="lazy"><div><span class="yr">Daliang, 320 BC</span><i>Is kindness in our nature?</i></div></a>
@@ -50,8 +51,8 @@ footer{padding:26px 22px 40px;font-size:16.5px;max-width:1080px;margin:auto}
 <a href="jerusalem.html"><img src="press/e_jerusalem.jpg" alt="Beit Ha’am in Jerusalem" loading="lazy"><div><span class="yr">Jerusalem, 1961</span><i>What happens when nobody thinks?</i></div></a>
 <a href="today.html"><img src="press/e_today.jpg" alt="A round garden between office blocks" loading="lazy"><div><span class="yr">A city, today</span><i>Who counts, when we count votes?</i></div></a>
 </div></section>
-<section><div class="in two"><div><h2>Built from the plans</h2><p>The Agora follows the excavators’ plan for about 400 BC, at one scale throughout. The other towns are set out from plans, elevations and photographs too. Where nobody knows, we guessed, and the source list says so.</p><p style="margin-top:12px"><a href="https://github.com/anvold95/turning-points/blob/main/ref/SOURCES.md">See the sources</a></p></div>
-<div><h2>For classrooms</h2><ul><li><b>Socratic questioning</b>, learned by doing it</li><li><b>The Euthyphro dilemma</b>, reached in three rounds of debate</li><li><b>What happened and what didn’t</b>: your verdict stands next to the historical one</li><li><b>One lesson</b>: Athens takes about 15 minutes, with a question to argue about afterwards</li></ul></div></div></section>
+<section><div class="in two"><div><h2>Built from the plans</h2><p>The Agora follows the excavators’ plan for about 400 BC, at one scale throughout. The other chapters use published plans, old views and photographs of their main buildings. The source list shows which, and what is our guess.</p><p style="margin-top:12px"><a href="https://github.com/anvold95/turning-points/blob/main/ref/SOURCES.md">See the sources</a></p></div>
+<div><h2>For classrooms</h2><ul><li><b>Socratic questioning</b>, learned by doing it</li><li><b>The Euthyphro dilemma</b>, reached in three rounds of debate</li><li><b>What happened and what didn’t</b>: your verdict stands next to the historical one</li><li><b>A classroom version</b> with talking and arguing only: no fighting, stealing, bribes or dice</li></ul><p style="margin-top:18px"><a class="btn" href="lesson.html">Lesson sheet, 45 minutes</a></p></div></div></section>
 <section class="end"><h2>The jurors are in the square</h2><p>You have eight conversations before the water-clock runs out.</p><a class="btn" href="index.html">Play Athens</a></section>
-<footer>The Turning Points runs in any modern phone browser. Athens is the most finished chapter; the other eight can be played from start to end and are still being worked on. Dialogue is adapted from the philosophers’ own works; the credits in each chapter say what is invented.</footer>
+<footer>Made for phone browsers, and it runs on a computer too. Your progress is saved on your own device; the game sends nothing about you anywhere. The Athens debate is adapted from Plato. In most other chapters the lines are written for the game, and each chapter’s credits say what is invented. The characters were modelled with Meshy, an AI tool. <a href="https://github.com/anvold95/turning-points">Source code and contact</a></footer>
 </body></html>

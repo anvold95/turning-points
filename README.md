@@ -2,7 +2,9 @@
 
 A 3D browser game for phones in which you travel through moments when philosophy changed course. Each era is a small walkable world. In it you talk to thinkers, debate people by catching contradictions, take on claims posted around the world, play short activities and recruit thinkers to your own school.
 
-It is plain Three.js r147, loaded as UMD from cdn.jsdelivr. There is no bundler: every era is a static HTML page plus a few JS files.
+Play: https://anvold95.github.io/turning-points/ · About and trailer: `about.html` · Lesson sheet: `lesson.html` · Classroom version: `index.html?class=1`
+
+It is plain Three.js r147, served from `vendor/three` (nothing is loaded from other sites). There is no bundler: every era is a static HTML page plus a few JS files.
 
 ## Eras
 

@@ -1,0 +1,189 @@
+[
+ {
+  "name": "n1",
+  "sec": 2.4,
+  "ease": 0,
+  "pre": "(()=>{const D=__dbg;for(const k in D.NPC)if(D.NPC[k].ring)D.NPC[k].ring.visible=false;document.getElementById('hint').style.display='none';D.st().heard={a:1,b:1}})();",
+  "cam": [
+   [
+    -19.7,
+    1.3,
+    -18.4
+   ],
+   [
+    -22.8,
+    1.16,
+    -20.0
+   ],
+   [
+    -21.2,
+    1.27,
+    -19.15
+   ],
+   [
+    -22.9,
+    1.2,
+    -20.0
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "vg",
+    "",
+    0
+   ],
+   [
+    0,
+    2.4,
+    "era",
+    "<b>Athens wants him dead.</b>",
+    0
+   ]
+  ]
+ },
+ {
+  "name": "n9",
+  "sec": 7.2,
+  "ease": 0,
+  "cam": [
+   [
+    62,
+    24,
+    -40
+   ],
+   [
+    -20,
+    4,
+    40
+   ],
+   [
+    44,
+    18,
+    -34
+   ],
+   [
+    -24,
+    7,
+    30
+   ]
+  ],
+  "cap": [
+   [
+    0,
+    99,
+    "dim",
+    "",
+    0
+   ],
+   [
+    0,
+    2.3,
+    "ttl",
+    "Could you save him?",
+    0.2
+   ],
+   [
+    2.4,
+    99,
+    "ttl",
+    "The Turning Points",
+    0.1
+   ],
+   [
+    2.9,
+    99,
+    "sub",
+    "Free, in your phone’s browser"
+   ],
+   [
+    3.3,
+    99,
+    "url",
+    "anvold95.github.io/turning-points"
+   ]
+  ]
+ },
+ {
+  "name": "n2",
+  "sec": 7.2,
+  "ui": true,
+  "clean": true,
+  "keep": true,
+  "pre": "__dbg.input.mz=0;__dbg.input.mx=0;(()=>{const s=__dbg.st();s.stage=2;s.storyDone=1;s.seen.__gm=1;s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};s.heard=9;(s.seenS=s.seenS||{}).gods=1})()",
+  "prewait": [
+   "js:(()=>{const c=__dbg.CITS.find(c=>c.name=='Sophron');window.__C=c;__dbg.tp(c.x+Math.sin(c.g.rotation.y)*1.2,c.z+Math.cos(c.g.rotation.y)*1.2,0);__dbg.step(.05);__dbg.step(.05);return document.getElementById('act').textContent})()",
+   "js:(document.getElementById('act').click(),1)",
+   0.6,
+   "Argue",
+   "js:(()=>{for(let i=0;i<60;i++)__dbg.step(.05);return __dbg.du().conv})()",
+   "Know what you",
+   0.5,
+   "js:(()=>{const c=__C,a=c.g.rotation.y+.28,p=c.g.position;window.__camO=[[p.x+Math.sin(a)*1.75,p.y+1.42,p.z+Math.cos(a)*1.75],[p.x,p.y+.62,p.z]];return __C.name})()"
+  ],
+  "at": [
+   [
+    1.2,
+    "(()=>{const b=[...document.querySelectorAll('#swCards button')].find(b=>b.textContent.includes(__C.claim.you.slice(0,12)));b.click()})()"
+   ],
+   [
+    3.2,
+    "document.querySelector('#swOut .go').click()"
+   ],
+   [
+    4.8,
+    "(()=>{const D=__dbg,t=D.TACT[D.du().move],T={personal:'ask',dodge:'ask'}[D.du().move]||t.fit;document.querySelector('#swCards [data-s='+T+']').click()})()"
+   ]
+  ],
+  "cap": []
+ },
+ {
+  "name": "n3",
+  "sec": 4.8,
+  "ui": true,
+  "clean": true,
+  "keep": true,
+  "pre": "window.__camO=null;document.body.classList.remove('swayOn');(()=>{document.getElementById('swClose').click();const D=__dbg,s=D.st();s.storyDone=0;s.stage=1;const e=D.NPC.euthyphro;e.g.visible=true;e.walk=null;e.g.position.set(-20.8,0,-22.2);D.tp(-19.4,-21.2,.9);})()",
+  "prewait": [
+   0.5,
+   "js:(async()=>{const D=__dbg;D.startTalk(D.NPC.euthyphro);for(let k=0;k<60&&document.getElementById('duel').classList.contains('hidden');k++){const b=[...document.querySelectorAll('#choices button')].filter(b=>b.offsetParent);if(b.length)b[0].click();else D.advance();await new Promise(r=>setTimeout(r,220))}for(let i=0;i<60;i++)D.step(.05);return document.querySelector('#duel .claim').textContent.slice(0,60)})()",
+   "js:(()=>{document.querySelector('#duel .qs button').click();for(let i=0;i<50;i++)__dbg.step(.05);return 1})()"
+  ],
+  "at": [
+   [
+    0.6,
+    "document.querySelector('#duel .card[data-id=c1]').click()"
+   ],
+   [
+    1.2,
+    "document.querySelector('#duel .card[data-id=a1]').click()"
+   ],
+   [
+    2.4,
+    "[...document.querySelectorAll('#duel .go')].find(b=>!b.closest('.learn')).click()"
+   ]
+  ],
+  "cap": []
+ },
+ {
+  "name": "n8",
+  "sec": 4.8,
+  "ui": true,
+  "clean": true,
+  "pre": "__dbg.input.mz=0;__dbg.input.mx=0;(()=>{const s=__dbg.st();s.stage=2;s.storyDone=1;s.seen.__gm=1;s.cards=['counter','ignorance','dilemma'];s.own={counter:1,ignorance:1,dilemma:1};s.heard=9;(s.seenS=s.seenS||{}).gods=1})();document.getElementById('duel').classList.add('hidden')",
+  "prewait": [
+   "js:(async()=>{const D=__dbg,w=ms=>new Promise(r=>setTimeout(r,ms));const L=D.CITS.filter(c=>!c.used&&c.op<.25).slice(0,6);const out=[];for(const c of L){D.tp(c.x+Math.sin(c.g.rotation.y)*1.1,c.z+Math.cos(c.g.rotation.y)*1.1,0);D.step(.05);D.step(.05);if(!document.getElementById('act').textContent.includes(c.name)){out.push('miss '+c.name);continue}document.getElementById('act').click();await w(200);const g=[...document.querySelectorAll('#verbV button,button')].find(b=>/Argue with/.test(b.textContent)&&b.offsetParent);if(!g){out.push('noargue');continue}g.click();await w(400);for(let k=0;k<30&&D.du()&&!D.du().done;k++){const du=D.du(),go=document.querySelector('#swOut .go');if(go&&go.offsetParent){go.click();await w(60);continue}const bs=[...document.querySelectorAll('#swCards button')];const line=bs.find(b=>b.textContent.includes(c.claim.you.slice(0,14)));if(line){line.click();await w(60);continue}const id=bs.find(b=>b.dataset.k===c.claim.weak);if(id){id.click();await w(60);continue}const T=D.TACT[du.move];const st=bs.find(b=>b.dataset.s===T.fit);if(st)st.click();await w(60)}out.push(c.name+(c.op>.25?' won':' lost'));document.getElementById('swClose').click();await w(200);D.step(.05)}return out.join(', ')+' votes '+D.swayVotes()})()",
+   "js:(document.getElementById('sway').click(),document.getElementById('coY').click(),1)",
+   0.3,
+   "js:(document.getElementById('coSp').click(),1)",
+   0.4,
+   "js:(document.querySelector('#court [data-k=ignorance]').click(),1)",
+   0.4,
+   "js:(document.getElementById('coGo').click(),1)",
+   3.2,
+   "js:document.getElementById('coA').textContent"
+  ],
+  "cap": []
+ }
+]

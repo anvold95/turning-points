@@ -36,9 +36,9 @@ async def main():
                 if await pg.evaluate("__dbg.mode()")!="talk":break
                 await pg.evaluate("(()=>{const D=__dbg;D.advance&&D.advance()})()");await pg.wait_for_timeout(260)
         if SHOTS and not SHOTS[0].get("title"):await start()
-        await pg.evaluate('''()=>{const c=document.createElement('div');c.id='cap';document.body.appendChild(c);const s=document.createElement('style');s.textContent=`body.fhide>*:not(canvas):not(#cap),body.fhide>*:not(canvas):not(#cap) *{visibility:hidden!important}#cap{position:fixed;inset:0;z-index:9999;pointer-events:none;color:#fffaf0;font-family:Marcellus,'TeX Gyre Bonum',Palatino,Georgia,serif;text-align:center}
+        await pg.evaluate('''()=>{const c=document.createElement('div');c.id='cap';document.body.appendChild(c);const s=document.createElement('style');s.textContent=`body.fclean #top,body.fclean #voice,body.fclean #sight,body.fclean #purse,body.fclean .cbub,body.fclean #used,body.fclean .cop{display:none!important}body.fhide>*:not(canvas):not(#cap),body.fhide>*:not(canvas):not(#cap) *{visibility:hidden!important}#cap{position:fixed;inset:0;z-index:9999;pointer-events:none;color:#fffaf0;font-family:Marcellus,'TeX Gyre Bonum',Palatino,Georgia,serif;text-align:center}
 #cap b,#cap span{color:#fffaf0!important;opacity:1!important}#cap div{color:#fffaf0;position:absolute;left:18px;right:18px;opacity:0;text-shadow:0 2px 5px #000a,0 0 22px #0009}#cap .cb{font-size:33px;line-height:1.16}#cap .era{bottom:74px}#cap .era b{display:block;font-weight:400;font-size:31px}#cap .era span{display:block;font:italic 20px/1.25 Alegreya,Georgia,serif;margin-top:5px}#cap .mid{top:41%}#cap .top{top:88px}#cap .top3{top:150px}#cap .low{bottom:92px}
-#cap .vg{inset:0;left:0;right:0;background:linear-gradient(#0000 55%,#0b1626c0)}#cap .dim{inset:0;left:0;right:0;background:linear-gradient(#0b1626a8,#0b162670 45%,#0b1626d0)}#cap .ttl{top:150px;font-size:52px;line-height:1.08}#cap .sub{top:292px;font:500 24px/1.35 Alegreya,serif}#cap .url{bottom:76px;font-size:21px}#cap .full{inset:0;left:0;right:0;background:#0b1626}`;document.head.appendChild(s)}''')
+#cap .vg{inset:0;left:0;right:0;background:linear-gradient(#0000 55%,#0b1626c0)}#cap .dim{inset:0;left:0;right:0;background:linear-gradient(#0a2c58b8,#0a2c5866 50%,#0b1626c8)}#cap .ttl{top:150px;font-size:52px;line-height:1.08}#cap .sub{top:292px;font:500 24px/1.35 Alegreya,serif}#cap .tap{width:46px;height:46px;right:auto;border-radius:50%;background:#fffaf0b0;border:3px solid #2c7043;margin:-23px 0 0 -23px}#cap .url{bottom:76px;font-size:21px}#cap .full{inset:0;left:0;right:0;background:#0b1626}`;document.head.appendChild(s)}''')
         await pg.evaluate("window.__film.on()")
         async def tick(ms,draw):
             await pg.evaluate("([ms,d])=>{window.__lazy=d?0:1;window.__film.tick(ms);if(!window.__film.n()&&!d)0}",[ms,draw]) if draw else await pg.evaluate("ms=>{window.__film.off();window.__lazy=1;__dbg.step(ms/1000);window.__film.on();window.__lazy=0}",ms)
@@ -46,6 +46,7 @@ async def main():
             if ONLY and S["name"] not in ONLY:continue
             t0=time.time();await pg.evaluate("window.__film.off();window.__lazy=1")
             if S.get("pre"):await pg.evaluate(S["pre"])
+            await pg.evaluate("c=>document.body.classList.toggle('fclean',c)",bool(S.get("clean")))
             for x in S.get("prewait",[]):
                 if isinstance(x,(int,float)):await pg.wait_for_timeout(int(x*1000))
                 elif x.startswith("js:"):print(await pg.evaluate(x[3:]),flush=True)
@@ -57,7 +58,7 @@ async def main():
                 T=k/FPS;C=S.get("cam")
                 if C:
                     u=T/S["sec"];u=u*u*(3-2*u)*.5+u*.5 if S.get("ease",1) else u;A=C[0:2];B2=C[2:4] if len(C)>2 else A;L=lambda a,b2:[a[i]+(b2[i]-a[i])*u for i in range(3)];await pg.evaluate("c=>{window.__camO=c}",[L(A[0],B2[0]),L(A[1],B2[1])])
-                else:await pg.evaluate("window.__camO=null")
+                elif not S.get("keep"):await pg.evaluate("window.__camO=null")
                 while at and at[0][0]<=T:
                     j=at.pop(0)[1]
                     if j.startswith("tap:"):await tap(j[4:])

@@ -14,3 +14,17 @@
 | Roman fort buildings, sections | Durham e-thesis 4555, ch. 4 | measured reconstruction heights: ambulatory, cross-hall, gates, granaries, verandahs |
 | Xianyang palace platform no. 6 | thepaper.cn 10833937 (Shaanxi Academy of Archaeology) | terrace 11.3 m high, hall c. 1000 m2, base c. 16000 m2 |
 | Fontaine des Innocents and market | Wellcome Collection 30419i, wood engraving "Marche des Innocens" | perspective elevation, scaled by figures (+-10 %) |
+
+## Jerusalem, 1961, and A city, today
+- Beit Ha'am: general press photographs only. The front has NOT been checked against a measured drawing. Fence and checkpoint: documented for the trial, position approximate. Nachlaot lanes: character only, not a survey.
+- A city, today: an invented city. No real place.
+
+## What is our guess
+- Athens: heights of plain houses, everything about the jurors' court (location unknown), stands and stalls in the square, colours of plaster walls, planting.
+- Daliang: the palace elevations are a reconstruction in the manner of Warring States terrace palaces; no plan of this building survives.
+- Carnuntum: widths of the inner streets and the north edge of the fort.
+- Königsberg and Paris 1791: single houses between the known landmarks are typical fronts, not portraits.
+
+## Texts
+- Athens: Plato, *Euthyphro* 2a-16a (the debate; the dilemma at 10a-11b), *Laches* 190e-192b (courage as standing firm), *Apology* 20e-23b (the oracle), 24b-26e (Meletus; Anaxagoras' book at 26d-e), 36a (the vote), 36b-38b (the penalty), 42a (last words); *Republic* 331c (the borrowed weapon), *Theaetetus* 149a-151d (the midwife); Xenophon, *Memorabilia* 1.2 (Critias).
+- The other chapters name their sources in their own credits.

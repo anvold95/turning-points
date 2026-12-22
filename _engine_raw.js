@@ -483,15 +483,15 @@ function frame(now){
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
-  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
+  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a*2)*.8,q[0][1]+Math.sin(a*.7)*.25,q[0][2]+Math.cos(a*2)*.8);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(mode==="talk"&&typeof DUEL!=="undefined"&&DUEL&&!$("duel").classList.contains("hidden")&&duelNpc()&&player){   // a duel is face to face: chest-up, the opponent fills the top half
     const f=duelNpc().g,p=f.position,a=f.rotation.y;const k=1.85;tmp2.set(p.x+Math.sin(a+.24)*k,p.y+1.36,p.z+Math.cos(a+.24)*k);camPos.lerp(tmp2,Math.min(1,dt*3));camLook.lerp(tmp.set(p.x,p.y+.80,p.z),Math.min(1,dt*3.4))}
   else if(mode==="talk"&&focus&&player){const fp=focus.g.position;tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*2.5));
     camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
-  else{const dist=innerWidth<innerHeight?5.2:4.4;const cp=Math.cos(pitch);tmp.set(st.px,gy+0.9,st.pz);
-    tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+0.9-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
+  else{const dist=innerWidth<innerHeight?5.2:4.4,ly=innerWidth<innerHeight?1.38:.9;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
+    tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+ly-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
   camera.position.copy(camPos);camera.lookAt(camLook);
   // --- fires ---

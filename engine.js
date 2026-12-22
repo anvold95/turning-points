@@ -463,7 +463,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
  #endif
  vIW=(modelMatrix*iw).xyz;vIN=normalize(mat3(modelMatrix)*objectNormal);}`);
     sh.fragmentShader="uniform float illuU;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
-      +"vec3 dab(vec2 p,float a,float L,float W){float c=cos(a),s=sin(a);vec2 q=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);q.y+=(inz(q*.9)-.5)*W*.7;float r=floor(q.y/W);q.x+=ih(vec2(r,3.7))*L*3.;float k=floor(q.x/L);float fx=fract(q.x/L),fy=fract(q.y/W);float e=inz(vec2(q.x*5.,r*9.+q.y*2./W))*.16;float m=smoothstep(.0,.10,fx-e*.6)*smoothstep(.0,.16,1.-fx-e)*smoothstep(.0,.2,fy-e*.7)*smoothstep(.0,.2,1.-fy-e*.6);return vec3(ih(vec2(k,r)+.5),m,ih(vec2(r,k)*1.7+9.1));}\n"
+      +"vec3 dab(vec2 p,float s,float asp,float base,float spread){vec2 g=p/s,i0=floor(g-.5);vec3 R=vec3(.5,0.,.5);float best=-1.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 c=i0+vec2(float(i),float(j));float h1=ih(c),h2=ih(c+17.3),h3=ih(c+41.7);vec2 q=g-c-.5-(vec2(h1,h2)-.5)*.42;float a=base+(h3-.5)*spread,ca=cos(a),sa=sin(a);q=vec2(ca*q.x+sa*q.y,(-sa*q.x+ca*q.y)/asp)/.72;float e=inz(vec2(q.x*2.2,q.y*7.)+c*7.)-.5;float m=1.-smoothstep(.62,.98,q.x*q.x*q.x*q.x+q.y*q.y+e*.7);if(m>.02&&h2>best){R=mix(R,vec3(h1,m*(.82+.36*e),h3),m);best=h2;}}return R;}\n"
       +sh.fragmentShader.replace("#include <map_fragment>",`#ifdef USE_MAP
  vec4 sampledDiffuseColor=texture2D(map,vUv);if(illuU>0.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuAvg.y).rgb;diffuseColor*=sampledDiffuseColor;
 #endif`).replace("#include <normal_fragment_maps>","if(illuU<0.5){\n#include <normal_fragment_maps>\n}").replace("#include <output_fragment>",`if(illuU>0.5){
@@ -476,8 +476,8 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    float v=0.42+0.3*smoothstep(0.1,0.32,s)+0.28*smoothstep(0.5,0.78,s);
    vec3 an=abs(vIN);bool up=an.y>max(an.x,an.z);vec2 p=up?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float d=length(vViewPosition);
    // brushwork: broad, short, overlapping dabs lying on the surface; each has its own value and hue. Along the course on walls, wandering on the ground
-   float big=up?1.:0.;float ang=up?inz(p*.045)*3.2:.06+(inz(p*.25)-.5)*.3;
-   vec3 b1=dab(p,ang,mix(.62,1.5,big),mix(.17,.44,big)),b2=dab(p*1.03+7.7,ang+.55,mix(.42,.95,big),mix(.12,.29,big));
+   // each dab is one touch of the brush with its own place and slant: lying along the courses on walls, tumbled on the ground
+   vec3 b1=up?dab(p,1.55,.44,.35,2.0):dab(p,.92,.40,.10,.75),b2=up?dab(p+7.7,.86,.46,1.1,2.6):dab(p+7.7,.52,.44,-.12,1.3);
    float px=length(fwidth(p));float fade=(1.-smoothstep(16.,46.,d))*(1.-smoothstep(.06,.22,px))*mix(.55,1.,smoothstep(1.5,6.,d));
    // gouache: big soft blotches, so flat walls read as painted not printed; the ground wanders between peach, ochre and a little rose
    float mot=inz(p*0.32+inz(p*1.1)*0.8)-0.5;vec3 pa=alb*(1.+mot*0.2)+vec3(mot*0.03,0.,-mot*0.04);
@@ -489,10 +489,10 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    vec3 col=mix(shd,lit,smoothstep(0.40,0.58,vb));
    float sat=max(pa.r,max(pa.g,pa.b))-min(pa.r,min(pa.g,pa.b));float hu=.35+.65*smoothstep(.04,.25,sat);
    vec3 t1=b1.z<.34?vec3(1.12,1.03,.86):(b1.z<.67?vec3(.92,.98,1.13):vec3(1.05,.96,1.05)),t2=b2.z<.4?vec3(1.10,1.06,.9):(b2.z<.75?vec3(.9,1.0,1.12):vec3(1.1,.95,.98));
-   col*=mix(vec3(1.),t1*(.92+.17*b1.x),b1.y*fade*hu*.85);col*=mix(vec3(1.),t2*(.92+.18*b2.x),b2.y*fade*hu*.8);
+   col*=mix(vec3(1.),t1*(.92+.17*b1.x),b1.y*fade*hu*(up?.85:1.15));col*=mix(vec3(1.),t2*(.92+.18*b2.x),b2.y*fade*hu*(up?.8:1.05));
    // light seeping through where the strokes do not quite meet
    col=mix(col,col*vec3(1.12,1.09,1.)+vec3(.03,.028,.018),(1.-b1.y)*fade*.5);col*=0.97+0.06*inz(p*2.);
-   outgoingLight=col*1.2+totalEmissiveRadiance;}
+   {float hi=max(col.r,max(col.g,col.b));col*=1./(1.+max(hi-.60,0.)*.62);}outgoingLight=col*1.2+totalEmissiveRadiance;}
 #include <output_fragment>`);};
   m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.needsUpdate=true}
 // patch every material in the scene now and then (models and figures arrive after the build)
@@ -1663,7 +1663,7 @@ function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if
     else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
     // step aside for the player
     const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
-    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<(mode==="title"||mode==="creator"?5:1.7))continue;{const vx=x-camera.position.x,vz=z-camera.position.z,vd=Math.hypot(vx,vz);if(vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc||vd>115)continue}THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
+    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<(mode==="creator"?5:mode==="title"?3.4:1.7))continue;{const vx=x-camera.position.x,vz=z-camera.position.z,vd=Math.hypot(vx,vz);if(vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc||vd>115)continue}THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
   for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
 // ======================= DRAMA =======================
 // The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
@@ -1727,7 +1727,7 @@ function courtEnd(a,tot){const C=ERA.crisis,b=tot-a,r=C.verdicts.find(x=>a/tot>=
   {const P=[];const lo=CITS.filter(c=>c.op<.25&&c.name&&c.claim).sort((x,y)=>y.op-x.op).slice(0,2);if(SW.clock>=3&&!r.good)P.push("You left "+SW.clock+" conversations unused.");if(bribeHit)P.push("Someone shouted that votes had been bought. It cost you "+bribeHit+".");lo.forEach(c=>P.push("<b>"+c.name+"</b> stayed against: “"+c.claim.t+"” “"+(CARDS[c.claim.weak]||{}).title+"” might have reached them."));$("coX").innerHTML+=(P.length?"<br><span class=\"why\">"+P.join("<br>")+"</span>":"")}$("coH").textContent=(w.length?"On the way here you "+w.join(", ")+". ":"")+(C.history||"");$("coBt").innerHTML='<button class="big" id="coOk">'+(st.storyDone?"What happened next":"Continue")+'</button>';$("coOk").onclick=()=>{CINE=null;$("court").classList.add("hidden");if(C.court){THR.court=null;const n=NPC[C.court.who];if(n&&n._cp){n.g.position.set(n._cp[0],0,n._cp[1]);n.g.rotation.y=n._cp[2]}CITS.forEach(c=>c.g.visible=true)}document.body.classList.remove("film");if(player)player.g.visible=true;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");updateGoal();if(st.storyDone&&!st.ended)endGame()}}
 function dramaEndItems(){const f=(PROFILE.flags||{})[ERA.key],C=ERA.crisis;if(!f||!C)return ERA.endItems;const r=C.verdicts.find(v=>v.flag===f.flag);return [["In your "+(ERA.place||"telling"),"<b>"+f.title+".</b> "+(r?r.text.replace("{a}",f.votes).replace("{b}",f.total-f.votes):"")]].concat([["<b style='color:var(--sky)'>In the history books</b>",""]],ERA.endItems)}
 // nobody may stand with the back of their head in the lens while others talk
-function occTick(){if(nearCit&&(nearClaim||(typeof nearAct!=='undefined'&&nearAct))){const k=nearClaim?Math.hypot(nearClaim.front.x-st.px,nearClaim.front.z-st.pz):1.2;if(k<1.7&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)>.7)nearCit=null}const on=!window.__camO&&(mode==="talk"||mode==="sway"||mode==="court"||mode==="creator"||mode==="title"),R=mode==="creator"||mode==="title"?4.6:1.35,cp=camera.position;const f=(n,g,x,z)=>{const d=Math.hypot(cp.x-x,cp.z-z);if(on&&d<R&&n!==focus&&!(DUEL&&n===duelNpc())&&g.visible){g.visible=false;n._occ=1}else if(n._occ&&(!on||d>R+.2)){g.visible=true;n._occ=0}};for(const id in NPC)f(NPC[id],NPC[id].g,NPC[id].g.position.x,NPC[id].g.position.z);for(const c of CITS)if(c!==swT)f(c,c.g,c.x,c.z)}
+function occTick(){if(nearCit&&(nearClaim||(typeof nearAct!=='undefined'&&nearAct))){const k=nearClaim?Math.hypot(nearClaim.front.x-st.px,nearClaim.front.z-st.pz):1.2;if(k<1.7&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)>.7)nearCit=null}const on=!window.__camO&&(mode==="talk"||mode==="sway"||mode==="court"||mode==="creator"||mode==="title"),R=mode==="creator"?4.6:mode==="title"?1.7:1.35,cp=camera.position;const f=(n,g,x,z)=>{const d=Math.hypot(cp.x-x,cp.z-z);if(on&&d<R&&n!==focus&&!(DUEL&&n===duelNpc())&&g.visible){g.visible=false;n._occ=1}else if(n._occ&&(!on||d>R+.2)){g.visible=true;n._occ=0}};for(const id in NPC)f(NPC[id],NPC[id].g,NPC[id].g.position.x,NPC[id].g.position.z);for(const c of CITS)if(c!==swT)f(c,c.g,c.x,c.z)}
 // ---- a floating mark over sights you have not seen, so exploring has something to walk toward ----
 let SMK=null;function sightMarks(){const S=ERA.sights;if(!S)return;if(!SMK){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle="#fbf6e9";g.strokeStyle="#2b3a2f";g.lineWidth=6;g.beginPath();g.arc(64,64,48,0,6.3);g.fill();g.stroke();g.fillStyle="#3a78b8";g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?11:36;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.fill();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
     SMK=S.map(s=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false}));m.position.set(s.x,floorAt(s.x,s.z)+3.4,s.z);m.raycast=()=>{};scene.add(m);return [m,s]})}
@@ -2248,15 +2248,15 @@ function frame(now){
   if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
-  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
+  else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a*2)*.8,q[0][1]+Math.sin(a*.7)*.25,q[0][2]+Math.cos(a*2)*.8);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(mode==="talk"&&typeof DUEL!=="undefined"&&DUEL&&!$("duel").classList.contains("hidden")&&duelNpc()&&player){   // a duel is face to face: chest-up, the opponent fills the top half
     const f=duelNpc().g,p=f.position,a=f.rotation.y;const k=1.85;tmp2.set(p.x+Math.sin(a+.24)*k,p.y+1.36,p.z+Math.cos(a+.24)*k);camPos.lerp(tmp2,Math.min(1,dt*3));camLook.lerp(tmp.set(p.x,p.y+.80,p.z),Math.min(1,dt*3.4))}
   else if(((mode==="talk"&&focus)||(mode==="sway"&&swT))&&player){const fp=(mode==="sway"?swT:focus).g.position,swm=mode==="sway";tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+(swT.sell?2.05:1.35),fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.45+rx*1.3,gy+(swm&&swT&&swT.sell?1.95:1.28),st.pz-tmp.z*1.45+rz*1.3);camPos.lerp(tmp2,Math.min(1,dt*(swm?6:2.5)));player.g.visible=!swm||Math.hypot(camPos.x-st.px,camPos.z-st.pz)>1.25;
     camLook.lerp(tmp2.set(fp.x,fp.y+(swm?1.22:innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*(swm?7:3)));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
-  else{const dist=innerWidth<innerHeight?5.2:4.4;const cp=Math.cos(pitch);tmp.set(st.px,gy+0.9,st.pz);
-    tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+0.9-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
+  else{const dist=innerWidth<innerHeight?5.2:4.4,ly=innerWidth<innerHeight?1.38:.9;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
+    tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+ly-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     {let k=1;for(let q=0.12;q<=1.0;q+=0.04){const x=st.px+(tmp2.x-st.px)*q,z=st.pz+(tmp2.z-st.pz)*q;if(colliders.circ.some(c=>c[2]>0.35&&Math.hypot(x-c[0],z-c[1])<c[2]+0.2)||colliders.box.some(b=>x>b[0]-0.2&&x<b[1]+0.2&&z>b[2]-0.2&&z<b[3]+0.2)){k=Math.max(0.28,q-0.06);break}}if(k<1){tmp2.x=st.px+(tmp2.x-st.px)*k;tmp2.z=st.pz+(tmp2.z-st.pz)*k;tmp2.y=gy+0.9+(tmp2.y-gy-0.9)*k+0.35*(1-k)}}
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
   camera.position.copy(camPos);camera.lookAt(camLook);if(window.__camO){camera.position.fromArray(window.__camO[0]);camera.lookAt(window.__camO[1][0],window.__camO[1][1],window.__camO[1][2])}

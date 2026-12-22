@@ -1261,7 +1261,15 @@ const CITS=[];let CITCFG=null,citBubT=0,citGreetT=0;
 .cbub{position:fixed;left:0;top:0;z-index:5;max-width:210px;padding:7px 11px;border-radius:14px;background:#fffaf0f2;color:#2a1d16;font:14px/1.3 Georgia,serif;box-shadow:0 4px 14px #0005;pointer-events:none;opacity:0;transition:opacity .35s;transform:translate(-50%,-100%);text-align:center}
 .cbub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0f2;border-bottom:0}
 .cbub.on{opacity:1}.cbub.emo{font-size:26px;padding:4px 9px;background:#fffaf0}.cbub.pro{border-bottom:3px solid #7fae5a}.cbub.con{border-bottom:3px solid #c8643c}`;document.head.appendChild(css)})();
-function citAct(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
+// c.want is what the person is doing; citPlay is what the legs show. A body that has to turn a long way takes steps to do it
+const CITV=.78;   // ground covered per second by the walk as animated
+function citPlay(c,name,fade){if(c.cur===name)return;const n=c.acts[name]||c.acts.idle||c.acts.walk;if(!n)return;n.reset().play();const o=c.acts[c.cur];if(o&&o!==n)o.crossFadeTo(n,fade==null?0.3:fade,false);c.cur=name}
+function citAct(c,name,fade){c.want=name;if(name==="walk"||!c.step)citPlay(c,name,fade)}
+function citLegs(c,dt){const w=c.acts.walk,k=c.o?c.o.scale.x/(c.k0||c.o.scale.x):1;if(!c.moved)c.v=Math.max(0,(c.v||0)-dt*6);const mv=c.moved;c.moved=false;
+  const av=Math.abs(c.av||0);if(!mv&&c.want!=="walk"){if(!c.step&&av>1.5)c.step=.3;else if(c.step&&(c.step-=dt)<=0)c.step=av>.7?.12:0;citPlay(c,c.step?"walk":c.want||"idle",.18)}else c.step=0;
+  if(w&&c.cur==="walk")w.timeScale=mv?Math.max(.45,(c.v||0)/CITV):.95;if(!c.faced)c.av=0;c.faced=false}
+// one step towards a point: turn first, then gather speed; returns how far to move
+function citGo(c,x,z,dt,top){const d=citFace(c,x,z,dt,7),want=top*Math.max(0,Math.cos(d));c.v=(c.v||0)+(want-(c.v||0))*Math.min(1,dt*4);c.moved=true;return c.v*dt}
 function citSay(c,text,cls,sec){if(!c.bub){c.bub=document.createElement("div");c.bub.className="cbub";document.body.appendChild(c.bub)}c.bub.textContent=text;c.bub.className="cbub on "+(cls||"");c.bubT=sec||4.5}
 function citNpc(x,z,r){for(const id in NPC){const p=NPC[id].g.position;if(NPC[id].g.visible!==false&&Math.hypot(p.x-x,p.z-z)<r)return true}return false}
 function citTarget(c){const S=CITCFG.spots;for(let k=0;k<10;k++){const s=S[Math.floor(Math.random()*S.length)];if(s===c.spot)continue;const a=Math.random()*6.28,r=rnd(0.6,1.8),x=s[0]+Math.cos(a)*r,z=s[1]+Math.sin(a)*r;if(blocked(x,z)||citNpc(x,z,1.4))continue;c.spot=s;c.tx=x;c.tz=z;c.state="walk";c.stuck=0;return}c.wait=rnd(1,3)}
@@ -1279,7 +1287,7 @@ function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return
       const c={i,g:holder,o,mixer,acts,cur:null,x:s[0]+Math.cos(a)*r,z:s[1]+Math.sin(a)*r,spot:s,tx:0,tz:0,state:"stand",wait:rnd(0.5,6),spd:rnd(0.85,1.25),op:rnd(-1,1),mate:null,chatT:0,greetT:0,bub:null,bubT:0,stuck:0,head:o.getObjectByName("Head")};
       if(acts.walk)acts.walk.timeScale=c.spd;holder.position.set(c.x,floorAt(c.x,c.z),c.z);holder.rotation.y=Math.random()*6.28;citAct(c,"idle",0);mixer.update(Math.random()*3);CITS.push(c)}
   }).catch(e=>console.warn("citizens",e))}
-function citFace(c,x,z,dt,rate){const want=Math.atan2(x-c.x,z-c.z);let d=want-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*Math.min(1,dt*(rate||5));return d}
+function citFace(c,x,z,dt,rate){const want=Math.atan2(x-c.x,z-c.z);let d=want-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const lim=c.moved?4.2:3.4,w=Math.max(-lim,Math.min(lim,d*(rate||5)));c.av=(c.av||0)+(w-(c.av||0))*Math.min(1,dt*10);c.g.rotation.y+=Math.abs(d)<.02?0:c.av*dt;c.faced=true;return d}
 const _cv=new THREE.Vector3();
 function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const walking=mode==="walk";
   for(const c of CITS){const dp=Math.hypot(c.x-st.px,c.z-st.pz);c.greetT-=dt;
@@ -1295,12 +1303,12 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     else if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
-      else{const s=c.spd*1.05*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
+      else{const s=citGo(c,c.tx,c.tz,dt,Math.min(1.75,c.spd*1.05)),nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
-        if(stop){c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
-        else{c.stuck=0;c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}}
+        if(stop){c.moved=false;c.v=0;c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
+        else{c.stuck=0;c.x=nx;c.z=nz;citAct(c,"walk",0.25)}}}
     else if(c.state==="watch"){const t=typeof swT!=="undefined"&&swT;if(!t||mode!=="sway"){c.state="stand";c.wait=rnd(2,5);citAct(c,"idle")}
-      else{const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>0.3&&c.wT>0){c.wT-=dt;const s=c.spd*1.3*dt,nx=c.x+dx/d*s,nz=c.z+dz/d*s;if(blocked(nx,nz))c.wT=0;else{c.x=nx;c.z=nz;citFace(c,c.tx,c.tz,dt,7);citAct(c,"walk",0.25)}}
+      else{const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>0.3&&c.wT>0){c.wT-=dt;const s=citGo(c,c.tx,c.tz,dt,Math.min(1.75,c.spd*1.3)),nx=c.x+dx/d*s,nz=c.z+dz/d*s;if(blocked(nx,nz))c.wT=0;else{c.x=nx;c.z=nz;citAct(c,"walk",0.25)}}
         else{citFace(c,t.x,t.z,dt,5);if(c.cur==="walk")citAct(c,"idle")}}}
     else if(c.state==="stand"){c.wait-=dt;
       if(!c.mate&&c.wait>3)for(const o of CITS)if(o!==c&&o.state==="stand"&&!o.mate&&o.wait>3&&Math.hypot(o.x-c.x,o.z-c.z)<2.6){c.mate=o;o.mate=c;c.state=o.state="chat";c.chatT=0;o.chatT=rnd(2,4);c.wait=o.wait=rnd(8,18);break}
@@ -1310,7 +1318,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
           if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1;if(Object.keys(st.heard).length<=2)updateGoal()}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
-    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}if(dp<45)c.mixer.update(dt);
+    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}citLegs(c,dt);if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass
     if(c.head&&dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
     if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
@@ -1653,30 +1661,59 @@ function cullTick(){R.shadowMap.autoUpdate=false;if(cullF++%2===0)R.shadowMap.ne
   const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
     if(r<d*CULLK&&!(d>150&&r>1.5))o.layers.disable(0);else o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&r>d*0.012}}
 // ======================= THRONG =======================
-// The rest of the town: dozens of background people. Each is drawn from ten held poses baked in Blender (blender/throng.py) and shown "on threes",
-// like cel animation, so a crowd costs a handful of draw calls. Knots of talkers, and walkers going somewhere along the streets.
-// Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...]}
+// The rest of the town: dozens of background people, one draw call per kind. Every figure is a table of positions baked from the rigged
+// citizens (blender/vat.py): walk, idle, talk, run. The vertex shader blends two rows of it, so they move smoothly at any frame rate,
+// and the walk is driven by the ground covered, so a foot that is down stays put.
+// Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...], runs:[{path,n}]}
 const THR={m:[],p:[],t:0,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
+function vatPatch(m,u,normals){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+  sh.vertexShader="uniform highp sampler2D vatT;uniform vec3 vatLo;uniform float vatS;attribute float aV;attribute vec3 iF;\nvec4 vatA;vec4 vatB;void vatGet(){vatA=texelFetch(vatT,ivec2(int(aV+.5),int(iF.x+.5)),0);vatB=texelFetch(vatT,ivec2(int(aV+.5),int(iF.y+.5)),0);}\nvec3 vatN(float w){float x=floor(w/65536.),y=floor((w-x*65536.)/256.);return (vec3(x,y,w-x*65536.-y*256.)-128.)/127.;}\n"
+   +sh.vertexShader.replace("#include <beginnormal_vertex>","vatGet();vec3 objectNormal=normalize(mix(vatN(vatA.w),vatN(vatB.w),iF.z)+vec3(0.,1e-5,0.));").replace("#include <begin_vertex>",(normals?"":"vatGet();")+"vec3 transformed=mix(vatA.xyz,vatB.xyz,iF.z)*vatS+vatLo;")};
+  m.customProgramCacheKey=()=>"vat"+(normals?1:0);return m}
+async function vatLoad(n){const r=await fetch("m/va_"+n+".bin");if(!r.ok)throw new Error("va_"+n);const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L+(-L&3);const V=h.v,F=h.f;
+  const U=new Uint16Array(b,o,V*2);o+=V*4;const I=new Uint16Array(b,o,h.i);o+=h.i*2+(-h.i*2&3);const P=new Uint16Array(b,o,F*V*3);o+=P.byteLength+(-P.byteLength&3);const N=new Int8Array(b,o,F*V*3);
+  const D=new Float32Array(F*V*4);for(let i=0;i<F*V;i++){D[i*4]=P[i*3]/65535;D[i*4+1]=P[i*3+1]/65535;D[i*4+2]=P[i*3+2]/65535;D[i*4+3]=(N[i*3]+128)*65536+(N[i*3+1]+128)*256+N[i*3+2]+128}
+  const t=new THREE.DataTexture(D,V,F,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
+  const g=new THREE.BufferGeometry(),p0=new Float32Array(V*3),u2=new Float32Array(V*2),a=new Float32Array(V);for(let i=0;i<V;i++){a[i]=i;for(let k=0;k<3;k++)p0[i*3+k]=P[i*3+k]/65535*h.s+h.lo[k];u2[i*2]=U[i*2]/65535;u2[i*2+1]=U[i*2+1]/65535}
+  g.setAttribute("position",new THREE.BufferAttribute(p0,3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(V*3),3));g.setAttribute("uv",new THREE.BufferAttribute(u2,2));g.setAttribute("aV",new THREE.BufferAttribute(a,1));g.setIndex(new THREE.BufferAttribute(I.slice(),1));
+  const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".jpg",ok,null,no));map.encoding=THREE.sRGBEncoding;
+  return{g,map,h,u:{vatT:{value:t},vatLo:{value:new THREE.Vector3(...h.lo)},vatS:{value:h.s}}}}
 function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
-  Promise.all(T.models.map(n=>loadGLB("m/th_"+n+".glb").catch(()=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const cap=Math.ceil(N/gl.length)+1;
-    gl.forEach((g,gi)=>{const n_=T.models[gi],F={};g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const k=o.name.split("_")[0].replace(/[^a-z0-9]/gi,""),geo=new THREE.BufferGeometry();{const G=o.geometry,V=new THREE.Vector3(),NM=new THREE.Matrix3().getNormalMatrix(o.matrixWorld),A=G.attributes.position,B2=G.attributes.normal,p2=new Float32Array(A.count*3),n2=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){V.fromBufferAttribute(A,i).applyMatrix4(o.matrixWorld).toArray(p2,i*3);if(B2)V.fromBufferAttribute(B2,i).applyMatrix3(NM).normalize().toArray(n2,i*3)}geo.setAttribute('position',new THREE.BufferAttribute(p2,3));geo.setAttribute('normal',new THREE.BufferAttribute(n2,3));if(G.attributes.uv)geo.setAttribute('uv',G.attributes.uv);geo.setIndex(G.index)}const mt=o.material;mt.metalness=0;mt.roughness=.85;if(mt.color)mt.color.setScalar(n_==='elder'?.72:.84);const im=new THREE.InstancedMesh(geo,mt,cap);im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);F[k]=im});THR.m.push(F)});
-    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[];
-    for(let i=0;i<N;i++){const p={m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],ph:Math.random()*6,ox:0,oz:0,sp:rnd(.75,1.25)};
-      if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(-1.6,1.6);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=0}
-      else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
+  Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
+    gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);mt.color.setScalar(names[gi]==='elder'?.72:.84);
+      const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=vatPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);
+      im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);THR.m.push({im,f:v.f,c:v.h.clips})});
+    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[],who=(p,q)=>Object.assign({m:0,h:1,c:0xffffff,ph:Math.random(),ox:0,oz:0,v:0,clip:"idle",bl:1,row:0},p,q);
+    for(let i=0;i<N;i++){const p=who({m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],sp:rnd(.72,1.12)});
+      if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(.25,1.7);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=Math.atan2((b[0]-a[0])*p.d,(b[1]-a[1])*p.d)}
+      else{const g=Math.floor(i/3),k=nk[g%nk.length];if(!k)continue;const a=(i%3)*2.1+g*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.g=g;p.gi=i%3}
       THR.p.push(p)}
     // runners at practice on the track
-    let ri=0;(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push({m:T.models.indexOf('man')<0?0:T.models.indexOf('man'),h:rnd(.95,1.05),c:0xf0c8a4,ph:Math.random()*6,ox:0,oz:0,sp:rnd(3.4,4.2),path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(-.5,.5),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0})}})})}
-function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)for(const k in F)F[k].n=0;
-  let ci=0;const G=THR.court;for(const p of THR.p){let k;if(G&&(G.no||[]).includes(ERA.throng.models[p.m]))continue;if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],j=i-[0,18,44,78][ring],a=G.a+(j/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11,tx=G.x+Math.sin(a)*rr,tz=G.z+Math.cos(a)*rr;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=tx;p.z=tz}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;k=(i*13+(THR.t*.9|0))%7===0?"t"+((THR.t*2+i|0)%2):"i"+((THR.t*.7+i*.37|0)%2)}
-    else if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;k="i0"}
-    else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
-      const tx=a[0]+(b[0]-a[0])*p.u-uz*p.off,tz=a[1]+(b[1]-a[1])*p.u+ux*p.off;p.x+=(tx-p.x)*.35;p.z+=(tz-p.z)*.35;let w=Math.atan2(ux*p.d,uz*p.d)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=w*.3;k="w"+(((THR.t*p.sp*7.2+p.ph)|0)%6)}
-    else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
-    // step aside for the player
-    const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
-    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<(mode==="creator"?5:mode==="title"?3.4:1.7))continue;{const vx=x-camera.position.x,vz=z-camera.position.z,vd=Math.hypot(vx,vz);if(vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc||vd>115)continue}THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
-  for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
+    let ri=0;const mi=Math.max(0,names.indexOf('man'));(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push(who({m:mi,h:rnd(.95,1.05),c:0xf0c8a4,sp:rnd(2.5,3.0),run:1,path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(.1,.6),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0}))}})})}
+// which two rows to blend, and how much
+function vatRows(F,p,clip,dt){const C=F.c[clip]?clip:clip==="run"?"walk":"idle";if(C!==p.clip){p.from=p.row;p.bl=0;p.clip=C;if(C==="walk"||C==="run")p.ph=Math.random()<.5?0:.5}
+  const [r0,k,dur,sp]=F.c[C];p.ph=(p.ph+(sp?p.v*dt/(sp*dur*p.h):dt/dur*(p.q||(p.q=rnd(.85,1.15)))))%1;const f=p.ph*k,i=f|0;let a=r0+i%k,b=r0+(i+1)%k,m=f-i;p.row=m<.5?a:b;
+  if(p.bl<1){p.bl=Math.min(1,p.bl+dt/.22);const e=p.bl*p.bl*(3-2*p.bl);if(p.bl<1){a=p.from;b=p.row;m=e;if(e<.5)p.row=p.from}}return[a,b,m]}
+function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;const T=THR.t,cx=camera.position.x,cz=camera.position.z;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)F.n=0;
+  let ci=0;const G=THR.court,near=mode==="creator"?5:mode==="title"?3.4:1.7;THR.k=(THR.k||0)+1;
+  for(let j=0;j<THR.p.length;j++){const p=THR.p[j];let clip="idle";if(G&&(G.no||[]).includes(THR.names[p.m]))continue;
+    if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],q=i-[0,18,44,78][ring],a=G.a+(q/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=G.x+Math.sin(a)*rr;p.z=G.z+Math.cos(a)*rr;p.fy=null}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;clip=(i*13+(T*.25|0))%9===0?"talk":"idle"}
+    else{if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;p.fy=null}
+      if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L*p.d,uz=(b[1]-a[1])/L*p.d;
+        let w=Math.atan2(ux,uz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));   // turn first, then set off; everyone keeps to the right
+        if(p.stop>0){p.stop-=dt;p.v=Math.max(0,p.v-dt*3);if(p.stop<=0&&p.flip){p.d=-p.d;p.flip=0}}
+        else{const want=p.sp*Math.max(.12,Math.cos(w));p.v+=(want-p.v)*Math.min(1,dt*3.5);p.r+=Math.max(-2.8,Math.min(2.8,w*4))*dt;p.u+=p.d*p.v*Math.max(0,Math.cos(w))*dt/L}
+        if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.u=1;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.u=0;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}
+        const A=P[p.i],B=P[p.i+1],l2=Math.hypot(B[0]-A[0],B[1]-A[1])||1,sx=(B[0]-A[0])/l2*p.d,sz=(B[1]-A[1])/l2*p.d,tx=A[0]+(B[0]-A[0])*p.u-sz*p.off,tz=A[1]+(B[1]-A[1])*p.u+sx*p.off,dx=tx-p.x,dz=tz-p.z,dd=Math.hypot(dx,dz),mx=Math.max(p.v*1.25,.02)*dt;   // never faster than the legs
+        if(dd>4){p.x=tx;p.z=tz}else if(dd>1e-4){const f=Math.min(1,mx/dd);p.x+=dx*f;p.z+=dz*f}
+        clip=p.v>.12?(p.run?"run":"walk"):"idle"}
+      else clip=((T+p.g*2.3)/5.5|0)%3===p.gi?"talk":"idle";
+      // step aside for the player
+      const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*Math.min(1,dt*6);p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{const f=1-Math.min(1,dt*.6);p.ox*=f;p.oz*=f}}
+    const F=THR.m[p.m],R3=vatRows(F,p,clip,dt),x=p.x+p.ox,z=p.z+p.oz,vx=x-cx,vz=z-cz,vd=Math.hypot(vx,vz);if(vd<near||vd>115||vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc)continue;
+    if(p.fy==null)p.fy=p.fl=floorAt(x,z);else if((j+THR.k)%6===0)p.fl=floorAt(x,z);p.fy+=(p.fl-p.fy)*Math.min(1,dt*10);
+    THR.M.compose(THR.P.set(x,p.fy,z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++}
+  for(const F of THR.m){F.im.count=F.n;F.im.visible=F.n>0;if(F.n){F.im.instanceMatrix.needsUpdate=true;F.f.needsUpdate=true;if(F.im.instanceColor)F.im.instanceColor.needsUpdate=true}}}
 // ======================= DRAMA =======================
 // The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
 // Era config (all optional): prologue:[{cam,look,to,lookTo,t,d}], sights:[{id,x,z,r,name,t,ev}], crisis.closing:{q,say:{cardId:line}}, crisis.shot:[cam,look,to]
@@ -1874,39 +1911,46 @@ function puppetize(a,w,c){try{
   const rr=[];each((x,y,z)=>{if(y>neck+0.06)rr.push(Math.hypot(x-hx,z-hz))});const hr=pct(rr,0.95)*1.12;
   // feet: is there a gap between them at the ground, and how far up does it go?
   let legTop=0;{const S=13,cnt=new Array(S).fill(0),mid=new Array(S).fill(0);each((x,y)=>{const i=Math.floor(y/0.02);if(i>=0&&i<S){cnt[i]++;if(Math.abs(x-cx)<0.022*h)mid[i]++}});
-    let i=0;while(i<S&&cnt[i]>10&&mid[i]<cnt[i]*0.012)i++;legTop=i*0.02;if(c&&c.legs===0)legTop=0}
-  const legs=legTop>=0.04,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+    let i=0;while(i<S&&cnt[i]>10&&mid[i]<cnt[i]*0.012)i++;legTop=Math.max(.05,i*0.02)}
+  const legs=true,ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
   const bone=(x,y,z,par)=>{const b=new THREE.Bone();b.position.set(x,y,z);if(par)par.add(b);return b};
   const tY=minY+0.22*h,nY=minY+neck*h,lY=minY+(legTop+0.02)*h;
   const body=bone(0,0,0),torso=bone(cx,tY,0,body),head=bone(hx-cx,nY-tY,hz,torso),legL=bone(cx-0.07*h,lY,0,body),legR=bone(cx+0.07*h,lY,0,body);head.rotation.order="YXZ";
   const skel=new THREE.Skeleton([body,torso,head,legL,legR]);const old=w.children.slice();old.forEach(o=>w.remove(o));w.add(body);w.updateMatrixWorld(true);
   meshes.forEach((m,mi)=>{const g=geos[mi],P=g.attributes.position,SI=new Uint16Array(P.count*4),SW=new Float32Array(P.count*4);
     for(let i=0;i<P.count;i++){const x=P.getX(i),y=(P.getY(i)-minY)/h,z=P.getZ(i);
-      const wH=ss(neck-0.035,neck+0.035,y)*(1-ss(hr,hr*1.22,Math.hypot(x-hx,z-hz))),wL=legs?(1-ss(legTop-0.03,legTop+0.03,y)):0,rest=Math.max(0,1-wH-wL),wT=rest*ss(0.1,0.3,y),wB=rest-wT;
-      SI[i*4]=0;SI[i*4+1]=1;SI[i*4+2]=2;SI[i*4+3]=x<cx?3:4;SW[i*4]=wB;SW[i*4+1]=wT;SW[i*4+2]=wH;SW[i*4+3]=wL}
+      const wH=ss(neck-0.035,neck+0.035,y)*(1-ss(hr,hr*1.22,Math.hypot(x-hx,z-hz))),wL=legs?(1-ss(legTop-0.03,legTop+0.03,y)):0,rest=Math.max(0,1-wH-wL),wT=rest*ss(0.1,0.3,y),wB0=rest-wT,hem=wB0*.62*(1-ss(legTop,.26,y)),wB=wB0-hem;   // the hem of the robe follows the nearest foot
+      
+      SI[i*4]=0;SI[i*4+1]=1;SI[i*4+2]=2;SI[i*4+3]=x<cx?3:4;SW[i*4]=wB;SW[i*4+1]=wT;SW[i*4+2]=wH;SW[i*4+3]=wL+hem}
     g.setAttribute("skinIndex",new THREE.BufferAttribute(SI,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(SW,4));
     const sm=new THREE.SkinnedMesh(g,m.material);sm.castShadow=true;sm.receiveShadow=m.receiveShadow;sm.frustumCulled=false;w.add(sm);sm.bind(skel)});
   w.scale.set(1,1,1);w.position.y=0;w.rotation.z=0;
-  a.pup={body,torso,head,legL,legR,legs,t:Math.random()*9,v:[0,0,0,0,0,0,0,0],gT:rnd(1,5),gY:0,em:null,neck,legTop};a.mixer={update:dt=>animPuppet(a,dt)}
+  a.pup={body,torso,head,legL,legR,legs,lY,t:Math.random()*9,v:[0,0,0,0,0,0,0,0],gT:rnd(1,5),gY:0,em:null,neck,legTop};a.mixer={update:dt=>animPuppet(a,dt)}
 }catch(e){console.warn("puppet",a&&a.id,e)}}
 function animPuppet(a,dt){const p=a.pup;p.t+=dt;const t=p.t,s=a.walk?"walk":a.cur;
-  //      body y, body roll, torso pitch, torso roll, head yaw, head pitch, head roll, feet
-  let by=0,brz=0,trx=0,trz=0,hy=0,hx=0,hz=0,lg=0;
-  if(s==="walk"||s==="run"){const ph=t*9;by=Math.abs(Math.sin(ph))*0.05;brz=Math.sin(ph)*0.07;trx=0.07;hz=-Math.sin(ph)*0.05;lg=Math.sin(ph)*0.7}
-  else if(s==="talk"){by=Math.abs(Math.sin(t*6.5))*0.02;trx=0.05+Math.sin(t*2.1)*0.03;trz=Math.sin(t*3.1)*0.035;hx=0.03+Math.sin(t*8.5)*0.075*(0.6+0.4*Math.sin(t*1.7));hz=Math.sin(t*2.3)*0.07;hy=Math.sin(t*1.3)*0.08}
-  else{trz=Math.sin(t*0.7)*0.015;hx=Math.sin(t*0.8)*0.03;hz=Math.sin(t*0.53)*0.03;
-    if(a.listen){hz+=0.09;hx+=Math.pow(Math.max(0,Math.sin(t*1.1)),8)*0.16*Math.sin(t*9)}
-    else if(a.lookD==null){p.gT-=dt;if(p.gT<=0){p.gT=rnd(3,8);p.gY=Math.random()<0.6?rnd(-0.45,0.45):0}hy+=p.gY}}
+  // body y, body roll, torso pitch, torso roll, head yaw, head pitch, head roll, torso yaw
+  let by=0,brz=0,trx=0,trz=0,hy=0,hx=0,hz=0,ty=0;const wob=(f,o)=>Math.sin(t*f+o)*.6+Math.sin(t*f*1.73+o*2.1)*.4;   // never quite repeats
+  if(s==="walk"||s==="run"){const v=a.walk?Math.max(.35,a.v||0):.55;p.gp=(p.gp||0)+v*dt/(4*STEPL)*6.283;const ph=p.gp;by=-Math.cos(ph*2)*.012;brz=Math.sin(ph)*.028;trx=.03+v*.03;ty=Math.sin(ph+1.57)*.10;hz=-Math.sin(ph)*.022;hx=-.02;p.gw=Math.min(1,(p.gw||0)+dt*5)}
+  else{p.gw=Math.max(0,(p.gw||0)-dt*5);
+   if(s==="talk"){// speech comes in phrases: lean in and nod on the stress, then a breath
+     p.bT=(p.bT||0)-dt;if(p.bT<=0){p.bT=rnd(.55,1.5);p.bA=Math.random()<.3?0:rnd(.05,.12);p.bY=rnd(-.16,.16);p.bZ=rnd(-.07,.07)}
+     const u=Math.max(0,1-p.bT/.55);hx=.02+Math.sin(Math.min(1,u)*3.14)*p.bA;hy=p.bY;hz=p.bZ;trx=.035+wob(.9,1)*.025;trz=wob(.7,2)*.022;ty=p.bY*.35}
+   else{trz=wob(.5,0)*.012;ty=wob(.33,4)*.03;hx=wob(.55,1)*.022;hz=wob(.4,3)*.022;
+    if(a.listen){hz+=.06;p.nT=(p.nT==null?rnd(1,3):p.nT)-dt;if(p.nT<-.7)p.nT=rnd(1.8,4.5);if(p.nT<0)hx+=Math.sin(-p.nT/.7*6.283)*.09+.03}
+    else if(a.lookD==null){p.gT-=dt;if(p.gT<=0){p.gT=rnd(2.5,7);p.gY=Math.random()<0.6?rnd(-0.5,0.5):0}hy+=p.gY}}}
   if(a.lookD!=null)hy+=a.lookD;
-  const tg=[by,brz,trx,trz,hy,hx,hz,lg],v=p.v,k=Math.min(1,dt*(s==="walk"?18:7));for(let i=0;i<8;i++)v[i]+=(tg[i]-v[i])*(i===4?Math.min(1,dt*4.5):k);
+  const tg=[by,brz,trx,trz,hy,hx,hz,ty],v=p.v,k=Math.min(1,dt*(s==="walk"?16:6));for(let i=0;i<8;i++)v[i]+=(tg[i]-v[i])*(i===4?Math.min(1,dt*4):k);
   let ey=0,ehy=0,ehx=0,ehz=0,etx=0;
   if(p.em){const e=p.em;e.t+=dt;const u=Math.min(1,e.t/e.d),dec=1-u;
     if(e.k==="nod")ehx=Math.sin(e.t*13)*0.26*dec;else if(e.k==="no")ehy=Math.sin(e.t*12)*0.38*dec;else if(e.k==="jump")ey=Math.sin(u*Math.PI)*0.2;
     else if(e.k==="tilt")ehz=Math.sin(u*Math.PI)*0.2;else if(e.k==="recoil"){etx=-0.32*dec*dec;ehx=-0.3*dec;ey=Math.sin(u*Math.PI)*0.06}
     else if(e.k==="cheer"){ey=Math.abs(Math.sin(e.t*9))*0.16*dec;ehx=-0.2*dec}
     if(u>=1)p.em=null}
-  p.body.position.y=v[0]+ey;p.body.rotation.z=v[1];p.torso.rotation.set(v[2]+etx,0,v[3]);p.torso.scale.y=1+Math.sin(t*1.9)*0.012;
-  p.head.rotation.set(v[5]+ehx,v[4]+ehy,v[6]+ehz);if(p.legs){p.legL.rotation.x=v[7];p.legR.rotation.x=-v[7]}}
+  p.body.position.y=v[0]+ey;p.body.rotation.z=v[1];p.torso.rotation.set(v[2]+etx,v[7],v[3]);p.torso.scale.y=1+Math.sin(t*1.9)*0.012;
+  p.head.rotation.set(v[5]+ehx-v[2]*.7,v[4]+ehy-v[7]*.8,v[6]+ehz-v[1]-v[3]*.6);
+  // feet: flat on the ground and still while they carry the body, then up and over
+  const turn=!a.walk&&s==="walk"?.35:1;for(const [L,o] of [[p.legL,0],[p.legR,.5]]){const c=(((p.gp||0)/6.283+o)%1+1)%1,sw=c<.5?0:Math.sin((c-.5)*6.283),z=c<.5?STEPL*(1-c*4):STEPL*(1-Math.cos((c-.5)*6.283))-STEPL;L.position.z=z*p.gw*turn;L.position.y=p.lY+sw*.055*p.gw;L.rotation.x=(c<.5?0:Math.sin((c-.5)*12.566)*.45)*p.gw}}
+const STEPL=.13;
 function emote(id,kind,d){const a=typeof id==="string"?NPC[id]:id;if(a&&a.pup)a.pup.em={k:kind,t:0,d:d||0.9}}
 // small acting cues read straight from the line being spoken
 function autoEmote(n,text){const id=NPCOF[n.who];if(!id||!text)return;
@@ -2234,7 +2278,7 @@ function flash(t){const u=$("used");u.textContent=t;u.classList.add("on");setTim
 /* ======================= LOOP ======================= */
 let last=performance.now(),T=0,frames=0,fpsT=0,checked=false,stepPhase=0,player=null,preview=null;
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),camPos=new THREE.Vector3(2,3,26),camLook=new THREE.Vector3(0,1.5,0);
-let facing=0,gyS=0;const JMP={y:0,v:0,shown:null};function jump(){if(mode!=="walk"&&mode!=="build")return;if(JMP.y>0.02||JMP.v>0)return;JMP.v=5.6;try{Snd.step()}catch(e){}}
+let plV=0;let facing=0,gyS=0;const JMP={y:0,v:0,shown:null};function jump(){if(mode!=="walk"&&mode!=="build")return;if(JMP.y>0.02||JMP.v>0)return;JMP.v=5.6;try{Snd.step()}catch(e){}}
 function jumpTick(dt){if(JMP.v!==0||JMP.y>0){JMP.v-=16*dt;JMP.y+=JMP.v*dt;if(JMP.y<=0){JMP.y=0;JMP.v=0;try{Snd.step()}catch(e){}}}
   const show=(mode==="walk"||mode==="build");if(show!==JMP.shown){JMP.shown=show;const b=document.getElementById("jumpBtn");if(b)b.style.display=show?"":"none"}}
 {const b=document.getElementById("jumpBtn");if(b){const go=e=>{e.preventDefault();e.stopPropagation();jump()};b.addEventListener("pointerdown",go);b.addEventListener("touchstart",go,{passive:false})}}
@@ -2250,16 +2294,16 @@ function frame(now){
   if(mx||mz)walkTo=null;
   marker.material.opacity=walkTo?0.5+Math.sin(T*6)*0.3:Math.max(0,marker.material.opacity-dt*2);
   const mag=autoV?1:Math.min(1,Math.hypot(mx,mz));let moving=false;
-  if((mode==="walk"||mode==="build")&&mag>0.08){const run=autoV?autoV[2]>6:(mag>0.9||k["shift"]);const sp=run?4.6:1.9;
+  if((mode==="walk"||mode==="build")&&mag>0.08){const run=autoV?autoV[2]>6:(mag>0.9||k["shift"]);const top=run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
-    let vx=(fx*-mz+rx*mx)/Math.max(mag,1),vz=(fz*-mz+rz*mx)/Math.max(mag,1);
+    const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
     const ox=st.px,oz=st.pz;[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;plSp=sp;plVx=vx;plVz=vz;
     if(autoV){const prog=Math.hypot(st.px-ox,st.pz-oz);if(prog<sp*dt*0.3)walkTo.stuck+=dt;else walkTo.stuck=0}
     const want=Math.atan2(vx,vz);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*10);
-    if(player){play(player,run?"run":"walk",0.2);if(player.act.walk)player.act.walk.timeScale=0.9}
-    const ph=Math.floor(T*(run?3.2:2.1));if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
-  else if(player)play(player,"idle",0.3);
+    if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(1.65,sp/2.6))}
+    const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
+  else{plV=0;if(player)play(player,"idle",0.3)}
   const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;jumpTick(dt);
   if(player){player.g.position.set(st.px,gy+JMP.y,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
@@ -2291,14 +2335,14 @@ function frame(now){
   for(const id in NPC){const n=NPC[id];if(!n||!n.g.visible)continue;
     if(n.walk){const p=n.walk.pts[n.walk.i];const dx=p[0]-n.g.position.x,dz=p[1]-n.g.position.z,d=Math.hypot(dx,dz);
       if(d<0.1){n.walk.i++;if(n.walk.i>=n.walk.pts.length){if(n.walk.hide)n.g.visible=false;n.walk=null;play(n,"idle")}}
-      else{const s=Math.min(d,1.9*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);play(n,"walk",0.25)}
+      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=1.5*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/.78)}
       n.g.position.y=floorAt(n.g.position.x,n.g.position.z)}
-    else{const talking=speaking===id;play(n,talking?"talk":"idle",0.4);
+    else{n.v=0;const talking=speaking===id;
       const near=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz)<6;
       let lookAt=null;if(mode==="talk"&&focus&&talkNpc&&(n===talkNpc||n===focus||(id==="socrates"&&talkNpc.id==="euthyphro")))lookAt=(speaking&&speaking!==id&&NPC[speaking])?NPC[speaking].g.position:tmp.set(st.px,0,st.pz);
       else if(near)lookAt=tmp.set(st.px,0,st.pz);
-      n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*(n.pup?1.3:2.5));n.lookD=Math.max(-0.85,Math.min(0.85,d))}else n.lookD=null}
-    n.mixer.update(dt);
+      n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const lim=mode==="talk"?.22:.95;if(Math.abs(d)>(n.trn?.12:lim))n.trn=1;else n.trn=0;n.av=(n.av||0)+((n.trn?Math.max(-2.4,Math.min(2.4,d*3.5)):0)-(n.av||0))*Math.min(1,dt*7);n.g.rotation.y+=n.av*dt;n.lookD=Math.max(-0.85,Math.min(0.85,d))}else{n.lookD=null;n.trn=0;n.av=0}const shuf=n.trn&&Math.abs(n.av)>.9;play(n,shuf?"walk":talking?"talk":"idle",shuf?.18:.35);if(shuf&&n.act&&n.act.walk)n.act.walk.timeScale=.95}
+    n.mixer.update(dt);if(n.rig&&!n.pup){if(n.hd===undefined)n.hd=n.c.getObjectByName("Head")||null;if(n.hd){n.lk=(n.lk||0)+((n.lookD||0)-(n.lk||0))*Math.min(1,dt*3.5);if(Math.abs(n.lk)>.01)n.hd.rotation.y+=n.lk}}
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
   if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id]||"them");a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");

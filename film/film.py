@@ -64,6 +64,7 @@ async def main():
                     if j.startswith("tap:"):await tap(j[4:])
                     else:await pg.evaluate(j)
                 await pg.evaluate("([C,T])=>{const c=document.getElementById('cap');if(c._s!==C){c._s=C;c.innerHTML=C.map(x=>'<div class=\"'+x[2]+'\">'+x[3]+'</div>').join('')}C=[...c.children];}",[json.dumps(S.get("cap",[])),T]) if False else await pg.evaluate("([C,T])=>{const c=document.getElementById('cap'),k=JSON.stringify(C);if(c._s!==k){c._s=k;c.innerHTML=C.map(x=>'<div class=\"'+x[2]+'\">'+x[3]+'</div>').join('')}C.forEach((x,i)=>{const e=c.children[i],f=x[4]==null?.35:x[4],a=f?Math.max(0,Math.min(1,(T-x[0])/f,(x[1]-T)/f)):(T>=x[0]&&T<x[1]?1:0);e.style.opacity=a;if(!/vg|full|dim/.test(x[2]))e.style.transform='translateY('+((1-Math.min(1,(T-x[0])/.5))*8)+'px)'})}",[S.get("cap",[]),T])
+                if S.get("follow"):await pg.evaluate("e=>{const p=eval(e);window.__camO=[[p[0]+p[3],p[1]+1.0,p[2]+p[4]],[p[0],p[1]+.7,p[2]]]}",S["follow"])
                 draw=(k in idx);await pg.evaluate("d=>{window.__lazy=d?0:1;window.__film.tick(1000/25)}",draw)
                 if draw:
                     im=await pg.screenshot(type="jpeg",quality=92)

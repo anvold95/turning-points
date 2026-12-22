@@ -186,7 +186,7 @@ assert s.count(a)==1,'portrait'
 s=s.replace(a,a+'if(w){puppetize(NPC[id],w,c);cullN=0}')
 a='if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}'
 assert s.count(a)==1,'look'
-s=s.replace(a,'n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*(n.pup?1.3:2.5));n.lookD=Math.max(-0.85,Math.min(0.85,d))}else n.lookD=null}')
+s=s.replace(a,'n.listen=mode==="talk"&&n===talkNpc&&!talking;if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const lim=mode==="talk"?.22:.95;if(Math.abs(d)>(n.trn?.12:lim))n.trn=1;else n.trn=0;n.av=(n.av||0)+((n.trn?Math.max(-2.4,Math.min(2.4,d*3.5)):0)-(n.av||0))*Math.min(1,dt*7);n.g.rotation.y+=n.av*dt;n.lookD=Math.max(-0.85,Math.min(0.85,d))}else{n.lookD=null;n.trn=0;n.av=0}const shuf=n.trn&&Math.abs(n.av)>.9;play(n,shuf?"walk":talking?"talk":"idle",shuf?.18:.35);if(shuf&&n.act&&n.act.walk)n.act.walk.timeScale=.95}')
 a='speaking=NPCOF[n.who]||null;'
 assert s.count(a)==1,'speak'
 s=s.replace(a,a+'autoEmote(n,full);')

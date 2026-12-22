@@ -1,25 +1,54 @@
 // ======================= THRONG =======================
-// The rest of the town: dozens of background people. Each is drawn from ten held poses baked in Blender (blender/throng.py) and shown "on threes",
-// like cel animation, so a crowd costs a handful of draw calls. Knots of talkers, and walkers going somewhere along the streets.
-// Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...]}
+// The rest of the town: dozens of background people, one draw call per kind. Every figure is a table of positions baked from the rigged
+// citizens (blender/vat.py): walk, idle, talk, run. The vertex shader blends two rows of it, so they move smoothly at any frame rate,
+// and the walk is driven by the ground covered, so a foot that is down stays put.
+// Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...], runs:[{path,n}]}
 const THR={m:[],p:[],t:0,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
+function vatPatch(m,u,normals){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+  sh.vertexShader="uniform highp sampler2D vatT;uniform vec3 vatLo;uniform float vatS;attribute float aV;attribute vec3 iF;\nvec4 vatA;vec4 vatB;void vatGet(){vatA=texelFetch(vatT,ivec2(int(aV+.5),int(iF.x+.5)),0);vatB=texelFetch(vatT,ivec2(int(aV+.5),int(iF.y+.5)),0);}\nvec3 vatN(float w){float x=floor(w/65536.),y=floor((w-x*65536.)/256.);return (vec3(x,y,w-x*65536.-y*256.)-128.)/127.;}\n"
+   +sh.vertexShader.replace("#include <beginnormal_vertex>","vatGet();vec3 objectNormal=normalize(mix(vatN(vatA.w),vatN(vatB.w),iF.z)+vec3(0.,1e-5,0.));").replace("#include <begin_vertex>",(normals?"":"vatGet();")+"vec3 transformed=mix(vatA.xyz,vatB.xyz,iF.z)*vatS+vatLo;")};
+  m.customProgramCacheKey=()=>"vat"+(normals?1:0);return m}
+async function vatLoad(n){const r=await fetch("m/va_"+n+".bin");if(!r.ok)throw new Error("va_"+n);const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L+(-L&3);const V=h.v,F=h.f;
+  const U=new Uint16Array(b,o,V*2);o+=V*4;const I=new Uint16Array(b,o,h.i);o+=h.i*2+(-h.i*2&3);const P=new Uint16Array(b,o,F*V*3);o+=P.byteLength+(-P.byteLength&3);const N=new Int8Array(b,o,F*V*3);
+  const D=new Float32Array(F*V*4);for(let i=0;i<F*V;i++){D[i*4]=P[i*3]/65535;D[i*4+1]=P[i*3+1]/65535;D[i*4+2]=P[i*3+2]/65535;D[i*4+3]=(N[i*3]+128)*65536+(N[i*3+1]+128)*256+N[i*3+2]+128}
+  const t=new THREE.DataTexture(D,V,F,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
+  const g=new THREE.BufferGeometry(),p0=new Float32Array(V*3),u2=new Float32Array(V*2),a=new Float32Array(V);for(let i=0;i<V;i++){a[i]=i;for(let k=0;k<3;k++)p0[i*3+k]=P[i*3+k]/65535*h.s+h.lo[k];u2[i*2]=U[i*2]/65535;u2[i*2+1]=U[i*2+1]/65535}
+  g.setAttribute("position",new THREE.BufferAttribute(p0,3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(V*3),3));g.setAttribute("uv",new THREE.BufferAttribute(u2,2));g.setAttribute("aV",new THREE.BufferAttribute(a,1));g.setIndex(new THREE.BufferAttribute(I.slice(),1));
+  const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".jpg",ok,null,no));map.encoding=THREE.sRGBEncoding;
+  return{g,map,h,u:{vatT:{value:t},vatLo:{value:new THREE.Vector3(...h.lo)},vatS:{value:h.s}}}}
 function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
-  Promise.all(T.models.map(n=>loadGLB("m/th_"+n+".glb").catch(()=>null))).then(gl=>{gl=gl.filter(Boolean);if(!gl.length)return;const cap=Math.ceil(N/gl.length)+1;
-    gl.forEach((g,gi)=>{const n_=T.models[gi],F={};g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const k=o.name.split("_")[0].replace(/[^a-z0-9]/gi,""),geo=new THREE.BufferGeometry();{const G=o.geometry,V=new THREE.Vector3(),NM=new THREE.Matrix3().getNormalMatrix(o.matrixWorld),A=G.attributes.position,B2=G.attributes.normal,p2=new Float32Array(A.count*3),n2=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){V.fromBufferAttribute(A,i).applyMatrix4(o.matrixWorld).toArray(p2,i*3);if(B2)V.fromBufferAttribute(B2,i).applyMatrix3(NM).normalize().toArray(n2,i*3)}geo.setAttribute('position',new THREE.BufferAttribute(p2,3));geo.setAttribute('normal',new THREE.BufferAttribute(n2,3));if(G.attributes.uv)geo.setAttribute('uv',G.attributes.uv);geo.setIndex(G.index)}const mt=o.material;mt.metalness=0;mt.roughness=.85;if(mt.color)mt.color.setScalar(n_==='elder'?.72:.84);const im=new THREE.InstancedMesh(geo,mt,cap);im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);F[k]=im});THR.m.push(F)});
-    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[];
-    for(let i=0;i<N;i++){const p={m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],ph:Math.random()*6,ox:0,oz:0,sp:rnd(.75,1.25)};
-      if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(-1.6,1.6);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=0}
-      else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
+  Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
+    gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);mt.color.setScalar(names[gi]==='elder'?.72:.84);
+      const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=vatPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);
+      im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);THR.m.push({im,f:v.f,c:v.h.clips})});
+    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[],who=(p,q)=>Object.assign({m:0,h:1,c:0xffffff,ph:Math.random(),ox:0,oz:0,v:0,clip:"idle",bl:1,row:0},p,q);
+    for(let i=0;i<N;i++){const p=who({m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],sp:rnd(.72,1.12)});
+      if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(.25,1.7);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=Math.atan2((b[0]-a[0])*p.d,(b[1]-a[1])*p.d)}
+      else{const g=Math.floor(i/3),k=nk[g%nk.length];if(!k)continue;const a=(i%3)*2.1+g*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.g=g;p.gi=i%3}
       THR.p.push(p)}
     // runners at practice on the track
-    let ri=0;(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push({m:T.models.indexOf('man')<0?0:T.models.indexOf('man'),h:rnd(.95,1.05),c:0xf0c8a4,ph:Math.random()*6,ox:0,oz:0,sp:rnd(3.4,4.2),path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(-.5,.5),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0})}})})}
-function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)for(const k in F)F[k].n=0;
-  let ci=0;const G=THR.court;for(const p of THR.p){let k;if(G&&(G.no||[]).includes(ERA.throng.models[p.m]))continue;if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],j=i-[0,18,44,78][ring],a=G.a+(j/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11,tx=G.x+Math.sin(a)*rr,tz=G.z+Math.cos(a)*rr;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=tx;p.z=tz}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;k=(i*13+(THR.t*.9|0))%7===0?"t"+((THR.t*2+i|0)%2):"i"+((THR.t*.7+i*.37|0)%2)}
-    else if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;k="i0"}
-    else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;p.u+=p.d*p.sp*el/L;if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.d=-1;p.u=1}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.d=1;p.u=0}}
-      const tx=a[0]+(b[0]-a[0])*p.u-uz*p.off,tz=a[1]+(b[1]-a[1])*p.u+ux*p.off;p.x+=(tx-p.x)*.35;p.z+=(tz-p.z)*.35;let w=Math.atan2(ux*p.d,uz*p.d)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=w*.3;k="w"+(((THR.t*p.sp*7.2+p.ph)|0)%6)}
-    else k=p.talk?"t"+(((THR.t*1.7+p.ph)|0)%2):"i"+(((THR.t*.8+p.ph)|0)%2);
-    // step aside for the player
-    const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*.5;p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{p.ox*=.94;p.oz*=.94}
-    const im=THR.m[p.m][k]||THR.m[p.m].i0;if(!im)continue;const x=p.x+p.ox,z=p.z+p.oz;if(Math.hypot(x-camera.position.x,z-camera.position.z)<(mode==="creator"?5:mode==="title"?3.4:1.7))continue;{const vx=x-camera.position.x,vz=z-camera.position.z,vd=Math.hypot(vx,vz);if(vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc||vd>115)continue}THR.M.compose(THR.P.set(x,floorAt(x,z),z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));im.setMatrixAt(im.n,THR.M);im.setColorAt(im.n,THR.C.setHex(p.c));im.n++}
-  for(const F of THR.m)for(const k in F){const im=F[k];im.count=im.n;im.visible=im.n>0;if(im.n){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}
+    let ri=0;const mi=Math.max(0,names.indexOf('man'));(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push(who({m:mi,h:rnd(.95,1.05),c:0xf0c8a4,sp:rnd(2.5,3.0),run:1,path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(.1,.6),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0}))}})})}
+// which two rows to blend, and how much
+function vatRows(F,p,clip,dt){const C=F.c[clip]?clip:clip==="run"?"walk":"idle";if(C!==p.clip){p.from=p.row;p.bl=0;p.clip=C;if(C==="walk"||C==="run")p.ph=Math.random()<.5?0:.5}
+  const [r0,k,dur,sp]=F.c[C];p.ph=(p.ph+(sp?p.v*dt/(sp*dur*p.h):dt/dur*(p.q||(p.q=rnd(.85,1.15)))))%1;const f=p.ph*k,i=f|0;let a=r0+i%k,b=r0+(i+1)%k,m=f-i;p.row=m<.5?a:b;
+  if(p.bl<1){p.bl=Math.min(1,p.bl+dt/.22);const e=p.bl*p.bl*(3-2*p.bl);if(p.bl<1){a=p.from;b=p.row;m=e;if(e<.5)p.row=p.from}}return[a,b,m]}
+function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;const T=THR.t,cx=camera.position.x,cz=camera.position.z;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)F.n=0;
+  let ci=0;const G=THR.court,near=mode==="creator"?5:mode==="title"?3.4:1.7;THR.k=(THR.k||0)+1;
+  for(let j=0;j<THR.p.length;j++){const p=THR.p[j];let clip="idle";if(G&&(G.no||[]).includes(THR.names[p.m]))continue;
+    if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],q=i-[0,18,44,78][ring],a=G.a+(q/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=G.x+Math.sin(a)*rr;p.z=G.z+Math.cos(a)*rr;p.fy=null}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;clip=(i*13+(T*.25|0))%9===0?"talk":"idle"}
+    else{if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;p.fy=null}
+      if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L*p.d,uz=(b[1]-a[1])/L*p.d;
+        let w=Math.atan2(ux,uz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));   // turn first, then set off; everyone keeps to the right
+        if(p.stop>0){p.stop-=dt;p.v=Math.max(0,p.v-dt*3);if(p.stop<=0&&p.flip){p.d=-p.d;p.flip=0}}
+        else{const want=p.sp*Math.max(.12,Math.cos(w));p.v+=(want-p.v)*Math.min(1,dt*3.5);p.r+=Math.max(-2.8,Math.min(2.8,w*4))*dt;p.u+=p.d*p.v*Math.max(0,Math.cos(w))*dt/L}
+        if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.u=1;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.u=0;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}
+        const A=P[p.i],B=P[p.i+1],l2=Math.hypot(B[0]-A[0],B[1]-A[1])||1,sx=(B[0]-A[0])/l2*p.d,sz=(B[1]-A[1])/l2*p.d,tx=A[0]+(B[0]-A[0])*p.u-sz*p.off,tz=A[1]+(B[1]-A[1])*p.u+sx*p.off,dx=tx-p.x,dz=tz-p.z,dd=Math.hypot(dx,dz),mx=Math.max(p.v*1.25,.02)*dt;   // never faster than the legs
+        if(dd>4){p.x=tx;p.z=tz}else if(dd>1e-4){const f=Math.min(1,mx/dd);p.x+=dx*f;p.z+=dz*f}
+        clip=p.v>.12?(p.run?"run":"walk"):"idle"}
+      else clip=((T+p.g*2.3)/5.5|0)%3===p.gi?"talk":"idle";
+      // step aside for the player
+      const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*Math.min(1,dt*6);p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{const f=1-Math.min(1,dt*.6);p.ox*=f;p.oz*=f}}
+    const F=THR.m[p.m],R3=vatRows(F,p,clip,dt),x=p.x+p.ox,z=p.z+p.oz,vx=x-cx,vz=z-cz,vd=Math.hypot(vx,vz);if(vd<near||vd>115||vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc)continue;
+    if(p.fy==null)p.fy=p.fl=floorAt(x,z);else if((j+THR.k)%6===0)p.fl=floorAt(x,z);p.fy+=(p.fl-p.fy)*Math.min(1,dt*10);
+    THR.M.compose(THR.P.set(x,p.fy,z),THR.Q.setFromAxisAngle(THR.Y,p.r),THR.S.set(p.h,p.h,p.h));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++}
+  for(const F of THR.m){F.im.count=F.n;F.im.visible=F.n>0;if(F.n){F.im.instanceMatrix.needsUpdate=true;F.f.needsUpdate=true;if(F.im.instanceColor)F.im.instanceColor.needsUpdate=true}}}

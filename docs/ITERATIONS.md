@@ -67,3 +67,12 @@ Scores: teenager 5, trailer editor 6, page editor 7, teacher 6, games editor 5.5
 - F2 Page and product: claims corrected, readable text on phones, taller pictures, lesson sheet (`lesson.html`), classroom version (`?class=1`, checked: no hitting, stealing, bribes, dice or wine), three.js hosted here (checked: no request leaves the site), sources and guesses listed for every chapter.
 
 Not tested: real phones, real players' time, sound by ear.
+
+## G. How people move
+Seen by filming each kind of walker from the side and measuring how fast a foot slides while it carries the body (`test/slip.js`).
+
+- Crowd: was six held poses shown ten times a second. Now a baked table of walk, idle, talk and a real run, blended on the GPU (`blender/vat.py`, `_throng.js`). Steps follow the ground covered; people turn before they set off, keep to the right and rest at the end of a street.
+- Citizens: walked about 35 % faster than their legs. Now 3-10 % slide. They gather speed, and take steps to turn.
+- Named people without a skeleton (Socrates, Euthyphro, the water-carrier, the guard): hopped. Now planted feet, a hem that follows, and nods on the stress of what they say. The head follows you first, the body only when it must.
+- Player: slide 8 % running, 10 % walking. Standing still used to be one frame of the walk, on one leg; now a real idle, moved over from the citizens' skeleton.
+- Bot: all nine eras end.

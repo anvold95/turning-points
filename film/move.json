@@ -1,0 +1,1 @@
+[{"name":"mv_idle","sec":3.2,"pre":"(()=>{const D=__dbg;D.input.mz=0;D.tp(-9,-10,-1.57)})()","follow":"(()=>{const g=__dbg.pl().g.position;return[g.x,g.y,g.z,Math.sin(1.0)*2.7,Math.cos(1.0)*2.7]})()"}]

@@ -457,7 +457,7 @@ function flash(t){const u=$("used");u.textContent=t;u.classList.add("on");setTim
 /* ======================= LOOP ======================= */
 let last=performance.now(),T=0,frames=0,fpsT=0,checked=false,stepPhase=0,player=null,preview=null;
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),camPos=new THREE.Vector3(2,3,26),camLook=new THREE.Vector3(0,1.5,0);
-let facing=0;
+let plV=0;let facing=0;
 let STEP=0;   // tests: run one tick of the game without drawing it
 function frame(now){
   const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;T+=dt;
@@ -469,16 +469,16 @@ function frame(now){
   if(mx||mz)walkTo=null;
   marker.material.opacity=walkTo?0.5+Math.sin(T*6)*0.3:Math.max(0,marker.material.opacity-dt*2);
   const mag=autoV?1:Math.min(1,Math.hypot(mx,mz));let moving=false;
-  if((mode==="walk"||mode==="build")&&mag>0.08){const run=autoV?autoV[2]>6:(mag>0.9||k["shift"]);const sp=run?4.6:1.9;
+  if((mode==="walk"||mode==="build")&&mag>0.08){const run=autoV?autoV[2]>6:(mag>0.9||k["shift"]);const top=run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
-    let vx=(fx*-mz+rx*mx)/Math.max(mag,1),vz=(fz*-mz+rz*mx)/Math.max(mag,1);
+    const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
     const ox=st.px,oz=st.pz;[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;
     if(autoV){const prog=Math.hypot(st.px-ox,st.pz-oz);if(prog<sp*dt*0.3)walkTo.stuck+=dt;else walkTo.stuck=0}
     const want=Math.atan2(vx,vz);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*10);
-    if(player){play(player,run?"run":"walk",0.2);if(player.act.walk)player.act.walk.timeScale=0.9}
-    const ph=Math.floor(T*(run?3.2:2.1));if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
-  else if(player)play(player,"idle",0.3);
+    if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(1.65,sp/2.6))}
+    const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
+  else{plV=0;if(player)play(player,"idle",0.3)}
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
@@ -509,14 +509,14 @@ function frame(now){
   for(const id in NPC){const n=NPC[id];if(!n||!n.g.visible)continue;
     if(n.walk){const p=n.walk.pts[n.walk.i];const dx=p[0]-n.g.position.x,dz=p[1]-n.g.position.z,d=Math.hypot(dx,dz);
       if(d<0.1){n.walk.i++;if(n.walk.i>=n.walk.pts.length){if(n.walk.hide)n.g.visible=false;n.walk=null;play(n,"idle")}}
-      else{const s=Math.min(d,1.9*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;n.g.rotation.y=Math.atan2(dx,dz);play(n,"walk",0.25)}
+      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=1.5*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/.78)}
       n.g.position.y=floorAt(n.g.position.x,n.g.position.z)}
-    else{const talking=speaking===id;play(n,talking?"talk":"idle",0.4);
+    else{n.v=0;const talking=speaking===id;
       const near=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz)<6;
       let lookAt=null;if(mode==="talk"&&focus&&talkNpc&&(n===talkNpc||n===focus||(id==="socrates"&&talkNpc.id==="euthyphro")))lookAt=(speaking&&speaking!==id&&NPC[speaking])?NPC[speaking].g.position:tmp.set(st.px,0,st.pz);
       else if(near)lookAt=tmp.set(st.px,0,st.pz);
       if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}
-    n.mixer.update(dt);
+    n.mixer.update(dt);if(n.rig&&!n.pup){if(n.hd===undefined)n.hd=n.c.getObjectByName("Head")||null;if(n.hd){n.lk=(n.lk||0)+((n.lookD||0)-(n.lk||0))*Math.min(1,dt*3.5);if(Math.abs(n.lk)>.01)n.hd.rotation.y+=n.lk}}
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
   if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];a.classList.remove("hidden")}else a.classList.add("hidden");

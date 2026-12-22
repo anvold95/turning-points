@@ -251,7 +251,7 @@ function makeActor(id,look,x,z,rotY){const g=new THREE.Group();const c=chibi(typ
 function play(a,name){if(a)a.cur=name}
 
 // ---------- building pieces (made in code to match) ----------
-const PROP={};
+const PROP={};window.__PROP=PROP;
 const PIECES={column:{label:"Column",solid:0.5},wall:{label:"Wall",solid:1.2},roof:{label:"Roof",solid:0},statue:{label:"Statue",solid:0.5},brazier:{label:"Brazier",solid:0.45,fire:1},
   bench:{label:"Bench",solid:0.6},amphora:{label:"Amphora",solid:0.35},tree:{label:"Tree",solid:0.5},flowers:{label:"Flowers",solid:0},steps:{label:"Steps",solid:0},fountain:{label:"Fountain",solid:0.9},lamp:{label:"Lantern",solid:0.3}};
 function buildPieces(){const G=()=>new THREE.Group();let g;
@@ -484,6 +484,8 @@ function frame(now){
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
   else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a)*4,q[0][1]+Math.sin(a*.7)*1.2,q[0][2]+Math.cos(a)*4);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
+  else if(mode==="talk"&&typeof DUEL!=="undefined"&&DUEL&&!$("duel").classList.contains("hidden")&&duelNpc()&&player){   // a duel is face to face: chest-up, the opponent fills the top half
+    const f=duelNpc().g,p=f.position,a=f.rotation.y;const k=1.85;tmp2.set(p.x+Math.sin(a+.24)*k,p.y+1.36,p.z+Math.cos(a+.24)*k);camPos.lerp(tmp2,Math.min(1,dt*3));camLook.lerp(tmp.set(p.x,p.y+.80,p.z),Math.min(1,dt*3.4))}
   else if(mode==="talk"&&focus&&player){const fp=focus.g.position;tmp.set(fp.x-st.px,0,fp.z-st.pz);const dist=Math.max(0.5,tmp.length());tmp.normalize();
     const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*2.5));
     camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));

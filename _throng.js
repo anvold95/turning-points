@@ -10,7 +10,9 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(po
     for(let i=0;i<N;i++){const p={m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],ph:Math.random()*6,ox:0,oz:0,sp:rnd(.75,1.25)};
       if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(-1.6,1.6);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=0}
       else{const k=nk[Math.floor(i/3)%nk.length];if(!k)continue;const a=(i%3)*2.1+Math.floor(i/3)*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.talk=i%3===0}
-      THR.p.push(p)}})}
+      THR.p.push(p)}
+    // runners at practice on the track
+    let ri=0;(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push({m:T.models.indexOf('man')<0?0:T.models.indexOf('man'),h:rnd(.95,1.05),c:0xf0c8a4,ph:Math.random()*6,ox:0,oz:0,sp:rnd(3.4,4.2),path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(-.5,.5),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0})}})})}
 function throngTick(dt){if(!THR.p.length)return;THR.t+=dt;const fr=THR.t*10|0;if(fr===THR.fr)return;const el=Math.min(.3,(fr-(THR.fr||fr-1))/10);THR.fr=fr;for(const F of THR.m)for(const k in F)F[k].n=0;
   let ci=0;const G=THR.court;for(const p of THR.p){let k;if(G&&(G.no||[]).includes(ERA.throng.models[p.m]))continue;if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],j=i-[0,18,44,78][ring],a=G.a+(j/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11,tx=G.x+Math.sin(a)*rr,tz=G.z+Math.cos(a)*rr;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=tx;p.z=tz}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;k=(i*13+(THR.t*.9|0))%7===0?"t"+((THR.t*2+i|0)%2):"i"+((THR.t*.7+i*.37|0)%2)}
     else if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;k="i0"}

@@ -44,7 +44,7 @@ repfunc('goalText','function goalText(){return ERA.goalText(st,NPC)}\n')
 rep('function updateGoal(){$("goalT").textContent=goalText()||"";setMeter();if(st.stage===2&&(st.followers||[]).length>=3&&!st.toldTravel){',
     'function updateGoal(){$("goalT").textContent=goalText()||"";setMeter();if(st.ended&&(st.followers||[]).length>=(ERA.need||3)&&!st.toldTravel){')
 repfunc('goalTarget','function goalTarget(){return (typeof dramaTarget==="function"&&dramaTarget())||ERA.goalTarget(st,NPC)}\n')
-rep('function endGame(){st.stage=2;st.ended=true;','function endGame(){if(!st.ended&&typeof dramaHold==="function"&&dramaHold())return;try{setTexts()}catch(e){}st.stage=ERA.endStage||2;st.ended=true;')
+rep('function endGame(){st.stage=2;st.ended=true;','function endGame(){if(!st.ended&&typeof dramaHold==="function"&&dramaHold())return;try{setTexts();endAsk()}catch(e){}st.stage=ERA.endStage||2;st.ended=true;')
 # BOOT: replace whole section
 i=s.index('/* ======================= BOOT ======================= */');j=s.index('window.__dbg=')
 boot=open('boot.js').read()

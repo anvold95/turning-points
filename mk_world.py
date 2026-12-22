@@ -8,7 +8,7 @@ i=s.index('function tree(x,z,s){');j=s.index('function cypress(');k=s.index('\n'
 s=s[:i]+'function tree(x,z,s){return organicTree(x,z,s)}\nfunction cypress(x,z,h){return organicCypress(x,z,h)}'+s[k:]
 W=open('_world.js').read()+'\n'+open('_car.js').read()
 R2('ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel});',
-   W+'\nERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});\n'
+   W+'\nERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,leafBlobs,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});\n'
    'bflush();if(ERA.hills!==false)hills(ERA.hills||0x8a9a62,ERA.hillsFrom);try{grassField()}catch(e){console.warn("grass",e)}try{leafPass()}catch(e){console.warn("leaf",e)}surfacePass();')
 POST=open('_post.js').read()
 R2('const comp={render(){R.render(scene,camera)},setSize(){},setPixelRatio(){}};',POST)

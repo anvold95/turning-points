@@ -18,3 +18,16 @@ A11 Hephaisteion against Dinsmoor's figures: corner bays contracted (2.583/2.413
 PERF first measurement ever. Athens drew 2.13 M triangles in 676 calls: three.js r147 never culls InstancedMesh, so all 1013 houses were drawn behind the player. Now 0.84 M / 177. Added size culling, near-only shadows at half rate, lighter grass. (Counts, not phone frame rates: there is no phone or GPU here.)
 A12 Paris 1791. Wrong: fountain on a round pool with a 4 m pavilion, houses only round the square. New fountain from the engraving Marche des Innocens (Wellcome 30419i): 3.3 m podium, lead lions, fluted basins, paired pilasters, attic, scale dome; 120 x 68 m square, arcaded rue de la Ferronnerie, 14 rows of houses, streets to walk. Rome, Daliang and Paris 1943 bots finish their chapters (ended=true).
 A13 Jerusalem and Today. Security fence (3 m, documented for the trial) with a checkpoint, Nachlaot lanes behind the street, larger walking areas. The front of Beit Ha am is still from general photographs, not a measured drawing: NOT verified. Paris 1791 bot ended=true.
+
+## B. Gameplay, Athens (each found by playing it with test/play.py, a hand-driven phone-sized browser)
+B1 Unreadable: everything citizens answered was cream text on cream paper; duel, trial and activity screens were dark on dark. All overlays now ink on paper. Checked by screenshot.
+B2 No opening: you were dropped in a square with no reason to care. New filmed prologue, four shots with the stakes.
+B3 HUD: settings row, coins over the jury number, bars on top of each other. One menu button, stacked bars, hint fades once you walk.
+B4 No climax: the ending ("Guilty, hemlock") played BEFORE the jury phase, which could be skipped. New arc: story, win the jurors, trial, ending that shows your verdict beside the real one.
+B5 Empty square: 12 people in a city. New throng: 132 people drawn from ten baked poses (blender/throng.py), knots and walkers; step aside for you.
+B6 No reason to explore the rebuilt city: ten sights; each is evidence that weakens a matching claim in an argument.
+B7 Duel hid the world and the opponent behind a black screen. Now a sheet; Euthyphro stays in view and reacts.
+B8 Trial was two numbers on black. Now the men of the city stand round Socrates, you choose a last word (its effect depends on who you have not reached), pebbles fall one by one at the end.
+B9 Title was a washed-out list, the character you choose was not visible, and Begin wiped a saved chapter. Rebuilt; Continue is first; Start again asks.
+B10 Citizens opened a grid of nine buttons. They now greet you with what they are saying; the unkind choices sit behind "Other ways"; Socrates and others no longer burn out white; no head blocks the camera.
+Bot: Athens plays start to verdict to ending (ended=true, verdict recorded).

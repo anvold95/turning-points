@@ -24,6 +24,23 @@ def setact(A, a):
     try: A.animation_data.action_slot = a.slots[0]
     except Exception: pass
     for t in A.animation_data.nla_tracks: t.mute = True
+def calm(a, k=.2):
+    """The shared standing clip looks round 130 degrees each way. Keep a fifth of it (the game does the same to the full figures)."""
+    from mathutils import Quaternion
+    try: fc = list(a.fcurves)
+    except AttributeError: fc = [c for l in a.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves]
+    G = {}
+    for c in fc: G.setdefault(c.data_path, {})[c.array_index] = c
+    for dp, C in G.items():
+        n = min(len(c.keyframe_points) for c in C.values()); V = np.array([[C[i].keyframe_points[t].co[1] for i in sorted(C)] for t in range(n)])
+        if dp.endswith("rotation_quaternion") and len(C) == 4:
+            V[(V @ V[0]) < 0] *= -1; m = V.mean(0); m = Quaternion(m / np.linalg.norm(m)); V = np.array([m.slerp(Quaternion(v), k)[:] for v in V])
+        elif dp.endswith("location"): V = V.mean(0) + (V - V.mean(0)) * k
+        else: continue
+        for q, i in enumerate(sorted(C)):
+            for t in range(n): C[i].keyframe_points[t].co[1] = V[t, q]; C[i].keyframe_points[t].interpolation = "LINEAR"
+            C[i].update()
+if "idle" in acts: calm(acts["idle"])
 FP = bpy.context.scene.render.fps; key = None; P = []; NR = []; meta = {}; row = 0; dur = {}
 for nm, k, cut in CL:
     a = acts.get(nm) or acts["idle"]; f0, f1 = a.frame_range; L = (f1 - f0) if cut is None else min(f1 - f0, cut * FP); dur[nm] = L / FP

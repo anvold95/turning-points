@@ -97,3 +97,4 @@ The owner: "It can’t be only walking about persuading people." The first desig
 - **Things** can be lifted, carried and thrown; jars break.
 - **Places** (`_place.js`): pieces that stand together become a stoa, a garden, a symposium or a square, and each does something.
 - **Cloak** (`_cloak.js`): 210 points of cloth hung from the shoulders, a sewn hood.
+- **Review of our own film**: the boy did not run, you and the thief both left the picture when the chase began (the camera's lean is now limited so you never do), the night walk went the wrong way, the dice floated and your own die fell outside the frame. Rebuilt: a running opening shot, a leather dice cup with loose dice inside it (shake it, tip it), hands that grip (`armTo`: shoulder, elbow and wrist solved together), torches held up by the guards, a light to walk towards, carried people who kick.

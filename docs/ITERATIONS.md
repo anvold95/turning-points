@@ -78,7 +78,7 @@ Seen by filming each kind of walker from the side and measuring how fast a foot 
 - Bot: all nine eras end.
 
 ## H. Solid worlds, hands, water, playing together (23 Dec)
-- **Heads**: the turn towards the player was added every frame and never taken off; now it is laid on top of the clip, removed before the next frame, and limited to the speed of a neck.
+- **Heads**: three faults on top of each other. The shared standing clip looks round 130 degrees each way (now a fifth of that); the turn towards the player and the breathing were added every frame and not taken off cleanly (now laid on top and restored). `test/heads.js` measures it: the player went from over 200 degrees to about 40.
 - **Solid**: `tools/bake_col.py` measures everything between knee and chest height in each world from its own geometry and writes `m/col_<era>.json`. Between 5 % (Athens) and 51 % (Jerusalem, today) of what is solid could be walked through before. The check also floods the map from the start and lists any goal that can no longer be reached: none.
 - **People** walk round things and each other and are eased apart when they overlap (`test/crowd.js`: 0 overlaps, 0 in walls among the townspeople in Athens, Liang, Rome).
 - **Liang**: the distant hill lay over the town; terrain is now pressed flat under every walkable area.

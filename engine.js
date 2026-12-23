@@ -1232,7 +1232,7 @@ function animStatic(a,w,dt){const u=w.userData;u.t=(u.t||Math.random()*9)+dt;con
   w.scale.set(2-sy,sy,2-sy);w.position.y=y;w.rotation.z=rz}
 function swapModel(id,g){const a=NPC[id];if(!a)return null;const w=fitModel(g.scene,CUSTOM[id].h);if(CUSTOM[id].sink)w.children[0].position.y-=CUSTOM[id].sink*CUSTOM[id].h;a.g.remove(a.c);a.g.add(w);a.c=w;a.mixer={update:dt=>animStatic(a,w,dt)};return w}
 // rigged (skeleton + clips) models: realistic people who really walk
-const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n))}
+const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n).then(calmIdle))}
 // ---- crowds: new people kitbashed from the Meshy figures (head of one, body of another), clothes re-dyed while skin stays skin ----
 const KITTEX=new Map();
 function redye(tex,hue,sat){const key=tex.uuid+"|"+hue;if(KITTEX.has(key))return KITTEX.get(key);const im=tex.image;const c=document.createElement("canvas");const W=Math.min(im.width,1024),H=Math.min(im.height,1024);c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);
@@ -1838,12 +1838,15 @@ function apartTick(dt){const L=[],k=Math.min(1,dt*7);for(const c of CITS)if(c.st
     const f=(m-d)*k/(a[3]&&b[3]?2:1);if(a[3]){a[0]+=dx/d*f;a[1]+=dz/d*f;a[5]=1}if(b[3]){b[0]-=dx/d*f;b[1]-=dz/d*f;b[5]=1}}}
   for(const a of L){if(!a[3])continue;if(a[3]===2&&!a[5]&&!solAt(a[0],a[1],.2))continue;if(a[3]===1&&!a[5])continue;const q=solPush(a[0],a[1],.22);
     if(a[3]===1){a[4].x=q[0];a[4].z=q[1]}else{const p=a[4];p.ox+=Math.max(-.06,Math.min(.06,q[0]-p.x-p.ox));p.oz+=Math.max(-.06,Math.min(.06,q[1]-p.z-p.oz))}}}
+// the shared standing clip looks round with the whole neck (130 degrees each way in four seconds); a quarter of that is a person at ease
+function calmIdle(g){(g.animations||[]).forEach(c=>{if(c.calm||c.name!=="idle")return;c.calm=1;const a=new THREE.Quaternion(),b=new THREE.Quaternion();c.tracks.forEach(t=>{if(/\.position$/.test(t.name)){const v=t.values,n=v.length/3;for(let k=0;k<3;k++){let m=0;for(let i=0;i<n;i++)m+=v[i*3+k]/n;for(let i=0;i<n;i++)v[i*3+k]=m+(v[i*3+k]-m)*.2}return}if(!/\.quaternion$/.test(t.name))return;const v=t.values;let x=0,y=0,z=0,w=0;for(let i=0;i<v.length;i+=4){const s=v[i]*v[0]+v[i+1]*v[1]+v[i+2]*v[2]+v[i+3]*v[3]<0?-1:1;x+=v[i]*s;y+=v[i+1]*s;z+=v[i+2]*s;w+=v[i+3]*s}a.set(x,y,z,w).normalize();
+  for(let i=0;i<v.length;i+=4){b.set(v[i],v[i+1],v[i+2],v[i+3]);const q=a.clone().slerp(b,.2);v[i]=q.x;v[i+1]=q.y;v[i+2]=q.z;v[i+3]=q.w}})});return g}
 // ---------- a head turned towards you: added after the clip, taken off again before the next frame, and never faster than a neck ----------
 function headOff(n,h){if(n.hq){h.quaternion.copy(n.hq);n.hq=null}}
-function headOn(n,h,want,dt){if(Math.abs(want)>1.9)want=0;want=Math.max(-.8,Math.min(.8,want));let d=(want-(n.lk||0))*Math.min(1,dt*3.5);d=Math.max(-1.8*dt,Math.min(1.8*dt,d));n.lk=(n.lk||0)+d;if(Math.abs(n.lk)>.01){n.hq=h.quaternion.clone();h.rotateY(n.lk)}}
+function headOn(n,h,want,dt){if(Math.abs(want)>1.9)want=0;want=Math.max(-.65,Math.min(.65,want));let d=(want-(n.lk||0))*Math.min(1,dt*3.5);d=Math.max(-1.8*dt,Math.min(1.8*dt,d));n.lk=(n.lk||0)+d;if(Math.abs(n.lk)>.01){n.hq=h.quaternion.clone();h.rotateY(n.lk)}}
 // ---------- hands: push and hit whoever is in front of you ----------
 let HB=null;
-function handTarget(){let b=null,bd=1.55;const f=(x,z,c,k)=>{const dx=x-st.px,dz=z-st.pz,d=Math.hypot(dx,dz);if(d>=bd)return;if(d>.6&&(dx*Math.sin(facing)+dz*Math.cos(facing))/d<.1)return;bd=d;b={c,k,x,z}};
+function handTarget(){let b=null,bd=1.9;const f=(x,z,c,k)=>{const dx=x-st.px,dz=z-st.pz,d=Math.hypot(dx,dz);if(d>=bd)return;if(d>.6&&(dx*Math.sin(facing)+dz*Math.cos(facing))/d<.1)return;bd=d;b={c,k,x,z}};
   for(const c of CITS)if(c.state!=="down")f(c.x,c.z,c,0);for(const p of THR.p)if(p.x!==undefined)f(p.x+p.ox,p.z+p.oz,p,1);if(typeof MP!=="undefined")for(const q in MP.all)f(MP.all[q].x,MP.all[q].z,MP.all[q],2);return b}
 function handDo(hit){const t=handTarget(),a=t?Math.atan2(t.x-st.px,t.z-st.pz):facing;if(!t){plAct(hit?"punch":"push",a);return}
   if(!t.k){if(hit)lifeHit(t.c);else{verbDo(t.c,"push")}return}
@@ -2081,7 +2084,7 @@ function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     const ph=p.t*p.spd*7;g.position.y=Math.abs(Math.sin(ph))*0.05;g.rotation.z=Math.sin(ph)*0.06;g.rotation.x=0.05}}
 
 function attachRig(a,g,scale){const o=g.scene;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.isSkinnedMesh)m.frustumCulled=false;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){x.metalness=0;x.roughness=Math.max(0.7,x.roughness||0.7)}})}});
-  o.scale.setScalar(scale||1);a.g.remove(a.c);a.g.add(o);a.c=o;const mixer=new THREE.AnimationMixer(o);a.act={};g.animations.forEach(c=>a.act[c.name]=mixer.clipAction(c));if(!a.act.idle&&a.act.walk){const wc=g.animations.find(c=>c.name==="walk");a.act.idle=mixer.clipAction(THREE.AnimationUtils.subclip(wc,"idle",8,9,30))}if(!a.act.talk&&a.act.idle)a.act.talk=a.act.idle;a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9,ay=0,ax=0,sx=0;a.mixer={update(dt){hb.rotation.y-=ay;hb.rotation.x-=ax;sb.rotation.x-=sx;ay=ax=sx=0;mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);sx=Math.sin(tt*1.8)*0.02;ay=Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23);ax=Math.sin(tt*0.9)*0.03;sb.rotation.x+=sx;hb.rotation.y+=ay;hb.rotation.x+=ax}else sb.scale.setScalar(1)}}}}play(a,"idle",0)}
+  o.scale.setScalar(scale||1);a.g.remove(a.c);a.g.add(o);a.c=o;const mixer=new THREE.AnimationMixer(o);a.act={};g.animations.forEach(c=>a.act[c.name]=mixer.clipAction(c));if(!a.act.idle&&a.act.walk){const wc=g.animations.find(c=>c.name==="walk");a.act.idle=mixer.clipAction(THREE.AnimationUtils.subclip(wc,"idle",8,9,30))}if(!a.act.talk&&a.act.idle)a.act.talk=a.act.idle;a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9,qh=null,qs=null;a.mixer={update(dt){if(qh){hb.quaternion.copy(qh);sb.quaternion.copy(qs);qh=null}mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);qh=hb.quaternion.clone();qs=sb.quaternion.clone();sb.rotateX(Math.sin(tt*1.8)*0.02);hb.rotateY(Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23));hb.rotateX(Math.sin(tt*0.9)*0.03)}else sb.scale.setScalar(1)}}}}play(a,"idle",0)}
 function loadRigged(){for(const id in RIGGED){const r=RIGGED[id];getModel(r.file).then(g=>{if(NPC[id])attachRig(NPC[id],g,r.scale)}).catch(e=>console.warn("rigged",id,e))}}
 // ======================= PUPPETS =======================
 // The Meshy chibi figures are single unrigged meshes in a closed pose (arms against the body, some on a base plate, some

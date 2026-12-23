@@ -61,7 +61,7 @@ s=s.replace(a,'a.textContent="Talk to "+((ERA.names&&ERA.names[nearNpc.id])||({s
 open('engine.js','w').write(s);print('talk ok')
 
 s=open('engine.js').read()
-a='const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n))}'
+a='const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n).then(calmIdle))}'
 assert s.count(a)==1
 s=s.replace(a,a+'\n'+open('_crowd.js').read())
 assert s.count('loadCustoms();')>=1
@@ -193,7 +193,7 @@ s=s.replace(a,a+'autoEmote(n,full);')
 # the rigged player: breathing and a wandering gaze on top of the clips
 a='a.rig=true;a.cur=null;a.mixer=mixer;'
 assert s.count(a)==1,'rig'
-s=s.replace(a,'a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9,ay=0,ax=0,sx=0;a.mixer={update(dt){hb.rotation.y-=ay;hb.rotation.x-=ax;sb.rotation.x-=sx;ay=ax=sx=0;mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);sx=Math.sin(tt*1.8)*0.02;ay=Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23);ax=Math.sin(tt*0.9)*0.03;sb.rotation.x+=sx;hb.rotation.y+=ay;hb.rotation.x+=ax}else sb.scale.setScalar(1)}}}}')
+s=s.replace(a,'a.rig=true;a.cur=null;a.mixer=mixer;{const hb=o.getObjectByName("Head"),sb=o.getObjectByName("Spine01");if(hb&&sb){let tt=Math.random()*9,qh=null,qs=null;a.mixer={update(dt){if(qh){hb.quaternion.copy(qh);sb.quaternion.copy(qs);qh=null}mixer.update(dt);tt+=dt;if(a.cur==="idle"||a.cur==="talk"){sb.scale.setScalar(1+Math.sin(tt*1.8)*0.012);qh=hb.quaternion.clone();qs=sb.quaternion.clone();sb.rotateX(Math.sin(tt*1.8)*0.02);hb.rotateY(Math.sin(tt*0.6)*0.2*Math.sin(tt*0.23));hb.rotateX(Math.sin(tt*0.9)*0.03)}else sb.scale.setScalar(1)}}}}')
 a='window.__dbg={Snd,'
 assert s.count(a)==1
 s=s.replace(a,'window.__dbg={Snd,emote,')

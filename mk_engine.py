@@ -27,7 +27,7 @@ rep('// sparks and floating petals\nconst EM=60,','const PLACE_Q=[];const placeM
 rep('const NPC={};','const NPC={};const LOOKS=ERA.looks||{};const CUSTOM=ERA.custom||{};const RIGGED=ERA.rigged||{};')
 rep('function play(a,name){if(a)a.cur=name}','''function play(a,name,fade=0.3){if(!a)return;if(a.rig){if(a.cur===name)return;const n=a.act[name]||a.act.idle;if(!n){a.cur=name;return}n.reset().play();if(a.cur&&a.act[a.cur]&&a.act[a.cur]!==n)a.act[a.cur].crossFadeTo(n,fade,false);a.cur=name}else a.cur=name}''')
 rep('function loadCustoms(){if(!GL)return;','''// rigged (skeleton + clips) models: realistic people who really walk
-const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n))}
+const MODELCACHE={};function getModel(n){return MODELCACHE[n]||(MODELCACHE[n]=loadModel(n).then(calmIdle))}
 function attachRig(a,g,scale){const o=g.scene;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.isSkinnedMesh)m.frustumCulled=false;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){x.metalness=0;x.roughness=Math.max(0.7,x.roughness||0.7)}})}});
   o.scale.setScalar(scale||1);a.g.remove(a.c);a.g.add(o);a.c=o;const mixer=new THREE.AnimationMixer(o);a.act={};g.animations.forEach(c=>a.act[c.name]=mixer.clipAction(c));if(!a.act.idle&&a.act.walk){const wc=g.animations.find(c=>c.name==="walk");a.act.idle=mixer.clipAction(THREE.AnimationUtils.subclip(wc,"idle",0,1,30))}if(!a.act.talk&&a.act.idle)a.act.talk=a.act.idle;a.rig=true;a.cur=null;a.mixer=mixer;play(a,"idle",0)}
 function loadRigged(){for(const id in RIGGED){const r=RIGGED[id];getModel(r.file).then(g=>{if(NPC[id])attachRig(NPC[id],g,r.scale)}).catch(e=>console.warn("rigged",id,e))}}

@@ -22,12 +22,15 @@ function apartTick(dt){const L=[],k=Math.min(1,dt*7);for(const c of CITS)if(c.st
     const f=(m-d)*k/(a[3]&&b[3]?2:1);if(a[3]){a[0]+=dx/d*f;a[1]+=dz/d*f;a[5]=1}if(b[3]){b[0]-=dx/d*f;b[1]-=dz/d*f;b[5]=1}}}
   for(const a of L){if(!a[3])continue;if(a[3]===2&&!a[5]&&!solAt(a[0],a[1],.2))continue;if(a[3]===1&&!a[5])continue;const q=solPush(a[0],a[1],.22);
     if(a[3]===1){a[4].x=q[0];a[4].z=q[1]}else{const p=a[4];p.ox+=Math.max(-.06,Math.min(.06,q[0]-p.x-p.ox));p.oz+=Math.max(-.06,Math.min(.06,q[1]-p.z-p.oz))}}}
+// the shared standing clip looks round with the whole neck (130 degrees each way in four seconds); a quarter of that is a person at ease
+function calmIdle(g){(g.animations||[]).forEach(c=>{if(c.calm||c.name!=="idle")return;c.calm=1;const a=new THREE.Quaternion(),b=new THREE.Quaternion();c.tracks.forEach(t=>{if(/\.position$/.test(t.name)){const v=t.values,n=v.length/3;for(let k=0;k<3;k++){let m=0;for(let i=0;i<n;i++)m+=v[i*3+k]/n;for(let i=0;i<n;i++)v[i*3+k]=m+(v[i*3+k]-m)*.2}return}if(!/\.quaternion$/.test(t.name))return;const v=t.values;let x=0,y=0,z=0,w=0;for(let i=0;i<v.length;i+=4){const s=v[i]*v[0]+v[i+1]*v[1]+v[i+2]*v[2]+v[i+3]*v[3]<0?-1:1;x+=v[i]*s;y+=v[i+1]*s;z+=v[i+2]*s;w+=v[i+3]*s}a.set(x,y,z,w).normalize();
+  for(let i=0;i<v.length;i+=4){b.set(v[i],v[i+1],v[i+2],v[i+3]);const q=a.clone().slerp(b,.2);v[i]=q.x;v[i+1]=q.y;v[i+2]=q.z;v[i+3]=q.w}})});return g}
 // ---------- a head turned towards you: added after the clip, taken off again before the next frame, and never faster than a neck ----------
 function headOff(n,h){if(n.hq){h.quaternion.copy(n.hq);n.hq=null}}
-function headOn(n,h,want,dt){if(Math.abs(want)>1.9)want=0;want=Math.max(-.8,Math.min(.8,want));let d=(want-(n.lk||0))*Math.min(1,dt*3.5);d=Math.max(-1.8*dt,Math.min(1.8*dt,d));n.lk=(n.lk||0)+d;if(Math.abs(n.lk)>.01){n.hq=h.quaternion.clone();h.rotateY(n.lk)}}
+function headOn(n,h,want,dt){if(Math.abs(want)>1.9)want=0;want=Math.max(-.65,Math.min(.65,want));let d=(want-(n.lk||0))*Math.min(1,dt*3.5);d=Math.max(-1.8*dt,Math.min(1.8*dt,d));n.lk=(n.lk||0)+d;if(Math.abs(n.lk)>.01){n.hq=h.quaternion.clone();h.rotateY(n.lk)}}
 // ---------- hands: push and hit whoever is in front of you ----------
 let HB=null;
-function handTarget(){let b=null,bd=1.55;const f=(x,z,c,k)=>{const dx=x-st.px,dz=z-st.pz,d=Math.hypot(dx,dz);if(d>=bd)return;if(d>.6&&(dx*Math.sin(facing)+dz*Math.cos(facing))/d<.1)return;bd=d;b={c,k,x,z}};
+function handTarget(){let b=null,bd=1.9;const f=(x,z,c,k)=>{const dx=x-st.px,dz=z-st.pz,d=Math.hypot(dx,dz);if(d>=bd)return;if(d>.6&&(dx*Math.sin(facing)+dz*Math.cos(facing))/d<.1)return;bd=d;b={c,k,x,z}};
   for(const c of CITS)if(c.state!=="down")f(c.x,c.z,c,0);for(const p of THR.p)if(p.x!==undefined)f(p.x+p.ox,p.z+p.oz,p,1);if(typeof MP!=="undefined")for(const q in MP.all)f(MP.all[q].x,MP.all[q].z,MP.all[q],2);return b}
 function handDo(hit){const t=handTarget(),a=t?Math.atan2(t.x-st.px,t.z-st.pz):facing;if(!t){plAct(hit?"punch":"push",a);return}
   if(!t.k){if(hit)lifeHit(t.c);else{verbDo(t.c,"push")}return}

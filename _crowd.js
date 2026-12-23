@@ -16,7 +16,7 @@ const CROWD=[];
 function spawnCrowd(){const list=ERA.crowd;if(!list)return;list.forEach((r,i)=>{Promise.all([getModel(r[0]),getModel(r[1])]).then(([H,Bd])=>{const h=(r[4]||1.42)*rnd(0.94,1.06);const g=new THREE.Group();
     g.add(kitPart(Bd,false,r[3]||0.55,r[2]||0,h));g.add(kitPart(H,true,r[3]||0.55,0,h));const holder=new THREE.Group();holder.add(g);scene.add(holder);contact(holder,0.8);
     const home=r[5]||[rnd(-20,20),rnd(-20,20)];const p={g:holder,inner:g,x:home[0],z:home[1],home,tx:home[0],tz:home[1],wait:rnd(0,4),t:Math.random()*9,spd:rnd(0.7,1.1),stay:r[6]};holder.position.set(p.x,0,p.z);holder.rotation.y=Math.random()*6;CROWD.push(p)}).catch(e=>console.warn("crowd",r,e))})}
-function blocked(x,z){return colliders.circ.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+0.3)||colliders.box.some(b=>x>b[0]-0.3&&x<b[1]+0.3&&z>b[2]-0.3&&z<b[3]+0.3)}
+function blocked(x,z){return solAt(x,z,.27)||colliders.circ.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+0.3)||colliders.box.some(b=>x>b[0]-0.3&&x<b[1]+0.3&&z>b[2]-0.3&&z<b[3]+0.3)}
 function crowdTick(dt){for(const p of CROWD){p.t+=dt;const g=p.inner;
     if(p.wait>0){p.wait-=dt;g.position.y=0;g.rotation.z=Math.sin(p.t*0.9)*0.02;g.scale.y=1+Math.sin(p.t*2.1)*0.01;
       if(p.wait<=0&&!p.stay){for(let k=0;k<8;k++){const a=Math.random()*6.28,r=rnd(2,9);const tx=p.home[0]+Math.cos(a)*r,tz=p.home[1]+Math.sin(a)*r;if(!blocked(tx,tz)&&Math.hypot(tx,tz)<30){p.tx=tx;p.tz=tz;break}}}continue}

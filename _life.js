@@ -45,7 +45,7 @@ function verbDraw(c,keep){uiShown();const L=ERA.life,m=lifeMem(c),g=lifeGoods(c)
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
     B.push(["push","✋ Push","","dark"]);B.push(["steal","🫳 Pick their purse","","dark"]);B.push(["hit","👊 Hit","","dark"])}
   if(CLASSROOM)for(let i=B.length-1;i>=0;i--)if(B[i][3]==="dark"||B[i][0]==="game"||B[i][0]==="sit")B.splice(i,1);
-  if(!c.dark&&B.some(b=>b[3]==="dark")){for(let i=B.length-1;i>=0;i--)if(B[i][3]==="dark")B.splice(i,1);B.push(["dark","⋯ Other ways","not all of them kind"])}
+  
   $("vbG").innerHTML=B.map(b=>`<button data-v="${b[0]}" class="${b[3]||""}">${b[1]}${b[2]?"<small>"+b[2]+"</small>":""}</button>`).join("");
   $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>verbDo(c,b.dataset.v))}
 // every third person is short of something that somebody else here sells

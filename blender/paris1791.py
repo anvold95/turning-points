@@ -7,6 +7,8 @@ Front -Y (game +Z)."""
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _kit import *
+from lion import lion
+LION = None
 B = os.environ["B"]; V = int(os.environ.get("V", "0")); OUT = f"m/_raw_p_{B}{V if B == 'house' else ''}.glb"
 ST = M("stone_light", (.80, .74, .62), .85); ST2 = M("stone", (.68, .62, .52), .9); PL = M("plaster", [(.86, .80, .68), (.82, .74, .62), (.88, .84, .76)][V % 3], .9)
 TI = M("tiles", (.56, .33, .24), .85); SL = M("slate", (.36, .40, .46), .7); WO = M("wood", (.33, .22, .14), .8); GL = M("glass", (.2, .24, .27), .2); LE = M("lead", (.40, .47, .52), .5, .2)
@@ -107,10 +109,15 @@ elif B == "fountain":
         L(-.55, .55, .82, .86, zt, z2, WA); L(-.6, .6, 2.1, 2.14, 3.2, zt + .02, WA); L(-.7, .7, .5, 2.12, zt, zt + .04, WA)
         # a lead lion at each corner, lying outward, spouting
         ca, sa = math.cos(rz + math.pi / 4), math.sin(rz + math.pi / 4)
-        def R3(x, y, zc, sx, sy, sz, m=LE, bev=.0): dx, dy = sa * y + ca * x, -ca * y + sa * x; o = box(nm("li"), sx, sy, sz, (dx, dy, zc), m, bevel=bev, rz=rz + math.pi / 4)
-        R3(0, 4.9, zt + .42, .72, 1.9, .62, LE, .16); R3(0, 5.75, zt + .72, .95, .7, .95, LE, .22); R3(0, 6.15, zt + .75, .5, .42, .45, LE, .1)
-        for q in (-1, 1): R3(q * .36, 5.9, zt + .14, .24, 1.0, .26, LE, .06); R3(q * .42, 4.35, zt + .3, .3, .8, .55, LE, .12)
-        R3(0, 4.0, zt + .14, .12, .8, .12, LE); R3(0, 6.42, zt - .9, .05, .05, 3.0, WA)
+        li = LION.copy() if LION else lion("lion", LE); LION = LION or li
+        if li.name not in bpy.context.collection.objects: bpy.context.collection.objects.link(li)
+        li.data = li.data.copy() if li is not LION else li.data; li.scale = (.9, .9, .9); li.rotation_euler = (0, 0, rz + math.pi / 4 + math.pi); li.location = (sa * 5.05, -ca * 5.05, zt + .02)
+        bm = bmesh.new(); R = []                                                                    # the jet from its mouth falls in an arc
+        for k in range(12):
+            t = k / 11; y, zc, r = 6.25 + 1.0 * t, zt + 1.0 - 3.35 * t * t, .045 + .05 * t; R.append([bm.verts.new((sa * (y + r * .6 * math.sin(q)) + ca * r * math.cos(q), -ca * (y + r * .6 * math.sin(q)) + sa * r * math.cos(q), zc)) for q in [i * math.tau / 7 for i in range(7)]])
+        for r0, r1 in zip(R, R[1:]):
+            for i in range(7): bm.faces.new((r0[i], r0[(i + 1) % 7], r1[(i + 1) % 7], r1[i]))
+        mesh_from_bm(nm("jt"), bm, WA)
     zd = z2 + OH + .92 + 1.56; bx(-2.3, 2.3, -2.3, 2.3, zd - .2, zd + .12, ST); lathe(nm("dr"), [(2.15, 0), (2.15, .35), (2.25, .42), (0, .42)], ST, (0, 0, zd + .1), seg=36)
     n = 9
     for k in range(n):       # dome in overlapping scales

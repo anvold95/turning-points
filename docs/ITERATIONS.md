@@ -76,3 +76,13 @@ Seen by filming each kind of walker from the side and measuring how fast a foot 
 - Named people without a skeleton (Socrates, Euthyphro, the water-carrier, the guard): hopped. Now planted feet, a hem that follows, and nods on the stress of what they say. The head follows you first, the body only when it must.
 - Player: slide 8 % running, 10 % walking. Standing still used to be one frame of the walk, on one leg; now a real idle, moved over from the citizens' skeleton.
 - Bot: all nine eras end.
+
+## H. Solid worlds, hands, water, playing together (23 Dec)
+- **Heads**: the turn towards the player was added every frame and never taken off; now it is laid on top of the clip, removed before the next frame, and limited to the speed of a neck.
+- **Solid**: `tools/bake_col.py` measures everything between knee and chest height in each world from its own geometry and writes `m/col_<era>.json`. Between 5 % (Athens) and 51 % (Jerusalem, today) of what is solid could be walked through before. The check also floods the map from the start and lists any goal that can no longer be reached: none.
+- **People** walk round things and each other and are eased apart when they overlap (`test/crowd.js`: 0 overlaps, 0 in walls among the townspeople in Athens, Liang, Rome).
+- **Liang**: the distant hill lay over the town; terrain is now pressed flat under every walkable area.
+- **Push and hit** are buttons again (also G and F), on anybody nearby, not only the named townspeople. The contact shadow stays on the ground in a jump.
+- **Socrates, Euthyphro, the water-carrier and the guard** have real skeletons (Meshy auto-rig, 20 credits; own skin weights in `blender/regrig.py`).
+- **Water** (`_water.js`): runs, glitters, rings and splashes; falling sheets fall. The fountain's lions are sculpted (`blender/lion.py`).
+- **Play together** (`_multi.js`): up to six, phone to phone (WebRTC, PeerJS for the introduction). `test/multi.py` runs two players against a local PeerJS server: join, see, talk, build, win over, push, travel on together. Not yet tried over the real internet or between real phones. Not offered in classroom mode.

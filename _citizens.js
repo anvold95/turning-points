@@ -50,7 +50,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     else if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
-      else{const s=citGo(c,c.tx,c.tz,dt,Math.min(1.75,c.spd*1.05)),nx=c.x+dx/d*s,nz=c.z+dz/d*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
+      else{const q=citSteer(c,dx/d,dz/d)||[dx/d,dz/d],s=citGo(c,c.x+q[0]*3,c.z+q[1]*3,dt,Math.min(1.75,c.spd*1.05)),nx=c.x+q[0]*s,nz=c.z+q[1]*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
         if(stop){c.moved=false;c.v=0;c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
         else{c.stuck=0;c.x=nx;c.z=nz;citAct(c,"walk",0.25)}}}
@@ -65,9 +65,8 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
           if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1;if(Object.keys(st.heard).length<=2)updateGoal()}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
-    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head&&c.lkA){c.head.rotation.y-=c.lkA;c.lkA=0}citLegs(c,dt);if(dp<45)c.mixer.update(dt);
+    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head)headOff(c,c.head);citLegs(c,dt);if(dp<45)c.mixer.update(dt);
     // a head that follows you when you pass
-    if(c.head&&dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){let d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.lk=(c.lk||0)+(Math.max(-0.9,Math.min(0.9,d))-(c.lk||0))*Math.min(1,dt*4)}else c.lk=(c.lk||0)*(1-Math.min(1,dt*3));
-    if(c.head&&Math.abs(c.lk)>0.01&&dp<45){c.head.rotation.y+=c.lk;c.lkA=c.lk}
+    if(c.head&&dp<45){let d=0;if(dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&c.state!=="down"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d))}headOn(c,c.head,d,dt)}
     if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");
       if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}

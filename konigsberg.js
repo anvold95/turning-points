@@ -92,7 +92,7 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
   // and the New Pregel (south), around the Lomse; a short channel separates the Lomse from the Kneiphof island with the cathedral, and west of the
   // Kneiphof the arms join. Seven bridges: Krämer and Schmiede (Altstadt-Kneiphof), Grüne and Köttel (Kneiphof-south bank), Honig (Kneiphof-Lomse),
   // Holz (Altstadt-Lomse), Hohe (Lomse-south bank).
-  const WM=(()=>{const w=M.water.clone();w.color.set(0x1c3030);w.opacity=1;w.transparent=false;w.envMapIntensity=0.3;w.roughness=0.1;return w})(),quay=ashlar(0x8a857c,{rows:2});
+  const WM=(()=>{const w=M.water.clone();w.userData.isWater=1;w.color.set(0x1c3030);w.opacity=1;w.transparent=false;w.envMapIntensity=0.3;w.roughness=0.1;return w})(),quay=ashlar(0x8a857c,{rows:2});
   const pool=(x0,x1,z0,z1)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),WM);p.rotation.x=-Math.PI/2;p.position.set((x0+x1)/2,0.03,(z0+z1)/2);p.receiveShadow=true;scene.add(p)};
   const NA=[-29,-19],SA=[-96,-86],CH=[-62,-56],KX=100;
   pool(-160,160,NA[0],NA[1]);pool(-160,160,SA[0],SA[1]);pool(KX,160,SA[1],NA[0]);pool(CH[0],CH[1],SA[1],NA[0]);

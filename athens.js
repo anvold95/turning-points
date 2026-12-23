@@ -146,7 +146,7 @@ const LOOKS={
   guard:{skin:"#f6c49a",hair:"short",hc:"#7a4a26",beard:"long",bc:"#8a5530",out:"tunic",oc:"#c0504a",oc2:"#f2c14e",pants:"#3d4b6b",shoes:"#6b4a2e",hat:"cone",hatc:"#d9c08f",acc:"staff"},
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
-const CUSTOM={socrates:{file:"socrates_chibi",h:1.42,who:"S"},euthyphro:{file:"euthyphro_chibi",h:1.48,who:"E"},guard:{file:"guard_chibi",h:1.6,who:"A",sink:0.045},woman:{file:"woman_chibi",h:1.42,who:"W",sink:0.05}};
+const CUSTOM={socrates:{file:"rg_socrates",rig:true,scale:.835,ws:0.74,who:"S"},euthyphro:{file:"rg_euthyphro",rig:true,scale:.87,ws:1.0,who:"E"},guard:{file:"rg_guard",rig:true,scale:.955,ws:0.85,who:"A"},woman:{file:"rg_woman",rig:true,scale:.85,ws:0.52,who:"W"}};
 return {key:"athens",props:[],hills:false,walkBox:[-150,125,-75,205],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
  note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-8,-20,1.45],plot:{x:-6,z:26},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[

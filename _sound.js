@@ -130,6 +130,7 @@ const Snd=(()=>{
     toggle(){on=!on;if(master)master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.1);return on},
     tension(a){tense=Math.max(0,Math.min(1,a||0))},
     crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
+    splash(v){if(!ctx)return;const t=ctx.currentTime;[[900,.8,.16],[2600,.7,.09]].forEach(([f,q,d],i)=>{const g=G(0,sfxG),b=F('bandpass',f*R(.8,1.25),q,g),s=src(wl,false,b);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*(i?.5:.8),t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+v*.22);s.start(t,Math.random());s.stop(t+.6)})},
     step(){if(!ctx)return;const t=ctx.currentTime,[fq,v,d]=STEP[E.surface]||STEP.stone,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(v*R(0.7,1.1),t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
       s.connect(F(E.surface==="gravel"?"bandpass":"lowpass",fq*R(0.8,1.25),E.surface==="wood"?3:0.7,g));s.start(t);s.stop(t+d+0.03)},
     // one blip per few letters; every speaker has a pitch of their own, the narrator only ticks

@@ -133,7 +133,7 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   const potM=mat(0xb8603a,0.8),flM=mat(0xd0283a,0.6);for(const [x,z] of [[-20,-55.5],[-6,-55.5],[4,-55.5],[24,-55.5],[58.2,-12],[58.2,0],[58.2,12],[58.2,24]]){mesh(new THREE.CylinderGeometry(0.22,0.16,0.35,10),potM,x,0.18,z);for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(0.08,8,6),flM,x+rnd(-0.15,0.15),0.42+rnd(0,0.1),z+rnd(-0.15,0.15))}
  ;
   // ---- beyond the roofs to the south: the Guadalquivir, the Roman bridge, the Calahorra tower and the great Albolafia water wheel ----
-  {const water=M.water.clone();water.color.set(0x4a5a3c);water.opacity=1;water.transparent=false;water.envMapIntensity=0.4;water.roughness=0.15;
+  {const water=M.water.clone();water.userData.isWater=1;water.color.set(0x4a5a3c);water.opacity=1;water.transparent=false;water.envMapIntensity=0.4;water.roughness=0.15;
    const rv=new THREE.Mesh(new THREE.PlaneGeometry(420,22),water);rv.rotation.x=-Math.PI/2;rv.position.set(0,0.03,108);scene.add(rv);
    const st=ashlar(0xc8a878,{rows:5,cols:3}),st2=ashlar(0xb8946a,{rows:3,cols:2}),A=ARCH,dk=mat(0x1a1612,0.9);
    // the bridge: a long stone deck on round arches with cutwaters, from the city gate across to the Calahorra

@@ -357,6 +357,7 @@ function collide(x,z,r){
   for(const [x0,x1,z0,z1] of colliders.box){const nx=Math.max(x0,Math.min(x,x1)),nz=Math.max(z0,Math.min(z,z1));const dx=x-nx,dz=z-nz,d=Math.hypot(dx,dz);
     if(d<r){if(d>1e-4){x=nx+dx/d*r;z=nz+dz/d*r}else{const o=[x-x0,x1-x,z-z0,z1-z],k=o.indexOf(Math.min(...o));if(k===0)x=x0-r;else if(k===1)x=x1+r;else if(k===2)z=z0-r;else z=z1+r}}}
   for(const id in NPC){const n=NPC[id];if(!n.g.visible)continue;const dx=x-n.g.position.x,dz=z-n.g.position.z,d=Math.hypot(dx,dz);if(d<0.55&&d>1e-4){x=n.g.position.x+dx/d*0.55;z=n.g.position.z+dz/d*0.55}}
+  if(typeof CITS!=="undefined")for(const c of CITS){if(c.state==="down")continue;const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.46&&d>1e-4){x=c.x+dx/d*.46;z=c.z+dz/d*.46}}for(const q in MP.all){const c=MP.all[q],dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.44&&d>1e-4){x=c.x+dx/d*.44;z=c.z+dz/d*.44}}[x,z]=solPush(x,z,Math.min(r,.3));
   const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}
   return[x,z]}
 
@@ -441,7 +442,7 @@ function addPiece(t,x,z,y,r,quiet){const o=PROP[t].clone(true);o.position.set(x,
   if(d.fire){const f=new THREE.PointLight(0xff9a50,0,9,1.8);f.position.set(0,1.9,0);o.add(f);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(0,1.75,0);s.scale.set(0.5,0.9,1);o.add(s);p.fl={L:f,s}}
   placed.push(p);if(!quiet){Snd.step();Snd.click()}return p}
 function removePiece(p){scene.remove(p.o);if(p.col){const i=colliders.circ.indexOf(p.col);if(i>=0)colliders.circ.splice(i,1)}placed.splice(placed.indexOf(p),1)}
-function saveBuilds(){st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)]);save()}
+function saveBuilds(){if(MP.guest)return;st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)]);save()}
 function buildSpot(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);const x=Math.round((st.px+fx*3.2)*2)/2,z=Math.round((st.pz+fz*3.2)*2)/2;return[x,z]}
 function targetPiece(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let best=null,bd=4;for(const p of placed){const dx=p.x-st.px,dz=p.z-st.pz,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/Math.max(d,0.01)>0.5){bd=d;best=p}}return best}
 function enterBuild(){document.body.classList.add("building");if(mode!=="walk")return;mode="build";document.body.classList.add("building");$("buildUI").classList.remove("hidden");$("act").classList.add("hidden");$("goal").classList.add("hidden");$("buildBtn").textContent="Done";renderPalette();ghostFor(buildSel)}
@@ -449,8 +450,8 @@ function exitBuild(){document.body.classList.remove("building");mode="walk";setT
 function renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}
 $("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;buildSel=b.dataset.k;renderPalette();ghostFor(buildSel);Snd.click()});
 $("bRot").onclick=()=>{buildRot+=Math.PI/4;Snd.click()};
-$("bPlace").onclick=()=>{const [x,z]=buildSpot();if(Math.hypot(x,z)>32){flash("Too close to the houses");return}addPiece(buildSel,x,z,topAt(x,z),buildRot);saveBuilds()};
-$("bDel").onclick=()=>{const p=targetPiece();if(p){removePiece(p);saveBuilds();Snd.thud()}else flash("Face a piece you built to remove it")};
+$("bPlace").onclick=()=>{const [x,z]=buildSpot();if(Math.hypot(x,z)>32){flash("Too close to the houses");return}{const _p=addPiece(buildSel,x,z,topAt(x,z),buildRot);mpSend({k:"b",b:mpPack(_p)})}saveBuilds()};
+$("bDel").onclick=()=>{const p=targetPiece();if(p){removePiece(p);mpSend({k:"b",x:mpPack(p)});saveBuilds();Snd.thud()}else flash("Face a piece you built to remove it")};
 $("buildBtn").onclick=()=>{mode==="build"?exitBuild():enterBuild()};
 function flash(t){const u=$("used");u.textContent=t;u.classList.add("on");setTimeout(()=>u.classList.remove("on"),2000)}
 
@@ -509,14 +510,14 @@ function frame(now){
   for(const id in NPC){const n=NPC[id];if(!n||!n.g.visible)continue;
     if(n.walk){const p=n.walk.pts[n.walk.i];const dx=p[0]-n.g.position.x,dz=p[1]-n.g.position.z,d=Math.hypot(dx,dz);
       if(d<0.1){n.walk.i++;if(n.walk.i>=n.walk.pts.length){if(n.walk.hide)n.g.visible=false;n.walk=null;play(n,"idle")}}
-      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=1.5*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/.78)}
+      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=Math.min(1.5,(n.ws||1)*1.7)*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/(n.ws||.78))}
       n.g.position.y=floorAt(n.g.position.x,n.g.position.z)}
     else{n.v=0;const talking=speaking===id;
       const near=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz)<6;
       let lookAt=null;if(mode==="talk"&&focus&&talkNpc&&(n===talkNpc||n===focus||(id==="socrates"&&talkNpc.id==="euthyphro")))lookAt=(speaking&&speaking!==id&&NPC[speaking])?NPC[speaking].g.position:tmp.set(st.px,0,st.pz);
       else if(near)lookAt=tmp.set(st.px,0,st.pz);
       if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}
-    n.mixer.update(dt);if(n.rig&&!n.pup){if(n.hd===undefined)n.hd=n.c.getObjectByName("Head")||null;if(n.hd){n.lk=(n.lk||0)+((n.lookD||0)-(n.lk||0))*Math.min(1,dt*3.5);if(Math.abs(n.lk)>.01)n.hd.rotation.y+=n.lk}}
+    if(n.rig&&!n.pup&&(n.hd===undefined||n.hdc!==n.c)){n.hdc=n.c;n.hq=null;n.hd=n.c.getObjectByName("Head")||null}if(n.hd)headOff(n,n.hd);n.mixer.update(dt);if(n.hd&&n.rig&&!n.pup)headOn(n,n.hd,n.lookD||0,dt);
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
   if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];a.classList.remove("hidden")}else a.classList.add("hidden");

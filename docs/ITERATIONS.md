@@ -99,3 +99,9 @@ The owner: "It can’t be only walking about persuading people." The first desig
 - **Cloak** (`_cloak.js`): 210 points of cloth hung from the shoulders, a sewn hood.
 - **Heads, again**: the crowd is baked (`blender/vat.py`) and still had the old standing clip: its heads went all the way round, 360 degrees. Rebaked, now under 47 for all 18 figures (`test/crowd_heads.py`).
 - **Review of our own film**: the boy did not run, you and the thief both left the picture when the chase began (the camera's lean is now limited so you never do), the night walk went the wrong way, the dice floated and your own die fell outside the frame. Rebuilt: a running opening shot, a leather dice cup with loose dice inside it (shake it, tip it), hands that grip (`armTo`: shoulder, elbow and wrist solved together), torches held up by the guards, a light to walk towards, carried people who kick.
+
+## J. Moves made by hand in Blender (23 Dec, evening)
+- `blender/anim.py` + `blender/moves.py` key 48 moves on one skeleton (reach, heave, stop, up, settle; throws with a step and follow-through; flying; three falls and ways up; blows) and write `m/anim.json`. `SHOW=lift_over+ride_over_swim python3.11 blender/anim.py` draws a strip.
+- `_anim.js` lays them on any figure: whole body or from the waist up over walking, mirrored, faded. `_lift.js`: five ways to carry people, three for jars, picked by who it is and what they think of you; 14 ways to be carried that change on the way.
+- People in the crowd get a real body while you carry them. Knocked-down townspeople fall and get up with the same moves.
+- Found by `test/moves.js`: the person carried pushed the player along at 18 units a second (collision). Fixed.

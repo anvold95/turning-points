@@ -357,7 +357,7 @@ function collide(x,z,r){
   for(const [x0,x1,z0,z1] of colliders.box){const nx=Math.max(x0,Math.min(x,x1)),nz=Math.max(z0,Math.min(z,z1));const dx=x-nx,dz=z-nz,d=Math.hypot(dx,dz);
     if(d<r){if(d>1e-4){x=nx+dx/d*r;z=nz+dz/d*r}else{const o=[x-x0,x1-x,z-z0,z1-z],k=o.indexOf(Math.min(...o));if(k===0)x=x0-r;else if(k===1)x=x1+r;else if(k===2)z=z0-r;else z=z1+r}}}
   for(const id in NPC){const n=NPC[id];if(!n.g.visible)continue;const dx=x-n.g.position.x,dz=z-n.g.position.z,d=Math.hypot(dx,dz);if(d<0.55&&d>1e-4){x=n.g.position.x+dx/d*0.55;z=n.g.position.z+dz/d*0.55}}
-  if(typeof CITS!=="undefined")for(const c of CITS){if(c.state==="down")continue;const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.46&&d>1e-4){x=c.x+dx/d*.46;z=c.z+dz/d*.46}}for(const q in MP.all){const c=MP.all[q],dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.44&&d>1e-4){x=c.x+dx/d*.44;z=c.z+dz/d*.44}}[x,z]=solPush(x,z,Math.min(r,.3));
+  if(typeof CITS!=="undefined")for(const c of CITS){if(c.state==="down"||c.state==="held"||LF.fly.some(f=>f.c===c))continue;const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.46&&d>1e-4){x=c.x+dx/d*.46;z=c.z+dz/d*.46}}for(const q in MP.all){const c=MP.all[q],dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.44&&d>1e-4){x=c.x+dx/d*.44;z=c.z+dz/d*.44}}[x,z]=solPush(x,z,Math.min(r,.3));
   const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}
   return[x,z]}
 

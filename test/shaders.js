@@ -1,0 +1,2 @@
+// every shader must compile: a broken one draws black without a JavaScript error
+async()=>{await new Promise(r=>setTimeout(r,6000));const g=__dbg.R.getContext(),o=[];for(const p of __dbg.R.info.programs){const pr=p.program;if(!g.getProgramParameter(pr,g.LINK_STATUS))o.push(p.name+' LINK '+g.getProgramInfoLog(pr)+' FS '+g.getShaderInfoLog(p.fragmentShader))}return 'programs '+__dbg.R.info.programs.length+' bad '+o.join('\n')}

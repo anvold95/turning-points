@@ -461,7 +461,7 @@ const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),camPos=new THREE.Vector3(
 let plV=0;let facing=0;
 let STEP=0;   // tests: run one tick of the game without drawing it
 function frame(now){
-  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;T+=dt;
+  const dt=Math.max(0,Math.min(0.05,(now-last)/1000))*FO.slow;if(FO.sT>0){FO.sT-=dt/FO.slow;if(FO.sT<=0)FO.slow=1}last=now;T+=dt;
   let mx=input.mx,mz=input.mz;const k=input.keys;
   if(k["w"]||k["arrowup"])mz=-1;if(k["s"]||k["arrowdown"])mz=1;if(k["a"]||k["arrowleft"])mx=-1;if(k["d"]||k["arrowright"])mx=1;
   if(stick.id==="t"&&Math.hypot(input.mx,input.mz)<0.15&&performance.now()-stickHold>350){mz=-1;mx=0}
@@ -470,7 +470,7 @@ function frame(now){
   if(mx||mz)walkTo=null;
   marker.material.opacity=walkTo?0.5+Math.sin(T*6)*0.3:Math.max(0,marker.material.opacity-dt*2);
   const mag=autoV?1:Math.min(1,Math.hypot(mx,mz));let moving=false;
-  if((mode==="walk"||mode==="build")&&mag>0.08){const run=!LF.h&&(autoV?autoV[2]>6:(mag>0.9||k["shift"]));const top=run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
+  if((mode==="walk"||mode==="build")&&mag>0.08){const run=!LF.h&&(autoV?autoV[2]>6:(mag>0.9||k["shift"]));const top=MS.top?MS.top:run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
     const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
@@ -495,7 +495,7 @@ function frame(now){
   else{const dist=innerWidth<innerHeight?5.2:4.4,ly=innerWidth<innerHeight?1.38:.9;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+ly-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
-  camera.position.copy(camPos);camera.lookAt(camLook);
+  camera.position.copy(camPos);camera.lookAt(camLook);focusCam(dt);
   // --- fires ---
   let nearFire=0;
   const allF=fires.concat(placed.filter(p=>p.fl).map(p=>p.fl));

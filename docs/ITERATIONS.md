@@ -88,3 +88,12 @@ Seen by filming each kind of walker from the side and measuring how fast a foot 
 - **Play together** (`_multi.js`): up to six, phone to phone (WebRTC, PeerJS for the introduction). `test/multi.py` runs two players against a local PeerJS server: join, see, talk, build, win over, push, travel on together. Not yet tried over the real internet or between real phones. Not offered in classroom mode.
 - **Your look** (`_look.js`): skin, hair, eyes, top and trousers in colours, at the start and from the menu; friends see it. The part maps come from `tools/bake_skin.py`.
 - **Lift and throw** (`_lift.js`, `test/lift.js`): townspeople, the crowd, the thinkers and other players. They land, lie, get up and go back; a player who is carried can jump free, and cannot be lifted again for two and a half seconds.
+
+## I. More than arguments (23 Dec)
+The owner: "It can’t be only walking about persuading people." The first design document asked for ideas used on the world, sneaking, investigating, a problem going wrong right now. Built for Athens:
+- **Missions** (`_mission.js`, `_mathens.js`, `test/missions.js` plays all five through their buttons): a chase (catch the boy, carry him back, decide what is just), a fire (carry the old man out, fetch water in the stream; people you have won over come and help), a footrace (two feet, a rhythm), a night walk past torches (light computed on the real surfaces; a hood halves how far they see; a thrown jar draws them off), and a broken herm (five traces, then three blanks to fill in; only "two of three are right" is told).
+- **Focus** (`_focus.js`): each opens with a short filmed shot, the camera leans in on what matters, edges darken, bystanders fall silent, time slows at the decisive moment.
+- **Dice** (`_dice.js`, `test/dice.js`): real falling dice on a board between two faces. 228 dice counted: 32 39 37 40 39 41.
+- **Things** can be lifted, carried and thrown; jars break.
+- **Places** (`_place.js`): pieces that stand together become a stoa, a garden, a symposium or a square, and each does something.
+- **Cloak** (`_cloak.js`): 210 points of cloth hung from the shoulders, a sewn hood.

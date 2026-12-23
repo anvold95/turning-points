@@ -147,7 +147,7 @@ const LOOKS={
   woman:{skin:"#dca274",hair:"long",hc:"#3b2a1e",out:"dress",oc:"#e2a23a",oc2:"#7a4a26",hat:"scarf",hatc:"#f3ead8",acc:"jar"}
 };
 const CUSTOM={socrates:{file:"rg_socrates",rig:true,scale:.835,ws:0.74,who:"S"},euthyphro:{file:"rg_euthyphro",rig:true,scale:.87,ws:1.0,who:"E"},guard:{file:"rg_guard",rig:true,scale:.955,ws:0.85,who:"A"},woman:{file:"rg_woman",rig:true,scale:.85,ws:0.52,who:"W"}};
-return {key:"athens",props:[],hills:false,walkBox:[-150,125,-75,205],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
+return {key:"athens",jars:[[19,-17.6],[20.2,-17.2],[26,-14],[-9,-7.6],[-6,10],[9,9],[27,4],[-12,-12],[2,-20],[34,-6]],props:[],hills:false,walkBox:[-150,125,-75,205],photoWalls:["plaster","roof","ashlar"],short:"Athens",chapter:"Chapter I · The Porch of the King",sub:"Athens, spring 399 BC",where:"Athens, 399 BC",
  note:"About 15 minutes for the story · then build as long as you like",stepIn:"Step into Athens",start:[-8,-20,1.45],plot:{x:-6,z:26},need:3,
  duels:{euth:{who:"E",name:"Euthyphro",lives:3,rounds:[
   {"why":["If piety were just ‘prosecuting wrongdoers’, prayer and sacrifice couldn’t be pious. But he says they are. An example isn’t a definition.", "Because prosecuting your own father is wrong, and everybody in this square can see that it is wrong, so it can’t be piety.", "Because Zeus punished his own father too, and one old story about Zeus is not enough to prove anything about people."],claim:{id:"c1",t:"Piety is what I’m doing now: prosecuting wrongdoers, even my own father."},open:"He folds his arms. The crowd waits.",

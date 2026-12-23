@@ -28,7 +28,7 @@ function cineTick(dt){if(!CINE)return;const s=CINE[cineI];if(!s)return;cineT+=dt
 // ---- sights: come close and you have seen it; what you have seen is evidence in an argument ----
 let sightT=0;
 let hintW=0,goalK="",goalT0=0;function hintTick(dt){{const g=$("goalT"),k=g?g.textContent:"";if(k!==goalK){goalK=k;goalT0=T;document.body.classList.remove("goalMin")}else if(T-goalT0>6)document.body.classList.add("goalMin")}if(hintW<0||mode!=="walk")return;if(plMove>.8)hintW+=dt;if(hintW>2.2){hintW=-1;$("hint").style.transition="opacity .8s";$("hint").style.opacity=0}}
-function sightTick(){const S=ERA.sights;if(!S||mode!=="walk")return;const n=performance.now();if(n-sightT<260)return;sightT=n;st.seenS=st.seenS||{};for(const s of S)if(!st.seenS[s.id]&&Math.hypot(s.x-st.px,s.z-st.pz)<(s.r||9)){st.seenS[s.id]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}save();sightShow(s);break}}
+function sightTick(){const S=ERA.sights;if(!S||mode!=="walk"||MS.cur)return;const n=performance.now();if(n-sightT<260)return;sightT=n;st.seenS=st.seenS||{};for(const s of S)if(!st.seenS[s.id]&&Math.hypot(s.x-st.px,s.z-st.pz)<(s.r||9)){st.seenS[s.id]=1;PROFILE.insight=(PROFILE.insight||0)+1;try{updInsight()}catch(e){}save();sightShow(s);break}}
 function sightShow(s){const v=$("sight"),k=Object.keys(st.seenS).length;v.innerHTML="<b>"+s.name+"</b><span>"+s.t+"</span><em>"+(s.ev?"✦ Evidence: "+s.ev:"✦ Seen")+" · "+k+" of "+ERA.sights.length+"</em>";v.classList.add("on");Snd.sting("card");buzz(18);clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>v.classList.remove("on"),9000)}
 function evFor(cl){const S=ERA.sights;return S&&cl&&cl.ev?S.find(s=>s.id===cl.ev):null}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}

@@ -226,7 +226,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_mathens.js').read()+open('_place.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
@@ -255,7 +255,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,mpGot,LF,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,LF,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -455,5 +455,5 @@ assert s.count(a)==1
 s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cineTick(dt);')
+s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
 open('engine.js','w').write(s);print('sway ok')

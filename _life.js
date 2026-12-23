@@ -110,20 +110,7 @@ const WAYS={quest:{n:"The Questioner",i:"❓",perk:"your first wrong idea in a d
 function waySchool(){const w=PROFILE.ways||{};let k=null,v=0;for(const q in WAYS)if((w[q]||0)>v){v=w[q];k=q}const lv=Math.floor(Math.sqrt(v/2));return {k:lv>=1?k:null,lv,v}}
 function wayAdd(k,n){const b=waySchool();PROFILE.ways=PROFILE.ways||{};PROFILE.ways[k]=(PROFILE.ways[k]||0)+(n||1);const a=waySchool();if(a.k&&(a.k!==b.k||a.lv>b.lv)){const W=WAYS[a.k];setTimeout(()=>{const v=$("voice");v.innerHTML="<b>Your school of thought</b>"+W.i+" "+W.n+" · level "+a.lv+"<br><small>"+W.perk+"</small>";v.style.top=mode==="sway"?"7%":"30%";v.classList.add("on");clearTimeout(voiceT);voiceT=setTimeout(()=>v.classList.remove("on"),5200);Snd.sting("card")},1800)}try{lifePurse()}catch(e){}}
 // ---------- a game of the time, for money ----------
-// Three rounds of two dice. You may throw again once per round (and must keep the second throw). Best of three takes the pot.
-let GM=null;
-function gameOpen(c){const L=ERA.life,stake=2;if(st.coins<stake){verbSay(c,"Come back when you have "+stake+" "+L.coin+" to put down.");return}st.coins-=stake;GM={c,stake,me:0,them:0,r:0,roll:null,re:0};lifePurse();gameRound()}
-function gameDice(){return [1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]}
-function gameFace(d){return d.map(n=>"⚀⚁⚂⚃⚄⚅"[n-1]).join(" ")}
-function gameRound(){const G=GM,L=ERA.life;G.r++;G.roll=gameDice();G.re=0;G.th=gameDice();if(G.th[0]+G.th[1]<7)G.th=gameDice();Snd.tick();gameDraw()}
-function gameDraw(msg){const G=GM,L=ERA.life,c=G.c,sum=G.roll[0]+G.roll[1];$("vbSay").innerHTML="<b style='font-style:normal;color:#f2d28a'>"+L.game+"</b> · round "+G.r+" of 3 · you "+G.me+" – "+G.them+" "+(c.name||"them")+"<br><span style='font-size:30px;font-style:normal;line-height:1.5'>"+gameFace(G.roll)+"</span> = "+sum+(msg?"<br>"+msg:"");
-  $("vbG").innerHTML=`<button data-g="keep" class="main">Keep ${sum}</button>`+(G.re?"":`<button data-g="re" style="grid-column:1/3;text-align:center">🎲 Throw again<small>you must keep the new throw</small></button>`);
-  $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.g==="re"){G.re=1;G.roll=gameDice();Snd.tick();gameDraw()}else gameKeep()})}
-function gameKeep(){const G=GM,L=ERA.life,c=G.c,a=G.roll[0]+G.roll[1],b=G.th[0]+G.th[1];if(a>b)G.me++;else if(b>a)G.them++;const res=(c.name||"They")+" throws "+gameFace(G.th)+" = "+b+". "+(a>b?"Your round.":b>a?"Their round.":"A tie.");
-  if(G.me>=2||G.them>=2||G.r>=3){const won=G.me>G.them,tie=G.me===G.them,m=lifeMem(c);let gain=0;if(won){lifeFame(2,true,1);gain=G.stake*2+(waySchool().k==="merch"?1:0);st.coins+=gain;wayAdd("merch",2);Snd.sting("card");citAct(c,"angry")}else if(tie){st.coins+=G.stake}else{Snd.thud();citAct(c,"cheer")}
-    if(!m.played){m.played=1;lifeOp(c,0.08,0.2)}lifeDeed("play",c);GM=null;lifePurse();save();
-    $("vbSay").innerHTML=res+"<br><b style='font-style:normal;color:"+(won?"#b8e08a":"#e9c9a0")+"'>"+(won?"You win "+gain+" "+L.coin+".":tie?"Honours even. You take your stake back.":"You lose your "+G.stake+" "+L.coin+".")+"</b> “"+(won?"Beginner’s luck. Again sometime.":"Ha! Sit down again whenever you like.")+"”";verbDraw(c,1);return}
-  $("vbSay").innerHTML=res;$("vbG").innerHTML='<button data-g="n" class="main">Next round</button>';$("vbG").querySelector("button").onclick=gameRound}
+// (the game itself is in _dice.js) Three rounds of two dice. You may throw again once per round (and must keep the second throw). Best of three takes the pot.
 // ---------- fame and disguise ----------
 // Deeds that are seen make you known here (st.fame 0..100) and well or ill spoken of (st.good / st.bad).
 // Known faces are noticed from farther off and cannot sneak. A hood hides the face: fame counts as zero while it is up.
@@ -139,7 +126,7 @@ const HATS={athens:[0xd9c489,"brim"],liang:[0xc9b070,"cone"],rome:[0x8a5a3a,"cap
 const CLOAKC={athens:0x302115,liang:0x1b2128,rome:0x361510,cordoba:0x1a1724,konigsberg:0x121316,paris1791:0x1a120f,paris1943:0x17191c,jerusalem:0x28251f,today:0x13171c};
 let GARB=null;
 function lifeGarb(){if(!player||!player.c)return;const o=player.c,head=o.getObjectByName("Head"),top=o.getObjectByName("head_end"),sp=o.getObjectByName("Spine02")||o.getObjectByName("Spine01");if(!head||!top||!sp)return;
-  if(GARB){player.g.remove(GARB.hat,GARB.cloak,GARB.hood)}const mk=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0,envMapIntensity:0.05,side:THREE.DoubleSide});
+  if(GARB){GARB.hat.parent&&GARB.hat.parent.remove(GARB.hat)}const mk=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0,envMapIntensity:0.05,side:THREE.DoubleSide});
   const hat=new THREE.Group(),H=HATS[ERA.key]||[0x886644,"cap"],hm=mk(H[0]),add=(g,x,y,z,rx)=>{const m=new THREE.Mesh(g,hm);m.position.set(x||0,y||0,z||0);if(rx)m.rotation.x=rx;m.castShadow=true;hat.add(m);return m};
   // unit: 1 = head radius
   if(H[1]==="brim"){add(new THREE.CylinderGeometry(1.5,1.55,0.08,28),0,0.55);add(new THREE.SphereGeometry(0.72,20,10,0,6.3,0,1.6),0,0.5)}
@@ -149,14 +136,11 @@ function lifeGarb(){if(!player||!player.c)return;const o=player.c,head=o.getObje
   else if(H[1]==="phrygian"){add(new THREE.SphereGeometry(1.0,20,12,0,6.3,0,1.6),0,0.3);add(new THREE.ConeGeometry(0.6,0.9,16),0,1.15,0.35,0.9)}
   else if(H[1]==="beret"){const b=add(new THREE.SphereGeometry(1.15,22,12),0.2,0.78);b.scale.y=0.3;b.rotation.z=-0.25}
   else{add(new THREE.SphereGeometry(1.02,22,12,0,6.3,0,1.55),0,0.25);add(new THREE.CylinderGeometry(0.5,0.5,0.06,20,1,false,-1,2),0,0.4,0.85)}
-  const cm=mk(CLOAKC[ERA.key]||0x333333,0.95),cloak=new THREE.Mesh(new THREE.CylinderGeometry(0.7,1.25,3.0,18,5,true,Math.PI*0.58,Math.PI*0.84),cm);cloak.castShadow=true;
-  const hood=new THREE.Mesh(new THREE.SphereGeometry(1.1,22,14,Math.PI*0.62,Math.PI*1.76,0,2.25),cm);hood.castShadow=true;
-  {const P=cloak.geometry.attributes.position;cloak.userData.base=P.array.slice();}player.g.add(hat,cloak,hood);GARB={hat,cloak,hood,head,top,sp,v:new THREE.Vector3(),w:new THREE.Vector3(),sway:0}}
-function lifeGarbTick(){if(!player)return;if(!GARB||GARB.for!==player.c){if(!st.local&&!st.cloak)return;lifeGarb();if(!GARB)return;GARB.for=player.c}const G=GARB,g=player.g;g.updateMatrixWorld(true);
+  player.g.add(hat);GARB={hat,head,top,sp,v:new THREE.Vector3(),w:new THREE.Vector3(),sway:0}}
+function lifeGarbTick(){if(!player)return;if(!GARB||GARB.for!==player.c){if(!st.local)return;lifeGarb();if(!GARB)return;GARB.for=player.c}const G=GARB,g=player.g;g.updateMatrixWorld(true);
   G.head.getWorldPosition(G.v);G.top.getWorldPosition(G.w);const R=Math.max(0.12,G.v.distanceTo(G.w)*0.62);g.worldToLocal(G.w);g.worldToLocal(G.v);const hooded=!!(st.cloak&&st.hood);
-  G.hat.visible=!!st.local&&!hooded;G.hat.position.copy(G.v).lerp(G.w,0.55);G.hat.scale.setScalar(R);G.hat.rotation.y=G.head.rotation.y*0.6;
-  G.hood.visible=hooded;G.hood.position.copy(G.v).lerp(G.w,0.5);G.hood.scale.set(R*1.04,R*1.1,R*1.08);
-  G.cloak.visible=!!st.cloak;G.sp.getWorldPosition(G.w);g.worldToLocal(G.w);G.sway+=((plMove>0.5?Math.min(0.5,plMove*0.09):0.04)-G.sway)*0.1;G.cloak.scale.setScalar(R*0.72);G.cloak.position.set(G.w.x,G.w.y-R*0.95,G.w.z-R*0.1);{const P=G.cloak.geometry.attributes.position,B=G.cloak.userData.base,t=performance.now()*0.001,mv=plMove>0.5?1:0.25;for(let i=0;i<P.count;i++){const y=B[i*3+1],d=(1.55-y)/3.1,d2=d*d;P.array[i*3+2]=B[i*3+2]-d2*G.sway*4.2+Math.sin(t*5+B[i*3]*2.2+d*3)*0.07*d2*mv*2;P.array[i*3]=B[i*3]+Math.sin(t*3.1+d*4)*0.05*d2*mv}P.needsUpdate=true;G.cloak.rotation.x=0}}
+  G.hat.visible=!!st.local&&!hooded;G.hat.position.copy(G.v).lerp(G.w,0.50);G.hat.scale.setScalar(R);G.hat.rotation.y=G.head.rotation.y*0.6;
+}
 (function(){const b=document.createElement("button");b.id="hoodBtn";b.className="hidden";b.style.cssText="position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 204px);z-index:6;min-height:36px;padding:5px 12px;border-radius:18px;background:#120d0bdd;border:1px solid #e9c07066;color:#f2d28a;font-size:14px";document.body.appendChild(b);
   const c=document.createElement("style");c.textContent="#hoodBtn.hidden{display:none}";document.head.appendChild(c);
   b.onclick=()=>{if(st.blown){flash("They know your face here now. The hood fools nobody.");return}st.hood=st.hood?0:1;save();Snd.click();flash(st.hood?"🧥 Hood up: nobody knows who you are. Nobody trusts a hood, either.":"Hood down: you are yourself again.");lifePurse()}})();

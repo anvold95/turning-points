@@ -4,9 +4,9 @@ try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&R.capabilities.isWebGL2){con
   const C=new THREE.EffectComposer(R,rt);C.addPass(new THREE.RenderPass(scene,camera));
   const BL=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),ERA.bloom||0.3,0.4,ILLU?2.4:1.4);if(hf)C.addPass(BL);
   const WARM=({athens:[1.07,1.0,0.9],rome:[0.95,1.0,1.07],paris1791:[1.08,1.0,0.88],paris1943:[0.9,0.97,1.12],jerusalem:[1.05,1.0,0.93],today:[1.08,0.98,0.88]})[ERA.key]||[1,1,1];
-  const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},aoOn:{value:1},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
+  const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},nite:{value:0},ivp:{value:new THREE.Matrix4()},gd:{value:Array.from({length:5},()=>new THREE.Vector4(0,0,0,0))},aoOn:{value:1},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
    vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float illu,aoOn;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform vec2 sunUV;varying vec2 vUv;
+   fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float illu,aoOn;uniform float exp,t,sunVis,near,far,aspect;uniform vec3 warm,sunCol;uniform float nite;uniform mat4 ivp;uniform vec4 gd[5];uniform vec2 sunUV;varying vec2 vUv;
 vec3 RRT(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));c*=exp/0.6;c=I*c;c=RRT(c);c=O*c;return clamp(c,0.,1.);}
 vec3 srgb(vec3 c){return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,step(c,vec3(0.0031308)));}
@@ -49,7 +49,8 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
     float gr=1.-smoothstep(.05,.15,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),gr*.8);h.y=mix(h.y,.12,gr*.6*(1.-smoothstep(.55,.85,h.z)));
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}
    }
- float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));if(illu<0.5)c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
+ float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));if(illu<0.5)c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;if(nite>.001){float fr=smoothstep(.5,.7,c.r-c.b)*smoothstep(.40,.52,c.g),L=dot(c,vec3(.3,.59,.11));vec3 nc=vec3(L)*vec3(.26,.38,.74)*.62+c*vec3(.06,.10,.20);nc=nc*nc*.55+nc*.62;float dz=texture2D(tDepth,vUv).r;vec4 wp=ivp*vec4(vUv*2.-1.,dz*2.-1.,1.);wp/=wp.w;float lt=0.;if(dz<.99999)for(int i=0;i<5;i++){float R=abs(gd[i].w);if(R<.1)continue;vec2 d=wp.xz-gd[i].xy;float r=length(d);if(i==4){lt=max(lt,.30*(1.-smoothstep(.6,2.6,r)));continue;}vec2 dr=vec2(sin(gd[i].z),cos(gd[i].z));float a=dot(d/max(r,.01),dr);float k=smoothstep(.835,.885,a)*(1.-smoothstep(R*.86,R,r))*(.62+.38*(1.-r/R));k=max(k,.85*(1.-smoothstep(.5,1.7,r)));lt=max(lt,k*(1.-smoothstep(2.2,4.5,wp.y)));}
+  vec3 wc=c*vec3(1.12,.86,.50)+vec3(.05,.02,0.);c=mix(c,mix(mix(nc,wc,fr*.8),wc,clamp(lt,0.,1.)),nite);}gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);window.__GP=GP;window.__lowq=()=>{BL.enabled=false;GP.uniforms.aoOn.value=0};const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);

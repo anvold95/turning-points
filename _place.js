@@ -1,0 +1,20 @@
+// ======================= PLACES =======================
+// What you build matters when it adds up: pieces that stand together become a place, and a place does something.
+const PLK=[["stoa","A stoa","🏛",[["column",2],["roof",1]],"People stop here to argue in the shade. +2 talks before the trial.",5],
+ ["stoa","A stoa","🏛",[["column",4]],"People stop here to argue in the shade. +2 talks before the trial.",5],
+ ["garden","A garden to think in","🌳",[["tree",1],["bench",1],["flowers",1]],"Whoever sits here for a while begins to doubt what they were sure of.",4.5],
+ ["symp","A symposium","🔥",[["brazier",1],["bench",1],["amphora",1]],"Guests bring something. A few coins now and then.",4.5],
+ ["square","A square","⛲",[["fountain",1],["statue",1]],"Everybody meets by the water. You are well known here, and well spoken of.",5.5]];
+const PL={t:0,on:[]};
+function placeFind(){const out=[];for(const k of PLK){if(out.some(o=>o.k[0]===k[0]))continue;for(const p of placed){if(p.t!==k[3][0][0])continue;const near=placed.filter(q=>Math.hypot(q.x-p.x,q.z-p.z)<k[5]);if(k[3].every(([t,n])=>near.filter(q=>q.t===t).length>=n)){const L=near.filter(q=>k[3].some(e=>e[0]===q.t));out.push({k,x:L.reduce((a,q)=>a+q.x,0)/L.length,z:L.reduce((a,q)=>a+q.z,0)/L.length});break}}}return out}
+function placeTick(dt){PL.t+=dt;if(PL.t<1||MS.cur)return;const h=PL.t;PL.t=0;const on=placeFind();st.pl=st.pl||{};
+  for(const o of on){const id=o.k[0];if(!PL.on.some(q=>q.k[0]===id)){const s=msFree(o.x+1.2,o.z+1.2,.4);if(CITCFG&&CITCFG.spots)for(let i=0;i<3;i++){const q=[s[0],s[1]];q.pl=id;CITCFG.spots.push(q)}
+      if(!st.pl[id]){st.pl[id]=1;Snd.chime(2);buzz(40);const v=$("sight");v.innerHTML="<b>"+o.k[2]+" "+o.k[1]+"</b><span>"+o.k[4]+"</span><em>Built by you · "+Object.keys(st.pl).length+" of 4 places</em>";v.classList.add("on");clearTimeout(sightShow.t);sightShow.t=setTimeout(()=>v.classList.remove("on"),8000);if(id==="stoa"&&SW&&!SW.verdict){SW.clock+=2;swayHud()}if(id==="square"&&ERA.life)lifeFame(14,true,1);save()}}}
+  if(CITCFG&&CITCFG.spots)for(const o of PL.on)if(!on.some(q=>q.k[0]===o.k[0]))CITCFG.spots=CITCFG.spots.filter(s=>s.pl!==o.k[0]);PL.on=on;
+  // a bench on its own is already a reason to sit down
+  if(!PL.b||PL.bn!==placed.length){PL.bn=placed.length;PL.b=1;if(CITCFG&&CITCFG.spots){CITCFG.spots=CITCFG.spots.filter(s=>s.pl!=="b");placed.filter(p=>p.t==="bench"||p.t==="brazier"||p.t==="fountain").slice(0,6).forEach(p=>{const s=msFree(p.x+.9,p.z+.9,.35);s.pl="b";CITCFG.spots.push(s)})}}
+  for(const o of on){const id=o.k[0],L=CITS.filter(c=>Math.hypot(c.x-o.x,c.z-o.z)<4.6&&c.state!=="held"&&c.state!=="down");if(id==="garden")for(const c of L)if(c.op<.3){const b=c.op;c.op=Math.min(.3,c.op+.011*h);if(SW&&SW.ops)SW.ops[c.i]=c.op;if(b<0&&c.op>=0||b<.29&&c.op>=.29){citSay(c,c.op>=.29?"I have changed my mind, I think. Nobody told me to.":"Hm. Perhaps it is not so simple.","pro",3.5);swayHud();save()}}
+    if(id==="symp"&&L.length&&ERA.life){PL.c=(PL.c||0)+h*L.length;if(PL.c>70){PL.c=0;st.coins=(st.coins||0)+1;flash("🪙 Somebody left a coin by the fire");lifePurse();save()}}
+    if(id==="stoa")for(const c of L)if(c.state==="stand"&&Math.random()<.05)citSay(c,["If that is so, then what about…","No, no. Start again from the beginning.","You did not answer what I asked!","Who built this? It’s pleasant here."][Math.random()*4|0],"",3)}}
+function placeHint(){const n=placed.reduce((a,p)=>(a[p.t]=(a[p.t]||0)+1,a),{}),L=PLK.filter(k=>!(st.pl||{})[k[0]]&&k[0]!=="stoa"||k===PLK[0]&&!(st.pl||{}).stoa);let h=$("plH");if(!h){h=document.createElement("div");h.id="plH";h.style.cssText="max-width:94vw;background:#fff8e8f0;border:1.5px solid #8a5a2a;border-radius:14px;padding:6px 12px;font:14px/1.35 Georgia,serif;color:#2a1d16;text-align:center";$("buildUI").insertBefore(h,$("buildUI").firstChild)}
+  const s=L.length?L.slice(0,2).map(k=>"<b>"+k[2]+" "+k[1]+"</b>: "+k[3].map(([t,c])=>(Math.min(c,n[t]||0)>=c?"✓ ":"")+(c>1?c+" × ":"")+PIECES[t].label.toLowerCase()).join(" + ")).join("<br>")+"<br><small>Close together</small>":"You have built all four places.";if(PL.hs!==s){PL.hs=s;h.innerHTML=s}}

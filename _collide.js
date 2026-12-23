@@ -31,9 +31,11 @@ function headOn(n,h,want,dt){if(Math.abs(want)>1.9)want=0;want=Math.max(-.65,Mat
 // ---------- hands: push and hit whoever is in front of you ----------
 let HB=null;
 function handTarget(all){let b=null,bd=1.9;const f=(x,z,c,k)=>{const dx=x-st.px,dz=z-st.pz,d=Math.hypot(dx,dz);if(d>=bd)return;if(d>.6&&(dx*Math.sin(facing)+dz*Math.cos(facing))/d<.1)return;bd=d;b={c,k,x,z}};
-  for(const c of CITS)if(c.state!=="down"&&c.state!=="held")f(c.x,c.z,c,0);if(all)for(const id in NPC){const n=NPC[id];if(n&&n.g.visible&&!n.walk&&!n.sell)f(n.g.position.x,n.g.position.z,n,3)}for(const p of THR.p)if(p.x!==undefined&&!p.air)f(p.x+p.ox,p.z+p.oz,p,1);if(typeof MP!=="undefined")for(const q in MP.all)f(MP.all[q].x,MP.all[q].z,MP.all[q],2);return b}
+  for(const c of CITS)if(c.state!=="down"&&c.state!=="held")f(c.x,c.z,c,0);if(all)for(const id in NPC){const n=NPC[id];if(n&&n.g.visible&&!n.walk&&!n.sell)f(n.g.position.x,n.g.position.z,n,3)}for(const p of THR.p)if(p.x!==undefined&&!p.air)f(p.x+p.ox,p.z+p.oz,p,1);if(all){for(const o of LF.things)if(o.g.visible)f(o.x,o.z,o,5);for(const a of MS.A)if(a.can&&!a.air)f(a.x,a.z,a,6)}if(typeof MS!=="undefined"&&MS.th)f(MS.th.x,MS.th.z,MS.th,4);if(typeof MP!=="undefined")for(const q in MP.all)f(MP.all[q].x,MP.all[q].z,MP.all[q],2);return b}
 function handDo(hit){if(LF.h){liftThrow(0);return}const t=handTarget(),a=t?Math.atan2(t.x-st.px,t.z-st.pz):facing;if(!t){plAct(hit?"punch":"push",a);return}
+  if(t.k>=5){plAct(hit?"punch":"push",a);Snd.thud();if(t.k===5){const o={k:5,c:t.c,X:t.c.x,Y:t.c.g.position.y+.1,Z:t.c.z,R:0,T:0,hard:1,vx:Math.sin(a)*2.6,vz:Math.cos(a)*2.6,vy:1.4,t:0};LF.fly.push(o)}return}
   if(!t.k){if(hit)lifeHit(t.c);else{verbDo(t.c,"push")}return}
+  if(t.k===4){plAct(hit?"punch":"push",a);Snd.thud();t.c.stun=1.3;t.c.v=0;msSay(t.c,"Ow!",1.2);return}
   if(t.k===2){plAct(hit?"punch":"push",a);Snd.thud();mpSend({k:"kn",to:t.c.id,h:hit?1:0,a:+a.toFixed(2)});return}
   plAct(hit?"punch":"push",a);const p=t.c,f=hit?2.6:3.4;setTimeout(()=>{p.kx=Math.sin(a)*f;p.kz=Math.cos(a)*f;Snd.thud()},140);if(ERA.life){wayAdd("fist",1);lifeFame(hit?5:2,false,1)}
   const s=hit?["Aah!","Help!","What did I do?"]:["Hey!","Watch it!","No need to push!"];if(performance.now()-(handDo.t||0)>1500){handDo.t=performance.now();flash("“"+s[Math.floor(Math.random()*3)]+"”")}}

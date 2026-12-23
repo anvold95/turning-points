@@ -86,3 +86,5 @@ Seen by filming each kind of walker from the side and measuring how fast a foot 
 - **Socrates, Euthyphro, the water-carrier and the guard** have real skeletons (Meshy auto-rig, 20 credits; own skin weights in `blender/regrig.py`).
 - **Water** (`_water.js`): runs, glitters, rings and splashes; falling sheets fall. The fountain's lions are sculpted (`blender/lion.py`).
 - **Play together** (`_multi.js`): up to six, phone to phone (WebRTC, PeerJS for the introduction). `test/multi.py` runs two players against a local PeerJS server: join, see, talk, build, win over, push, travel on together. Not yet tried over the real internet or between real phones. Not offered in classroom mode.
+- **Your look** (`_look.js`): skin, hair, eyes, top and trousers in colours, at the start and from the menu; friends see it. The part maps come from `tools/bake_skin.py`.
+- **Lift and throw** (`_lift.js`, `test/lift.js`): townspeople, the crowd, the thinkers and other players. They land, lie, get up and go back; a player who is carried can jump free, and cannot be lifted again for two and a half seconds.

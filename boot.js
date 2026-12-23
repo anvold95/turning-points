@@ -36,18 +36,18 @@ function ready(){
   getModel(PROFILE.char||PLAYERS[0][0]).catch(()=>{});
 }
 function showCreator(){mode="creator";$("title").classList.add("hidden");$("creator").classList.remove("hidden");
-  $("creator").querySelector(".cbox").innerHTML=`<h2>Who are you?</h2><p style="text-align:center;margin:0 0 10px;color:#8a6a4a">You’ll carry this person through every era.</p><div class="chips" style="flex-wrap:wrap;justify-content:center">${PLAYERS.map((p,i)=>`<button data-i="${i}" class="${i===choice?"on":""}">${p[1]}</button>`).join("")}</div><div class="cbtns"><button class="big" id="cGo">${ERA.stepIn}</button></div>`;
-  setPreview(choice)}
+  $("creator").querySelector(".cbox").innerHTML=`<h2>Who are you?</h2><p style="text-align:center;margin:0 0 10px;color:#8a6a4a">You’ll carry this person through every era.</p><div class="chips" style="flex-wrap:wrap;justify-content:center">${PLAYERS.map((p,i)=>`<button data-i="${i}" class="${i===choice?"on":""}">${p[1]}</button>`).join("")}</div><div id="cLook"></div><div class="cbtns"><button class="big" id="cGo">${ERA.stepIn}</button></div>`;
+  const cl=$("cLook");cl.innerHTML=lookRows();cl.onclick=e=>lookClick(e,()=>{cl.innerHTML=lookRows();if(preview&&preview.rig)lookOn(preview.c,PLAYERS[choice][0],PROFILE.look)});setPreview(choice)}
 function setPreview(i){choice=i;[...$("creator").querySelectorAll("button[data-i]")].forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
   if(!preview){preview=makeActor("preview",{},2,ERA.start[1]-0.2,0);preview.g.position.x=ERA.start[0]}
-  preview.c.visible=false;getModel(PLAYERS[i][0]).then(g=>{if(choice!==i||!preview)return;attachRig(preview,g,1)}).catch(()=>{})}
+  preview.c.visible=false;getModel(PLAYERS[i][0]).then(g=>{if(choice!==i||!preview)return;attachRig(preview,{scene:THREE.SkeletonUtils.clone(g.scene),animations:g.animations},1);lookOn(preview.c,PLAYERS[i][0],PROFILE.look)}).catch(()=>{})}
 $("creator").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i!==undefined){setPreview(+b.dataset.i);Snd.click()}
   if(b.id==="cGo"){PROFILE.char=PLAYERS[choice][0];st=freshState();$("creator").classList.add("hidden");start()}});
 function start(){
   Snd.start();visited.clear();
   if(preview){scene.remove(preview.g);preview=null}
   if(player)scene.remove(player.g);player=makeActor("player",{},st.px,st.pz,0);player.c.visible=false;
-  getModel(PROFILE.char||PLAYERS[0][0]).then(g=>attachRig(player,g,1)).catch(()=>{player.c.visible=true});
+  getModel(PROFILE.char||PLAYERS[0][0]).then(g=>{attachRig(player,{scene:THREE.SkeletonUtils.clone(g.scene),animations:g.animations},1);lookMine(player)}).catch(()=>{player.c.visible=true});
   facing=Math.PI+(st.yaw||0);
   placed.slice().forEach(removePiece);(st.builds||[]).forEach(b=>{if(PROP[b[0]])addPiece(b[0],b[1],b[2],b[3],b[4],true)});
   if(ERA.restore)ERA.restore(st,NPC);

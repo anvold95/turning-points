@@ -470,7 +470,7 @@ function frame(now){
   if(mx||mz)walkTo=null;
   marker.material.opacity=walkTo?0.5+Math.sin(T*6)*0.3:Math.max(0,marker.material.opacity-dt*2);
   const mag=autoV?1:Math.min(1,Math.hypot(mx,mz));let moving=false;
-  if((mode==="walk"||mode==="build")&&mag>0.08){const run=autoV?autoV[2]>6:(mag>0.9||k["shift"]);const top=run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
+  if((mode==="walk"||mode==="build")&&mag>0.08){const run=!LF.h&&(autoV?autoV[2]>6:(mag>0.9||k["shift"]));const top=run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
     const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
@@ -483,7 +483,8 @@ function frame(now){
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
-  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?0.32:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?3.9:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
+  if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?-0.62:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?4.3:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
+  else if(player&&document.body.classList.contains("looking")){const p=player.g.position,fx=Math.sin(facing),fz=Math.cos(facing);tmp.set(p.x,p.y-.5,p.z);camPos.lerp(tmp2.set(p.x+fx*4.1,p.y+1.0,p.z+fz*4.1),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
   else if(mode==="title"){const q=ERA.titleCam||(ERA.prologue&&[ERA.prologue[0].cam,ERA.prologue[0].look]),a=T*0.05;if(q){camPos.set(q[0][0]+Math.sin(a*2)*.8,q[0][1]+Math.sin(a*.7)*.25,q[0][2]+Math.cos(a*2)*.8);camLook.set(q[1][0],q[1][1],q[1][2])}else{camPos.set(4+Math.sin(a)*6,4.2,26+Math.cos(a)*2);camLook.set(-6,1.2,-8)}}
   else if(mode==="talk"&&typeof DUEL!=="undefined"&&DUEL&&!$("duel").classList.contains("hidden")&&duelNpc()&&player){   // a duel is face to face: chest-up, the opponent fills the top half
     const f=duelNpc().g,p=f.position,a=f.rotation.y;const k=1.85;tmp2.set(p.x+Math.sin(a+.24)*k,p.y+1.36,p.z+Math.cos(a+.24)*k);camPos.lerp(tmp2,Math.min(1,dt*3));camLook.lerp(tmp.set(p.x,p.y+.80,p.z),Math.min(1,dt*3.4))}

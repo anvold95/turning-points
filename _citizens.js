@@ -27,7 +27,7 @@ function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return
     if(!C.spots){C.spots=[[6,0],[-6,0],[0,6],[0,-6],[0,0]];(ERA.npcs||[]).forEach(n=>{if(!n.hidden)C.spots.push([n.x,n.z])});(ERA.claims||[]).forEach(n=>C.spots.push([n.x,n.z]));(ERA.activities||[]).forEach(n=>C.spots.push([n.x,n.z]))}
     C.spots=C.spots.filter(p=>{for(let k=0;k<8;k++)if(!blocked(p[0]+Math.cos(k*0.785)*1.5,p[1]+Math.sin(k*0.785)*1.5))return true;return false});if(!C.spots.length)return;
     for(let i=0;i<C.n;i++){const g=gl[i%gl.length],o=THREE.SkeletonUtils.clone(g.scene),hue=hues[Math.floor(i/gl.length)%hues.length];
-      o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.frustumCulled=false;m.material=m.material.clone();m.material.metalness=0;m.material.roughness=0.8});dyeOne(o,dySeed(),{hair:g.konig?0:1});ppDress(o);
+      o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.frustumCulled=false;m.material=m.material.clone();m.material.metalness=0;m.material.roughness=0.8});dyeOne(o,dySeed(),{hair:g.konig?0:1});
       const holder=new THREE.Group();o.scale.multiplyScalar((C.scale||1)*rnd(0.9,1.1));holder.add(o);scene.add(holder);contact(holder,0.8);
       const mixer=new THREE.AnimationMixer(o),acts={};g.animations.forEach(k=>acts[k.name]=mixer.clipAction(k));
       const s=C.spots[i%C.spots.length];let a=Math.random()*6.28,r=rnd(0.5,2.2);for(let k=0;k<10&&(blocked(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r)||citNpc(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r,1.3));k++){a=Math.random()*6.28;r=rnd(1.3,2.4)}

@@ -458,4 +458,7 @@ a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
 s=s.replace('window.__dbg={','window.__dbg={AL,ALE,alStart,alCrime,alGuard,',1)
+a='collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);'
+assert s.count(a)==1
+s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown
 open('engine.js','w').write(s);print('sway ok')

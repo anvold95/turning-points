@@ -2,7 +2,7 @@
 // m/col_<era>.json is a map of everything solid between knee and chest height, measured from the world's own geometry (tools/bake_col.py).
 // It is used on top of the hand-set colliders, for the player, the townspeople and the crowd.
 const SOL={b:null,x:0,z:0,n:0,m:0,s:.2};
-function solLoad(){if(window.__nocol)return;fetch("m/col_"+ERA.key+".json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const t=atob(j.d),b=new Uint8Array(j.n*j.m);let o=0,v=0,i=0;while(i<t.length){let k=0,sh=0,c;do{c=t.charCodeAt(i++);k|=(c&127)<<sh;sh+=7}while(c&128);if(v)b.fill(1,o,o+k);o+=k;v^=1}Object.assign(SOL,j,{b,d:0})}).catch(()=>{})}
+function solLoad(){if(window.__nocol)return;fetch("m/col_"+ERA.key+".json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const dec=d=>{const t=atob(d),b=new Uint8Array(j.n*j.m);let o=0,v=0,i=0;while(i<t.length){let k=0,sh=0,c;do{c=t.charCodeAt(i++);k|=(c&127)<<sh;sh+=7}while(c&128);if(v)b.fill(1,o,o+k);o+=k;v^=1}return b};Object.assign(SOL,j,{b:dec(j.d),h:j.h?dec(j.h):null,d:0})}).catch(()=>{})}
 function solAt(x,z,r){const S=SOL;if(!S.b)return false;const s=S.s,i0=Math.max(0,Math.floor((x-r-S.x)/s)),i1=Math.min(S.n-1,Math.floor((x+r-S.x)/s)),j0=Math.max(0,Math.floor((z-r-S.z)/s)),j1=Math.min(S.m-1,Math.floor((z+r-S.z)/s));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(S.b[j*S.n+i]){const cx=S.x+i*s,cz=S.z+j*s,dx=x-Math.max(cx,Math.min(x,cx+s)),dz=z-Math.max(cz,Math.min(z,cz+s));if(dx*dx+dz*dz<r*r)return true}return false}
 function solPush(x,z,r){const S=SOL;if(!S.b)return[x,z];const s=S.s;
@@ -50,3 +50,6 @@ function flatHills(){const B=ERA.walkBox;if(!B)return;scene.updateMatrixWorld(tr
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);const dx=Math.max(B[0]-14-v.x,v.x-B[1]-14,0),dz=Math.max(B[2]-14-v.z,v.z-B[3]-14,0),t=Math.min(1,Math.hypot(dx,dz)/80),k=t*t*(3-2*t);if(k<1&&v.y>-.12){v.y=-.12+(v.y+.12)*k;v.applyMatrix4(I);P.setXYZ(i,v.x,v.y,v.z);n++}}
   if(n){P.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()}})}
 solLoad();flatHills();setTimeout(flatHills,1500);
+
+// the camera stays on this side of the wall: walk from the player towards it through the map of what stands at eye height
+let camK=1;function camClear(x,y,z,p){const H=SOL.h;let k=1;if(H){const dx=p.x-x,dz=p.z-z,L=Math.hypot(dx,dz),n=Math.ceil(L/.12);let hit=0;for(let i=3;i<=n;i++){const u=i/n,c=Math.floor((x+dx*u-SOL.x)/SOL.s),r=Math.floor((z+dz*u-SOL.z)/SOL.s);if(c>=0&&r>=0&&c<SOL.n&&r<SOL.m&&H[r*SOL.n+c]){if(++hit>1){k=Math.max(.28,(i-3)/n);break}}else hit=0}}camK+=(k-camK)*(k<camK?.35:.045);if(camK<.995){p.x=x+(p.x-x)*camK;p.z=z+(p.z-z)*camK;p.y=y+(p.y-y)*(camK*.55+.45)}}

@@ -65,7 +65,7 @@ body.building #stickBase{display:none}
 <style>#jumpBtn{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:6;width:62px;height:62px;border-radius:50%;font-size:14px;touch-action:none}</style>
 <div id="stickBase" class="hidden"><span>walk</span><div id="sKnob"></div></div>
 <div id="stick" class="hidden"><div id="knob"></div></div>
-<div id="hint" class="hidden">Use the stick to walk (push to the edge to run) · drag the scene to look · or just tap the ground to walk there</div>
+<div id="hint" class="hidden">Stick: walk and run · Drag: look around · Tap the ground: go there</div>
 <style>
 #buildUI{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 #pal{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:4px;pointer-events:auto;touch-action:pan-x;scroll-snap-type:x proximity}
@@ -326,6 +326,6 @@ body:has(#sway:not(.hidden)) #goal{top:calc(env(safe-area-inset-top) + 124px)!im
 #menuL{max-width:calc(100vw - 20px);right:10px!important;left:auto!important}#hoodBtn{min-height:44px!important}body:not(.duelOn) #meter{display:none!important}
 #duel,#duel button,#duel .card,#duel .claim,#swayV,#swayV button,#swayV .claim,#verbV,#verbV button,#court,.veil .card,.veil p{font-family:Alegreya,Georgia,serif!important}#duel>.go,#eraClose,#eraMenu a,#duel .learn .go,#swayV .go,#swayClose,#swClose,#court .big,.veil .big,.veil .ghost,.veil h2,#court h2,.dn{font-family:Marcellus,Georgia,serif!important}
 #eraMenu p{color:#4a5a4e!important}#eraList>div{background:#fffaf0!important;border:1.5px solid #2b3a2f55!important}#eraList>div a{color:var(--ink)!important}#eraList>div[style*="d0703f;color:#fff"]{background:#d9683a!important}#eraList>div[style*="d0703f;color:#fff"] a{color:#fff!important}
-</style>
+#hint{top:calc(env(safe-area-inset-top) + 138px)!important;bottom:auto!important;left:28px!important;right:28px!important;background:#fff8e8d9;border-radius:16px;padding:8px 14px;color:#2a1d16!important;text-shadow:none!important;font-size:15px!important}</style>
 <style>#handB{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 186px);flex-direction:column;align-items:center;z-index:6;display:flex;gap:8px;opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .2s,transform .2s}#handB.on{opacity:1;transform:none;pointer-events:auto}#handB button.thr{background:#ffd24a;width:66px;height:66px}#handB button{width:54px;height:54px;border-radius:50%;font-size:25px;line-height:1;padding:0;background:#fff8e8;border:2px solid #8a5a2a;box-shadow:0 3px 0 #8a5a2a66;touch-action:none}body.film #handB,body.building #handB{display:none!important}</style>
 <style>body.msnear #act{display:none!important}</style>

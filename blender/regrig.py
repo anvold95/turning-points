@@ -5,14 +5,14 @@ import numpy as np
 from collections import defaultdict
 from scipy.spatial.transform import Rotation as Q
 from scipy.sparse import coo_matrix, diags
-name, RD = sys.argv[1:3]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+name, RD = sys.argv[1:3]; SRC = os.environ.get('SRC', name + '_chibi'); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rigview import glb, acc, mats, chans
 # per figure: plate = everything below this is a sculpted base and goes; hem = robe down to here; box = [bone, lo, hi] rigid things in the hand;
 # arms: "free" takes the citizens' gestures as they are, a number keeps the sculpted pose and adds that much of the movement
 CF = {"socrates": dict(plate=0, hem=.14, skirt=1, legs=.72, L=.15, R="free", armR=.115, box=[]),
       "euthyphro": dict(plate=0, hem=.20, skirt=1, legs=.72, L=.18, G=.55, **{"in": .5}, R="free", armR=.12, box=[["RightHand", (-.42, .52, .02), (-.15, 1.0, .5)]]),
       "woman": dict(plate=.052, hem=.16, skirt=1, legs=.66, L=.10, R="free", armR=.10, box=[["LeftHand", (.17, .2, -.02), (.6, .66, .5)]]),
-      "guard": dict(plate=.05, hem=.3, skirt=0, legs=.8, L=.12, R=.22, armR=.12, box=[["LeftHand", (.37, -.1, .0), (.6, 1.4, .5)], ["RightForeArm", (-.7, .3, -.4), (-.335, .97, .5)]])}[name]
+      "guard": dict(plate=.05, hem=.3, skirt=0, legs=.8, L=.12, R=.22, armR=.12, box=[["LeftHand", (.37, -.1, .0), (.6, 1.4, .5)], ["RightForeArm", (-.7, .3, -.4), (-.335, .97, .5)]])}.get(name) or dict(dict(plate=0, hem=.16, skirt=0, legs=.85, L=.22, R=.3, armR=.105, box=[]), **json.loads(os.environ.get("CF", "{}")))
 d, B = glb(f"{RD}/rigged_character_glb.glb"); p = d["meshes"][0]["primitives"][0]; a = p["attributes"]
 P = acc(d, B, a["POSITION"]); N = acc(d, B, a["NORMAL"]); U = acc(d, B, a["TEXCOORD_0"]); I = acc(d, B, p["indices"]).astype(int).reshape(-1, 3)
 s = d["skins"][0]; names = [d["nodes"][j]["name"] for j in s["joints"]]; ix = {n: i for i, n in enumerate(names)}; ib = acc(d, B, s["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1); BW = np.linalg.inv(ib)
@@ -21,7 +21,7 @@ if name == "socrates":   # the rigger lost the arm in the beard: elbow, wrist an
 JP = {n: BW[i][:3, 3] for n, i in ix.items()}
 Ji = acc(d, B, a["JOINTS_0"]).astype(int); Wi = acc(d, B, a["WEIGHTS_0"]); Wi /= Wi.sum(1, keepdims=True); K = len(names); w0 = np.zeros((len(P), K)); np.add.at(w0, (np.repeat(np.arange(len(P)), 4), Ji.ravel()), Wi.ravel())
 from PIL import Image
-og = json.load(open(f"{ROOT}/blender/src/{name}_chibi.json")); TX = np.array(Image.open(f"{ROOT}/blender/src/img/" + og["images"][og["textures"][og["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]["uri"]).convert("RGB")).astype(float); th, tw = TX.shape[:2]
+og = json.load(open(f"{ROOT}/blender/src/{SRC}.json")); TX = np.array(Image.open(f"{ROOT}/blender/src/img/" + og["images"][og["textures"][og["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]["uri"]).convert("RGB")).astype(float); th, tw = TX.shape[:2]
 col = TX[np.clip((U[:, 1] % 1) * th, 0, th - 1).astype(int), np.clip((U[:, 0] % 1) * tw, 0, tw - 1).astype(int)]
 if CF["plate"]:
     tc = TX[np.clip((U[I].mean(1)[:, 1] % 1) * th, 0, th - 1).astype(int), np.clip((U[I].mean(1)[:, 0] % 1) * tw, 0, tw - 1).astype(int)]; pale = (tc.min(1) > 105) & (tc.max(1) - tc.min(1) < 62); top = P[I][:, :, 1].max(1); I = I[~((top < CF["plate"]) | pale & (top < .11))]
@@ -196,4 +196,4 @@ for cl, (ts, out, h2) in clips.items():
             if q[i] @ q[i - 1] < 0: q[i] *= -1
         chn(jn[k], "rotation", put(q, "<f4", "VEC4"))
     chn(jn["Hips"], "translation", put(h2, "<f4", "VEC3")); J["animations"].append(an)
-J["buffers"] = [{"byteLength": len(buf), "uri": "data:application/octet-stream;base64," + base64.b64encode(bytes(buf)).decode()}]; json.dump(J, open(f"{ROOT}/m/rg_{name}.json", "w"), separators=(",", ":")); print("  walk", round(spd, 2), "m/s", os.path.getsize(f"{ROOT}/m/rg_{name}.json") // 1024, "KB, images", len(J["images"]), "orig prims", len(og["meshes"][0]["primitives"]), "mats", len(og["materials"]))
+J["buffers"] = [{"byteLength": len(buf), "uri": "data:application/octet-stream;base64," + base64.b64encode(bytes(buf)).decode()}]; json.dump(J, open(f"{ROOT}/blender/src/rg_{name}.json", "w"), separators=(",", ":")); print("  walk", round(spd, 2), "m/s", os.path.getsize(f"{ROOT}/blender/src/rg_{name}.json") // 1024, "KB, images", len(J["images"]), "orig prims", len(og["meshes"][0]["primitives"]), "mats", len(og["materials"]))

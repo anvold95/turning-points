@@ -150,7 +150,7 @@ open('engine.js','w').write(s);print('perf ok')
 s=open('engine.js').read()
 a='tmp2.y=Math.max(gy+0.4,tmp2.y);\n    camPos.lerp(tmp2,Math.min(1,dt*8));'
 assert s.count(a)==1,"cam"
-s=s.replace(a,'tmp2.y=Math.max(gy+0.4,tmp2.y);\n    {let k=1;for(let q=0.12;q<=1.0;q+=0.04){const x=st.px+(tmp2.x-st.px)*q,z=st.pz+(tmp2.z-st.pz)*q;if(colliders.circ.some(c=>c[2]>0.35&&Math.hypot(x-c[0],z-c[1])<c[2]+0.2)||colliders.box.some(b=>x>b[0]-0.2&&x<b[1]+0.2&&z>b[2]-0.2&&z<b[3]+0.2)){k=Math.max(0.28,q-0.06);break}}if(k<1){tmp2.x=st.px+(tmp2.x-st.px)*k;tmp2.z=st.pz+(tmp2.z-st.pz)*k;tmp2.y=gy+0.9+(tmp2.y-gy-0.9)*k+0.35*(1-k)}}\n    camPos.lerp(tmp2,Math.min(1,dt*8));')
+s=s.replace(a,'tmp2.y=Math.max(gy+0.4,tmp2.y);\n    {let k=1;if(SOL.h)camClear(st.px,gy+ly,st.pz,tmp2);else for(let q=0.12;q<=1.0;q+=0.04){const x=st.px+(tmp2.x-st.px)*q,z=st.pz+(tmp2.z-st.pz)*q;if(colliders.circ.some(c=>c[2]>0.35&&Math.hypot(x-c[0],z-c[1])<c[2]+0.2)||colliders.box.some(b=>x>b[0]-0.2&&x<b[1]+0.2&&z>b[2]-0.2&&z<b[3]+0.2)){k=Math.max(0.28,q-0.06);break}}if(k<1){tmp2.x=st.px+(tmp2.x-st.px)*k;tmp2.z=st.pz+(tmp2.z-st.pz)*k;tmp2.y=gy+0.9+(tmp2.y-gy-0.9)*k+0.35*(1-k)}}\n    camPos.lerp(tmp2,Math.min(1,dt*8));')
 open('engine.js','w').write(s);print('camcol ok')
 
 s=open('engine.js').read()
@@ -224,7 +224,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_perf.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_mathens.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_perf.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_home.js').read()+open('_mathens.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
@@ -255,7 +255,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,HM,home,homeBuild,homeTalk,homeQuarrel,homePack,homeUnpack,homeStones,hDays,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -456,5 +456,5 @@ assert s.count(a)==1
 s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
+s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
 open('engine.js','w').write(s);print('sway ok')

@@ -18,7 +18,7 @@ const CARDS=Object.assign({},PROFILE.cardDefs,ERA.cards||{});
 const WHO=Object.assign({N:"",Y:"You"},ERA.who);const FACE={};const NPCOF=ERA.npcof;const NODES=ERA.nodes;const GOALS=ERA.goals||[];''')
 rep('let st={stage:0,cards:[],pat:3,meter:false,seen:{},px:2,pz:20,yaw:0,started:false,ended:false,char:null,builds:[]};',
     'function freshState(){return{stage:0,cards:PROFILE.cards.slice(),pat:3,meter:false,seen:{},px:ERA.start[0],pz:ERA.start[1],yaw:ERA.start[2]||0,started:true,ended:false,builds:[],followers:[]}}\nlet st=freshState();st.started=false;')
-rep('function save(){try{localStorage.setItem("tp1-cute",JSON.stringify(st))}catch(e){}}','''function save(){try{localStorage.setItem("tp-"+ERA.key,JSON.stringify(st));
+rep('function save(){try{localStorage.setItem("tp1-cute",JSON.stringify(st))}catch(e){}}','''function save(){if(window.__nosave)return;try{localStorage.setItem("tp-"+ERA.key,JSON.stringify(st));
   st.cards.forEach(k=>{if(!PROFILE.cards.includes(k))PROFILE.cards.push(k);if(CARDS[k])PROFILE.cardDefs[k]=CARDS[k]});if(st.ended)PROFILE.done[ERA.key]=true;
   localStorage.setItem("tp-profile",JSON.stringify(PROFILE))}catch(e){}}''')
 # world: era builds its own place before sparks

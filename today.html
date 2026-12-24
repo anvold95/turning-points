@@ -233,8 +233,8 @@ body.building #stickBase{display:none}
 <script src="vendor/three/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="vendor/three/examples/js/objects/Sky.js"></script>
 
-<script src="today.js?v=af60a4ac"></script>
-<script src="engine.js?v=39fd8b97"></script>
+<script src="today.js?v=4c359dcd"></script>
+<script src="engine.js?v=be146fc7"></script>
 </body>
 </html>
 <style id="paperTheme">
@@ -329,3 +329,25 @@ body:has(#sway:not(.hidden)) #goal{top:calc(env(safe-area-inset-top) + 124px)!im
 #hint{top:calc(env(safe-area-inset-top) + 138px)!important;bottom:auto!important;left:28px!important;right:28px!important;background:#fff8e8d9;border-radius:16px;padding:8px 14px;color:#2a1d16!important;text-shadow:none!important;font-size:15px!important}</style>
 <style>#handB{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 186px);flex-direction:column;align-items:center;z-index:6;display:flex;gap:8px;opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .2s,transform .2s}#handB.on{opacity:1;transform:none;pointer-events:auto}#handB button.thr{background:#ffd24a;width:66px;height:66px}#handB button{width:54px;height:54px;border-radius:50%;font-size:25px;line-height:1;padding:0;background:#fff8e8;border:2px solid #8a5a2a;box-shadow:0 3px 0 #8a5a2a66;touch-action:none}body.film #handB,body.building #handB{display:none!important}</style>
 <style>body.msnear #act{display:none!important}</style>
+
+<style>
+/* ---- building: one sheet at the bottom, the world above it ---- */
+#buildUI{left:0;right:0;bottom:0;padding:0;gap:0;display:block;pointer-events:none}#buildUI.hidden{display:none!important}
+#bTip{position:absolute;left:12px;right:12px;bottom:calc(100% + 72px);margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#fffaf0f2;border:1.5px solid #d9b98a;border-radius:14px;padding:7px 12px;font:14px/1.45 Alegreya,Georgia,serif;color:#3a2a1c;text-align:center;box-shadow:0 2px 10px #5a3a1a22}
+#bTip b{color:#2c7043}#bTip b.x{color:#b23a22}#bTip s{text-decoration:none;background:#f0e2c6;border-radius:9px;padding:1px 7px;margin:0 1px;white-space:nowrap;display:inline-block}#bTip s.k{background:#cfe6cc;color:#235a36}#bTip small{color:#8a6a4a;margin-left:2px}
+#bTools{position:absolute;left:0;right:0;bottom:calc(100% + 10px);display:flex;justify-content:center;gap:8px;pointer-events:auto;width:fit-content;margin:auto}
+#bTools button{height:54px;min-width:54px;border-radius:27px;border:1.5px solid #d9b98a;background:#fffaf0;color:#3a2a1c;font:20px/1 Alegreya,Georgia,serif;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px #5a3a1a2e;transition:transform .12s,opacity .15s}
+#bTools button small{font-size:11px;line-height:1;margin-top:3px;color:#7a5a3a}#bTools button:active{transform:scale(.92)}#bTools button.off{opacity:.32;pointer-events:none}
+#bTools #bPlace{background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fff!important;font-size:19px;font-weight:600;min-width:118px;border-color:#235a36;flex-direction:row}
+#bSheet{pointer-events:auto;background:#fff6e4;border-top:1.5px solid #d9b98a;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #5a3a1a30;padding:8px 0 calc(env(safe-area-inset-bottom) + 6px)}
+#bMat{display:flex;gap:9px;overflow-x:auto;padding:3px 14px 7px;align-items:center;touch-action:pan-x!important;scrollbar-width:none}#bMat.hidden{display:none}#bMat span{flex:none;font:14px Alegreya,Georgia,serif;color:#6a4a2c;order:-1;min-width:7.2em}
+#bMat button{flex:none;width:34px;height:34px;border-radius:50%;background:var(--s);border:2.5px solid #fffaf0;box-shadow:0 0 0 1.5px #d9b98a;font-size:13px;padding:0}#bMat button.on{box-shadow:0 0 0 3px #2c7043}#bMat button.lk{opacity:.55}
+#bSheet #pal{display:flex;gap:8px;max-width:none;padding:2px 12px 6px;overflow-x:auto;scrollbar-width:none;height:98px;align-items:stretch}#pal::-webkit-scrollbar,#bMat::-webkit-scrollbar,#bTabs::-webkit-scrollbar{display:none}
+#bSheet #pal button{position:relative;flex:none;width:80px;height:90px;padding:4px 2px;border-radius:16px;border:1.5px solid #e6cfa6;background:#fffdf7;color:#3a2a1c;display:flex;flex-direction:column;align-items:center;justify-content:space-between;white-space:normal;box-shadow:none}
+#bSheet #pal button span{font:13px/1.05 Alegreya,Georgia,serif;text-align:center;min-height:26px;display:grid;place-items:center}#bSheet #pal button.on{background:#dcefd8!important;border:2.5px solid #2c7043!important;color:#1f4d30!important}#bSheet #pal button.on span{color:#1f4d30!important}
+#pal .bi{display:block;width:58px;height:58px;background:url(m/pieces.webp) 0 0/464px auto no-repeat;font-style:normal}#pal .bi.e{background:none;font-size:36px;line-height:58px;text-align:center}
+#pal button.lk .bi{filter:grayscale(1);opacity:.4}#pal button.lk b{position:absolute;top:22px;left:4px;right:4px;background:#fffaf0;border-radius:10px;font:600 13px/1.5 Alegreya,Georgia,serif;color:#7a4c08;text-align:center}
+#bTabs{display:flex;overflow-x:auto;gap:2px;padding:0 6px;scrollbar-width:none;touch-action:pan-x!important}#bTabs button{flex:1 1 0;min-width:0;height:50px;border:0;background:none;color:#6a4a2c;border-radius:14px;padding:2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none}#bTabs i{font-style:normal;font-size:20px;line-height:1.1}#bTabs small{font:11px/1.2 Alegreya,Georgia,serif}#bTabs button.on{background:#e4d3ae;color:#3a2412}
+body.building #buildBtn{top:calc(env(safe-area-inset-top) + 8px)!important;bottom:auto!important;right:10px!important;width:auto!important;height:44px!important;padding:0 18px!important;border-radius:22px!important;font-size:16px!important}
+body.building #top,body.building #hint,body.building #purse,body.building #sway,body.building #handB,body.building #act2,body.building #act3{display:none!important}
+</style>

@@ -16,18 +16,18 @@ async function vatLoad(n){const r=await fetch("m/va_"+n+".bin");if(!r.ok)throw n
   g.setAttribute("position",new THREE.BufferAttribute(p0,3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(V*3),3));g.setAttribute("uv",new THREE.BufferAttribute(u2,2));g.setAttribute("aV",new THREE.BufferAttribute(a,1));g.setIndex(new THREE.BufferAttribute(I.slice(),1));
   const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".webp",ok,null,no));map.encoding=THREE.sRGBEncoding;
   return{g,map,h,u:{vatT:{value:t},vatLo:{value:new THREE.Vector3(...h.lo)},vatS:{value:h.s}}}}
-function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
-  Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
-    gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);mt.color.setScalar(names[gi]==='elder'?.72:.84);
+function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
+  const MD=ERA.key==='athens'?(T.models||['man','woman','elder']).concat(['child']):T.models;T.models=MD;Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
+    gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);dyePatch(mt,v.g,{inst:1,hair:names[gi]==='konig_m'?0:1});mt.color.setScalar(names[gi]==='elder'?.72:.84);
       const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=vatPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);
       im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);THR.m.push({im,f:v.f,c:v.h.clips})});
-    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[],who=(p,q)=>Object.assign({m:0,h:1,c:0xffffff,ph:Math.random(),ox:0,oz:0,v:0,clip:"idle",bl:1,row:0},p,q);
-    for(let i=0;i<N;i++){const p=who({m:i%gl.length,h:rnd(.94,1.07),c:tint[Math.floor(Math.random()*tint.length)],sp:rnd(.72,1.12)});
+    const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[],who=(p,q)=>Object.assign({m:0,h:1,c:0x4d2033,ph:Math.random(),ox:0,oz:0,v:0,clip:"idle",bl:1,row:0},p,q);
+    for(let i=0;i<N;i++){const p=who({m:i%gl.length,h:names[i%gl.length]==='child'?rnd(.68,.82):names.includes('child')?rnd(.92,1.09):Math.random()<.09?rnd(.68,.8):rnd(.92,1.09),w:rnd(.93,1.13),c:dyHex(dySeed()),sp:rnd(.72,1.12)});
       if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(.25,1.7);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=Math.atan2((b[0]-a[0])*p.d,(b[1]-a[1])*p.d)}
       else{const g=Math.floor(i/3),k=nk[g%nk.length];if(!k)continue;const a=(i%3)*2.1+g*1.3,R=rnd(.75,1.05);p.x=k[0]+Math.cos(a)*R;p.z=k[1]+Math.sin(a)*R;if(!free(p.x,p.z))continue;p.r=Math.atan2(k[0]-p.x,k[1]-p.z)+rnd(-.3,.3);p.g=g;p.gi=i%3;p.hx=p.x;p.hz=p.z}
       THR.p.push(p)}
     // runners at practice on the track
-    let ri=0;const mi=Math.max(0,names.indexOf('man'));(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push(who({m:mi,h:rnd(.95,1.05),c:0xf0c8a4,sp:rnd(2.5,3.0),run:1,path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(.1,.6),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0}))}})})}
+    let ri=0;const mi=Math.max(0,names.indexOf('man'));(T.runs||[]).forEach(r=>{for(let i=0;i<r.n;i++){const a=r.path[0],b=r.path[1],u=i/r.n;THR.p.push(who({m:mi,h:rnd(.95,1.05),c:dyHex(dySeed()),sp:rnd(2.5,3.0),run:1,path:r.path,i:0,u,d:ri++%2?1:-1,off:rnd(.1,.6),x:a[0]+(b[0]-a[0])*u,z:a[1]+(b[1]-a[1])*u,r:0}))}})})}
 // which two rows to blend, and how much
 function vatRows(F,p,clip,dt){const C=F.c[clip]?clip:clip==="run"?"walk":"idle";if(C!==p.clip){p.from=p.row;p.bl=0;p.clip=C;if(C==="walk"||C==="run")p.ph=Math.random()<.5?0:.5}
   const [r0,k,dur,sp]=F.c[C];p.ph=(p.ph+(sp?p.v*dt/(sp*dur*p.h):dt/dur*(p.q||(p.q=rnd(.85,1.15)))))%1;const f=p.ph*k,i=f|0;let a=r0+i%k,b=r0+(i+1)%k,m=f-i;p.row=m<.5?a:b;
@@ -52,5 +52,5 @@ function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;con
       const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*Math.min(1,dt*6);p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{const f=1-Math.min(1,dt*.6);p.ox*=f;p.oz*=f}}
     const F=THR.m[p.m],R3=vatRows(F,p,clip,dt),x=p.x+p.ox,z=p.z+p.oz,vx=x-cx,vz=z-cz,vd=Math.hypot(vx,vz);if(mode==="walk"&&!p.air&&vd<9){const dx=st.px-cx,dz=st.pz-cz,L=Math.hypot(dx,dz)||1,u=(vx*dx+vz*dz)/L;if(u<L-.6&&u>-1&&vd<2.1||u>0&&u<L-.45&&Math.abs(vx*dz-vz*dx)/L<.36)continue}if(vd<near||vd>115||vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc)continue;
     if(p.fy==null)p.fy=p.fl=floorAt(x,z);else if((j+THR.k)%6===0)p.fl=floorAt(x,z);p.fy+=(p.fl-p.fy)*Math.min(1,dt*10);
-    if(p.air){p.r=p.air[3];THR.Q.setFromEuler(new THREE.Euler(p.air[4],p.air[3],0,"YXZ"))}else THR.Q.setFromAxisAngle(THR.Y,p.r);THR.M.compose(THR.P.set(x,p.air?p.air[1]:p.fy,z),THR.Q,THR.S.set(p.h,p.h,p.h));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++}
+    if(p.air){p.r=p.air[3];THR.Q.setFromEuler(new THREE.Euler(p.air[4],p.air[3],0,"YXZ"))}else THR.Q.setFromAxisAngle(THR.Y,p.r);THR.M.compose(THR.P.set(x,p.air?p.air[1]:p.fy,z),THR.Q,THR.S.set(p.h*(p.w||1),p.h,p.h*(p.w||1)));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++}
   for(const F of THR.m){F.im.count=F.n;F.im.visible=F.n>0;if(F.n){F.im.instanceMatrix.needsUpdate=true;F.f.needsUpdate=true;if(F.im.instanceColor)F.im.instanceColor.needsUpdate=true}}}

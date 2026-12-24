@@ -1,6 +1,6 @@
 // ======================= THE MENU =======================
 // One button, one sheet: where you are, what you are doing, what you have, and everything else as tiles.
-const MNT={msBtn:["❗","Things to do",1],ideasBtn:["💡","Ideas",2],erasBtn:["🌍","Travel",3],homeBtn:["🏠","Your school",4],lkBtn:["🎨","Your look",5],mpBtn:["👥","Play together",6],copyBtn:["💾","Keep a copy",7],snd:["🔊","Sound",8],artBtn:["🖌","Painted",9]};
+const MNT={msBtn:["❗","Things to do",1],ideasBtn:["💡","Ideas & clues",2],erasBtn:["🌍","Travel",3],homeBtn:["🏠","Your school",4],lkBtn:["🎨","Your look",5],mpBtn:["👥","Play together",6],copyBtn:["💾","Keep a copy",7],snd:["🔊","Sound",8],artBtn:["🖌","Painted",9]};
 function menuTiles(){const m=$("menuL");if(!m)return;let h=$("mnH");if(!h){h=document.createElement("div");h.id="mnH";m.insertBefore(h,m.firstChild);const x=document.createElement("button");x.id="mnX";x.textContent="✕";x.setAttribute("aria-label","Close");x.onclick=()=>m.classList.add("hidden");m.appendChild(x)}
   const w=$("top").querySelector(".where"),pl=w?(w.firstChild&&w.firstChild.textContent||"").trim():"",al=$("also")?$("also").textContent.replace(/^Also here: /,""):"",g=$("goalT")?($("goalT").querySelector("b")||$("goalT")).textContent:"";
   h.innerHTML=`<h2>${pl}</h2>${g?`<p class="g">${g}</p>`:""}${al?`<p class="a">Also here: ${al}</p>`:""}<div class="n"><span>✦ <b>${PROFILE.insight||0}</b> insight</span>${ERA.life?`<span>🪙 <b>${st.coins==null?8:st.coins}</b> ${ERA.life.coin}</span>`:""}<span>💡 <b>${st.cards.length}</b> ${st.cards.length===1?"idea":"ideas"}</span><span>🏛 <b>${placeSets()}</b>/10 places</span><span>🧰 <b>${Object.keys(PROFILE.rel||{}).length}</b>/9 finds</span>${st.keys>0?`<span>🗝 <b>${st.keys}</b></span>`:""}</div>`;
@@ -15,5 +15,8 @@ setTimeout(function go(){const b=$("menuB"),m=$("menuL"),i=$("ideasBtn");if(!b||
 
 // ideas as a hand of cards; the ones still to be found here are face down, with a word about where
 function ideasDraw(){const L=st.cards.filter(k=>CARDS[k]),own=Object.keys((ERA&&ERA.cards)||{}).filter(k=>CARDS[k]&&!st.cards.includes(k)).length,use=ERA.crisis&&ERA.crisis.use||{};
-  $("ideasList").innerHTML=(L.length?L.map(k=>`<div class="ic"><h3>${CARDS[k].title}</h3><p>${CARDS[k].body}</p>${use[k]&&use[k].fits?`<small>Good ${use[k].fits}</small>`:""}</div>`).join(""):`<p class="ie">No ideas yet. Talk to the thinkers: follow the arrow. An idea is what you argue with when the others have only opinions.</p>`)+Array.from({length:own},()=>'<div class="ic dn"><b>?</b><small>Still to be found here</small></div>').join("");$("ideasV").classList.remove("hidden");$("ideasV").scrollTop=0}
+  $("ideasList").innerHTML=clueHTML()+(L.length?L.map(k=>`<div class="ic"><h3>${CARDS[k].title}</h3><p>${CARDS[k].body}</p>${use[k]&&use[k].fits?`<small>Good ${use[k].fits}</small>`:""}</div>`).join(""):`<p class="ie">No ideas yet. Talk to the thinkers: follow the arrow. An idea is what you argue with when the others have only opinions.</p>`)+Array.from({length:own},()=>'<div class="ic dn"><b>?</b><small>Still to be found here</small></div>').join("");$("ideasV").classList.remove("hidden");$("ideasV").scrollTop=0}
 setTimeout(()=>{$("ideasBtn").onclick=ideasDraw;$("closeIdeas").textContent="✕"},0);
+
+// loading: models and pictures as they arrive
+{const M=THREE.DefaultLoadingManager,o=M.onProgress;let hi=0;M.onProgress=(u,a,b)=>{o&&o(u,a,b);if(window.__ld&&b){hi=Math.max(hi,a/Math.max(b,24));__ld(36+58*hi)}}}

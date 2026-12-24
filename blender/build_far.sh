@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; L="greek han hut andal gabled gabled2 paris paris2 jeru jeru2 eiffel notredame church castle minaret tower ymca mill"
+for n in $L; do rm -f /tmp/pc/far_$n.glb; timeout 200 python3.11 far.py $n >/tmp/far_$n.log 2>&1; [ -f /tmp/pc/far_$n.glb ] && cp /tmp/pc/far_$n.glb ../m/_raw_far_$n.glb && (cd .. && GT=/tmp/gt/ node tools/pack_glb.mjs m/_raw_far_$n.glb far_$n 2>/dev/null | tail -1) || { echo FAIL $n; grep -i "error" /tmp/far_$n.log | tail -1; }; done

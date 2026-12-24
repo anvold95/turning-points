@@ -16,8 +16,8 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
   $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;if(ERA.next&&!$("goNext")){const n=document.createElement("button");n.id="goNext";n.className="big";n.textContent="Next chapter ▸";n.onclick=()=>location.href=ERA.next;const r=$("roam");r.parentNode.insertBefore(n,r);r.className="ghost"}$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
-  if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").insertBefore(h,$("title").querySelector(".ch").nextSibling.nextSibling)}
-  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};$("title").appendChild(o);$("title").appendChild(ch)}
+  if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").querySelector(".tt").appendChild(h)}
+  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};const tb=$("title").querySelector(".tb");tb.appendChild(ch);tb.appendChild(o)}
   ch.innerHTML=list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""}>${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
   // in-game travel menu: jump between eras at any time
   if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
@@ -30,7 +30,7 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
 function ready(){
   for(const n of ERA.npcs){NPC[n.id]=makeActor(n.id,LOOKS[n.id]?n.id:{},n.x,n.z,n.rot||0);if(n.hidden)NPC[n.id].g.visible=false;if(LOOKS[n.id])FACE[n.who]=portrait(LOOKS[n.id])}
   loadCustoms();setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
-  $("bar").firstElementChild.style.width="100%";$("begin").disabled=false;$("note").textContent=ERA.note;
+  clearInterval(window.__ldT);clearInterval(window.__ldI);$("bar").firstElementChild.style.width="100%";$("title").classList.add("rdy");$("begin").disabled=false;$("note").classList.remove("o");$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
   if(saved&&/[?&]redo=1/.test(location.search)){const o=saved;saved=Object.assign(freshState(),{started:true,builds:o.builds||[],coins:o.coins,items:o.items});if(PROFILE.flags)delete PROFILE.flags[ERA.key]}
   if(saved&&saved.started){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}

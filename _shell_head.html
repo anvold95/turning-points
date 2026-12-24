@@ -167,13 +167,14 @@ body.building #stickBase{display:none}
 #endV .next{background:#120d0b;border:1px dashed #d0703f99;border-radius:12px;padding:14px 16px;margin:18px 0}
 </style>
 
-<div id="title" class="veil">
-  <h1>The Turning Points</h1>
-  <div class="ch">Chapter I · The Porch of the King</div>
-  <div class="sub">Athens, spring 399 BC</div>
-  <div><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div>
-  <div id="bar"><i></i></div>
-  <div class="note" id="note">Lighting the torches…</div>
+<div id="title" class="veil"><div id="ldP" style="background-image:url(m/load_@@PG@@.webp)"></div>
+  <div class="tt"><h1>The Turning Points</h1>
+  <div class="ch">@@CH@@</div>
+  <div class="sub">@@SUB@@</div></div>
+  <div class="tb"><div class="note" id="note">Lighting the torches…</div><div id="bar"><i></i></div>
+  <div><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div></div>
+<script>/* the bar moves with what has really arrived: files first, then models */
+(function(){var b=document.querySelector("#bar i"),n=document.getElementById("note"),p=4,L=[@@TIPS@@],k=0;window.__ld=function(v){p=Math.max(p,v);b.style.width=Math.min(96,p)+"%"};__ld(4);if(L.length){n.textContent=L[0];window.__ldT=setInterval(function(){n.classList.add("o");setTimeout(function(){k=(k+1)%L.length;n.textContent=L[k];n.classList.remove("o")},350)},4200)}window.__ldI=setInterval(function(){if(p<34)__ld(p+(34-p)*.05)},120)})()</script>
 </div>
 
 <div id="travelV" class="veil hidden" style="background:#05080fdd;flex-direction:column;text-align:center">

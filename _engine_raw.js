@@ -520,7 +520,7 @@ function frame(now){
   if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
-  cullTick();grade.uniforms.t.value=T%10;
+  nearHide();cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else R.render(scene,camera);
   gqTick(now);
   requestAnimationFrame(frameS);

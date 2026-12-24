@@ -37,7 +37,7 @@ function handDo(hit){if(LF.h){liftThrow(0);return}const t=handTarget(),a=t?Math.
   if(!t.k){if(hit)lifeHit(t.c);else{verbDo(t.c,"push")}return}
   if(t.k===4){plAct(hit?"punch":"push",a);Snd.thud();t.c.stun=1.3;t.c.v=0;msSay(t.c,"Ow!",1.2);return}
   if(t.k===2){plAct(hit?"punch":"push",a);Snd.thud();mpSend({k:"kn",to:t.c.id,h:hit?1:0,a:+a.toFixed(2)});return}
-  plAct(hit?"punch":"push",a);const p=t.c,f=hit?2.6:3.4;setTimeout(()=>{p.kx=Math.sin(a)*f;p.kz=Math.cos(a)*f;Snd.thud()},140);if(ERA.life){wayAdd("fist",1);lifeFame(hit?5:2,false,1)}
+  plAct(hit?"punch":"push",a);const p=t.c,f=hit?2.6:3.4;setTimeout(()=>{p.kx=Math.sin(a)*f;p.kz=Math.cos(a)*f;Snd.thud()},140);alCrime(hit?"hit":"push");if(ERA.life){wayAdd("fist",1);lifeFame(hit?5:2,false,1)}
   const s=hit?["Aah!","Help!","What did I do?"]:["Hey!","Watch it!","No need to push!"];if(performance.now()-(handDo.t||0)>1500){handDo.t=performance.now();flash("“"+s[Math.floor(Math.random()*3)]+"”")}}
 function handTick(dt){for(const p of THR.p)if(p.kx||p.kz){p.ox+=p.kx*dt;p.oz+=p.kz*dt;const q=1-Math.min(1,dt*6);p.kx*=q;p.kz*=q;if(Math.hypot(p.kx,p.kz)<.05)p.kx=p.kz=0}
   if(!HB){HB=document.createElement("div");HB.id="handB";HB.innerHTML='<button id="liftB" aria-label="Lift">🙌</button><button id="hitB" aria-label="Hit">👊</button><button id="pushB" aria-label="Push">✋</button>';document.body.appendChild(HB);

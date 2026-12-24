@@ -162,12 +162,12 @@ function fillHole(hl,st,P,sb,zf,TH,shutC,T,BS){const hw=hl.w,hh=hl.h,hx=hl.x,hy=
     bbox(hw+0.9,0.15,0.7,BS,hx,0.075,zf+0.35-PEN,0,sb);bbox(hw+0.5,0.14,0.4,BS,hx,0.215,zf+0.2-PEN,0,sb);return}
   if(hl.kind==="shop"&&hl.arch){const zr=zf-0.16;const wm=smat("x","wood");pane(hl,GLASS,zr-0.03,sb,0.02);const rect=hh-hw/2;bbox(hw+0.03,0.16,0.14,wm,hx,hy+rect*0.72,zr,0,sb);for(let k=0;k<=3;k++)bbox(0.08,rect,0.12,wm,hx-hw/2+0.04+k*(hw-0.08)/3,hy+rect/2,zr,0,sb);bbox(hw+0.03,0.1,0.12,wm,hx,hy+0.05,zr,0,sb);
     B(new THREE.TorusGeometry(hw/2+0.1,0.1,6,20,Math.PI),T,hx,hy+rect,zf+0.03,0,0,0,1,1,1,sb);bbox(0.28,0.4,0.16,T,hx,hy+hh+0.1,zf+0.06,0,sb);for(const sx of[-1,1])bbox(0.2,rect,0.12,T,hx+sx*(hw/2+0.1+0.012),hy+rect/2,zf+0.045,0,sb);
-    const names=["LIBRAIRIE","IMPRIMEUR","PERRUQUIER","ÉPICERIE","CHAPELIER","DRAPIER","CAFÉ","BOULANGER"];bbox(hw+0.2,0.42,0.06,signMat(names[Math.floor(Math.random()*names.length)],"#2c2a26","#e2c27a"),hx,hy+hh+0.48,zf+0.03,0,sb);return}
+    const names=ERA.key==="konigsberg"?["BUCHHANDLUNG","BÄCKEREI","APOTHEKE","TUCHE","HUTMACHER","WEINHANDEL","KOLONIALWAREN","UHRMACHER"]:["LIBRAIRIE","IMPRIMEUR","PERRUQUIER","ÉPICERIE","CHAPELIER","DRAPIER","CAFÉ","BOULANGER"];bbox(hw+0.2,0.42,0.06,signMat(names[Math.floor(Math.random()*names.length)],"#2c2a26","#e2c27a"),hx,hy+hh+0.48,zf+0.03,0,sb);return}
   if(hl.kind==="shop"){const cols=st==="paris"?[0x2f4f3f,0x6a2a2a,0x2a3a5a,0x5a4632]:[0x1f2f2a,0x4a1a22,0x1a2440,0x2a2a2a];const c=cols[(hl.b||0)%4];const wm=SMAT["wp"+c]||(SMAT["wp"+c]=woodPaint(c));const zr=zf-0.14;
     bbox(hw+0.04,hh+0.04,0.03,GLASS,hx,hy+hh/2,zr-0.03,0,sb);bbox(hw+0.03,0.12,0.12,wm,hx,hy+0.06,zr,0,sb);bbox(hw+0.03,0.12,0.12,wm,hx,hy+hh-0.06,zr,0,sb);for(let k=0;k<=3;k++)bbox(0.09,hh,0.12,wm,hx-hw/2+0.03+k*(hw-0.06)/3,hy+hh/2,zr,0,sb);
     bbox(hw+0.03,0.06,0.1,wm,hx,hy+hh*0.72,zr,0,sb);
     // projecting wooden shopfront (devanture) with a painted sign
-    const names=st==="paris"?["LIBRAIRIE","IMPRIMEUR","PERRUQUIER","ÉPICERIE","CHAPELIER","DRAPIER"]:["BOULANGERIE","PHARMACIE","TABAC","LIBRAIRIE","MERCERIE","BOUCHERIE","HORLOGERIE"];
+    const names=ERA.key==="konigsberg"?["BUCHHANDLUNG","BÄCKEREI","APOTHEKE","TUCHE","HUTMACHER","WEINHANDEL","KOLONIALWAREN","UHRMACHER"]:st==="paris"?["LIBRAIRIE","IMPRIMEUR","PERRUQUIER","ÉPICERIE","CHAPELIER","DRAPIER"]:["BOULANGERIE","PHARMACIE","TABAC","LIBRAIRIE","MERCERIE","BOUCHERIE","HORLOGERIE"];
     const nm=names[Math.floor(Math.random()*names.length)];bbox(hw+0.5,0.62,0.14,signMat(nm,"#"+new THREE.Color(c).getHexString(),"#e9d9a8"),hx,hy+hh+0.42,zf+0.07-PEN,0,sb);
     mold([[-PEN,0],[0.18,0],[0.22,0.06],[0.22,0.12],[-PEN,0.12]],hw+0.6,wm,hx,hy+hh+0.73,zf,sb);
     for(const sx of[-1,1]){bbox(0.24,hh+0.5,0.16,wm,hx+sx*(hw/2+0.12+0.012),hy+hh/2-0.25,zf+0.08-PEN,0,sb)}

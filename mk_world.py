@@ -224,7 +224,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_perf.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_home.js').read()+open('_mkit.js').read()+open('_mathens.js').read().replace('/*ERAS*/',open('_meras.js').read())+open('_alive.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_perf.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_home.js').read()+open('_mkit.js').read()+open('_mathens.js').read().replace('/*ERAS*/',open('_meras.js').read())+open('_alive.js').read()+open('_guard.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
@@ -457,7 +457,7 @@ s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.__dbg={AL,ALE,alStart,alCrime,alGuard,',1)
+s=s.replace('window.__dbg={','window.__dbg={AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown

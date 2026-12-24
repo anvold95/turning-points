@@ -22,7 +22,7 @@
 #duel .go{background:linear-gradient(#e08a55,#c25f2e);border:0;color:#fff;border-radius:26px;padding:14px;font:600 16px Georgia,serif;box-shadow:0 6px 18px #c25f2e55}#duel .go:disabled{opacity:.35;box-shadow:none}
 #duel .tip{background:#1a2a14;border:1px solid #9fc07a66;color:#dfeccd;border-radius:12px;padding:10px 12px;font-size:14px}#duel .tip.hidden{display:none}
 #duel .learn{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:#f1e6d2;color:#2a1d16;border-radius:16px;padding:16px 18px;max-width:84vw;text-align:center;box-shadow:0 10px 40px #000a;opacity:0;pointer-events:none;transition:all .35s}
-#duel .learn.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#duel .learn b{display:block;font-family:Marcellus,serif;color:#a04a20;margin-bottom:4px}
+#duel .learn.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}#duel .learn b{display:block;font-family:Marcellus,serif;color:#a04a20;margin-bottom:4px}
 @keyframes din{from{opacity:0;transform:translateY(8px)}to{opacity:1}}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 @keyframes crack{0%{transform:scale(1)}40%{transform:scale(1.06) rotate(-1deg);background:#5a2a16}100%{transform:scale(.96);opacity:.5}}`;document.head.appendChild(css);
  const el=document.createElement("div");el.id="duel";el.className="hidden";document.body.appendChild(el)})();
@@ -33,7 +33,7 @@ function duelNpc(){const D=DUEL,id=D&&NPCOF[D.def.who];return id&&NPC[id]}
 function duelReact(k){try{const n=duelNpc();if(n)emote(n,k)}catch(e){}}
 function duelDone(){document.body.classList.remove("duelOn");camera.clearViewOffset()}
 function duelRound(){const D=DUEL,r=D.def.rounds[D.round];D.cards=[{id:r.claim.id,t:r.claim.t,k:"Their claim",thesis:1},...(r.given||[]).map(g=>({id:g.id,t:g.t,k:"They agreed"}))];D.sel=[];D.asked=new Set();D.say=r.open||"";D.tip="";D.pat=D.def.patience||(r.qs.length+2);D.patMax=D.pat;D.why=false;duelDraw()}
-function duelDraw(){if(!DUEL)return;uiShown();{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
+function duelDraw(){if(!DUEL||DUEL.cr===DUEL.round+1&&document.querySelector('#duel .learn.on'))return;if(!DUEL)return;uiShown();{const n=duelNpc();if(n)focus=n}const D=DUEL,def=D.def,r=def.rounds[D.round],el=document.getElementById("duel");const face=FACE[def.who]||"";
   el.innerHTML=`<div class="dh"><div class="df" style="background-image:url('${face}')"></div><div><div class="dn">${def.name}</div><div class="bar">${def.rounds.map((_,i)=>`<i class="${i<D.round?"off":""}"></i>`).join("")}</div></div>
    <div class="lau">${def.who==="none"?"The crowd’s":def.name.split(" ")[0]+"’s"} patience<b>${"●".repeat(Math.max(0,D.pat))}<span style="opacity:.25">${"●".repeat(Math.max(0,D.patMax-D.pat))}</span></b></div></div>
    <div class="claim"><small>ROUND ${D.round+1} OF ${def.rounds.length} · ${def.name.toUpperCase()} CLAIMS</small>“${r.claim.t}”</div>
@@ -55,7 +55,7 @@ function duelExpose(){if(!DUEL)return;if(performance.now()-(DUEL.xT||0)<700)retu
   else{sels.forEach(c=>c.classList.add("bad"));duelReact("no");buzz(90);Snd.thud();D.pat-=2;D.sel=[];
     const hasBoth=r.pairs.some(p=>p.every(id=>D.cards.some(c=>c.id===id)));D.tip=hasBoth?r.hint:(r.hint0||"You don’t have both pieces yet. Ask more questions.");D.say=`${D.def.name}: “${r.scoff||"Those don’t contradict each other at all."}”`;
     if(D.pat<=0)return setTimeout(duelLose,500);setTimeout(duelDraw,420)}}
-function duelCrack(){if(DUEL.cr===DUEL.round+1)return;DUEL.cr=DUEL.round+1;const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.innerHTML+='<button class="go">Go on ▸</button>';L.classList.add("on");Snd.chime(2);duelReact("tilt");
+function duelCrack(){if(!DUEL||DUEL.cr===DUEL.round+1&&document.querySelector('#duel .learn.on'))return;DUEL.cr=DUEL.round+1;const D=DUEL,r=D.def.rounds[D.round],el=document.getElementById("duel");const L=el.querySelector(".learn");L.innerHTML=`<b>${r.learn[0]}</b>${r.learn[1]}`;L.innerHTML+='<button class="go">Go on ▸</button>';L.classList.add("on");Snd.chime(2);duelReact("tilt");
   let nx=0;const next=()=>{if(nx||DUEL!==D)return;nx=1;L.classList.remove("on");D.round++;st.duRound=st.duRound||{};st.duRound[D.def.name]=D.round>=D.def.rounds.length?0:D.round;save();if(D.round>=D.def.rounds.length){el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");DUEL=null;D.win();return}
     duelRound();DUEL.say=r.crack?`${D.def.name}: “${r.crack}”`:"";duelDraw()};L.querySelector('.go').onclick=e=>{e.stopPropagation();next()}}
 function duelLose(){const D=DUEL,el=document.getElementById("duel");D.say=`${D.def.name} has lost patience with you.`;D.tip="";duelDraw();setTimeout(()=>{el.classList.add("hidden");duelDone();$("box").classList.remove("hidden");$("meter").classList.remove("hidden");const l=D.lose;DUEL=null;l()},1400)}

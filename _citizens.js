@@ -69,4 +69,4 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     // a head that follows you when you pass
     if(c.head&&dp<45){let d=0;if(dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&c.state!=="down"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d))}headOn(c,c.head,d,dt)}
     if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");
-      if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${((_cv.x+1)/2*innerWidth).toFixed(0)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}
+      if(c.bub.classList.contains("on")){_cv.set(c.x,c.g.position.y+1.62,c.z).project(camera);if(_cv.z>1||dp>16||Math.abs(_cv.x)>1.15)c.bub.classList.remove("on");else c.bub.style.transform=`translate(${bubX(_cv.x,c.bub)}px,${((1-_cv.y)/2*innerHeight).toFixed(0)}px) translate(-50%,-100%)`}}}}

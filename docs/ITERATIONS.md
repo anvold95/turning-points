@@ -106,3 +106,17 @@ The owner: "It can’t be only walking about persuading people." The first desig
 - People in the crowd get a real body while you carry them. Knocked-down townspeople fall and get up with the same moves.
 - Found by `test/moves.js`: the person carried pushed the player along at 18 units a second (collision). Fixed.
 - After the player's own screenshots: hands held air and bodies lay up to 19 cm in the ground. The carry across the shoulders cannot work with heads this wide: replaced by a piggyback (four ways to ride, thrown as a judo throw). Hands are now solved against the bones of whoever is carried (`lfGrip`), jars too; lying bodies rest on the lowest point of their skin (`aniLow`). `test/sink.js` measures it. New amphora with handles and meander.
+
+## K. One night: speed, a home, a city that goes on, sixteen missions, five players (24 Dec)
+- **Speed**: Athens 42 → 20 MB (less on phones); static things drawn together; shaders warmed up before you see them; the picture adapts to the phone in five steps (`_perf.js`). Numbers are from this machine, not from a phone.
+- **Home** (`_home.js`, `blender/home.py`): the school follows the real clock. Residents walk, talk, sleep, quarrel and remember. House, library and gathering place grow in four stages, built in front of you with stones earned in the ages.
+- **Missions in every age** (`_meras.js` on `_mkit.js`, played by `test/eramissions.js`): the child at the well and the king's ox (Mengzi), triage and the emperor's lost page (Rome), books out of the fire and the false copy (Córdoba), the seven bridges and Kant's walk (Königsberg), Olympe's posters and twelve loaves (Paris 1791), leaflets and the right stranger (Paris 1943), the sentences in which nobody does anything and the last flight (Jerusalem), Kai's round and the hedgehogs (today).
+- **The city goes on** (`_alive.js`, `test/alive.js`): eight street events near you every minute or two; helping gives a stone and is talked about. What you do wrong is seen; a guard comes: pay, argue, bribe, run, or pull up a hood.
+- **Five simulated players** (`test/roles.js`: impatient, explorer, troublemaker, builder, first-timer) tap only what a finger could really hit. They found what every earlier test had missed, because those pressed buttons from code:
+  - the button that ends each round of a debate **could not be tapped at all**
+  - a quick double tap in a debate could leave it with no way on
+  - your own head stood in front of your opponent
+  - talking to somebody while building left the building buttons on screen, even through the trial
+  - people pushed you aside half a metre in one frame
+- **Light**: the sun's shadows were almost invisible in the painted look. They are now cool, brushed shadows on the ground.
+- Set shots turn away from walls; people step out of the line between you and the camera; speech bubbles stay on the screen.

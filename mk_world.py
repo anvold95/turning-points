@@ -110,10 +110,10 @@ s=s.replace('try{spawnClaims()}catch(e){console.warn("claims",e)}','try{spawnCla
 s=s.replace('claimTick(T);','claimTick(T);activityTick(T);',1)
 a='}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else a.classList.add("hidden");'
 assert s.count(a)==1
-s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else if(US&&US.k==="swing"){a.textContent="🎠 Push";a.classList.remove("hidden")}else if(nearPc){a.textContent=PUSE[PIECES[nearPc.t].use];a.classList.remove("hidden")}else a.classList.add("hidden");')
+s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else if(US&&US.k==="swing"){a.textContent="🎠 Push";a.classList.remove("hidden")}else if(nearIn){a.textContent=nearIn.l;a.classList.remove("hidden")}else if(nearPc){a.textContent=PUSE[PIECES[nearPc.t].use];a.classList.remove("hidden")}else a.classList.add("hidden");')
 a='else if(nearClaim)challengeClaim(nearClaim)};'
 assert s.count(a)==1
-s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct);else if(!usePush()&&nearPc)pieceUse(nearPc)};')
+s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct);else if(nearIn)inAct(nearIn);else if(!usePush()&&nearPc)pieceUse(nearPc)};')
 open('engine.js','w').write(s);print('acts ok')
 
 s=open('engine.js').read()
@@ -249,7 +249,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={M,BL,bCheck,PLB,pieceUse,useEnd,useJump,US:()=>US,topAt,PIECES,BSETS,BMAT,Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,HM,home,homeBuild,homeTalk,homeQuarrel,homePack,homeUnpack,homeStones,hDays,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={IN,EF,inEnter,inLeave,inAct,nearIn:()=>nearIn,M,BL,bCheck,PLB,pieceUse,useEnd,useJump,US:()=>US,topAt,PIECES,BSETS,BMAT,Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,HM,home,homeBuild,homeTalk,homeQuarrel,homePack,homeUnpack,homeStones,hDays,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -426,7 +426,7 @@ s=s.replace(a,a+';if(e.key===" "&&!e.repeat){jump()}')
 # ---- walk bounds per era: ERA.walkBox [x0,x1,z0,z1] replaces the 33 m circle
 a='const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}'
 assert s.count(a)==1
-s=s.replace(a,'if(ERA.walkBox){const B=ERA.walkBox;x=Math.max(B[0],Math.min(B[1],x));z=Math.max(B[2],Math.min(B[3],z))}else{const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}}')
+s=s.replace(a,'if(IN.on)return inClamp(x,z);if(ERA.walkBox){const B=ERA.walkBox;x=Math.max(B[0],Math.min(B[1],x));z=Math.max(B[2],Math.min(B[3],z))}else{const rr=Math.hypot(x,z);if(rr>33){x*=33/rr;z*=33/rr}}')
 # ---- the market: sellers behind the stalls ----
 a='function stall(x,z,rot,a,b){'
 assert s.count(a)==1

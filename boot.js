@@ -46,7 +46,7 @@ $("creator").addEventListener("click",e=>{const b=e.target.closest("button");if(
   if(b.id==="cGo"){PROFILE.char=PLAYERS[choice][0];st=freshState();$("creator").classList.add("hidden");start()}});
 function start(){
   Snd.start();visited.clear();
-  if(preview){scene.remove(preview.g);preview=null}
+  if(st.ir){st.px=st.ir[0];st.pz=st.ir[1];delete st.ir}if(preview){scene.remove(preview.g);preview=null}
   if(player)scene.remove(player.g);player=makeActor("player",{},st.px,st.pz,0);player.c.visible=false;
   getModel(PROFILE.char||PLAYERS[0][0]).then(g=>{attachRig(player,{scene:THREE.SkeletonUtils.clone(g.scene),animations:g.animations},1);lookMine(player)}).catch(()=>{player.c.visible=true});
   facing=Math.PI+(st.yaw||0);

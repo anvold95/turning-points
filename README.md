@@ -50,6 +50,11 @@ python3 mkpage.py athens=index.html liang=liang.html rome=rome.html cordoba=cord
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
+## The story, the app
+- `_play.js`: the main story of each age as a chain of beats (table `PLAYS`): walk together, answer by stepping into a ring, missions as story steps, ideas given for deeds. `test/story.js` plays it.
+- `_app.js` + `sw.js`: the game kept on the device. `sw.js` is written by `tools/mk_sw.py` at every build; never edit it by hand.
+- Figures are made with `blender/` (things, crowd) and packed with `tools/pack.mjs` / `tools/pack_pieces.mjs`.
+
 ## Tests
 
 The tests are Playwright scripts with headless Chromium (software rendering, so a run takes a few minutes).

@@ -110,10 +110,10 @@ s=s.replace('try{spawnClaims()}catch(e){console.warn("claims",e)}','try{spawnCla
 s=s.replace('claimTick(T);','claimTick(T);activityTick(T);',1)
 a='}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else a.classList.add("hidden");'
 assert s.count(a)==1
-s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else if(US&&US.k==="swing"){a.textContent="🎠 Push";a.classList.remove("hidden")}else if(nearIn){a.textContent=nearIn.l;a.classList.remove("hidden")}else if(nearPc){a.textContent=PUSE[PIECES[nearPc.t].use];a.classList.remove("hidden")}else a.classList.add("hidden");')
+s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else if(US&&US.k==="swing"){a.textContent="🎠 Push";a.classList.remove("hidden")}else if(nearIt){a.textContent=nearIt.l||"🎒 Pick it up";a.classList.remove("hidden")}else if(nearIn){a.textContent=nearIn.l;a.classList.remove("hidden")}else if(nearPc){a.textContent=PUSE[PIECES[nearPc.t].use];a.classList.remove("hidden")}else a.classList.add("hidden");')
 a='else if(nearClaim)challengeClaim(nearClaim)};'
 assert s.count(a)==1
-s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct);else if(nearIn)inAct(nearIn);else if(!usePush()&&nearPc)pieceUse(nearPc)};')
+s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct);else if(nearIt)bagTake(nearIt);else if(nearIn)inAct(nearIn);else if(!usePush()&&nearPc)pieceUse(nearPc)};')
 open('engine.js','w').write(s);print('acts ok')
 
 s=open('engine.js').read()
@@ -245,7 +245,7 @@ assert s.count(a)==1
 s=s.replace(a,a+'if(nearCit)verbOpen(nearCit);else ')
 assert '(mode==="walk"||mode==="build")&&mag>0.08' in s
 s=s.replace('(mode==="walk"||mode==="build")&&mag>0.08','(mode==="walk"||mode==="build")&&mag>0.08&&!(LF.lock>0)',1)
-s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;','[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;plSp=sp;plVx=vx;plVz=vz;')
+s=s.replace('PV.z*=7/w}}moving=true;','PV.z*=7/w}}moving=true;plSp=sp;plVx=vx;plVz=vz;')
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
@@ -451,9 +451,9 @@ assert s.count(a)==1
 s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.__dbg={AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
-a='collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);'
+s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);wayTick();bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
+s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
+a='collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown
 open('engine.js','w').write(s);print('sway ok')

@@ -173,7 +173,7 @@ return {key:"paris1943",smoke:true,photoWalls:["ashlar","plaster","roof","slate"
    const cover=new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:0.55,metalness:0.55});for(const [x,z] of [[-30,12],[-6,11],[18,13],[40,12]]){const c=mesh(new THREE.CircleGeometry(0.42,24),cover,x,0.035,z,false,true);c.rotation.x=-Math.PI/2}
    for(let x=-56;x<58;x+=9){for(const z of[7.3,16.7]){const d=mesh(new THREE.PlaneGeometry(0.7,0.3),blk,x,0.035,z,false,true);d.rotation.x=-Math.PI/2}}}
  }},
- tick(dt){const T=performance.now()/1000;if(window.__velos)for(const v of window.__velos){v.g.position.x+=v.v*dt;if(v.g.position.x>62)v.g.position.x=-62;if(v.g.position.x<-62)v.g.position.x=62}
+ tick(dt){const T=performance.now()/1000;if(window.__velos)for(const v of window.__velos){if(v.V==null){v.V=v.v;v.v=Math.abs(v.v)}const o=v.g.position;v.x=o.x;v.z=o.z;v.fx=Math.sign(v.V);v.fz=0;v.hl=1.35;v.hw=.5;v.bike=1;let w=Math.abs(v.V);if(window.TRF){TRF.reg(v);const r=TRF.room(v,dt);w*=Math.max(0,Math.min(1,(r-.7)/2.2))}if(v.hold>0){v.hold-=dt;w=0}v.v+=(w-v.v)*Math.min(1,dt*(w<v.v?5:1.4));v.g.position.x+=v.fx*v.v*dt;if(v.g.position.x>62)v.g.position.x=-62;if(v.g.position.x<-62)v.g.position.x=62}
   if(window.__pig)for(const p of window.__pig){p.h.position.y=0.22-Math.max(0,Math.sin(T*3+p.ph))*0.08;if(Math.random()<dt*0.15){p.hop=1;p.g.rotation.y+=Math.random()-0.5}if(p.hop>0){p.hop-=dt*3;p.g.position.y=0.02+Math.sin(Math.max(0,p.hop)*Math.PI)*0.12;p.g.position.x+=Math.sin(p.g.rotation.y)*dt*0.5;p.g.position.z+=Math.cos(p.g.rotation.y)*dt*0.5}}},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="waiter"){if(F.includes("waiter"))return "w30";if(st.stage===0)return "w1";if(st.stage===2)return "w10";return "w9"}

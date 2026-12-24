@@ -50,7 +50,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
     else if(c.state==="greet"){citFace(c,st.px,st.pz,dt,6);c.gT-=dt;if(c.gT<1.2)citAct(c,"idle");if(c.back&&c.gT<1.6){c.back=0;c.state="stand";c.wait=0;const a=Math.atan2(c.x-st.px,c.z-st.pz),tx=c.x+Math.sin(a)*4,tz=c.z+Math.cos(a)*4;if(!blocked(tx,tz)){c.tx=tx;c.tz=tz;c.state="walk";c.stuck=0}}else if(c.gT<=0||dp>4+(typeof lifeNotice==="function"?lifeNotice()*0.035:0)){c.state=c.prev==="walk"?"walk":"stand";c.wait=rnd(1,4)}}
     else if(c.state==="walk"){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);
       if(d<0.25){c.state="stand";c.wait=rnd(4,13);citAct(c,"idle")}
-      else{const q=citSteer(c,dx/d,dz/d)||[dx/d,dz/d],s=citGo(c,c.x+q[0]*3,c.z+q[1]*3,dt,Math.min(1.75,c.spd*1.05)),nx=c.x+q[0]*s,nz=c.z+q[1]*s;let stop=blocked(nx,nz)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
+      else{const q=citSteer(c,dx/d,dz/d)||[dx/d,dz/d],s=citGo(c,c.x+q[0]*3,c.z+q[1]*3,dt,Math.min(1.75,c.spd*1.05)),nx=c.x+q[0]*s,nz=c.z+q[1]*s;let stop=blocked(nx,nz)||trfStop(nx+q[0]*.7,nz+q[1]*.7,c.x,c.z)||Math.hypot(nx-st.px,nz-st.pz)<0.75||(citNpc(nx,nz,0.9)&&!citNpc(c.x,c.z,0.9));
         if(!stop)for(const o of CITS)if(o!==c&&Math.hypot(o.x-nx,o.z-nz)<0.65&&(o.x-c.x)*dx+(o.z-c.z)*dz>0){stop=true;break}
         if(stop){c.moved=false;c.v=0;c.stuck+=dt;citAct(c,"idle");if(c.stuck>1.2){c.stuck=0;if(Math.random()<0.5)citTarget(c);else{const a=Math.atan2(dx,dz)+(Math.random()<0.5?1:-1)*1.2;const sx=c.x+Math.sin(a)*1.4,sz=c.z+Math.cos(a)*1.4;if(!blocked(sx,sz)){c.x+=Math.sin(a)*s;c.z+=Math.cos(a)*s}}}}
         else{c.stuck=0;c.x=nx;c.z=nz;citAct(c,"walk",0.25)}}}

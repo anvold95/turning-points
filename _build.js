@@ -53,10 +53,11 @@ const BSETS={house:["Little house","🏠",4,[["floor",-1,-1,0],["floor",1,-1,0],
  square:["Square","⛲",6,[["floor",-1,-1,0],["floor",1,-1,0],["floor",-1,1,0],["floor",1,1,0],["fountain",0,0,0],["bench",0,-2.6,0],["bench",-2.6,0,1],["bench",2.6,0,3],["plinth",-2.6,-2.6,0],["statue",-2.6,-2.6,0],["lamp",2.6,-2.6,0],["lemon",-2.6,2.6,0],["lemon",2.6,2.6,0]]]};
 // ---- the models ----
 let PCG=null,PCQ=null;const PROP={};window.__PROP={get statue(){const g=new THREE.Group();mesh(rbox(1.1,1,1.1,.1),M.marble,0,.5,0,true,true,g);const p={t:"statue",b:new THREE.Group()};pcFill(p);p.b.position.y=1;g.add(p.b);return g}};for(const k in PIECES)PROP[k]=1;
-function pcLoad(){return PCQ||(PCQ=loadGLB("m/pieces.glb").then(s=>{const o={};s.updateMatrixWorld(true);s.traverse(n=>{if(!n.name.startsWith("pc_"))return;const L=[];n.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone();
+function pcRead(s){const o={};s.updateMatrixWorld(true);s.traverse(n=>{if(!n.name.startsWith("pc_"))return;const L=[];n.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone();
      {const G=new THREE.BufferGeometry();for(const a in g.attributes){const b=g.attributes[a],F=new Float32Array(b.count*b.itemSize);for(let i=0;i<b.count;i++)for(let j=0;j<b.itemSize;j++){let v=j===0?b.getX(i):j===1?b.getY(i):j===2?b.getZ(i):b.getW(i);if(b.normalized&&Math.abs(v)>1.001){const A=b.array||b.data.array;v/=A instanceof Uint8Array?255:A instanceof Int8Array?127:A instanceof Uint16Array?65535:32767}F[i*b.itemSize+j]=v}G.setAttribute(a,new THREE.BufferAttribute(F,b.itemSize))}G.setIndex(g.index);G.applyMatrix4(m.matrixWorld);
      if(/^pleaf|^pcyp/.test(m.material.name)){G.computeBoundingBox();const c=G.boundingBox.getCenter(new THREE.Vector3()),P=G.attributes.position,N=G.attributes.normal,v=new THREE.Vector3(),h=G.boundingBox.max.y-G.boundingBox.min.y;for(let i=0;i<P.count;i++){v.set(P.getX(i)-c.x,(P.getY(i)-c.y)*(h>2.5?.35:.8)+.32,P.getZ(i)-c.z).normalize();N.setXYZ(i,v.x,v.y,v.z)}}
-     L.push([G,m.material])}});o[n.name.slice(3)]=L});return PCG=o}))}
+     L.push([G,m.material])}});o[n.name.slice(3)]=L});return o}
+function pcLoad(){return PCQ||(PCQ=loadGLB("m/pieces.glb").then(s=>PCG=pcRead(s)))}
 function pcMesh(n,m,g){for(const[G,s]of PCG[n]||[]){const p=/^bm_([atr])$/.exec(s.name),o=new THREE.Mesh(G,p?bmat(m,p[1]):bfix(s));o.castShadow=!/pwater|pglass/.test(s.name);o.receiveShadow=true;g.add(o)}return g}
 function pcFill(p){const d=PIECES[p.t],g=p.b;g.clear();g.position.set(0,d.oy||0,d.oz||0);const m=p.m||bdef(p.t);
   if(p.t==="statue"){const w={skin:"#f6f1e7",hc:"#f6f1e7",oc:"#f6f1e7",oc2:"#efe8da",hair:"curly",out:"toga",beard:"long",bc:"#efe8da",pants:"#f6f1e7",shoes:"#f6f1e7",eye:"#f6f1e7"},s=chibi(w);s.scale.setScalar(1.35);s.userData.P.armR.rotation.set(-2.4,0,.3);g.add(s);return}
@@ -81,7 +82,7 @@ function addPiece(t,x,z,y,r,quiet,m){const d=PIECES[t],o=new THREE.Group(),b=new
   if(d.fire){const f=new THREE.PointLight(0xff9a50,0,9,1.8);f.position.set(0,1.5,0);o.add(f);const q=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));q.position.set(0,1.28,0);q.scale.set(.5,.9,1);o.add(q);p.fl={L:f,s:q}}
   placed.push(p);PLB.dirty=1;if(!quiet){Snd.step();Snd.click()}return p}
 function removePiece(p){scene.remove(p.o);if(US&&US.p===p)useEnd();for(const q of p.col){const i=q[0].indexOf(q[1]);if(i>=0)q[0].splice(i,1)}const i=placed.indexOf(p);if(i>=0)placed.splice(i,1);PLB.dirty=1}
-function saveBuilds(){if(MP.guest)return;st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.m?[p.m]:[]));save()}
+function saveBuilds(){if(MP.guest||VISIT)return;st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.m?[p.m]:[]));save()}
 // put a saved school back. Older saves had other heights: roofs and stacked things find their place again
 function placeAll(L,raw){placed.slice().forEach(removePiece);(L||[]).filter(b=>PIECES[b[0]]).sort((a,b)=>a[3]-b[3]).forEach(b=>{const old=!raw&&!(st.bv>1);addPiece(b[0],b[1],b[2],old?topAt(b[1],b[2],b[0],b[4]):b[3],b[4],true,b[5])});if(!raw)st.bv=2}
 // ---- many pieces, few draw calls: outside build mode equal pieces are drawn together ----

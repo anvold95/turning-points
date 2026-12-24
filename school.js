@@ -24,7 +24,8 @@ const ALL=[
  ["leguin","L","Ursula K. Le Guin","leguin_chibi",0,()=>F("today").includes("leguin")],
  ["latour","T","Bruno Latour","latour_chibi",0,()=>F("today").includes("latour")],
  ["haraway","D","Donna Haraway","leguin_chibi",110,()=>F("today").includes("haraway")]];
-const here=ALL.filter(a=>a[5]());
+const V=(()=>{try{const v=JSON.parse(sessionStorage.getItem("tp-visit")||"null");return v&&Array.isArray(v.r)&&(sessionStorage.getItem("tp-room")||/[?&]room=/.test(location.search))?v:null}catch(e){return null}})();
+const here=ALL.filter(a=>V?a[0]==="socrates"||V.r.includes(a[0]):a[5]());
 const WHO={N:"",Y:"You"},NPCOF={},names={},custom={},npcs=[];
 here.forEach((a,i)=>{const [id,who,name,file,hue]=a;WHO[who]=name;NPCOF[who]=id;names[id]=name;custom[id]={file,rig:file.startsWith("cit_")||undefined,h:id==="socrates"||id==="buber"?1.42:1.45,who,hue:hue||undefined};
   const ang=i/Math.max(1,here.length)*Math.PI*2+0.3,r=here.length>1?7+(i%2)*2.2:3;npcs.push({id,who,x:Math.cos(ang)*r,z:Math.sin(ang)*r-2,rot:Math.atan2(-Math.cos(ang),-Math.sin(ang))})});

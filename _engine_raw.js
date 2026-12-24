@@ -417,6 +417,7 @@ let last=performance.now(),T=0,frames=0,fpsT=0,checked=false,stepPhase=0,player=
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),camPos=new THREE.Vector3(2,3,26),camLook=new THREE.Vector3(0,1.5,0);
 let plV=0;let facing=0;
 let STEP=0;   // tests: run one tick of the game without drawing it
+const PV={x:0,z:0};
 function frame(now){
   const dt=Math.max(0,Math.min(0.05,(now-last)/1000))*FO.slow;if(FO.sT>0){FO.sT-=dt/FO.slow;if(FO.sT<=0)FO.slow=1}last=now;T+=dt;
   let mx=input.mx,mz=input.mz;const k=input.keys;
@@ -431,12 +432,12 @@ function frame(now){
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
     const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
-    const ox=st.px,oz=st.pz;[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=true;
+    const ox=st.px,oz=st.pz;{const q=Math.min(1,dt*(autoV?16:11)),u=bagSpeed();PV.x+=(vx*sp*u-PV.x)*q;PV.z+=(vz*sp*u-PV.z)*q}[st.px,st.pz]=collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);if(dt>0){PV.x=(st.px-ox)/dt;PV.z=(st.pz-oz)/dt;const w=Math.hypot(PV.x,PV.z);if(w>7){PV.x*=7/w;PV.z*=7/w}}moving=true;
     if(autoV){const prog=Math.hypot(st.px-ox,st.pz-oz);if(prog<sp*dt*0.3)walkTo.stuck+=dt;else walkTo.stuck=0}
     const want=Math.atan2(vx,vz);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*10);
     if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(1.65,sp/2.6))}
     const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
-  else{plV=0;if(player)play(player,"idle",0.3)}
+  else{plV=0;if((mode==="walk"||mode==="build")&&Math.hypot(PV.x,PV.z)>.08&&!US&&!IN.lv){const q=Math.max(0,1-dt*9);PV.x*=q;PV.z*=q;const a=st.px,b=st.pz;[st.px,st.pz]=collide(a+PV.x*dt,b+PV.z*dt,.35)}else PV.x=PV.z=0;if(player)play(player,"idle",0.26)}
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---
@@ -481,7 +482,7 @@ function frame(now){
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
   if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];a.classList.remove("hidden")}else a.classList.add("hidden");
-    if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
+    if(MPP.wp||tgt){const gp=MPP.wp||tgt.g.position,ang=Math.atan2(-(gp.x-st.px),-(gp.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
   nearHide();cullTick();grade.uniforms.t.value=T%10;

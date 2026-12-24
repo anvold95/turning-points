@@ -36,6 +36,7 @@ function verbOpen(c){if(!ERA.life)return swayOpen(c);lifePurse();mode="sway";swT
   $("vbWho").innerHTML=(c.name?"<b>"+c.name+"</b> <small>· "+c.role.replace(/^An? /,"").toLowerCase()+"</small>":c.role||"");{const m=lifeMem(c),pool=CITCFG.gossip.filter(x=>x[1]===0||(x[1]>0)===(c.op>0)),g=(pool.filter(x=>!(st.said||{})[x[0]])[0]||pool[Math.floor(Math.random()*pool.length)]),hi=m.hit?"You again. Keep your hands where I can see them.":(c.used&&c.op>0.25)?"I keep thinking about what you said.":g?g[0]:"Yes?";verbSay(c,hi);if(g&&hi===g[0]){(st.said=st.said||{})[g[0]]=1;(st.heard=st.heard||{})[g[0]]=1;updateGoal()}}c.dark=0;verbDraw(c);$("verbV").classList.remove("hidden");Snd.click()}
 function verbDraw(c,keep){uiShown();const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),B=[],can=typeof swayOn==="function"&&swayOn()&&!c.used&&SW.clock>0;copStyle($("vbOp"),c.op);lifePurse();
   const want=lifeWant(c);if(want&&!m.fav&&!m.hit){const have=st.items.indexOf(want);B.push(["fav",have>=0?"🤝 “You found "+want+"!”":"🙋 “Could you find me "+want+"?”",have>=0?"hand it over":"a favour"])}
+  if((c.sell||!MK.sellers.length&&c.i%4===1)&&TRS[ERA.key]&&!m.hit)B.push(["trade","🧺 Trade","see the stall"]);
   if(m.hit&&!m.sorry){B.push(["sorry","🙏 Apologise","","main"])}
   else{if(can)B.push(["argue","⚔ Argue with "+(c.name||"them"),"","main"]);
     B.push(["chat","💬 Chat","what’s the talk?"]);if(L.game&&c.i%2===0)B.push(["game","🎲 Play "+L.game,"stake 2 "+L.coin]);
@@ -56,6 +57,7 @@ function lifeWear(){GARB&&(GARB.for=null)}
 function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;
   if(v==="dark"){c.dark=1;verbDraw(c);return}
   if(v==="game"){gameOpen(c);return}
+  if(v==="trade"){trOpen(c);return}
   if(v==="fav"){const want=lifeWant(c),k=st.items.indexOf(want);if(k<0){verbSay(c,"If you come across "+want+", think of me. I’d be in your debt.");m.asked=1;save();return}
     st.items.splice(k,1);m.fav=1;m.gift=1;lifeOp(c,0.45,0.5);lifeDeed("give",c);wayAdd("bene",3);lifeFame(5,true,1);st.coins+=2;verbSay(c,"You remembered! Here, take this for your trouble. And if anyone asks, I’ll speak for you.");citSay(c,"💛","emo",3);Snd.sting("card");lifeVoice("give");save();if(SW)swayHud();verbDraw(c);return}
   if(v==="argue"){$("verbV").classList.add("hidden");mode="walk";swayOpen(c);return}

@@ -14,7 +14,7 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
   $("top").querySelector(".where").firstChild.textContent=ERA.where+" ";
   $("endV").querySelector("ol").innerHTML=ERA.endItems.map(([a,b])=>`<li><span>${a}</span><div>${b}</div></li>`).join("");
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
-  $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;if(ERA.next&&!$("goNext")){const n=document.createElement("button");n.id="goNext";n.className="big";n.textContent="Next chapter ▸";n.onclick=()=>location.href=ERA.next;const r=$("roam");r.parentNode.insertBefore(n,r);r.className="ghost"}$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
+  $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;if(ERA.next&&!$("goNext")){const n=document.createElement("button");n.id="goNext";n.className="big";n.textContent="Next chapter ▸";n.onclick=()=>travelTo(ERA.next);const r=$("roam");r.parentNode.insertBefore(n,r);r.className="ghost"}$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
   if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").querySelector(".tt").appendChild(h)}
   let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};const tb=$("title").querySelector(".tb");tb.appendChild(ch);tb.appendChild(o)}
@@ -50,7 +50,7 @@ function start(){
   if(player)scene.remove(player.g);player=makeActor("player",{},st.px,st.pz,0);player.c.visible=false;
   getModel(PROFILE.char||PLAYERS[0][0]).then(g=>{attachRig(player,{scene:THREE.SkeletonUtils.clone(g.scene),animations:g.animations},1);lookMine(player)}).catch(()=>{player.c.visible=true});
   facing=Math.PI+(st.yaw||0);
-  PROFILE.vis=PROFILE.vis||{};PROFILE.vis[ERA.key]=1;placeAll(st.builds);
+  PROFILE.vis=PROFILE.vis||{};PROFILE.vis[ERA.key]=1;placeAll(VISIT?VISIT.b:st.builds);
   if(ERA.restore)ERA.restore(st,NPC);
   st.followers=st.followers||[];regroup(true);
   $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;
@@ -60,7 +60,7 @@ function startScript(id){mode="talk";talkNpc=null;focus=null;$("buildBtn").class
 $("begin").onclick=()=>{Snd.start();if(saved&&saved.started&&!$("begin").dataset.sure){if($("sureV"))return;const v=document.createElement("div");v.id="sureV";v.className="veil";v.style.zIndex=160;v.innerHTML='<div class="card"><h2>Start this chapter again?</h2><p>What you did in '+(ERA.place||"this era")+' is erased. Your ideas and your school stay.</p><button class="big" id="sureN">Keep my progress</button><button class="ghost" id="sureY">Erase and start again</button></div>';document.body.appendChild(v);$("sureN").onclick=()=>v.remove();setTimeout(()=>{const y=$("sureY");if(y)y.onclick=()=>{v.remove();$("begin").dataset.sure=1;$("begin").click()}},500);return}if(PROFILE.char){st=freshState();start()}else showCreator()};
 $("cont").onclick=()=>{Snd.start();st=Object.assign(freshState(),saved);start()};
 $("again").onclick=()=>{const b=st.builds;st=freshState();st.builds=b;start()};
-$("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)location.href=ERA.next};
+$("travelOk").onclick=()=>{$("travelV").classList.add("hidden");if(ERA.next)travelTo(ERA.next)};
 $("roam").onclick=()=>{$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");mode="walk";updateGoal()};
 if(hot&&hot.ready)hot.ready(()=>{});
 ready();

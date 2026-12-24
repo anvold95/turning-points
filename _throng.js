@@ -41,12 +41,13 @@ function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;con
       else if(p.away){let tx=p.hx,tz=p.hz;if(p.path){const a=p.path[p.i],b=p.path[p.i+1];tx=a[0]+(b[0]-a[0])*p.u;tz=a[1]+(b[1]-a[1])*p.u}const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<.35)p.away=0;else{let w=Math.atan2(dx,dz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=Math.max(-3.4,Math.min(3.4,w*5))*dt;p.v+=(1.25*Math.max(0,Math.cos(w))-p.v)*Math.min(1,dt*4);const q=solPush(p.x+Math.sin(p.r)*p.v*dt,p.z+Math.cos(p.r)*p.v*dt,.22);p.x=q[0];p.z=q[1];clip=p.v>.1?"walk":"idle"}}
       else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L*p.d,uz=(b[1]-a[1])/L*p.d;
         let w=Math.atan2(ux,uz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));   // turn first, then set off; everyone keeps to the right
-        if(p.stop>0){p.stop-=dt;p.v=Math.max(0,p.v-dt*3);if(p.stop<=0&&p.flip){p.d=-p.d;p.flip=0}}
+        if(TF.L.length&&!p.run&&trfStop(p.x+ux*1.0,p.z+uz*1.0,p.x,p.z)){p.v=Math.max(0,p.v-dt*5);p.wt=1}
+        else if(p.stop>0){p.stop-=dt;p.v=Math.max(0,p.v-dt*3);if(p.stop<=0&&p.flip){p.d=-p.d;p.flip=0}}
         else{const want=p.sp*Math.max(.12,Math.cos(w));p.v+=(want-p.v)*Math.min(1,dt*3.5);p.r+=Math.max(-2.8,Math.min(2.8,w*4))*dt;p.u+=p.d*p.v*Math.max(0,Math.cos(w))*dt/L}
         if(p.u>1){if(p.i<P.length-2){p.i++;p.u=0}else{p.u=1;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}else if(p.u<0){if(p.i>0){p.i--;p.u=1}else{p.u=0;if(!p.flip){p.flip=1;p.stop=p.run?.35:rnd(1.5,6)}}}
         const A=P[p.i],B=P[p.i+1],l2=Math.hypot(B[0]-A[0],B[1]-A[1])||1,sx=(B[0]-A[0])/l2*p.d,sz=(B[1]-A[1])/l2*p.d,tx=A[0]+(B[0]-A[0])*p.u-sz*p.off,tz=A[1]+(B[1]-A[1])*p.u+sx*p.off,dx=tx-p.x,dz=tz-p.z,dd=Math.hypot(dx,dz),mx=Math.max(p.v*1.25,.02)*dt;   // never faster than the legs
         if(dd>4){p.x=tx;p.z=tz}else if(dd>1e-4){const f=Math.min(1,mx/dd);p.x+=dx*f;p.z+=dz*f}
-        clip=p.v>.12?(p.run?"run":"walk"):"idle"}
+        clip=p.v>.12?(p.run?"run":"walk"):"idle";p.wt=0}
       else clip=((T+p.g*2.3)/5.5|0)%3===p.gi?"talk":"idle";
       // step aside for the player
       const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*Math.min(1,dt*6);p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{const f=1-Math.min(1,dt*.6);p.ox*=f;p.oz*=f}}

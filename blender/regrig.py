@@ -21,7 +21,7 @@ if name == "socrates":   # the rigger lost the arm in the beard: elbow, wrist an
 JP = {n: BW[i][:3, 3] for n, i in ix.items()}
 Ji = acc(d, B, a["JOINTS_0"]).astype(int); Wi = acc(d, B, a["WEIGHTS_0"]); Wi /= Wi.sum(1, keepdims=True); K = len(names); w0 = np.zeros((len(P), K)); np.add.at(w0, (np.repeat(np.arange(len(P)), 4), Ji.ravel()), Wi.ravel())
 from PIL import Image
-og = json.load(open(f"{ROOT}/m/{name}_chibi.json")); TX = np.array(Image.open(f"{ROOT}/m/" + og["images"][og["textures"][og["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]["uri"]).convert("RGB")).astype(float); th, tw = TX.shape[:2]
+og = json.load(open(f"{ROOT}/blender/src/{name}_chibi.json")); TX = np.array(Image.open(f"{ROOT}/blender/src/img/" + og["images"][og["textures"][og["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]["uri"]).convert("RGB")).astype(float); th, tw = TX.shape[:2]
 col = TX[np.clip((U[:, 1] % 1) * th, 0, th - 1).astype(int), np.clip((U[:, 0] % 1) * tw, 0, tw - 1).astype(int)]
 if CF["plate"]:
     tc = TX[np.clip((U[I].mean(1)[:, 1] % 1) * th, 0, th - 1).astype(int), np.clip((U[I].mean(1)[:, 0] % 1) * tw, 0, tw - 1).astype(int)]; pale = (tc.min(1) > 105) & (tc.max(1) - tc.min(1) < 62); top = P[I][:, :, 1].max(1); I = I[~((top < CF["plate"]) | pale & (top < .11))]
@@ -98,7 +98,7 @@ print(name, "verts", len(P), "cut", int(cut.sum()), "groups", np.bincount(grp, m
 # ---------- motion
 wd, wB = glb(f"{RD}/basic_animations_walking_glb.glb"); wch, wT = chans(wd, wB, 0)
 def raw(f):
-    dd = json.load(open(f"{ROOT}/m/{f}.json")); BB = [base64.b64decode(b["uri"].split(",")[1]) if b["uri"].startswith("data:") else open(f"{ROOT}/m/" + b["uri"], "rb").read() for b in dd["buffers"]]; o = []; t = 0
+    dd = json.load(open(f"{ROOT}/blender/src/{f}.json")); BB = [base64.b64decode(b["uri"].split(",")[1]) if b["uri"].startswith("data:") else open(f"{ROOT}/m/" + b["uri"], "rb").read() for b in dd["buffers"]]; o = []; t = 0
     for b in BB: o.append(t); t += len(b)
     for v in dd["bufferViews"]: v["byteOffset"] = v.get("byteOffset", 0) + o[v["buffer"]]
     for i, ac in enumerate(dd["accessors"]): pass

@@ -144,9 +144,7 @@ s=s.replace(a,"""  {const wick=mat(0x9a7444,0.9);const fruitC=[[0xe0a030,0.06],[
 open('engine.js','w').write(s);print('stall ok')
 
 s=open('engine.js').read()
-a='if(fps<22){useComp=false}'
-assert s.count(a)==1
-s=s.replace(a,'if(fps<24&&window.__lowq)window.__lowq();if(fps<14)useComp=false;if(fps<26&&GRASS)GRASS.count=Math.floor(GRASS.count*0.45);')
+
 open('engine.js','w').write(s);print('perf ok')
 
 s=open('engine.js').read()
@@ -226,7 +224,7 @@ open('engine.js','w').write(s);print('citizens ok')
 s=open('engine.js').read()
 a='function crowdTick(dt){'
 assert s.count(a)==1
-s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_mathens.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
+s=s.replace(a,open('_sway.js').read()+open('_life.js').read()+open('_cull.js').read()+open('_perf.js').read()+open('_throng.js').read()+open('_drama.js').read()+open('_props.js').read()+open('_collide.js').read()+open('_multi.js').read()+open('_water.js').read()+open('_look.js').read()+open('_cloak.js').read()+open('_focus.js').read()+open('_dice.js').read()+open('_mission.js').read()+open('_mathens.js').read()+open('_place.js').read()+open('_anim.js').read()+open('_lift.js').read()+open('_quest.js').read()+open('_table.js').read()+a)
 a='$("box").classList.remove("hidden");setMeter();show(s)}'
 assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
@@ -257,7 +255,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -382,18 +380,19 @@ function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{co
 // leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
 function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
 const GLB_PHOTO={brick_red:["brick",0.45,null],brick_dark:["brick",0.45,null],limestone:["ashlar",0.3,null],stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],snow:null,lead:null,shutter:null,shopfront:null,iron:null,water_sheet:null,earth_wall:["earth",0.3,0xe6d2ac],lacquer:null,tiles_grey:["slate",0.4,0xd2c6b4],bronze:null,paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null]};
+const MATC={};function canonMat(mt){if(!(mt.name in GLB_PHOTO)||mt.map)return mt;const k=[mt.name,mt.color.getHex(),mt.roughness,mt.metalness,mt.side,mt.vertexColors,mt.transparent,mt.flatShading,mt.emissive&&mt.emissive.getHex()].join();return MATC[k]||(MATC[k]=mt)}
 // place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
-function instGLB(url,list){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,sz]: one draw call per mesh of the asset
+function instGLB(url,list,lod){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,sz]: one draw call per mesh of the asset
   loadGLB(url).then(src=>{const g=src.clone(true);g.updateMatrixWorld(true);const T=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
-    g.traverse(m=>{if(!m.isMesh)return;const mt=m.material,P2=GLB_PHOTO[mt.name];if(m.geometry.attributes.color)mt.vertexColors=true;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
-      const im=new THREE.InstancedMesh(m.geometry,mt,list.length);im.castShadow=im.receiveShadow=true;
+    g.traverse(m=>{if(!m.isMesh)return;if(m.geometry.attributes.color)m.material.vertexColors=true;const mt=m.material=canonMat(m.material),P2=mt._ph?null:GLB_PHOTO[mt.name];mt._ph=1;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
+      const im=new THREE.InstancedMesh(m.geometry,mt,list.length);im.receiveShadow=true;im.castShadow=!/_lo\\.glb$/.test(url);
       list.forEach((e,i)=>{T.compose(P.set(e[0],e[1],e[2]),Q.setFromAxisAngle(Y,e[3]),S.set(e[4],e[5],e[6]));T.multiply(m.matrixWorld);im.setMatrixAt(i,T)});
-      const bb=new THREE.Box3();list.forEach(e=>bb.expandByPoint(P.set(e[0],e[1]+3,e[2])));const gs=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gs.setAttribute(k,m.geometry.attributes[k]);gs.setIndex(m.geometry.index);gs.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());m.geometry.computeBoundingSphere();gs.boundingSphere.radius+=3+(m.geometry.boundingSphere.radius+m.geometry.boundingSphere.center.length())*m.matrixWorld.getMaxScaleOnAxis()*Math.max(...list.map(e=>Math.max(e[4],e[5],e[6])));im.geometry=gs;im.frustumCulled=true;scene.add(im)})})}
+      const bb=new THREE.Box3();list.forEach(e=>bb.expandByPoint(P.set(e[0],e[1]+3,e[2])));const gs=new THREE.BufferGeometry();for(const k in m.geometry.attributes)gs.setAttribute(k,m.geometry.attributes[k]);gs.setIndex(m.geometry.index);gs.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());m.geometry.computeBoundingSphere();gs.boundingSphere.radius+=3+(m.geometry.boundingSphere.radius+m.geometry.boundingSphere.center.length())*m.matrixWorld.getMaxScaleOnAxis()*Math.max(...list.map(e=>Math.max(e[4],e[5],e[6])));im.geometry=gs;im.frustumCulled=true;if(lod){im.userData.lod=[lod[0],bb.min.x*.5+bb.max.x*.5,bb.min.z*.5+bb.max.z*.5,Math.hypot(bb.max.x-bb.min.x,bb.max.z-bb.min.z)*.5,lod[1]];im.visible=lod[0]!=="hi"}scene.add(im)})})}
 function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=ry||0;if(Array.isArray(sc))root.scale.set(sc[0],sc[1],sc[2]);else root.scale.setScalar(sc||1);scene.add(root);
-  loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material,n=mt.name;
+  loadGLB(url).then(src=>{const g=src.clone(true);const blobs=[],plants=[];g.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;if(m.geometry.attributes.color)m.material.vertexColors=true;const mt=m.material=canonMat(m.material),n=mt.name;
       if(n==="glass"){m.material=GLASS;return}
       if(n.startsWith("plant")){plants.push(m);return}
-      const P=GLB_PHOTO[n];if(m.geometry.attributes.color)mt.vertexColors=true;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P)photo(mt,P[0],{rep:P[1],tint:P[2]==null?undefined:P[2]})});root.add(g);root.updateMatrixWorld(true);
+      const P=mt._ph?null:GLB_PHOTO[n];mt._ph=1;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P)photo(mt,P[0],{rep:P[1],tint:P[2]==null?undefined:P[2]})});root.add(g);root.updateMatrixWorld(true);
     // each clipped hedge ball in a "plant" mesh becomes a dense blob of leaf cards; vertices are clustered into balls first
     for(const m of plants){m.visible=false;const P=m.geometry.attributes.position,v=new THREE.Vector3(),cl=[];for(let i=0;i<P.count;i+=2){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);
         let c=cl.find(c=>c.s.distanceTo(v)<0.75*(root.scale.y||1));if(!c){c={s:v.clone(),sum:new THREE.Vector3(),n:0,max:0};cl.push(c)}c.sum.add(v);c.n++}

@@ -7,7 +7,7 @@ from PIL import Image
 name = os.environ["N"]; os.makedirs("/tmp/vat", exist_ok=True)
 CL = [("walk", 12, None), ("idle", 6, 4.0), ("talk", 12, 4.0)] + ([("run", 10, None)] if name == "man" else [])
 def imp(f, jpg):
-    d = json.load(open(f"m/{f}.json")); Image.open(f"m/{d['images'][0]['uri']}").convert("RGB").resize((256, 256)).save(f"/tmp/vat/{jpg}.jpg", quality=84); d["images"][0]["uri"] = f"{jpg}.jpg"; p = f"/tmp/vat/{jpg}.gltf"; json.dump(d, open(p, "w"))
+    d = json.load(open(f"blender/src/{f}.json")); Image.open(f"blender/src/img/{d['images'][0]['uri']}").convert("RGB").resize((256, 256)).save(f"/tmp/vat/{jpg}.jpg", quality=84); d["images"][0]["uri"] = f"{jpg}.jpg"; p = f"/tmp/vat/{jpg}.gltf"; json.dump(d, open(p, "w"))
     a0 = set(bpy.data.actions); o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); obs = [o for o in bpy.data.objects if o not in o0]
     return obs, {a.name.split("_")[0].split(".")[0]: a for a in bpy.data.actions if a not in a0}
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -71,4 +71,4 @@ P = np.array(P); NR = np.array(NR); lo = P.min((0, 1)); hi = P.max((0, 1)); rng 
 nz = np.linalg.norm(NR, axis=2, keepdims=True); N8 = np.round(NR / np.maximum(nz, 1e-6) * 127).astype("i1")
 h = json.dumps({"v": len(vs), "i": len(idx), "f": len(P), "lo": [round(float(x), 5) for x in lo], "s": round(float(rng), 5), "clips": meta}).encode()
 open(f"m/va_{name}.bin", "wb").write(struct.pack("<I", len(h)) + h + b" " * (-len(h) % 4) + U.tobytes() + np.array(idx, "<u2").tobytes() + b"\0" * ((-len(idx) * 2) % 4) + Q.tobytes() + b"\0" * ((-Q.nbytes) % 4) + N8.tobytes())
-os.replace(f"/tmp/vat/{name}.jpg", f"m/va_{name}.jpg"); print("VAT", name, h.decode(), os.path.getsize(f"m/va_{name}.bin"))
+os.replace(f"/tmp/vat/{name}.jpg", f"blender/src/img/va_{name}.jpg"); print("VAT", name, h.decode(), os.path.getsize(f"m/va_{name}.bin"))

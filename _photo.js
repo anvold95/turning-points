@@ -1,4 +1,4 @@
-// ---- photo textures: generated photographs (t/*.jpg) swapped in for the procedural canvases once they load ----
+// ---- photo textures: generated photographs (t/*.webp) swapped in for the procedural canvases once they load ----
 // photo(m,"name",{k,tint,n}) replaces m.map with t/name.jpg (k scales the repeat, n is the normal strength). The normal map is
 // derived from the photo itself (nmFrom), and parallax occlusion keeps reading the new map, so joints sink and stones stand up.
 // plaster() and ashlar() materials take a photo automatically when the era lists them in ERA.photoWalls.
@@ -6,7 +6,7 @@
 // (Before, each material made its own canvas and texture; on a phone dozens of 1024px copies crashed the tab.)
 // On phones the photos are scaled down to 512 px once, on load.
 var PHOTO_IMG={},PHOTO_BASE={};const PHOTO_SMALL=Math.min(screen.width,screen.height)<900||/iPhone|iPad|Android/i.test(navigator.userAgent);
-function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{if(!PHOTO_SMALL||im.width<=512)return ok(im);const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(im,0,0,512,512);ok(c)};im.onerror=no;im.src="t/"+f+".jpg"});return PHOTO_IMG[f]}
+function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{if(!PHOTO_SMALL||im.width<=512)return ok(im);const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(im,0,0,512,512);ok(c)};im.onerror=no;im.src=(PHOTO_SMALL?"t/s/":"t/")+f+".webp"});return PHOTO_IMG[f]}
 function photoBase(f,srgb){const k=f+(srgb?"|s":"");if(!PHOTO_BASE[k])PHOTO_BASE[k]=photoLoad(f).then(im=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;
     try{t.anisotropy=Math.min(PHOTO_SMALL?4:8,R.capabilities.getMaxAnisotropy())}catch(e){}t.needsUpdate=true;return t}).catch(()=>null);return PHOTO_BASE[k]}
 function photoTexLin(f){return photoBase(f,false).then(b=>b?b.clone():null)}

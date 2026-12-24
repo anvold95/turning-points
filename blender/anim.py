@@ -9,7 +9,7 @@ FPS = 30
 J = {}; PAR = {}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def imp(f):
-    o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"m/{f}.json"); ob = [o for o in bpy.data.objects if o not in o0]
+    o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"blender/src/{f}.json"); ob = [o for o in bpy.data.objects if o not in o0]
     A = next(o for o in ob if o.type == "ARMATURE"); M = next(o for o in ob if o.type == "MESH" and o.find_armature())
     for o in ob:
         if o.type == "MESH" and o is not M: bpy.data.objects.remove(o)

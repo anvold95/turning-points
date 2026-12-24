@@ -8,8 +8,8 @@ def acc(j, b, i):
     x = np.stack([np.frombuffer(raw[o + k * np.dtype(dt).itemsize: ].tobytes()[:(a['count'] - 1) * st + np.dtype(dt).itemsize].ljust(a['count'] * st, b'\0'), np.uint8).reshape(-1, st)[:, :np.dtype(dt).itemsize].copy().view(dt)[:, 0] for k in range(n)], 1).astype(float)
     return x / {5123: 65535, 5122: 32767, 5121: 255, 5120: 127}[a['componentType']] if a.get('normalized') else x
 def run(n):
-    j = json.load(open(f'{R}/m/{n}.json')); b = base64.b64decode(j['buffers'][0]['uri'].split(',')[1]); p = j['meshes'][0]['primitives'][0]; P = acc(j, b, p['attributes']['POSITION']); U = acc(j, b, p['attributes']['TEXCOORD_0']); I = acc(j, b, p['indices']).astype(int).reshape(-1, 3)
-    im = cv2.imread(f'{R}/m/{n}_0.jpg'); S = im.shape[0]; lo, hi = P.min(0), P.max(0); print(n, 'box', lo.round(2), hi.round(2), 'tris', len(I), 'tex', S)
+    j = json.load(open(f'{R}/blender/src/{n}.json')); b = base64.b64decode(j['buffers'][0]['uri'].split(',')[1]); p = j['meshes'][0]['primitives'][0]; P = acc(j, b, p['attributes']['POSITION']); U = acc(j, b, p['attributes']['TEXCOORD_0']); I = acc(j, b, p['indices']).astype(int).reshape(-1, 3)
+    im = cv2.imread(f'{R}/blender/src/img/{n}_0.jpg'); S = im.shape[0]; lo, hi = P.min(0), P.max(0); print(n, 'box', lo.round(2), hi.round(2), 'tris', len(I), 'tex', S)
     up = int(np.argmax(hi - lo)); Q = (P - lo) / (hi[up] - lo[up]); pos = np.zeros((S, S, 3), np.float32); cov = np.zeros((S, S), bool)
     for t in I:
         u = U[t] * S; x0, y0 = np.maximum(np.floor(u.min(0)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(u.max(0)).astype(int) + 1, S - 1)

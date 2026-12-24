@@ -366,7 +366,7 @@ const tree=(x,z,s)=>organicTree(x,z,(s||1)*1.35,{col:[0x6aa53f,0x7cb24a,0x5c9a3e
      const v=Math.random(),key=v<0.5?"a":v<0.78?"b":"c",f=0.94+Math.random()*0.1,ry=th+(r?0:Math.PI),hy=key==="b"?1:0.9+Math.random()*0.25,hi=polyD(OPEN,x,z)<17&&x>-70&&z<190;
      (hi?L[key]:L[key+"_lo"]).push([x,-.05,z,ry,f,hy,f]);if(x>-155&&x<132&&z>-82&&z<212)put2.push([x,z,Math.abs(c)*HW+Math.abs(s)*HD,Math.abs(s)*HW+Math.abs(c)*HD]);n++}}
  put2.forEach(q=>addBox(q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]));
- for(const k in L){const cells={};L[k].forEach(e=>{const c=Math.floor(e[0]/75)+"_"+Math.floor(e[2]/75);(cells[c]=cells[c]||[]).push(e)});for(const c in cells)instGLB("m/ghouse_"+k+".glb",cells[c])}window.__TOWN=n}
+ for(const k in L){const cells={};L[k].forEach(e=>{const q=k[1]?150:36,c=Math.floor(e[0]/q)+"_"+Math.floor(e[2]/q);(cells[c]=cells[c]||[]).push(e)});for(const c in cells)if(k[1])instGLB("m/ghouse_"+k+".glb",cells[c]);else{instGLB("m/ghouse_"+k+".glb",cells[c],["hi",26]);instGLB("m/ghouse_"+k+"_lo.glb",cells[c],["lo",26])}}window.__TOWN=n}
 
 // ---- FURNISHING: the square as people used it, so no corner is empty ------------------------------------------------------
 {const R0=s=>{let v=s;return()=>{v=(v*16807)%2147483647;return v/2147483647}},r=R0(4242),rr=(a,b)=>a+(b-a)*r(),wood=mat(0xb07a48,.9),dk=mat(0x7a4f2e,.9),lime=mat(0xefe6d2,.95),ivyM=mat(0x5f9a3c,.95),clay=mat(0x9c5636,.9),rope=mat(0xc9a874,1);

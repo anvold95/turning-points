@@ -14,7 +14,7 @@ async function vatLoad(n){const r=await fetch("m/va_"+n+".bin");if(!r.ok)throw n
   const t=new THREE.DataTexture(D,V,F,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
   const g=new THREE.BufferGeometry(),p0=new Float32Array(V*3),u2=new Float32Array(V*2),a=new Float32Array(V);for(let i=0;i<V;i++){a[i]=i;for(let k=0;k<3;k++)p0[i*3+k]=P[i*3+k]/65535*h.s+h.lo[k];u2[i*2]=U[i*2]/65535;u2[i*2+1]=U[i*2+1]/65535}
   g.setAttribute("position",new THREE.BufferAttribute(p0,3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(V*3),3));g.setAttribute("uv",new THREE.BufferAttribute(u2,2));g.setAttribute("aV",new THREE.BufferAttribute(a,1));g.setIndex(new THREE.BufferAttribute(I.slice(),1));
-  const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".jpg",ok,null,no));map.encoding=THREE.sRGBEncoding;
+  const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".webp",ok,null,no));map.encoding=THREE.sRGBEncoding;
   return{g,map,h,u:{vatT:{value:t},vatLo:{value:new THREE.Vector3(...h.lo)},vatS:{value:h.s}}}}
 function spawnThrong(){const T=ERA.throng;if(!T)return;const mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
   Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;

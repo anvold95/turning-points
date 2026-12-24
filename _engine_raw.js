@@ -276,16 +276,10 @@ function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(DPR);R.setSiz
 addEventListener("resize",resize);resize();
 
 // ---------- hand-made Meshy figures that replace a code chibi when they've loaded ----------
-// Models are glTF JSON with the binary buffer inside as base64; we rebuild a GLB in memory
-// so nothing is fetched from a data: address (the artifact host's security policy blocks that).
+// packed by tools/pack.mjs from blender/src
 const GL=THREE.GLTFLoader?new THREE.GLTFLoader():null;
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-async function loadModel(n){const r=await fetch("m/"+n+".json");if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
-  const b=j.buffers[0];const bin=b64bytes(b.uri.slice(b.uri.indexOf(",")+1));delete b.uri;b.byteLength=bin.byteLength;
-  const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new ArrayBuffer(28+jl+bl),dv=new DataView(out),u=new Uint8Array(out);
-  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.byteLength,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);
-  u.set(js,20);for(let i=js.length;i<jl;i++)u[20+i]=0x20;dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u.set(bin,28+jl);
-  return new Promise((res,rej)=>GL.parse(out,"m/",res,rej))}
+async function loadModel(n){if(typeof MeshoptDecoder!=="undefined"&&!GL._mo){GL._mo=1;GL.setMeshoptDecoder(MeshoptDecoder)}const r=await fetch("m/"+n+".glb");if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.arrayBuffer();return new Promise((res,rej)=>GL.parse(b,"m/",res,rej))}
 function fitModel(o,h){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){x.metalness=0;x.roughness=Math.max(0.55,x.roughness||0.6)}})}});
   const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),k=h/sz.y;o.scale.setScalar(k);o.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);const w=new THREE.Group();w.add(o);return w}
 function animStatic(a,w,dt){const u=w.userData;u.t=(u.t||Math.random()*9)+dt;const t=u.t;let sy=1+Math.sin(t*2.2)*0.012,y=0,rz=Math.sin(t*0.9)*0.02;
@@ -528,8 +522,7 @@ function frame(now){
   sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
   cullTick();grade.uniforms.t.value=T%10;
   if(useComp)comp.render();else R.render(scene,camera);
-  frames++;fpsT+=dt;if(!checked&&fpsT>4&&(mode==="walk")){checked=true;const fps=frames/fpsT;if(fps<30){DPR=Math.max(0.75,DPR*0.72);if(fps<22){useComp=false}resize()}}
-  if(mode!=="walk"){frames=0;fpsT=0}
+  gqTick(now);
   requestAnimationFrame(frameS);
 }
 let frameErr=0;function frameS(now){try{frame(now)}catch(e){if(frameErr++<5)console.error("frame",e);requestAnimationFrame(frameS)}}   // one bad thing may not stop the game

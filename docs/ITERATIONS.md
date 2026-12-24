@@ -132,3 +132,8 @@ The owner: "It can’t be only walking about persuading people." The first desig
 - **People** (`_people.js`): skin, hair and clothes differ for everybody. First try split colours across the head; now a mask per figure (`m/reg_*.webp`, made with `tools/dye_regions.js`). The simple crowd figures had torn faces: `blender/vat.py` now leaves the face alone.
 - **Found by the player, not by the tests**: guards spinning when they reached somebody carrying a person (`test/guard_carry.js`), being pushed by the person you carry, cars sideways, torn faces in the crowd.
 - 315 Meshy credits: seven guards, a woman of Liang, a child (`tools/meshy_body.sh`, `tools/borrow.py`).
+
+## M. The story is played (24 December, evening)
+The main story of every age is now a chain of beats in `_play.js` (table `PLAYS`): people talk in short bubbles while you walk together, you answer by stepping into a ring on the ground, the missions are steps of the story, and an idea is given for something you did. The crowd at the end works the same way: ask, step onto the idea that answers, and those you win over walk behind you. The long conversations are still there for whoever stops and talks.
+`test/story.js` walks through an age from start to crowd. Missions are started for real there, but then ended by the test.
+The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`; `test/offline.py` plays with the server switched off).

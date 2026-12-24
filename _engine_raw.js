@@ -398,7 +398,7 @@ function doAct(a){
 // your school: followers gather around what you've built (or the empty plot)
 const PLOT={x:-3,z:26};
 function schoolCentre(){if(!placed.length)return PLOT;let x=0,z=0;placed.forEach(p=>{x+=p.x;z+=p.z});return{x:x/placed.length,z:z/placed.length}}
-function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((id,i)=>{const n=NPC[id];if(!n)return;const a=i/Math.max(3,F.length)*Math.PI*2+0.6,r=3;const tx=c.x+Math.cos(a)*r,tz=c.z+Math.sin(a)*r;
+function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((id,i)=>{const n=NPC[id];if(!n||plNeeds(id))return;const a=i/Math.max(3,F.length)*Math.PI*2+0.6,r=3;const tx=c.x+Math.cos(a)*r,tz=c.z+Math.sin(a)*r;
   if(instant){n.walk=null;n.g.position.set(tx,floorAt(tx,tz),tz);n.g.rotation.y=Math.atan2(c.x-tx,c.z-tz)}else n.walk={pts:[[tx,tz]],i:0}});$("fol").textContent=F.length?"· school "+F.length:""}
 function goalText(){if(st.stage<2)return GOALS[st.stage];const F=st.followers||[];if(F.length>=3)return"";return"Win people over to your school ("+F.length+"/3)"}
 function updateGoal(){$("goalT").textContent=goalText()||"";setMeter();if(st.stage===2&&(st.followers||[]).length>=3&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}
@@ -471,7 +471,7 @@ function frame(now){
   for(const id in NPC){const n=NPC[id];if(!n||!n.g.visible)continue;
     if(n.walk){const p=n.walk.pts[n.walk.i];const dx=p[0]-n.g.position.x,dz=p[1]-n.g.position.z,d=Math.hypot(dx,dz);
       if(d<0.1){n.walk.i++;if(n.walk.i>=n.walk.pts.length){if(n.walk.hide)n.g.visible=false;n.walk=null;play(n,"idle")}}
-      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=Math.min(1.5,(n.ws||1)*1.7)*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/(n.ws||.78))}
+      else{let e=Math.atan2(dx,dz)-n.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));n.g.rotation.y+=Math.max(-3.6,Math.min(3.6,e*6))*dt;const end=n.walk.i===n.walk.pts.length-1&&!n.walk.hide?Math.min(1,d*1.6+.25):1,top=(n.lead?2.5:Math.min(1.5,(n.ws||1)*1.7))*Math.max(0,Math.cos(e))*end;n.v=(n.v||0)+(top-(n.v||0))*Math.min(1,dt*4);const s=Math.min(d,n.v*dt);n.g.position.x+=dx/d*s;n.g.position.z+=dz/d*s;play(n,"walk",0.25);if(n.act&&n.act.walk)n.act.walk.timeScale=Math.max(.5,n.v/(n.ws||.78))}
       n.g.position.y=floorAt(n.g.position.x,n.g.position.z)}
     else{n.v=0;const talking=speaking===id;
       const near=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz)<6;
@@ -480,9 +480,9 @@ function frame(now){
       if(lookAt){const want=Math.atan2(lookAt.x-n.g.position.x,lookAt.z-n.g.position.z);let d=want-n.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.g.rotation.y+=d*Math.min(1,dt*2.5)}}
     if(n.rig&&!n.pup&&(n.hd===undefined||n.hdc!==n.c)){n.hdc=n.c;n.hq=null;n.hd=n.c.getObjectByName("Head")||null}if(n.hd)headOff(n,n.hd);n.mixer.update(dt);if(n.hd&&n.rig&&!n.pup)headOn(n,n.hd,n.lookD||0,dt);
     n.ring.material.opacity=(n===tgt&&mode==="walk")?0.35+Math.sin(T*3)*0.25:0;
-    const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
+    const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&!plHold(id)&&startNode(id)){best=d;nearNpc=n}}
   if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];a.classList.remove("hidden")}else a.classList.add("hidden");
-    if(MPP.wp||tgt){const gp=MPP.wp||tgt.g.position,ang=Math.atan2(-(gp.x-st.px),-(gp.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
+    const pg=MPP.wp?null:plGoal();if(MPP.wp||tgt||pg){const gp=MPP.wp||(pg?{x:pg[0],z:pg[1]}:tgt.g.position),ang=Math.atan2(-(gp.x-st.px),-(gp.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
   nearHide();cullTick();grade.uniforms.t.value=T%10;

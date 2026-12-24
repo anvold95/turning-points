@@ -137,7 +137,7 @@ function swayTrial(ask){const C=ERA.crisis;if(!SW||SW.verdict||mode!=="walk")ret
 let swZero=0,swGoal=null;
 function swayTick(){if(!ERA.crisis||!CITS.length)return;if(st.sway!==SW||!SW){SW=null;swayInit();if(!SW)return}
   const on=swayOn(),walking=mode==="walk";$("sway").classList.toggle("hidden",!(on&&walking));document.body.classList.toggle("swayOn",!!on);
-  if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(ERA.crisis.intro||"New: change minds. Walk up to someone and use an idea."),1200)}
+  if(on&&!swTold&&walking&&!SW.told){swTold=true;SW.told=1;swayHud();setTimeout(()=>flash(window.__old||CLASSROOM?(ERA.crisis.intro||"New: change minds."):"Ask people what they think. Then step onto the idea that answers them."),1200)}
   if(walking&&st.storyDone&&SW.clock<=0&&!SW.verdict&&!st.ended){swZero=(swZero||0)+1;if(swZero>40){swZero=0;swayTrial(false);return}}else swZero=0;
   if(SW&&swGoal!==SW){swGoal=SW;setTimeout(updateGoal,60)}
   nearCit=null;let best=2.3;

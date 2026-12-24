@@ -19,7 +19,7 @@ function doAct(a){
 // your school: followers gather around what you've built (or the empty plot)
 const PLOT={x:-3,z:26};
 function schoolCentre(){if(!placed.length)return PLOT;let x=0,z=0;placed.forEach(p=>{x+=p.x;z+=p.z});return{x:x/placed.length,z:z/placed.length}}
-function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((id,i)=>{const n=NPC[id];if(!n)return;const a=i/Math.max(3,F.length)*Math.PI*2+0.6,r=3;const tx=c.x+Math.cos(a)*r,tz=c.z+Math.sin(a)*r;
+function regroup(instant){const c=schoolCentre(),F=st.followers||[];F.forEach((id,i)=>{const n=NPC[id];if(!n||plNeeds(id))return;const a=i/Math.max(3,F.length)*Math.PI*2+0.6,r=3;const tx=c.x+Math.cos(a)*r,tz=c.z+Math.sin(a)*r;
   if(instant){n.walk=null;n.g.position.set(tx,floorAt(tx,tz),tz);n.g.rotation.y=Math.atan2(c.x-tx,c.z-tz)}else n.walk={pts:[[tx,tz]],i:0}});$("fol").textContent=F.length?"· school "+F.length:""}
 function goalText(){if(st.stage<2)return GOALS[st.stage];const F=st.followers||[];if(F.length>=3)return"";return"Win people over to your school ("+F.length+"/3)"}
 function updateGoal(){$("goalT").textContent=goalText()||"";setMeter();if(st.stage===2&&(st.followers||[]).length>=3&&!st.toldTravel){st.toldTravel=true;save();setTimeout(()=>$("travelV").classList.remove("hidden"),900)}}

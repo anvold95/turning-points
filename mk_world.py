@@ -239,10 +239,10 @@ assert s.count(a)==1
 s=s.replace(a,a+'swayTick(dt);lifeTick();tableTick();')
 a='else if(nearClaim){a.textContent="Challenge: “"'
 assert s.count(a)==1
-s=s.replace(a,'else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}'+a)
+s=s.replace(a,'else if(nearCit&&PLY.ask){a.classList.add("hidden")}else if(nearCit&&plCan(nearCit)){a.textContent="💭 What do you think, "+(nearCit.name||"friend")+"?";a.classList.remove("hidden")}else if(nearCit){a.textContent="Talk to "+(nearCit.name||nearCit.role.replace(/^An? /,m=>m.toLowerCase()));a.classList.remove("hidden")}'+a)
 a='$("act").onclick=()=>{if(nearNpc)startTalk(nearNpc);else '
 assert s.count(a)==1
-s=s.replace(a,a+'if(nearCit)verbOpen(nearCit);else ')
+s=s.replace(a,a+'if(nearCit&&PLY.ask){}else if(nearCit&&plCan(nearCit))plDoubt(nearCit);else if(nearCit)verbOpen(nearCit);else ')
 assert '(mode==="walk"||mode==="build")&&mag>0.08' in s
 s=s.replace('(mode==="walk"||mode==="build")&&mag>0.08','(mode==="walk"||mode==="build")&&mag>0.08&&!(LF.lock>0)',1)
 s=s.replace('PV.z*=7/w}}moving=true;','PV.z*=7/w}}moving=true;plSp=sp;plVx=vx;plVz=vz;')
@@ -270,7 +270,7 @@ assert s.count(a)==1
 s=s.replace(a,'const rx=-tmp.z,rz=tmp.x;if(swm)tmp2.set(fp.x-tmp.x*swD+rx*swD*0.3,gy+1.35,fp.z-tmp.z*swD+rz*swD*0.3);else tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);')
 a='function updateGoal(){$("goalT").textContent=goalText()||"";'
 assert s.count(a)==1
-s=s.replace(a,'function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b><small>"+(goalText()||"")+"</small>";else $("goalT").textContent=goalText()||""}')
+s=s.replace(a,'function updateGoal(){{const q=typeof questText==="function"?questText():null;$("goal").classList.toggle("cr",!!q);if(q)$("goalT").innerHTML="<b>"+q+"</b>"+(plText()?"":"<small>"+(goalText()||"")+"</small>");else $("goalT").textContent=goalText()||""}')
 a='scene.add(moonL);scene.add(moonL.target);'
 assert s.count(a)==1
 s=s.replace(a,a+"""
@@ -451,8 +451,8 @@ assert s.count(a)==1
 s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);wayTick(dt);bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
+s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);plTick(dt);wayTick(dt);bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
+s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={wyGoalT:()=>wyGoal(),wyPath:(x,z)=>{const F=wyField(x,z);if(!F)return[[x,z]];WY.f=F;let P=null;try{P=wyTrace(x,z)}catch(e){}WY.t=0;return P&&P.length?P:[[x,z]]},msEnd,PLY,PLAYS,plBeat,plOn,plDoubt,plCan,TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown

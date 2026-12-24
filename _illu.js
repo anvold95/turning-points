@@ -6,7 +6,7 @@
 var ILLUU={value:ILLU};
 function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.userData.illu=false;m.userData.illuAvg=null;m.userData.illuMap=undefined}if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.illu=true;m.userData.illuOwn=m.uuid;
   const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
-  m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;sh.uniforms.illuAvg=m.userData.illuAvg;
+  m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;sh.uniforms.illuCh={value:m.userData.dy||m.userData.cp?1:0};sh.uniforms.illuAvg=m.userData.illuAvg;
     sh.vertexShader="varying vec3 vIW;varying vec3 vIN;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
  {vec4 iw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -14,7 +14,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
  #endif
  vIW=(modelMatrix*iw).xyz;vIN=normalize(mat3(modelMatrix)*objectNormal);}`);
     const LB=THREE.ShaderChunk.lights_fragment_begin,LS="directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ]";sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_begin>",LB.replace(LS,LS.replace("*= all","*= illuSh = all")));
-    sh.fragmentShader="float illuSh=1.;uniform float illuU;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
+    sh.fragmentShader="float illuSh=1.;uniform float illuU,illuCh;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
       +"vec3 dab(vec2 p,float s,float asp,float base,float spread){vec2 g=p/s,i0=floor(g-.5);vec3 R=vec3(.5,0.,.5);float best=-1.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 c=i0+vec2(float(i),float(j));float h1=ih(c),h2=ih(c+17.3),h3=ih(c+41.7);vec2 q=g-c-.5-(vec2(h1,h2)-.5)*.42;float a=base+(h3-.5)*spread,ca=cos(a),sa=sin(a);q=vec2(ca*q.x+sa*q.y,(-sa*q.x+ca*q.y)/asp)/.72;float e=inz(vec2(q.x*2.2,q.y*7.)+c*7.)-.5;float m=1.-smoothstep(.62,.98,q.x*q.x*q.x*q.x+q.y*q.y+e*.7);if(m>.02&&h2>best){R=mix(R,vec3(h1,m*(.82+.36*e),h3),m);best=h2;}}return R;}\n"
       +sh.fragmentShader.replace("#include <map_fragment>",`#ifdef USE_MAP
  vec4 sampledDiffuseColor=texture2D(map,vUv);if(illuU>0.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuAvg.y).rgb;diffuseColor*=sampledDiffuseColor;
@@ -36,12 +36,14 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    if(up&&illuAvg.z<0.5){float g1=inz(p*.055),g2=inz(p*.11+40.);pa*=mix(vec3(1.),mix(vec3(1.14,.98,.86),vec3(1.05,.93,.97),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.85);pa*=1.+.16*(g2-.5);}
    float L=dot(pa,vec3(.3,.59,.11));pa=max(mix(vec3(L),pa,1.24),vec3(0.));
    // warm light, cool violet-blue shadow; the edge between them is broken up by the brush
-   float vb=v+((b1.x-.5)*.10+(b2.x-.5)*.08*b2.y)*fade;
+   if(illuCh>.5)fade*=.12;float vb=v+((b1.x-.5)*.10+(b2.x-.5)*.08*b2.y)*fade;
    vec3 lit=pa*vec3(1.05,1.03,.93)*(0.86+0.42*v)+vec3(.02,.02,.01);vec3 shd=pa*vec3(.56,.64,.98)*0.8+vec3(.015,.025,.07);
    vec3 col=mix(shd,lit,smoothstep(0.40,0.58,vb));
+   // people: a warm, gentle shade that follows the round of the face, no hard edge and no blue skin
+   if(illuCh>.5)col=mix(pa*vec3(.80,.73,.74)+vec3(.012,.008,.012),lit,smoothstep(.02,.62,s));
    float sat=max(pa.r,max(pa.g,pa.b))-min(pa.r,min(pa.g,pa.b));float hu=.35+.65*smoothstep(.04,.25,sat);
    // where something stands in the way of the sun: a cool shadow with a brushed edge, never a grey one
-   {float k=(1.-illuSh)*(1.-smoothstep(23.,29.,d*.85));k=smoothstep(.22,.8,k+(b1.x-.5)*.34*fade*step(.02,k));col=mix(col,min(col,pa*mix(vec3(.73,.72,.745),vec3(.66,.67,.80),smoothstep(.04,.24,sat))+vec3(.004,.006,.010)),k*(up?.86:.6));}
+   {float k=(1.-illuSh)*(1.-smoothstep(23.,29.,d*.85));k=smoothstep(.22,.8,k+(b1.x-.5)*.34*fade*step(.02,k));col=mix(col,min(col,pa*mix(vec3(.73,.72,.745),vec3(.66,.67,.80),smoothstep(.04,.24,sat))+vec3(.004,.006,.010)),k*(illuCh>.5?.30:up?.86:.6));}
    vec3 t1=b1.z<.34?vec3(1.12,1.03,.86):(b1.z<.67?vec3(.92,.98,1.13):vec3(1.05,.96,1.05)),t2=b2.z<.4?vec3(1.10,1.06,.9):(b2.z<.75?vec3(.9,1.0,1.12):vec3(1.1,.95,.98));
    col*=mix(vec3(1.),t1*(.92+.17*b1.x),b1.y*fade*hu*(up?.85:1.15));col*=mix(vec3(1.),t2*(.92+.18*b2.x),b2.y*fade*hu*(up?.8:1.05));
    // light seeping through where the strokes do not quite meet

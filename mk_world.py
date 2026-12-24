@@ -452,7 +452,7 @@ s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);wayTick(dt);bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
+s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown

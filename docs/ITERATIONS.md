@@ -120,3 +120,15 @@ The owner: "It can’t be only walking about persuading people." The first desig
   - people pushed you aside half a metre in one frame
 - **Light**: the sun's shadows were almost invisible in the painted look. They are now cool, brushed shadows on the ground.
 - Set shots turn away from walls; people step out of the line between you and the camera; speech bubbles stay on the screen.
+
+## L. A bigger city, things of your own, and friends (24 Dec, day)
+- **Jerusalem 1961 and New York** rebuilt in Blender (`blender/jeru.py`, `blender/nyc.py`); 13 building materials, ready-made places, furniture that can be used (`_build.js`, `blender/pieces.py`).
+- **Doors** (`_inside.js`, `_rooms.js`): five houses in every age, fifteen plans (courtyard, cellar, hall, attic, bar, press…) with names of their own; keys, finds, four clues in every age that can be argued with (`_clues.js`). **Focus** (`_sense.js`) shows what is near.
+- **The bag** (`_bag.js`, `blender/things.py`): 27 things to wear, hold, eat, plant, give, sell. A thing is cheap where it is made and dear elsewhere. A present every day at the school; Pandora's jar in Athens once you have heard the story.
+- **Map and story** (`_map.js`): the map is the city drawn from above from the real models. A light on the ground leads round the houses to the next step.
+- **Traffic** (`_traffic.js`): drivers need a moment to brake and can hit you; people wait at the kerb. 90 seconds in New York, 105 people, 11 cars: nobody inside a car.
+- **Together** (`_together.js`, `test/together.py`): ask, agree, arrive in the same room with the same code; visit a friend's school; swap things.
+- **Controller and keys** (`_pad.js`, `test/pad.js` plays intro, walking, bag, menu, map, building and a conversation with a make-believe controller). Not tried on a real Xbox.
+- **People** (`_people.js`): skin, hair and clothes differ for everybody. First try split colours across the head; now a mask per figure (`m/reg_*.webp`, made with `tools/dye_regions.js`). The simple crowd figures had torn faces: `blender/vat.py` now leaves the face alone.
+- **Found by the player, not by the tests**: guards spinning when they reached somebody carrying a person (`test/guard_carry.js`), being pushed by the person you carry, cars sideways, torn faces in the crowd.
+- 315 Meshy credits: seven guards, a woman of Liang, a child (`tools/meshy_body.sh`, `tools/borrow.py`).

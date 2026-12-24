@@ -10,7 +10,7 @@ window.D=__dbg;window.RR=D.R.render;window.step=(s,h)=>{D.R.render=()=>{};for(le
 async def main():
     async with async_playwright() as p:
         kw = dict(executable_path=CH) if CH else {}; b = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **kw)
-        g = await b.new_page(viewport=dict(width=int(os.environ.get("W", 390)), height=int(os.environ.get("H", 780)))); g.set_default_timeout(300000); g.on("pageerror", lambda e: print("PAGEERR", str(e)[:300])); g.on("console", lambda m: m.type == "error" and "ERR_" not in m.text and print("ERR", m.text[:300]))
+        g = await b.new_page(viewport=dict(width=int(os.environ.get("W", 390)), height=int(os.environ.get("H", 780))), **(dict(has_touch=True, is_mobile=True, device_scale_factor=3) if os.environ.get("MOB") else {})); g.set_default_timeout(300000); g.on("pageerror", lambda e: print("PAGEERR", str(e)[:300])); g.on("console", lambda m: m.type == "error" and "ERR_" not in m.text and print("ERR", m.text[:300]))
         async def r(q):
             u = q.request.url
             if "cdn.jsdelivr.net/npm/three@0.147.0/" in u: await q.fulfill(path=T3 + u.split("three@0.147.0/")[1], content_type="application/javascript")

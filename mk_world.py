@@ -110,19 +110,13 @@ s=s.replace('try{spawnClaims()}catch(e){console.warn("claims",e)}','try{spawnCla
 s=s.replace('claimTick(T);','claimTick(T);activityTick(T);',1)
 a='}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else a.classList.add("hidden");'
 assert s.count(a)==1
-s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else a.classList.add("hidden");')
+s=s.replace(a,'}else if(nearClaim){a.textContent="Challenge: “"+nearClaim.c.label+"”";a.classList.remove("hidden")}else if(nearAct){a.textContent=nearAct.a.label;a.classList.remove("hidden")}else if(US&&US.k==="swing"){a.textContent="🎠 Push";a.classList.remove("hidden")}else if(nearPc){a.textContent=PUSE[PIECES[nearPc.t].use];a.classList.remove("hidden")}else a.classList.add("hidden");')
 a='else if(nearClaim)challengeClaim(nearClaim)};'
 assert s.count(a)==1
-s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct)};')
+s=s.replace(a,'else if(nearClaim)challengeClaim(nearClaim);else if(nearAct)startActivity(nearAct);else if(!usePush()&&nearPc)pieceUse(nearPc)};')
 open('engine.js','w').write(s);print('acts ok')
 
 s=open('engine.js').read()
-a='function renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}'
-assert s.count(a)==1
-s=s.replace(a,'const UNLOCK={amphora:2,tree:3,brazier:4,lamp:5,statue:7,fountain:10};function totalInsight(){return PROFILE.insight||0}function locked(k){return (UNLOCK[k]||0)>totalInsight()}\nfunction renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>locked(k)?`<button data-k="${k}" style="opacity:.45">🔒 ${d.label} · ${UNLOCK[k]}✦</button>`:`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}')
-a='$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;buildSel=b.dataset.k;'
-assert s.count(a)==1
-s=s.replace(a,'$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(locked(b.dataset.k)){flash("Earn "+UNLOCK[b.dataset.k]+" insight to unlock this. Expose claims and finish activities.");return}buildSel=b.dataset.k;')
 # insight also counts in the profile, shown in the top bar
 s=s.replace('st.insight=(st.insight||0)+1;save();','st.insight=(st.insight||0)+1;PROFILE.insight=(PROFILE.insight||0)+1;save();updInsight();',1)
 s=s.replace('st.insight=(st.insight||0)+2;save();','st.insight=(st.insight||0)+2;PROFILE.insight=(PROFILE.insight||0)+2;save();updInsight();',1)
@@ -230,7 +224,7 @@ assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
 a='function floorAt(x,z){for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz)return f.h;return 0}'
 assert s.count(a)==1
-s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z){let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h}')
+s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z){let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h+solStep(x,z)}')
 a='const gy=floorAt(st.px,st.pz);'
 assert s.count(a)==1
 s=s.replace(a,'const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;')
@@ -255,7 +249,7 @@ s=s.replace('[st.px,st.pz]=collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);moving=tr
 assert 'plSp=sp' in s
 a='window.__dbg={Snd,emote,CITS,'
 assert s.count(a)==1
-s=s.replace(a,'window.__dbg={Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,HM,home,homeBuild,homeTalk,homeQuarrel,homePack,homeUnpack,homeStones,hDays,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
+s=s.replace(a,'window.__dbg={M,BL,bCheck,PLB,pieceUse,useEnd,useJump,US:()=>US,topAt,PIECES,BSETS,BMAT,Snd,emote,CITS,PROPS,CK,msStop,dcThrow,dcShut,DC,dcUp,gameOpen,FO,MS,msBegin,msFree,placeFind,PL,mpGot,BT,WU,GQ,gqSet,btTick,warmTick,cullTick,HM,home,homeBuild,homeTalk,homeQuarrel,homePack,homeUnpack,homeStones,hDays,LF,ANI,aniRig,floorAt,knock:(c,a,f)=>citKnock(c,a,f,true),AONE,liftDo,liftThrow,lookOpen,PROFILE,WAT,watAt,MP,mpHost,mpJoin,mpSend,mpOpen,addPiece,colliders,placed,SOL,THR,solAt,solPush,blocked,collide,ERA,handDo,jump,JMP,swayVotes,TACT,lifeTap,lifeHit,waySchool,floorAt,plAct,pa:()=>PA,du:()=>DU,sw:()=>SW,pl:()=>player,')
 a='if(mode==="walk"){const a=$("act");if(nearNpc){'
 assert s.count(a)==1
 s=s.replace(a,'if(nearNpc&&nearCit&&Math.hypot(nearCit.x-st.px,nearCit.z-st.pz)<Math.hypot(nearNpc.g.position.x-st.px,nearNpc.g.position.z-st.pz)-0.8)nearNpc=null;'+a)
@@ -457,7 +451,7 @@ assert s.count(a)==1
 s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
-s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(mode===\'build\')placeHint();cineTick(dt);')
+s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
 s=s.replace('window.__dbg={','window.__dbg={AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+vx*sp*dt,st.pz+vz*sp*dt,0.35);'
 assert s.count(a)==1

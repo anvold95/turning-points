@@ -2,7 +2,9 @@
 // m/col_<era>.json is a map of everything solid between knee and chest height, measured from the world's own geometry (tools/bake_col.py).
 // It is used on top of the hand-set colliders, for the player, the townspeople and the crowd.
 const SOL={b:null,x:0,z:0,n:0,m:0,s:.2};
-function solLoad(){if(window.__nocol)return;fetch("m/col_"+ERA.key+".json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const dec=d=>{const t=atob(d),b=new Uint8Array(j.n*j.m);let o=0,v=0,i=0;while(i<t.length){let k=0,sh=0,c;do{c=t.charCodeAt(i++);k|=(c&127)<<sh;sh+=7}while(c&128);if(v)b.fill(1,o,o+k);o+=k;v^=1}return b};Object.assign(SOL,j,{b:dec(j.d),h:j.h?dec(j.h):null,d:0})}).catch(()=>{})}
+function solLoad(){if(window.__nocol)return;fetch("m/col_"+ERA.key+".json").then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const dec=d=>{const t=atob(d),b=new Uint8Array(j.n*j.m);let o=0,v=0,i=0;while(i<t.length){let k=0,sh=0,c;do{c=t.charCodeAt(i++);k|=(c&127)<<sh;sh+=7}while(c&128);if(v)b.fill(1,o,o+k);o+=k;v^=1}return b};const decE=d=>{const t=atob(d),b=new Uint8Array(j.n*j.m);let o=0,i=0;while(i<t.length){let k=0,sh=0,c;do{c=t.charCodeAt(i++);k|=(c&127)<<sh;sh+=7}while(c&128);const v=t.charCodeAt(i++);if(v)b.fill(v,o,o+k);o+=k}return b};Object.assign(SOL,j,{b:dec(j.d),h:j.h?dec(j.h):null,e:j.e?decE(j.e):null,d:0});SOLE=SOL}).catch(()=>{})}
+// how much higher than the plain ground a step, a slab or a kerb is here
+var SOLE;function solStep(x,z){const S=SOLE;if(!S||!S.e)return 0;const i=Math.floor((x-S.x)/S.s),j=Math.floor((z-S.z)/S.s);return i<0||j<0||i>=S.n||j>=S.m?0:S.e[j*S.n+i]/50}
 function solAt(x,z,r){const S=SOL;if(!S.b)return false;const s=S.s,i0=Math.max(0,Math.floor((x-r-S.x)/s)),i1=Math.min(S.n-1,Math.floor((x+r-S.x)/s)),j0=Math.max(0,Math.floor((z-r-S.z)/s)),j1=Math.min(S.m-1,Math.floor((z+r-S.z)/s));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(S.b[j*S.n+i]){const cx=S.x+i*s,cz=S.z+j*s,dx=x-Math.max(cx,Math.min(x,cx+s)),dz=z-Math.max(cz,Math.min(z,cz+s));if(dx*dx+dz*dz<r*r)return true}return false}
 function solPush(x,z,r){const S=SOL;if(!S.b)return[x,z];const s=S.s;

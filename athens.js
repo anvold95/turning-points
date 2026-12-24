@@ -290,9 +290,12 @@ const KH=6.6,kolH=(x,z)=>{if(!inPoly(KOL,x,z))return 0;const t=Math.min(1,polyD(
  const rk=mat(0xc9bb9c,0.95);photo(rk,"rock",{k:1,tint:0xe0d3ba});inst(new THREE.DodecahedronGeometry(1,0),rk,150,(i,o)=>{const j=i%6,a=KOL[j],b=KOL[j+1],t=Math.random(),q=rnd(1,5),x=a[0]+(b[0]-a[0])*t-q,z=a[1]+(b[1]-a[1])*t+rnd(-1,1);o.position.set(x,kolH(x,z)-.1,z);o.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));const s=rnd(.4,1.3);o.scale.set(s,s*.7,s)}).castShadow=true}
 
 // ---- water: the Eridanos in its stone channel in front of the Painted Stoa, the Great Drain down the west side -----
-{const stoneM=mat(0xa3967c,0.95),darkM=mat(0x6b6458,1);const ER=PP([[545,273],[640,252],[735,229],[860,196],[1000,150]]),DR=PP([[556,274],[573,316],[545,480],[508,724]]),DB=PP([[508,724],[600,817],[895,788],[968,930]]),DS=PP([[508,724],[420,770],[340,850],[262,930]]);
- ribbon(ER,2.6,M.water,0.05);for(const s of[-1.55,1.55])along(ER,1.3,(x,z,a,k,l)=>{const o=mesh(new THREE.BoxGeometry(.5,.34,l*.96),stoneM,x+Math.cos(a)*s,.14,z-Math.sin(a)*s);o.rotation.y=a});
- for(const [px,py] of [[585,264],[668,245]]){const [x,z]=U(px,py),o=mesh(new THREE.BoxGeometry(3.4,.22,4.4),stoneM,x,.3,z);o.rotation.y=.23;floors.push({minx:x-1.9,maxx:x+1.9,minz:z-2.4,maxz:z+2.4,h:.42})}
+{const stoneM=mat(0xa3967c,0.95),darkM=mat(0x6b6458,1);const ER=PP([[-78,-108],[80,-8],[185,59],[300,120],[400,172],[470,207],[530,238],[585,253],[640,250],[735,229],[860,196],[1000,150],[1138,108],[1330,44]]),DR=PP([[566,256],[573,316],[545,480],[508,724]]),DB=PP([[508,724],[600,817],[895,788],[968,930]]),DS=PP([[508,724],[420,770],[340,850],[262,930]]);
+ ROADS.push([ER,4.4]);ribbon(ER,2.6,M.water,0.05);for(const s of[-1.55,1.55])along(ER,1.3,(x,z,a,k,l)=>{const o=mesh(new THREE.BoxGeometry(.5,.34,l*.96),stoneM,x+Math.cos(a)*s,.14,z-Math.sin(a)*s);o.rotation.y=a});
+ // stone bridges wherever a road meets the river: two abutments, a slightly arched deck, a low parapet
+ for(const [px,py,w] of [[587,253,4.4],[668,243,4.4],[735,229,6.4],[418,181,5],[800,212,5.4],[1138,108,4.6]]){const [x,z]=U(px,py);let b=9e9,a=0;for(let i=0;i<ER.length-1;i++){const d=segD(x,z,ER[i][0],ER[i][1],ER[i+1][0],ER[i+1][1]);if(d<b){b=d;a=Math.atan2(ER[i+1][0]-ER[i][0],ER[i+1][1]-ER[i][1])}}
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=a;scene.add(g);for(let k=-4;k<=4;k++){const y=.42-k*k*.016,o=new THREE.Mesh(new THREE.BoxGeometry(.56,.2,w),stoneM);o.position.set(k*.55,y-.1,0);o.rotation.z=-k*.055*-1;o.rotation.z=-k*.058;o.castShadow=o.receiveShadow=true;g.add(o)}
+  const c=Math.cos(a),n=Math.sin(a);floors.push({minx:x-4.4,maxx:x+4.4,minz:z-4.4,maxz:z+4.4,h:.43,fn:(X,Z)=>{const u=(X-x)*c-(Z-z)*n,v=(X-x)*n+(Z-z)*c;return Math.abs(v)>w/2+.1||Math.abs(u)>2.6?0:Math.max(0,.43-u*u*.053)}})}
  for(const D of [DR,DB,DS]){ribbon(D,1.0,darkM,.055);const L=[];along(D,1.1,(x,z,a,k,l)=>L.push([x,z,a,k,l]));
   inst(new THREE.BoxGeometry(.32,.2,1.04),stoneM,L.length*2,(i,o)=>{const q=L[i>>1],s=i%2?.66:-.66;o.position.set(q[0]+Math.cos(q[2])*s,.09,q[1]-Math.sin(q[2])*s);o.rotation.y=q[2]+rnd(-.03,.03);o.scale.y=rnd(.8,1.2)});
   const cov=L.filter(q=>(q[3]*7)%11<7);inst(new THREE.BoxGeometry(1.6,.13,1),stoneM,cov.length,(i,o)=>{const q=cov[i];o.position.set(q[0],.14,q[1]);o.rotation.y=q[2]+rnd(-.05,.05)})}}
@@ -394,7 +397,7 @@ const tree=(x,z,s)=>organicTree(x,z,(s||1)*1.35,{col:[0x6aa53f,0x7cb24a,0x5c9a3e
  inst(ampG,clay,J.length,(i,o)=>{o.position.set(J[i][0],0,J[i][1]);o.scale.setScalar(J[i][2]);o.rotation.y=i;if(i%9===4){o.rotation.z=1.45;o.position.y=.2}}).castShadow=true;
  inst(rbox(2,.14,.62,.05),M.marble,BN.length,(i,o)=>{o.position.set(BN[i][0],.5,BN[i][1]);o.rotation.y=BN[i][2]}).castShadow=true;inst(rbox(.24,.46,.5,.05),M.marble,BN.length*2,(i,o)=>{const q=BN[i>>1],s=i%2?.75:-.75;o.position.set(q[0]+Math.cos(q[2])*s,.23,q[1]-Math.sin(q[2])*s);o.rotation.y=q[2]});
  inst(new THREE.CylinderGeometry(.34,.24,.36,14),rope,K.length,(i,o)=>{o.position.set(K[i][0],.18,K[i][1]);o.scale.setScalar(K[i][2])}).castShadow=true;inst(new THREE.SphereGeometry(.28,10,8,0,6.3,0,1.7),mat(0x8fb04a,.8),K.length,(i,o)=>{o.position.set(K[i][0],.3*K[i][2],K[i][1]);o.scale.set(K[i][2],.5,K[i][2])});
- inst(new THREE.SphereGeometry(.42,12,9),mat(0xdcc79a,1),SK.length,(i,o)=>{o.position.set(SK[i][0],.34,SK[i][1]);o.scale.set(SK[i][2]*.8,1,SK[i][2]*.8)}).castShadow=true;
+ inst((()=>{const g=new THREE.LatheGeometry([[0,0],[.3,0],[.4,.06],[.42,.2],[.38,.38],[.27,.54],[.11,.64],[.085,.68],[.1,.71],[.19,.8],[.2,.83],[.13,.8],[0,.76]].map(p=>new THREE.Vector2(...p)),18),P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k),a=Math.atan2(z,x),w=1+Math.sin(a*3+y*5)*.05+Math.sin(a*7)*.03*(y>.4?2:.6);P.setXYZ(k,x*w+y*y*.12,y-Math.max(0,x)*.06,z*w)}g.computeVertexNormals();return g})(),(()=>{const m=mat(0xb98f58,1);photo(m,"canvas",{rep:[5,3],tint:0xcfa468});return m})(),SK.length,(i,o)=>{o.position.set(SK[i][0],0,SK[i][1]);o.rotation.set(0,i*2.1,0);o.scale.set(SK[i][2]*.85,1,SK[i][2]*.85)}).castShadow=true;
  // awnings on poles: shade for the sellers in the south half
  [[655,640,.2,"#e8826a"],[600,700,-.3,"#4c8fd6"],[690,610,.5,"#f2c14e"],[640,850,.1,"#5fb548"],[840,690,-.5,"#e8826a"],[735,905,.25,"#4c8fd6"]].forEach(([px,py,ry,c])=>{const [x,z]=U(px,py);if(free(x,z,2))stall(x,z,ry,c,"#fff4dc")});
  // statues of athletes and generals on plinths beside the track and the Way
@@ -427,9 +430,8 @@ fire(-23.2,-25.4,0,"torch");fire(-20.6,-15.2,0,"torch");fire(4,-35.5,0,"torch");
    // the Erechtheion and the bronze Athena Promachos beside it
    A(new THREE.BoxGeometry(12,7,22),ashlar(0xe6dccb,{rows:8,cols:4}),-34,TOP+3,-14).rotation.y=0.1;for(let i=0;i<6;i++)A(new THREE.CylinderGeometry(0.45,0.5,7,16),marb,-40+i*2.4,TOP+3.4,-2.5);
    A(new THREE.CylinderGeometry(0.9,1.4,4,12),marb,-18,TOP+2,6);const ath=A(new THREE.ConeGeometry(1.1,9,10),mat(0x8a6a3a,0.4,{metalness:0.7}),-18,TOP+8.5,6);
-   // the Propylaia gateway at the west end, with the ramp climbing to it
-   for(let i=0;i<6;i++)A(shaft,marb,-62,TOP-1.2,-11+i*4.4).scale.set(2.4,1,2.4);A(new THREE.BoxGeometry(6,2,24),marb,-62,TOP+ch-1.2+1,-0);
-   const ramp=new THREE.BoxGeometry(60,1,9);ramp.rotateZ(0.42);A(ramp,mat(0xb8a888,0.95),-92,TOP/2-3,4)}
+   // the Propylaia at the west end with its wings, the temple of Athena Nike and the ramp (blender/propylaia.py)
+   {const a=.08,lx=-47,lz=2;placeGLB("m/propylaia.glb",px+lx*Math.cos(a)+lz*Math.sin(a),TOP+.4,pz-lx*Math.sin(a)+lz*Math.cos(a),a-Math.PI/2,.92)}}
  }},
  startNode(id,st,NPC){const F=st.followers||[];
   if(id==="guard")return F.includes("guard")?"g30":!st.seen.guard?"g1":st.cards.includes("dilemma")?"g20":"g9";

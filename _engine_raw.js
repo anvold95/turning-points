@@ -250,25 +250,6 @@ function makeActor(id,look,x,z,rotY){const g=new THREE.Group();const c=chibi(typ
   const a={id,g,c,act:{},cur:"idle",h:1.25,ring,walk:null};a.mixer={update:dt=>animChibi(c,a.cur,dt)};return a}
 function play(a,name){if(a)a.cur=name}
 
-// ---------- building pieces (made in code to match) ----------
-const PROP={};window.__PROP=PROP;
-const PIECES={column:{label:"Column",solid:0.5},wall:{label:"Wall",solid:1.2},roof:{label:"Roof",solid:0},statue:{label:"Statue",solid:0.5},brazier:{label:"Brazier",solid:0.45,fire:1},
-  bench:{label:"Bench",solid:0.6},amphora:{label:"Amphora",solid:0.35},tree:{label:"Tree",solid:0.5},flowers:{label:"Flowers",solid:0},steps:{label:"Steps",solid:0},fountain:{label:"Fountain",solid:0.9},lamp:{label:"Lantern",solid:0.3}};
-function buildPieces(){const G=()=>new THREE.Group();let g;
-  g=G();mesh(new THREE.CylinderGeometry(0.42,0.5,3.4,20),M.column,0,1.9,0,true,true,g);mesh(new THREE.CylinderGeometry(0.62,0.62,0.2,20),M.marble,0,0.1,0,true,true,g);mesh(new THREE.CylinderGeometry(0.66,0.46,0.3,20),M.marble,0,3.75,0,true,true,g);mesh(rbox(1.3,0.24,1.3,0.06),M.marble,0,4.02,0,true,true,g);PROP.column=g;
-  g=G();mesh(rbox(2.4,2.2,0.6,0.12),M.cream,0,1.1,0,true,true,g);mesh(rbox(2.5,0.2,0.7,0.08),M.coral,0,2.25,0,true,true,g);PROP.wall=g;
-  g=G();const rf=mesh(new THREE.BoxGeometry(3.2,0.2,2.6),M.tile,0,0.4,0,true,true,g);rf.rotation.x=0.2;const rf2=mesh(new THREE.BoxGeometry(3.2,0.2,2.6),M.tile,0,0.4,0,true,true,g);rf2.rotation.x=-0.2;rf.position.z=0.6;rf2.position.z=-0.6;rf.position.y=0.25;rf2.position.y=0.25;PROP.roof=g;
-  g=G();mesh(rbox(1.1,1.0,1.1,0.1),M.marble,0,0.5,0,true,true,g);const st=chibi({skin:"#f6f1e7",hc:"#f6f1e7",oc:"#f6f1e7",oc2:"#efe8da",hair:"curly",out:"toga",beard:"long",bc:"#efe8da",pants:"#f6f1e7",shoes:"#f6f1e7",eye:"#f6f1e7"});st.position.y=1.0;st.scale.setScalar(1.25);st.userData.P.armR.rotation.set(-2.4,0,0.3);g.add(st);PROP.statue=g;
-  g=G();for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const leg=mesh(new THREE.CylinderGeometry(0.05,0.06,1.35,6),M.bronze,Math.cos(a)*0.2,0.65,Math.sin(a)*0.2,true,true,g);leg.rotation.set(Math.sin(a)*0.18,0,-Math.cos(a)*0.18)}mesh(new THREE.SphereGeometry(0.4,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M.bronze,0,1.42,0,true,true,g);PROP.brazier=g;
-  g=G();mesh(rbox(2.0,0.16,0.6,0.06),M.marble,0,0.5,0,true,true,g);for(const sx of[-0.8,0.8])mesh(rbox(0.22,0.44,0.5,0.06),M.marble,sx,0.22,0,true,true,g);PROP.bench=g;
-  g=G();const am=mesh(ampG,M.clay,0,0,0,true,true,g);am.scale.setScalar(1.3);PROP.amphora=g;
-  g=G();mesh(new THREE.CylinderGeometry(0.16,0.22,1.4,8),M.trunk,0,0.7,0,true,true,g);for(let k=0;k<5;k++)mesh(new THREE.IcosahedronGeometry(0.75+k*0.05,1),k%2?M.leaf:M.leaf2,Math.cos(k*1.3)*0.5,1.8+(k%3)*0.3,Math.sin(k*1.3)*0.5,true,true,g);PROP.tree=g;
-  g=G();mesh(new THREE.CylinderGeometry(0.9,0.95,0.25,20),M.darkwood,0,0.12,0,true,true,g);for(let i=0;i<22;i++){const a=Math.random()*6.28,r=Math.random()*0.75;mesh(_sphLo,cm(["#ff7fa8","#f2c14e","#ffffff","#9a6bd1","#e8826a"][i%5],0.6),Math.cos(a)*r,0.3,Math.sin(a)*r,false,false,g).scale.setScalar(0.09)}PROP.flowers=g;
-  g=G();for(let i=0;i<3;i++)mesh(rbox(2.6,0.25,0.7,0.06),M.marble,0,0.125+i*0.25,(1-i)*0.7,true,true,g);mesh(rbox(2.6,0.75,0.7*2,0.06),M.marble,0,0.375,-0.35,true,true,g);PROP.steps=g;
-  g=G();mesh(new THREE.CylinderGeometry(1.1,1.2,0.5,28),M.marble,0,0.25,0,true,true,g);const wt=mesh(new THREE.CircleGeometry(0.95,28),M.water,0,0.51,0,false,true,g);wt.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.15,0.2,1.0,12),M.marble,0,0.8,0,true,true,g);mesh(new THREE.SphereGeometry(0.25,14,10),M.gold,0,1.35,0,true,true,g);PROP.fountain=g;
-  g=G();mesh(new THREE.CylinderGeometry(0.06,0.08,1.8,8),M.darkwood,0,0.9,0,true,true,g);mesh(rbox(0.36,0.42,0.36,0.08),mat(0xffe08a,0.3,{emissive:0xffb040,emissiveIntensity:0.9}),0,1.95,0,true,true,g);mesh(new THREE.ConeGeometry(0.3,0.25,4),M.darkwood,0,2.28,0,true,true,g);PROP.lamp=g;
-  for(const k in PROP){const b=new THREE.Box3().setFromObject(PROP[k]),s=b.getSize(new THREE.Vector3());PIECES[k].top=s.y;PIECES[k].rad=Math.max(s.x,s.z)/2}}
-buildPieces();
 
 // ---------- post: none needed, but keep the old hooks ----------
 const comp={render(){R.render(scene,camera)},setSize(){},setPixelRatio(){}};const grade={uniforms:{t:{value:0}}};let useComp=true;
@@ -299,12 +280,12 @@ function portrait(look){try{const pr=new THREE.WebGLRenderer({antialias:true,alp
 /* ======================= CONTROLS ======================= */
 const input={mx:0,mz:0,keys:{}};let look={id:null,x:0,y:0},stick={id:null,x:0,y:0};
 let pitch=-0.18,mode="title",talkNpc=null;
-canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;if(mode!=="walk"&&mode!=="build")return;canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;if(mode!=="walk"&&mode!=="build")return;canvas.setPointerCapture(e.pointerId);if(mode==="build"&&BL.id===null&&buildDown(e.clientX,e.clientY)){BL.id="m";return}
   if(look.id===null){look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t0:performance.now()}}});
-canvas.addEventListener("pointermove",e=>{
+canvas.addEventListener("pointermove",e=>{if(BL.id==="m"&&e.pointerType!=="touch"){buildMove(e.clientX,e.clientY);return}
   if(e.pointerId===stick.id){let dx=e.clientX-stick.x,dy=e.clientY-stick.y;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}$("knob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx}
   else if(e.pointerId===look.id){st.yaw-=(e.clientX-look.x)*0.0042;pitch=Math.max(-0.8,Math.min(0.3,pitch+(e.clientY-look.y)*0.0035));look.x=e.clientX;look.y=e.clientY;hideHint()}});
-function endPtr(e){if(e.pointerId===look.id){maybeTap(e.clientX,e.clientY);look.id=null}}
+function endPtr(e){if(BL.id==="m"){buildUp(e.clientX,e.clientY);return}if(e.pointerId===look.id){maybeTap(e.clientX,e.clientY);look.id=null}}
 // the on-screen joystick (works with touch, pen and mouse)
 const sb=$("stickBase");
 function stickMove(cx,cy){const r=sb.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l}$("sKnob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx;walkTo=null}
@@ -323,7 +304,7 @@ document.addEventListener("touchmove",e=>{if(stickTouch===null)return;for(const 
 document.addEventListener("touchend",stickTouchEnd);document.addEventListener("touchcancel",stickTouchEnd);
 // tap the ground to walk there
 let walkTo=null;const ray=new THREE.Raycaster(),gPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
-function maybeTap(x,y){if(!look||look.sx===undefined)return;if(Math.hypot(x-look.sx,y-look.sy)>10||performance.now()-look.t0>350)return;if(mode!=="walk"&&mode!=="build")return;
+function maybeTap(x,y){if(!look||look.sx===undefined)return;if(Math.hypot(x-look.sx,y-look.sy)>10||performance.now()-look.t0>350)return;if(mode==="build"){buildTap(x,y);return}if(mode!=="walk")return;
   ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);if(ray.ray.intersectPlane(gPlane,hitP)){const d=Math.hypot(hitP.x-st.px,hitP.z-st.pz);if(d>0.3&&d<40){walkTo={x:hitP.x,z:hitP.z,stuck:0};showMarker(hitP.x,hitP.z)}}}
 const marker=new THREE.Mesh(new THREE.RingGeometry(0.25,0.36,32),new THREE.MeshBasicMaterial({color:0xe9a070,transparent:true,opacity:0,depthWrite:false}));marker.rotation.x=-Math.PI/2;scene.add(marker);
 function showMarker(x,z){marker.position.set(x,floorAt(x,z)+0.04,z);marker.material.opacity=0.9}
@@ -334,13 +315,13 @@ addEventListener("keydown",e=>{input.keys[e.key.toLowerCase()]=true;
 addEventListener("keyup",e=>{input.keys[e.key.toLowerCase()]=false});
 // touch controls: handled directly so the host app can't steal the swipe
 function tStart(e){if(mode!=="walk"&&mode!=="build")return;e.preventDefault();
-  for(const t of e.changedTouches){
+  for(const t of e.changedTouches){if(mode==="build"&&BL.id===null&&buildDown(t.clientX,t.clientY)){BL.id=t.identifier;continue}
     if(look.id===null){look={id:t.identifier,x:t.clientX,y:t.clientY,sx:t.clientX,sy:t.clientY,t0:performance.now()}}}}
 function tMove(e){e.preventDefault();
-  for(const t of e.changedTouches){
+  for(const t of e.changedTouches){if(t.identifier===BL.id){buildMove(t.clientX,t.clientY);continue}
     if(t.identifier===stick.id){let dx=t.clientX-stick.x,dy=t.clientY-stick.y;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}$("knob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx}
     else if(t.identifier===look.id){st.yaw-=(t.clientX-look.x)*0.0048;pitch=Math.max(-0.8,Math.min(0.3,pitch+(t.clientY-look.y)*0.0035));look.x=t.clientX;look.y=t.clientY;hideHint()}}}
-function tEnd(e){for(const t of e.changedTouches){if(t.identifier===look.id){maybeTap(t.clientX,t.clientY);look.id=null}}}
+function tEnd(e){for(const t of e.changedTouches){if(t.identifier===BL.id){buildUp(t.clientX,t.clientY);continue}if(t.identifier===look.id){maybeTap(t.clientX,t.clientY);look.id=null}}}
 canvas.addEventListener("touchstart",tStart,{passive:false});canvas.addEventListener("touchmove",tMove,{passive:false});
 canvas.addEventListener("touchend",tEnd);canvas.addEventListener("touchcancel",tEnd);
 document.addEventListener("touchmove",e=>{if((mode==="walk"||mode==="build")&&!(e.target.closest&&e.target.closest("#pal,#menuL,#eraMenu,.veil")))e.preventDefault()},{passive:false});
@@ -427,25 +408,7 @@ function goalTarget(){if(st.stage===0)return NPC.socrates;if(st.stage===1)return
 function endGame(){st.stage=2;st.ended=true;save();mode="end";$("buildBtn").classList.add("hidden");$("stickBase").classList.add("hidden");$("box").classList.add("hidden");$("top").classList.add("hidden");$("goal").classList.add("hidden");$("meter").classList.add("hidden");
   $("endIdeas").innerHTML=ideasHTML();$("endV").classList.remove("hidden");$("endV").scrollTop=0;Snd.chime(0)}
 
-/* ======================= BUILDING ======================= */
-let buildSel="column",buildRot=0,ghost=null,ghostType=null;const placed=[];
-function ghostFor(t){if(ghost)scene.remove(ghost);ghost=PROP[t].clone(true);ghost.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=0.55;m.material.emissive=new THREE.Color(0x4a3a10);m.castShadow=false}});scene.add(ghost);ghostType=t}
-function topAt(x,z,skip){let y=floorAt(x,z);for(const p of placed){if(p===skip)continue;const d=PIECES[p.t];if(Math.hypot(p.x-x,p.z-z)<Math.max(0.6,d.rad*0.8))y=Math.max(y,p.y+d.top*(p.t==="roof"?0.4:0.98))}return y}
-function addPiece(t,x,z,y,r,quiet){const o=PROP[t].clone(true);o.position.set(x,y,z);o.rotation.y=r;scene.add(o);const p={t,x,z,y,r,o,col:null};const d=PIECES[t];
-  if(d.solid&&y<1.2){p.col=[x,z,d.solid];colliders.circ.push(p.col)}
-  if(d.fire){const f=new THREE.PointLight(0xff9a50,0,9,1.8);f.position.set(0,1.9,0);o.add(f);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.position.set(0,1.75,0);s.scale.set(0.5,0.9,1);o.add(s);p.fl={L:f,s}}
-  placed.push(p);if(!quiet){Snd.step();Snd.click()}return p}
-function removePiece(p){scene.remove(p.o);if(p.col){const i=colliders.circ.indexOf(p.col);if(i>=0)colliders.circ.splice(i,1)}placed.splice(placed.indexOf(p),1)}
-function saveBuilds(){if(MP.guest)return;st.builds=placed.map(p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)]);save()}
-function buildSpot(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);const x=Math.round((st.px+fx*3.2)*2)/2,z=Math.round((st.pz+fz*3.2)*2)/2;return[x,z]}
-function targetPiece(){const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw);let best=null,bd=4;for(const p of placed){const dx=p.x-st.px,dz=p.z-st.pz,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/Math.max(d,0.01)>0.5){bd=d;best=p}}return best}
-function enterBuild(){if(mode!=="walk")return;mode="build";document.body.classList.add("building");$("buildUI").classList.remove("hidden");$("act").classList.add("hidden");$("goal").classList.add("hidden");$("buildBtn").textContent="Done";renderPalette();ghostFor(buildSel)}
-function exitBuild(){document.body.classList.remove("building");mode="walk";setTimeout(()=>regroup(false),50);document.body.classList.remove("building");$("buildUI").classList.add("hidden");$("buildBtn").textContent="Build";if(ghost){scene.remove(ghost);ghost=null}setMeter();saveBuilds()}
-function renderPalette(){$("pal").innerHTML=Object.entries(PIECES).map(([k,d])=>`<button data-k="${k}" class="${k===buildSel?"on":""}">${d.label}</button>`).join("")}
-$("pal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;buildSel=b.dataset.k;renderPalette();ghostFor(buildSel);Snd.click()});
-$("bRot").onclick=()=>{buildRot+=Math.PI/4;Snd.click()};
-$("bPlace").onclick=()=>{const [x,z]=buildSpot();if(Math.hypot(x,z)>32){flash("Too close to the houses");return}{const _p=addPiece(buildSel,x,z,topAt(x,z),buildRot);mpSend({k:"b",b:mpPack(_p)})}saveBuilds()};
-$("bDel").onclick=()=>{const p=targetPiece();if(p){removePiece(p);mpSend({k:"b",x:mpPack(p)});saveBuilds();Snd.thud()}else flash("Face a piece you built to remove it")};
+//@@BUILD@@
 $("buildBtn").onclick=()=>{mode==="build"?exitBuild():enterBuild()};
 function flash(t){const u=$("used");u.textContent=t;u.classList.add("on");setTimeout(()=>u.classList.remove("on"),2000)}
 
@@ -486,9 +449,11 @@ function frame(now){
     const rx=-tmp.z,rz=tmp.x;tmp2.set(st.px-tmp.x*1.1+rx*0.8,gy+1.35,st.pz-tmp.z*1.1+rz*0.8);camPos.lerp(tmp2,Math.min(1,dt*2.5));
     camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
-  else{const dist=innerWidth<innerHeight?5.2:4.4,ly=innerWidth<innerHeight?1.38:.9;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
+  else if(mode==="build")buildCam(dt);
+  else{const dist=(innerWidth<innerHeight?5.2:4.4)+(LCH.on&&LCH.big?2.5:0),ly=(innerWidth<innerHeight?1.38:.9)+Math.max(0,JMP.y-.9)*.85;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+ly-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
+  buildTick(dt);useArms(dt);if(US&&US.cam){const f=facing,k=Math.min(1,US.t/1.6);camPos.lerp(tmp2.set(st.px-Math.sin(f)*2.6,gy+1.2,st.pz-Math.cos(f)*2.6),Math.min(1,dt*3));camLook.lerp(tmp.set(st.px+Math.sin(f)*6,gy+1.4+k*7,st.pz+Math.cos(f)*6),Math.min(1,dt*2.4))}
   camera.position.copy(camPos);camera.lookAt(camLook);focusCam(dt);
   // --- fires ---
   let nearFire=0;
@@ -517,7 +482,6 @@ function frame(now){
     const d=Math.hypot(n.g.position.x-st.px,n.g.position.z-st.pz);if(mode==="walk"&&d<best&&startNode(id)){best=d;nearNpc=n}}
   if(mode==="walk"){const a=$("act");if(nearNpc){a.textContent="Talk to "+({socrates:"Socrates",euthyphro:"Euthyphro",guard:"the guard",woman:"the water-carrier"})[nearNpc.id];a.classList.remove("hidden")}else a.classList.add("hidden");
     if(tgt){const ang=Math.atan2(-(tgt.g.position.x-st.px),-(tgt.g.position.z-st.pz));let d=ang-st.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));$("arrow").style.transform=`rotate(${-d}rad)`}}
-  if(mode==="build"&&ghost){const [x,z]=buildSpot();ghost.position.set(x,topAt(x,z)+0.02,z);ghost.rotation.y=buildRot;const tp=targetPiece();placed.forEach(p=>p.o.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setHex(p===tp?0x401808:0)}))}
   moonL.target.position.set(st.px,0,st.pz);moonL.position.copy(moonL.target.position).add(tmp.copy(moonPos).normalize().multiplyScalar(60));
   sightTick();sightMarks();hintTick(dt);throngTick(dt);cineTick(dt);occTick();if(STEP){STEP=0;return}if(window.__lazy){if(window.__lazy>1)window.__lazy--;else{setTimeout(()=>requestAnimationFrame(frameS),30);return}}
   nearHide();cullTick();grade.uniforms.t.value=T%10;
@@ -556,7 +520,7 @@ function start(){
   Snd.start();visited.clear();
   if(preview){scene.remove(preview.g);preview=null}
   if(player)scene.remove(player.g);player=makeActor("player",st.lk||lookSpec(),st.px,st.pz,0);facing=Math.PI;st.yaw=0;
-  placed.slice().forEach(removePiece);(st.builds||[]).forEach(b=>{if(PROP[b[0]])addPiece(b[0],b[1],b[2],b[3],b[4],true)});
+  placeAll(st.builds);
   const e=NPC.euthyphro;if(e){e.walk=null;if(st.stage===1){e.g.visible=true;e.g.position.set(-8.4,0,-10.8)}else e.g.visible=false}
   st.followers=st.followers||[];regroup(true);
   $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;

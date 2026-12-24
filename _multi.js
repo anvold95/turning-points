@@ -23,14 +23,14 @@ async function mpJoin(code){code=String(code||"").toUpperCase().replace(/[^A-Z0-
     c.on("data",d=>{if(d&&typeof d==="object")mpGot(d)});c.on("close",()=>{if(MP.peer!==p)return;const back=MP.back;mpStop();if(back){MP.back=true;flash("Lost contact. Trying again…");MP.try=1;setTimeout(()=>mpJoin(code),1500)}mpDraw()})});
   p.on("error",e=>fail(e.type==="peer-unavailable"?"No room with that code is open right now.":"No contact. Some networks block direct play; try another Wi-Fi or mobile data."));setTimeout(()=>fail("No answer from the room. Some networks block direct play; try another Wi-Fi or mobile data."),14000)}
 function mpStop(){const p=MP.peer,g=MP.guest;for(const q in MP.all)mpGone(q,1);Object.assign(MP,{peer:null,on:false,conns:{},up:null,all:{},host:false,guest:false,ops:{},n:0,back:false});if(p)try{p.destroy()}catch(e){}
-  if(g){placed.slice().forEach(removePiece);(st.builds||[]).forEach(b=>{if(PROP[b[0]])addPiece(b[0],b[1],b[2],b[3],b[4],true)})}mpKeep();mpBar()}
+  if(g){placeAll(st.builds)}mpKeep();mpBar()}
 function mpKeep(){try{if(MP.on&&MP.code)sessionStorage.setItem("tp-room",(MP.host?"h":"g")+MP.code);else if(!MP.peer)sessionStorage.removeItem("tp-room")}catch(e){}}
 function mpPage(){return location.pathname.split("/").pop()||"index.html"}
 function mpTo(c,d){try{if(c&&c.open)c.send(d)}catch(e){}}
 function mpSend(d){if(!MP.on)return;if(MP.host){d.f="h";for(const q in MP.conns)mpTo(MP.conns[q],d)}else mpTo(MP.up,d)}
 function mpHello(c){const d={k:"who",f:MP.me,n:mpNick(),m:PROFILE.char||"pl_boy",l:lookClean(PROFILE.look)};if(c)mpTo(c,d);else mpSend(d)}
-const mpPack=p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)];
-function mpPiece(b){if(!Array.isArray(b)||typeof b[0]!=="string"||!Object.prototype.hasOwnProperty.call(PIECES,b[0])||!PROP[b[0]]||placed.length>=400)return;addPiece(b[0],mpNum(b[1],-200,200),mpNum(b[2],-200,200),mpNum(b[3],-5,40),mpNum(b[4],-99,99),true)}
+const mpPack=p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.m?[p.m]:[]);
+function mpPiece(b){if(!Array.isArray(b)||typeof b[0]!=="string"||!Object.prototype.hasOwnProperty.call(PIECES,b[0])||!PROP[b[0]]||placed.length>=400)return;addPiece(b[0],mpNum(b[1],-200,200),mpNum(b[2],-200,200),mpNum(b[3],-5,40),mpNum(b[4],-99,99),true,typeof b[5]==="string"&&Object.prototype.hasOwnProperty.call(BMAT,b[5])?b[5]:undefined)}
 function mpGot(d){const f=typeof d.f==="string"?d.f.slice(0,6):"h";
   if(d.k==="hi"&&!MP.host){MP.me=mpStr(d.id,6);const pg=String(d.page||"");if(/^[a-z0-9]+\.html$/.test(pg)&&pg!==mpPage()){mpGo(pg);return}placed.slice().forEach(removePiece);(Array.isArray(d.b)?d.b:[]).slice(0,400).forEach(mpPiece);if(d.ops&&typeof d.ops==="object")for(const i in d.ops)mpOp(+i,d.ops[i]);mpHello();mpKeep();mpDraw();flash("👥 You are in. Say hello!");return}
   if(d.k==="full"){MP.back=false;mpStop();mpDraw();mpSay("That room is full (six players).");return}

@@ -3,7 +3,7 @@
 // Keys: WASD walk, mouse drag look, Space jump, E use, F hit, G push, R lift, Q focus, B build, I bag, M map, 1-9 choose an answer, Esc menu/back.
 const PD={on:0,b:[],nav:0,f:null,t:0,mv:0};
 const pdSeen=e=>{if(!e||e.disabled)return false;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return false;const x=Math.max(2,Math.min(innerWidth-2,r.left+r.width/2)),y=Math.max(2,Math.min(innerHeight-2,r.top+r.height/2)),h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h))};
-const PDH="#jumpBtn,#buildBtn,#hitB,#pushB,#liftB,#snB,#act,#menuB,#mpO,#hoodBtn,#pickB,#bagB,#mapB";
+const PDH="#goal,#jumpBtn,#buildBtn,#hitB,#pushB,#liftB,#snB,#act,#menuB,#mpO,#hoodBtn,#pickB,#bagB,#mapB";
 function pdPanel(){const b=document.body.classList;if(b.contains("menuOn")||b.contains("looking")||b.contains("chatting")||b.contains("wheelOn")||b.contains("msdlg"))return true;if([...document.querySelectorAll(".veil")].some(v=>!v.classList.contains("hidden")&&v.offsetParent!==null||getComputedStyle(v).position==="fixed"&&!v.classList.contains("hidden")&&getComputedStyle(v).display!=="none"&&getComputedStyle(v).visibility!=="hidden"))return true;return !["walk","build"].includes(mode)}
 function pdList(){return [...document.querySelectorAll("button,a[href],input,[role=button]")].filter(e=>!e.matches(PDH)&&pdSeen(e))}
 function pdFocus(e){if(PD.f===e)return;if(PD.f)PD.f.classList.remove("pf");PD.f=e||null;if(e){e.classList.add("pf");e.scrollIntoView&&e.scrollIntoView({block:"nearest",inline:"nearest"})}}

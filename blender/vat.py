@@ -7,7 +7,7 @@ from PIL import Image
 name = os.environ["N"]; os.makedirs("/tmp/vat", exist_ok=True)
 CL = [("walk", 12, None), ("idle", 6, 4.0), ("talk", 12, 4.0)] + ([("run", 10, None)] if name == "man" else [])
 def imp(f, jpg):
-    d = json.load(open(f"blender/src/{f}.json")); Image.open(f"blender/src/img/{d['images'][0]['uri']}").convert("RGB").resize((256, 256)).save(f"/tmp/vat/{jpg}.jpg", quality=84); d["images"][0]["uri"] = f"{jpg}.jpg"; p = f"/tmp/vat/{jpg}.gltf"; json.dump(d, open(p, "w"))
+    d = json.load(open(f"blender/src/{f}.json")); Image.open(f"blender/src/img/{d['images'][0]['uri']}").convert("RGB").resize((512, 512), Image.LANCZOS).save(f"/tmp/vat/{jpg}.jpg", quality=84); d["images"][0]["uri"] = f"{jpg}.jpg"; p = f"/tmp/vat/{jpg}.gltf"; json.dump(d, open(p, "w"))
     a0 = set(bpy.data.actions); o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); obs = [o for o in bpy.data.objects if o not in o0]
     return obs, {a.name.split("_")[0].split(".")[0]: a for a in bpy.data.actions if a not in a0}
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -16,9 +16,14 @@ ob2, a2 = imp("pl_boy", name + "_run"); arm2 = next(o for o in ob2 if o.type == 
 rest = lambda A: {b.name: b.matrix_local.copy() for b in A.data.bones}
 for o in list(bpy.data.objects):
     if o.type == "MESH" and o is not me: bpy.data.objects.remove(o)
+def face_guard(me, dc):
+    """The face is what people look at: hair and clothes are thinned out, eyes, mouth and cheeks are left as they are."""
+    M = me.matrix_world; P = np.array([M @ v.co for v in me.data.vertices]); lo, hi = P.min(0), P.max(0); H = hi[2] - lo[2]; hd = P[:, 2] > lo[2] + .6 * H; y0, y1 = P[hd, 1].min(), P[hd, 1].max(); x0 = P[hd, 0].mean(); hw = (P[hd, 0].max() - P[hd, 0].min()) / 2
+    face = hd & (P[:, 2] < lo[2] + .86 * H) & (P[:, 1] < y0 + .46 * (y1 - y0)) & (abs(P[:, 0] - x0) < hw * .86)
+    vg = me.vertex_groups.new(name="thin"); vg.add([int(i) for i in np.nonzero(~face)[0]], 1.0, "REPLACE"); vg.add([int(i) for i in np.nonzero(face)[0]], .04, "REPLACE"); dc.vertex_group = "thin"; dc.vertex_group_factor = 1.0; print("face", int(face.sum()), "of", len(P))
 bpy.context.view_layer.objects.active = me; me.select_set(True)
 w = me.modifiers.new("w", "WELD"); w.merge_threshold = .0008; bpy.ops.object.modifier_move_to_index(modifier="w", index=0)
-n = sum(len(p.vertices) - 2 for p in me.data.polygons); dc = me.modifiers.new("d", "DECIMATE"); dc.ratio = min(1, 1250 / n); bpy.ops.object.modifier_move_to_index(modifier="d", index=1)
+n = sum(len(p.vertices) - 2 for p in me.data.polygons); dc = me.modifiers.new("d", "DECIMATE"); dc.ratio = min(1, {"today_w": 2000, "child": 1500, "elder": 1450}.get(name, 1400) / n); face_guard(me, dc); bpy.ops.object.modifier_move_to_index(modifier="d", index=1)
 def setact(A, a):
     A.animation_data_create(); A.animation_data.action = a
     try: A.animation_data.action_slot = a.slots[0]

@@ -24,7 +24,7 @@ async function mpJoin(code){code=String(code||"").toUpperCase().replace(/[^A-Z0-
   p.on("error",e=>fail(e.type==="peer-unavailable"?"No room with that code is open right now.":"No contact. Some networks block direct play; try another Wi-Fi or mobile data."));setTimeout(()=>fail("No answer from the room. Some networks block direct play; try another Wi-Fi or mobile data."),14000)}
 function mpStop(keep){const p=MP.peer,g=MP.guest;for(const q in MP.all)mpGone(q,1);Object.assign(MP,{peer:null,on:false,conns:{},up:null,all:{},host:false,guest:false,ops:{},n:0,back:false});if(p)try{p.destroy()}catch(e){}
   if(g&&!MP.leaving){if(VISIT&&!keep){try{sessionStorage.removeItem("tp-visit");sessionStorage.removeItem("tp-room")}catch(e){}if(!keep){location.href="school.html";return}}placeAll(st.builds)}mpKeep();mpBar()}
-function mpKeep(){try{if(MP.on&&MP.code)sessionStorage.setItem("tp-room",(MP.host?"h":"g")+MP.code);else if(!MP.peer&&!MP.back)sessionStorage.removeItem("tp-room")}catch(e){}}
+function mpKeep(){if(MP.leaving)return;try{if(MP.on&&MP.code)sessionStorage.setItem("tp-room",(MP.host?"h":"g")+MP.code);else if(!MP.peer&&!MP.back)sessionStorage.removeItem("tp-room")}catch(e){}}
 function mpPage(){return location.pathname.split("/").pop()||"index.html"}
 function mpTo(c,d){try{if(c&&c.open)c.send(d)}catch(e){}}
 function mpSend(d){if(!MP.on)return;if(MP.host){d.f="h";for(const q in MP.conns)mpTo(MP.conns[q],d)}else mpTo(MP.up,d)}

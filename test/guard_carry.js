@@ -1,0 +1,8 @@
+async()=>{// lift somebody in the street and let the guard come: does anybody spin or jump?
+const w=ms=>new Promise(r=>setTimeout(r,ms)),D=__dbg,R0=D.R.render;D.R.render=()=>{};for(let i=0;i<60&&D.mode()!=="walk";i++){const c=document.getElementById("cine");if(D.mode()==="cine")c&&c.click();else D.advance();await w(60)}
+const st=s=>{for(let i=0;i<s*30;i++)D.step(1/30)};st(6);await w(1500);st(1);const O=[];
+for(let run=0;run<3;run++){const c=D.CITS.filter(c=>c.state!=="down"&&c.g.visible)[run*2];for(let q=0;q<8&&!D.LF.h;q++){D.tp(c.x,c.z+.5,0);D.liftDo();st(.1)}st(2.6);const held=!!D.LF.h;D.alCrime("throw");D.AL.heat=2;await w(900);st(.1);let g=D.AL.G[0],turn=0,mxT=0,jump=0,far=0,rev=0,ld=0,s0=[D.st().px,D.st().pz],pr=g?g.g.rotation.y:0,pp=[...s0],pf=D.fc(),pt=0,mode0="";
+ for(let i=0;i<330;i++){D.step(1/30);const q=D.AL.G[0]||g;if(q){let d=q.g.rotation.y-pr;d=Math.atan2(Math.sin(d),Math.cos(d));pr=q.g.rotation.y;turn+=Math.abs(d);mxT=Math.max(mxT,Math.abs(d));if(d*ld<0&&Math.abs(d)>.05)rev++;ld=d}const p=[D.st().px,D.st().pz],j=Math.hypot(p[0]-pp[0],p[1]-pp[1]);jump=Math.max(jump,j);pp=p;let f=D.fc()-pf;f=Math.atan2(Math.sin(f),Math.cos(f));pf=D.fc();pt+=Math.abs(f);if(D.mode()!=="walk"){mode0=D.mode()+"@"+(i/30).toFixed(1);break}}
+ far=Math.hypot(pp[0]-s0[0],pp[1]-s0[1]);O.push(`held ${held} guard ${!!g} turned ${(turn/6.28).toFixed(1)} rounds, max/frame ${mxT.toFixed(2)}, reversals ${rev}; me: drift ${far.toFixed(2)} biggest step ${jump.toFixed(2)} turned ${pt.toFixed(1)}; still holding ${!!D.LF.h} ${mode0}`);
+ document.querySelectorAll("#msV button").forEach((b,i)=>i===0&&b.click());await w(200);if(D.LF.h)D.liftThrow(0);st(3);D.AL.heat=0;D.AL.G.length=0;st(1)}
+D.R.render=R0;return O.join("\n")}

@@ -315,7 +315,7 @@ function grassField(){const ground=[];scene.traverse(o=>{if(o.isMesh&&o.material
  vec2 dp=wp.xz-ppos.xz;float dd=length(dp);float push=(1.-smoothstep(0.25,1.25,dd));vec2 away=dd>0.001?dp/dd:vec2(0.);
  mat3 im=mat3(instanceMatrix);vec3 wo=vec3(sway.x*0.5+away.x*push*0.3,-push*0.12,sway.y*0.5+away.y*push*0.3)*hh*hh;transformed+=inverse(im)*wo;`);
    sh.fragmentShader="varying float vTip;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(0.16,0.2,0.04)*vTip*vTip*0.5;")};
-  const im=new THREE.InstancedMesh(blade,gm,N);im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;const ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();let k=0,tries=0;
+  const im=scene.userData.grass=new THREE.InstancedMesh(blade,gm,N);im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;const ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();let k=0,tries=0;
   while(k<N&&tries<N*3){tries++;const r=Math.pow(Math.random(),0.8)*50,a=Math.random()*6.28;const x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(colliders.circ.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]*0.8)||colliders.box.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]))continue;
     ray.set(new THREE.Vector3(x,2,z),dn);const hit=ray.intersectObjects(flat,false)[0];if(!hit||hit.object.material!==M.grass)continue;

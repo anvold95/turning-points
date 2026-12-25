@@ -137,3 +137,11 @@ The owner: "It can’t be only walking about persuading people." The first desig
 The main story of every age is now a chain of beats in `_play.js` (table `PLAYS`): people talk in short bubbles while you walk together, you answer by stepping into a ring on the ground, the missions are steps of the story, and an idea is given for something you did. The crowd at the end works the same way: ask, step onto the idea that answers, and those you win over walk behind you. The long conversations are still there for whoever stops and talks.
 `test/story.js` walks through an age from start to crowd. Missions are started for real there, but then ended by the test.
 The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`; `test/offline.py` plays with the server switched off).
+
+## N. Painted horizons and your own land (25 Dec 2026)
+- Nine painted panoramas (`m/pano_<age>.webp`), turned so that hills and sea lie in the right direction (`PANR` in `_far.js`).
+- The garden outside time now lies in a country of about 940 x 940 m (`_land.js`): a height formula, drawn as a tree of tiles; only changes are saved (`tp-land`).
+- `_vox.js`: digging in three dimensions (surface nets in blocks of 16), veins of ore, caves found by digging, three cave mouths.
+- `_craft.js`: materials, tools, recipes, workshop, building skills taught by the story of each age (`TECH`).
+- `_shape.js`: shaping tools, seamless masonry, foundations, aiming; finger, mouse and keyboard, Xbox and PlayStation controllers.
+- Models: `blender/land.py` -> `m/land.glb`; moves chop, mine and dig in `blender/moves.py`.

@@ -224,7 +224,7 @@ assert s.count(a)==1
 s=s.replace(a,'$("box").classList.remove("hidden");setMeter();show(questRemark(n,s))}')
 a='function floorAt(x,z){for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz)return f.h;return 0}'
 assert s.count(a)==1
-s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z){let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h+solStep(x,z)}')
+s=s.replace(a,'// floors are platforms: the last 0.7 m inside each edge is a ramp (so steps are climbed, not jumped); f.fn gives a shaped deck (bridges)\nfunction floorAt(x,z,Y){if(window.__land)return landFloor(x,z,Y);let h=0;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||0.7));if(v>h)h=v}return h+solStep(x,z)}')
 a='const gy=floorAt(st.px,st.pz);'
 assert s.count(a)==1
 s=s.replace(a,'const gyT=floorAt(st.px,st.pz);gyS+=(gyT-gyS)*Math.min(1,dt*14);const gy=gyS;')
@@ -316,7 +316,7 @@ assert s.count(a)==1
 s=s.replace(a,'try{photoGlobals()}catch(e){console.warn(e)}'+a)
 a='m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m)}\n\n// ---- grass'
 assert s.count(a)==1,'hills end'
-s=s.replace(a,'m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m);try{photoHills(m.material,col)}catch(e){}}\n\n// ---- grass')
+s=s.replace(a,'m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m);m.userData.hill=m.userData.noBatch=1;try{photoHills(m.material,col)}catch(e){}}\n\n// ---- grass')
 a='surfacePass();try{pomPass()}catch(e){console.warn("pom",e)}'
 assert s.count(a)==1
 s=s.replace(a,a+'try{photoAuto()}catch(e){console.warn("photoAuto",e)}')
@@ -454,8 +454,22 @@ s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);plTick(dt);wayTick(dt);bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={LITE,resize,getModel,dyeOne,wyGoalT:()=>wyGoal(),wyPath:(x,z)=>{const F=wyField(x,z);if(!F)return[[x,z]];WY.f=F;let P=null;try{P=wyTrace(x,z)}catch(e){}WY.t=0;return P&&P.length?P:[[x,z]]},msEnd,PLY,PLAYS,plBeat,plOn,plDoubt,plCan,TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
+s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.LANDT=()=>LAND.on&&!!LAND.fr;window.__dbg={landSave,landPack,landUnpack,vxPack,vxUnpack,LAND,VX,SH,GA,CR,LBR,craftOpen,craftShut,mats,matAdd,shTool,shAim,shBegin,shEnd,shTap,gaDo,gaFind,bPlaceNow,shPad,techHas,setCat:c=>{BL.cat=c;shCat();renderPalette()},setSel:(t,m)=>{BL.set=null;buildSel=t;if(m)BL.m=m;ghostFor(t);renderPalette()},vxBall,vxFloor,vxAt,vxIn,landSolid,landH,landBrush,landRay,landMap,landPad,landType,landNear,LITE,resize,getModel,dyeOne,wyGoalT:()=>wyGoal(),wyPath:(x,z)=>{const F=wyField(x,z);if(!F)return[[x,z]];WY.f=F;let P=null;try{P=wyTrace(x,z)}catch(e){}WY.t=0;return P&&P.length?P:[[x,z]]},msEnd,PLY,PLAYS,plBeat,plOn,plDoubt,plCan,TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown
 open('engine.js','w').write(s);print('sway ok')
+
+# ---- your own land: hills to walk on, storeys to build, things that stand in the way only at their own height ----
+s=open('engine.js').read()
+def R9(a,b,c=1):
+    global s
+    assert s.count(a)==c,(a[:90],s.count(a)); s=s.replace(a,b)
+R9('const gyT=floorAt(st.px,st.pz);','const gyT=landStand();')
+R9('moonL.target.position.set(st.px,0,st.pz)','moonL.target.position.set(st.px,LAND.on?LAND.gy||0:0,st.pz)')
+R9('for(const [cx,cz,cr] of colliders.circ){const dx','for(const [cx,cz,cr,y0,y1] of colliders.circ){if(y1!==undefined&&landOver(y0,y1))continue;const dx')
+R9('for(const [x0,x1,z0,z1] of colliders.box){const nx','for(const [x0,x1,z0,z1,y0,y1] of colliders.box){if(y1!==undefined&&landOver(y0,y1))continue;const nx')
+i=s.index('function collide(x,z,r){');s=s[:i]+'function collide(x,z,r){if(LAND.on)[x,z]=landMove(st.px,st.pz,x,z);'+s[i+len('function collide(x,z,r){'):]
+R9('if(ray.ray.intersectPlane(gPlane,hitP)){const d=','if(LAND.on?landRay(ray.ray.origin,ray.ray.direction):ray.ray.intersectPlane(gPlane,hitP)){const d=')
+R9('colliders.circ.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+0.3)||colliders.box.some(b=>x>b[0]-0.3','colliders.circ.some(c=>!(window.__land&&c[3]>landH0(x,z)+1.2)&&Math.hypot(x-c[0],z-c[1])<c[2]+0.3)||colliders.box.some(b=>!(window.__land&&b[4]>landH0(x,z)+1.2)&&x>b[0]-0.3')
+open('engine.js','w').write(s);print('land ok')

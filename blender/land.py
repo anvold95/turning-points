@@ -1,0 +1,207 @@
+"""Your own land: building blocks, techniques from the ages, workshops, trees, rocks and tools. python3.11 blender/land.py NAME  -> /tmp/pc/NAME.glb
+Units are game units (a person is 1.45). Walls are 2 wide, 2.4 high, .3 thick, centred on whole numbers, so corners close by themselves. Front = -Y.
+Materials bm_a (body), bm_t (trim), bm_r (roof) are swapped in the game for whatever the player has brought home; the others keep their colour."""
+import sys, random, os
+os.environ["NYLIB"] = "1"; ARG = sys.argv[1]; sys.argv[1] = "lib"
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc.py")).read().split('if N == "arch": arch()')[0])
+N = ARG; random.seed(N); PI = math.pi
+A = M("bm_a", (.86, .8, .7)); T = M("bm_t", (.95, .91, .82)); RF = M("bm_r", (.72, .36, .22)); WD = M("wood", (.55, .36, .2)); DW = P("pdark", (.3, .19, .11), .7); IR = P("piron", (.1, .1, .11), .5, .5); BZ = P("pbronze", (.72, .46, .18), .35, .7); GD = P("pgold", (.93, .68, .22), .3, .7); CL = P("pclay", (.73, .36, .2), .75); WT = P("pwhite", (.95, .93, .88)); RD = P("pred", (.78, .16, .12)); BL = P("pblue", (.16, .36, .62)); YE = P("pyel", (.95, .74, .26)); GN = P("pgreen", (.2, .45, .24)); LIT = P("plit", (1, .8, .42), .3); WAT = P("pwater", (.2, .55, .68), .1); LF_ = P("pleaf", (.27, .5, .16), .8); LF2 = P("pleaf2", (.38, .6, .2), .8); PK = P("ppink", (.93, .42, .6)); EA = P("pearth", (.36, .23, .14), .95)
+def ry(o, a, loc): o.rotation_euler = (PI / 2, 0, a); o.location = loc; return o
+def leaf(o_c, r, n, m, sz=.16, sq=1.0, inner=.55):
+    """a crown of real leaves; the shading follows the round of the crown, so it lights softly"""
+    V = []; F = []; NN = []
+    for _ in range(n):
+        a = random.uniform(0, math.tau); u = random.uniform(-1, 1); k = r * (inner + (1 - inner) * random.random() ** .5); s = math.sqrt(1 - u * u); d = Vector((s * math.cos(a), s * math.sin(a), u)); c = Vector(o_c) + Vector((d.x * k, d.y * k, d.z * k * sq))
+        t = d.cross(Vector((random.random() - .5, random.random() - .5, random.random() - .5))).normalized(); b = (d * .5 + t.cross(d) + Vector((0, 0, -.35))).normalized(); q = sz * random.uniform(.7, 1.25); i = len(V)
+        V += [c - b * q, c + t * q * .42, c + b * q, c - t * q * .42]; F.append((i, i + 1, i + 2, i + 3)); NN += [(d + Vector((0, 0, .35))).normalized()] * 4
+    me = bpy.data.meshes.new(nm("lf")); me.from_pydata(V, [], F); me.materials.append(m); me.polygons.foreach_set("use_smooth", [True] * len(F)); ob = link(bpy.data.objects.new(nm("lf"), me)); LEAF.append((ob, NN)); return ob
+LEAF = []
+def dot(x, y, z, r, m, *_): return lathe(nm('do'), [(.001, -r), (r, 0), (.001, r)], m, (x, y, z), 5)
+def frame_wall(holes, h=2.4, w=2.0, trim=True):
+    wall(-w / 2, w / 2, 0, h, .3, A, holes, (0, 0, 0), trim=T, tw=.12)
+    bx(-w / 2 - .004, w / 2 + .004, -.18, .18, 0, .16, T) if not any(q[1] < .1 for q in holes) else [bx(a, b, -.18, .18, 0, .16, T) for a, b in ((-w / 2, holes[0][0] - holes[0][2] / 2), (holes[0][0] + holes[0][2] / 2, w / 2))]
+    bx(-w / 2 - .004, w / 2 + .004, -.19, .19, h - .16, h + .012, T)
+def cup(x, y, z, m=WT): cyl(x, y, z, z + .09, .035, .045, m, 10)
+def book(x, y, z, w, h, m, d=.2): bx(x, x + w, y, y + d, z, z + h, m)
+def books(x0, x1, y, z, h=.26, d=.2):
+    C = [RD, BL, GN, YE, DW, CL, WT]; x = x0
+    while x < x1 - .05:
+        w = random.uniform(.035, .075)
+        if random.random() < .08: x += .1; continue
+        book(x, y, z, min(w, x1 - x), h * random.uniform(.72, 1), random.choice(C), d * random.uniform(.8, 1)); x += w + .004
+def legs(xs, ys, h, r=.035, m=WD): [cyl(x, y, 0, h, r * .8, r, m, 8) for x in xs for y in ys]
+def column(h=2.4):
+    bx(-.36, .36, -.36, .36, 0, .1, T, .02); lathe(nm("b"), [(.001, 0), (.33, 0), (.35, .05), (.3, .09), (.28, .12), (.3, .16), (.27, .2)], T, (0, 0, .1), 26); fluted_shaft(nm("s"), h - .62, .24, .2, 18, A, (0, 0, .28), 54, 6, .022, .01)
+    lathe(nm("c"), [(.2, 0), (.22, .03), (.2, .06), (.22, .1), (.33, .2), (.33, .22), (.001, .22)], T, (0, 0, h - .36), 26); bx(-.36, .36, -.36, .36, h - .15, h, T, .015)
+def tiles(w, d, zr, ze, hw, over=.22):
+    """a pantiled gable, ridge along X: rows of half-round tiles down each slope"""
+    L = math.hypot(hw + over, (zr - ze) * (hw + over) / hw); a = math.atan2(zr - ze, hw)
+    for q in (-1, 1):
+        o = bx(-w / 2, w / 2, -L / 2, L / 2, -.05, .03, RF); cz = zr - (zr - ze) * (hw + over) / hw / 2; o.rotation_euler = (-q * a, 0, 0); o.location = (0, q * (hw + over) / 2, cz)
+        n = round(w / .25); rows = 5
+        for i in range(n):
+            for r in range(rows):
+                P_ = [(.085 * math.cos(PI * k / 5), .085 * math.sin(PI * k / 5) * .9) for k in range(6)]; lt = L / rows; o = prism(nm("t"), P_, lt * 1.08, RF, (0, 0, 0)); u = -L / 2 + lt * (r + .5); x = -w / 2 + w / n * (i + .5)
+                o.rotation_euler = (PI / 2 - q * a - .05 * q, 0, 0); c = Vector((0, 0, .03 + (.012 if r % 2 else 0))); dy, dz = q * (hw + over) * (r + .5) / rows, zr - (zr - ze) * (hw + over) / hw * (r + .5) / rows; o.location = (x, dy, dz + .03)
+    o = cyl(0, 0, 0, w + .02, .09, .09, RF, 12); o.rotation_euler = (0, PI / 2, 0); o.location = (-w / 2 - .01, 0, zr + .03)
+def rock(seed, r, sq, m, n=2, top=None, at=(0, 0, 0)):
+    """a boulder with flat, cut faces: a ball with planes sliced off it"""
+    rn = random.Random(seed); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=n, radius=r)
+    for _ in range(9):
+        d = Vector((rn.uniform(-1, 1), rn.uniform(-1, 1), rn.uniform(-.3, 1))).normalized(); k = r * rn.uniform(.62, .86)
+        for v in bm.verts:
+            q = v.co.dot(d) - k
+            if q > 0: v.co -= d * q
+    for v in bm.verts: v.co.z = max(-.12, v.co.z * sq + r * sq * .55)
+    o = mesh_from_bm(nm("rk"), bm, m, at); return o
+def seam(seed, r, sq, m, k=9):
+    rn = random.Random(seed + 9)
+    for _ in range(k):
+        a = rn.uniform(0, math.tau); u = rn.uniform(.15, .95); s = math.sqrt(1 - u * u); R = r * .8
+        o = rock(rn.random() * 99, rn.uniform(.08, .17), 1, m, 1, at=(R * s * math.cos(a), R * s * math.sin(a), R * u * sq + r * sq * .5)); 
+def shaft(p0, p1, r0, r1, m, n=7):
+    a, b = Vector(p0), Vector(p1); o = lathe(nm("sh"), [(r0, 0), (r1, (b - a).length)], m, (0, 0, 0), n); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(b - a); o.location = a; return o
+BK = M("bark", (.42, .29, .18)); BW = P("pbirch", (.86, .84, .78), .8); LP = P("pleafp", (.13, .33, .2), .85); LB = P("pleafb", (.52, .66, .2), .8); SOIL = P("pearth2", (.42, .28, .17), .95); RK = P("prock", (.52, .52, .5), .95); RK2 = P("prock2", (.62, .6, .55), .95); LIME = P("plime", (.9, .87, .76), .95); MAR = P("pmarb", (.95, .94, .92), .5); COAL = P("pcoal", (.07, .07, .08), .4); FE = P("pironore", (.62, .28, .14), .6, .3); CU = P("pcopore", (.16, .56, .46), .5, .3); STL = P("psteel", (.6, .64, .68), .35, .8); AMB = P("pfire", (1, .45, .1), .5)
+def ring_arch(cx, z0, r, t, d, a0, a1, n, m1, m2, sq=1.0, y0=0):
+    """wedge-shaped stones round an arch, every other one in the second material"""
+    for i in range(n):
+        a = a0 + (a1 - a0) * i / n + .008; b = a0 + (a1 - a0) * (i + 1) / n - .008
+        prism(nm("v"), [(cx + math.cos(q) * R, z0 + math.sin(q) * R * sq) for q, R in ((a, r), (b, r), (b, r + t), (a, r + t))], d, m1 if i % 2 else m2, (0, y0, 0))
+def hewn(x0, x1, y0, y1, z0, z1, m, b=.06, k=.018, seed=1):
+    """a block somebody has cut by hand: round edges, faces that are not quite flat"""
+    rn = random.Random(seed); o = bx(x0, x1, y0, y1, z0, z1, m, 0); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True); c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]; h = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]; L = [c[i] - o.location[i] for i in range(3)]
+    for v in bm.verts:
+        q = [v.co[i] - L[i] for i in range(3)]; e = [abs(q[i]) > h[i] - .001 for i in range(3)]; n = sum(e)
+        for i in range(3):
+            if e[i]: q[i] -= math.copysign((0, 0, .4, .62)[n] * b + (rn.uniform(-k, k) if n == 1 else 0), q[i])
+            else: q[i] *= 1.75
+        for i in range(3): v.co[i] = q[i] + L[i]
+    bm.to_mesh(o.data); bm.free(); return o
+if N == "block": hewn(-.5, .5, -.5, .5, 0, 1, A, .09)
+elif N == "slab": hewn(-.5, .5, -.5, .5, 0, .5, A, .08)
+elif N == "logs":
+    for i in range(4):
+        z = .125 + i * .25
+        if i % 2: o = cyl(0, 0, 0, 1, .135, .135, BK, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.5, 0, z); [setattr(q, "location", (-.5, y, z)) for y, q in ((-.36, o),)]; o = cyl(0, 0, 0, 1, .135, .135, BK, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.5, .36, z)
+        else: o = cyl(0, 0, 0, 1, .135, .135, BK, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.5, -.36, z); o = cyl(0, 0, 0, 1, .135, .135, BK, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.5, .36, z)
+        for y in (-.36, .36):
+            for x in (-.5, .492): o = cyl(0, 0, 0, .008, .115, .115, P("ppine", (.82, .62, .38)), 10); o.rotation_euler = (0, PI / 2, 0); o.location = (x, y, z)
+            for x in (-.504, .498): o = cyl(0, 0, 0, .006, .06, .06, P("ppine2", (.7, .48, .28)), 9); o.rotation_euler = (0, PI / 2, 0); o.location = (x, y, z)
+    bx(-.46, .46, -.3, .3, .02, .98, DW)
+elif N == "turf":
+    hewn(-.5, .5, -.5, .5, 0, .9, SOIL, .08, .03, 3); hewn(-.52, .52, -.52, .52, .8, 1.0, P("pturf", (.2, .42, .1), .95), .1, .02, 5); random.seed(4)
+    for q in range(26): a = random.uniform(0, 6.28); e = random.choice((0, 1)); s = random.choice((-1, 1)); t = random.uniform(-.48, .48); x, y = (s * .5, t) if e else (t, s * .5); shaft((x, y, .84), (x * 1.06, y * 1.06, .84 - random.uniform(.08, .2)), .03, .006, P("pturf", (.2, .42, .1), .95), 4)
+elif N == "cobble":
+    rn = random.Random(6); bx(-.44, .44, -.44, .44, .03, .97, P("pmort", (.45, .42, .37), .95))
+    for r in range(4):
+        z = r * .25
+        for f in range(4):
+            x = -.5
+            while x < .46:
+                w = min(rn.uniform(.22, .42), .5 - x); w = .5 - x if .5 - x - w < .14 else w; X = (x + .01, x + w - .01); Y = (-.5 + rn.uniform(0, .02), -.36); q = [(X, Y), ((-Y[1], -Y[0]), X), ((-X[1], -X[0]), (-Y[1], -Y[0])), (Y, (-X[1], -X[0]))][f]; hewn(q[0][0], q[0][1], q[1][0], q[1][1], z + .01, z + .24, A if rn.random() < .65 else T, .05, .008, rn.random()); x += w
+    hewn(-.46, .46, -.46, .46, .9, 1.0, A, .06, .012, 9)
+elif N == "torch":
+    rod((0, 0, 0), (0, 0, .72), .035, BK, 7); lathe(nm("tb"), [(.03, 0), (.075, .05), (.08, .14), (.05, .17)], IR, (0, 0, .68), 9); lathe(nm("tf"), [(.001, 0), (.06, .05), (.05, .14), (.001, .26)], AMB, (0, 0, .82), 7)
+elif N == "ramp":
+    prism(nm("w"), [(-.5, 0), (.5, 0), (.5, 1)], 1, A, (0, 0, 0), rz=PI / 2)
+elif N == "beam":
+    bx(-1, 1, -.14, .14, 0, .28, WD, .02)
+elif N == "post":
+    bx(-.14, .14, -.14, .14, 0, 2.4, WD, .02); bx(-.2, .2, -.2, .2, 0, .14, T, .02)
+elif N == "deck":
+    [bx(-1 + i * .25 + .008, -.75 + i * .25 - .008, -1, 1, .1, .2, WD, .008) for i in range(8)]; [bx(-1, 1, y - .07, y + .07, 0, .1, DW) for y in (-.8, 0, .8)]
+elif N == "stairs":        # up one whole storey: 2 wide, 4 long, 2.6 high
+    for i in range(13): bx(-.9, .9, -2 + i * 4 / 13, -2 + (i + 1.15) * 4 / 13, i * .2 + .1, i * .2 + .2, WD, .008); bx(-.86, .86, -2 + (i + 1) * 4 / 13 - .04, -2 + (i + 1) * 4 / 13, i * .2 + .2 - .12, i * .2 + .32, A)
+    for q in (-1, 1):
+        prism(nm("st"), [(-2, 0), (-1.55, 0), (2, 2.3), (2, 2.6), (-2, .1)], .1, T, (q * .93, 0, 0), rz=PI / 2)
+        [rod((q * .93, -1.8 + i * 1.2, .2 + i * .78), (q * .93, -1.8 + i * 1.2, 1.1 + i * .78), .03, DW, 6) for i in range(4)]; rod((q * .93, -1.9, 1.04), (q * .93, 1.95, 3.52), .04, WD, 8)
+elif N == "rail":
+    [lathe(nm("ba"), [(.05, 0), (.05, .08), (.03, .14), (.07, .34), (.03, .56), (.05, .62), (.05, .7)], A, (-.85 + i * .34, 0, .08), 10) for i in range(6)]; bx(-1, 1, -.1, .1, 0, .08, T, .01); bx(-1, 1, -.12, .12, .78, .9, T, .015)
+elif N == "drystone":
+    rn = random.Random(4); z = 0
+    for r in range(4):
+        x = -1; h = .25
+        while x < .98:
+            w = min(rn.uniform(.24, .5), 1 - x); w = 1 - x if 1 - x - w < .16 else w; [bx(x + .008, x + w - .008, y0 + rn.uniform(-.02, .02), y0 + .19 - r * .012, z + .006, z + h - .006, A if rn.random() < .6 else T, .035) for y0 in (-.21 + r * .012, .02)]; x += w
+        z += h
+    [bx(-1 + i * .2 + .006, -.8 + i * .2 - .006, -.2, .2, 1.0, 1.17 + rn.uniform(-.03, .03), A, .03) for i in range(10)]
+elif N == "bigarch":       # the Roman arch: 4 wide, a road goes through
+    r = 1.45; prism(nm("sp"), [(-2, 0), (-r, 0), (-r, 1.5)] + [(-r * math.cos(k / 14 * PI), 1.5 + r * math.sin(k / 14 * PI)) for k in range(1, 14)] + [(r, 1.5), (r, 0), (2, 0), (2, 3.5), (-2, 3.5)], .7, A, (0, 0, 0)); ring_arch(0, 1.5, r, .3, .8, 0, PI, 13, T, T); [bx(q * 1.75 - .33, q * 1.75 + .33, -.42, .42, 1.36, 1.5, T, .015) for q in (-1, 1)]; [bx(q * 1.74 - .3, q * 1.74 + .3, -.4, .4, 0, .2, T, .015) for q in (-1, 1)]; bx(-2.08, 2.08, -.46, .46, 3.5, 3.72, T, .02); bx(-2.0, 2.0, -.4, .4, 3.3, 3.38, T)
+elif N == "horseshoe":     # Cordoba: more than half a circle, red and cream
+    r = .74; z = 1.36; a = .42; P_ = [(-1, 0), (-.62, 0), (-.62, z - r * math.sin(a))] + [(-r * math.cos(-a + k / 18 * (PI + 2 * a)), z + r * math.sin(-a + k / 18 * (PI + 2 * a))) for k in range(19)] + [(.62, z - r * math.sin(a)), (.62, 0), (1, 0), (1, 2.4), (-1, 2.4)]
+    prism(nm("hs"), P_, .3, A, (0, 0, 0)); ring_arch(0, z, r, .22, .36, -a, PI + a, 15, RD, WT); [cyl(q * .74, 0, .14, z - r * math.sin(a) - .16, .09, .08, T, 14) for q in (-1, 1)]; [lathe(nm("cp"), [(.08, 0), (.17, .16), (.17, .2)], T, (q * .74, 0, z - r * math.sin(a) - .2), 12) for q in (-1, 1)]; bx(-1.004, 1.004, -.19, .19, 2.26, 2.412, T)
+elif N == "vault":         # barrel vault, 2 along, spans 4
+    n = 16; P_ = [(-2.0 * math.cos(k / n * PI), 1.7 * math.sin(k / n * PI)) for k in range(n + 1)] + [(1.78 * math.cos(k / n * PI), 1.48 * math.sin(k / n * PI)) for k in range(n + 1)]; prism(nm("va"), P_, 2, A, (0, 0, 0), rz=PI / 2); P_ = [(-2.0 * math.cos(k / n * PI) * 1.02, 1.7 * math.sin(k / n * PI) * 1.03) for k in range(n + 1)] + [(1.7 * math.cos(k / n * PI), 1.4 * math.sin(k / n * PI)) for k in range(n + 1)]; prism(nm("vr"), P_, .26, T, (0, 0, 0), rz=PI / 2)
+elif N == "stepgable":     # Konigsberg: a gable that goes up in steps
+    for i in range(5): bx(-.15, .15, -2.05 + i * .41, 2.05 - i * .41, i * .36, (i + 1) * .36, A); [bx(-.19, .19, q * (2.05 - i * .41) - .22 * (q > 0) - .02, q * (2.05 - i * .41) + .22 * (q < 0) + .02, (i + 1) * .36, (i + 1) * .36 + .06, T, .008) for q in (-1, 1)]
+    [bx(-.17, .17, y - .12, y + .12, .3, .3 + h, P("pglass", (.16, .24, .3), .15)) for y, h in ((-.8, .55), (0, .95), (.8, .55))]; bx(-.19, .19, -.45, .45, 1.8, 1.87, T); ball(0, 0, 1.98, .1, T, 10)
+elif N == "bridge":        # 2 wide, 6 long
+    n = 12; f = lambda y: .72 * (1 - (y / 3) ** 2)
+    top = [(-3 + k * .5, f(-3 + k * .5) + .12) for k in range(13)]; bot = [(2.1 * math.cos(k / 12 * PI), -1.1 + 1.55 * math.sin(k / 12 * PI)) for k in range(13)]; prism(nm("br"), top + [(3, -1.2), (2.1, -1.2)] + bot[1:-1] + [(-2.1, -1.2), (-3, -1.2)], 2, A, (0, 0, 0), rz=PI / 2)
+    for q in (-1, 1):
+        for k in range(12):
+            y = -3 + k * .5; prism(nm("pa"), [(y, f(y) + .1), (y + .5, f(y + .5) + .1), (y + .5, f(y + .5) + .72), (y, f(y) + .72)], .16, A if k % 2 else T, (q * .94, 0, 0), rz=PI / 2)
+elif N == "buttress":
+    prism(nm("bu"), [(-.15, 0), (1.2, 0), (1.2, .5), (.7, .9), (.7, 1.5), (.3, 1.9), (.3, 2.2), (-.15, 2.4)], .5, A, (0, 0, 0), rz=-PI / 2); prism(nm("b2"), [(.66, .94), (1.26, .46), (1.26, .54), (.66, 1.02)], .56, T, (0, 0, 0), rz=-PI / 2); prism(nm("b3"), [(.26, 1.94), (.76, 1.46), (.76, 1.54), (.26, 2.02)], .56, T, (0, 0, 0), rz=-PI / 2)
+elif N == "steelframe":
+    [bx(x - .08, x + .08, -.02, .02, 0, 2.4, STL) for x in (-.92, .92)]; [bx(x + q * .07 - .015, x + q * .07 + .015, -.1, .1, 0, 2.4, STL) for x in (-.92, .92) for q in (-1, 1)]; [bx(-1, 1, -.1, .1, z, z + .1, STL) for z in (0, 2.3)]; [rod((-.85, 0, .1 if q > 0 else 2.3), (.85, 0, 2.3 if q > 0 else .1), .025, STL, 6) for q in (-1, 1)]; cyl(0, 0, 0, .04, .12, .12, STL, 12).__setattr__("rotation_euler", (PI / 2, 0, 0)); bpy.data.objects[-1]
+elif N == "bracket":       # Daliang: the wooden arms that carry a roof
+    bx(-.14, .14, -.14, .14, 0, 2.0, RD, .02); [(bx(-w, w, -.09, .09, z, z + .14, WD, .02), bx(-.09, .09, -w, w, z, z + .14, WD, .02)) for w, z in ((.34, 2.0), (.56, 2.18))]; [bx(x - .09, x + .09, y - .09, y + .09, 2.14, 2.18, GN) for x, y in ((-.28, 0), (.28, 0), (0, -.28), (0, .28))]; bx(-.62, .62, -.62, .62, 2.32, 2.4, T, .01); bx(-.22, .22, -.22, .22, 0, .12, T, .02)
+elif N == "wheel":         # a water wheel, turns
+    for q in (-1, 1): o = lathe(nm("rm"), [(1.12, -.03), (1.28, -.03), (1.28, .03), (1.12, .03), (1.12, -.03)], WD, (q * .3, 0, 0), 24); o.rotation_euler = (0, PI / 2, 0); [rod((q * .3, 0, 0), (q * .3, 1.2 * math.cos(k * PI / 4), 1.2 * math.sin(k * PI / 4)), .035, WD, 6) for k in range(8)]
+    for k in range(16): a = k * PI / 8; o = bx(-.33, .33, -.02, .02, -.17, .17, DW); o.rotation_euler = (a + PI / 2 + .3, 0, 0); o.location = (0, 1.22 * math.cos(a), 1.22 * math.sin(a))
+    o = cyl(0, 0, -.6, .6, .07, .07, IR, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.6, 0, 0)
+elif N == "wheel_f":
+    [(rod((q * .55, -.5, -.3), (q * .55, 0, 1.3), .07, WD, 8), rod((q * .55, .5, -.3), (q * .55, 0, 1.3), .07, WD, 8), bx(q * .55 - .1, q * .55 + .1, -.14, .14, 1.16, 1.36, DW, .02)) for q in (-1, 1)]
+elif N == "bench_w":       # the workbench
+    bx(-.95, .95, -.38, .38, .74, .86, WD, .02); [bx(x - .06, x + .06, y - .06, y + .06, 0, .74, DW) for x in (-.8, .8) for y in (-.26, .26)]; bx(-.8, .8, -.26, .26, .2, .26, WD); bx(.5, .78, -.5, -.38, .6, .86, IR, .02); rod((.64, -.66, .72), (.64, -.4, .72), .02, STL, 8); rod((.52, -.62, .72), (.76, -.62, .72), .012, WD, 6)
+    bx(-.7, -.2, -.1, .02, .86, .9, WD); bx(-.72, -.3, .1, .22, .86, .96, P("ppine", (.82, .62, .38)), .01); o = bx(-.05, .3, .1, .13, .86, .98, STL); rod((.05, -.2, .88), (.4, -.12, .88), .018, WD, 8); bx(.38, .46, -.2, -.02, .86, .94, IR, .01); [bx(-.9 + k * .14, -.8 + k * .14, .1, .3, .26, .34, WD) for k in range(6)]
+elif N == "kiln":          # a beehive kiln with a fire in it
+    lathe(nm("kl"), [(.85, 0), (.88, .3), (.82, .75), (.62, 1.15), (.34, 1.42), (.24, 1.5), (.24, 1.85), (.16, 1.85), (.16, 1.5)], A, (0, 0, 0), 26); [lathe(nm("kb"), [(r, 0), (r + .04, .02), (r + .04, .07), (r, .09)], T, (0, 0, z), 26) for r, z in ((.87, .28), (.72, .92), (.24, 1.76))]
+    prism(nm("mo"), arch_pts(0, 0, .62, .62), .2, DW, (0, -.8, .02)); prism(nm("fi"), arch_pts(0, 0, .46, .46), .03, AMB, (0, -.915, .04)); ring_arch(0, .33, .31, .1, .24, 0, PI, 7, T, T, 1, -.8); [rod((-.2 + k * .13, -.95, .06), (-.1 + k * .1, -.78, .14), .03, BK, 6) for k in range(4)]; [bx(.75 + .02 * k, 1.05, -.5 + .16 * k, -.36 + .16 * k, 0, .1, CL, .01) for k in range(3)]
+elif N == "forge":
+    bx(-.8, .8, -.5, .5, 0, .8, A, .04); bx(-.7, .3, -.4, .4, .8, .84, COAL); bx(-.55, .15, -.25, .25, .83, .87, AMB, .02); bx(-.8, .3, .3, .5, .8, 1.5, A, .03); prism(nm("hd"), [(-.8, 1.5), (.3, 1.5), (-.05, 2.0), (-.45, 2.0)], .5, IR, (0, .26, 0)); bx(-.42, -.08, .1, .42, 2.0, 2.9, A, .02)
+    cyl(.95, -.75, 0, .45, .2, .18, BK, 12); bx(.72, 1.2, -.86, -.64, .5, .64, IR, .02); bx(.84, 1.06, -.82, -.68, .44, .52, IR); prism4(1.3, -.75, .55, .08, .1, IR)
+elif N == "sign":          # the sign that makes what you built into a place
+    bx(-.05, .05, -.05, .05, 0, 1.5, WD, .01); bx(-.62, .62, -.07, -.03, .92, 1.36, WD, .015); bx(-.56, .56, -.085, -.065, .97, 1.31, T); prism(nm("rf"), [(-.74, 1.42), (0, 1.66), (.74, 1.42), (.74, 1.48), (0, 1.73), (-.74, 1.48)], .3, RF, (0, 0, 0)); [ball(x, -.09, 1.33, .025, GD, 8) for x in (-.5, .5)]
+elif N == "well":
+    lathe(nm("we"), [(.5, 0), (.72, 0), (.72, .7), (.78, .72), (.78, .82), (.5, .82), (.5, 0)], A, (0, 0, 0), 20); cyl(0, 0, .3, .32, .5, .5, WAT, 20); [bx(q * .66 - .06, q * .66 + .06, -.06, .06, .8, 1.9, WD) for q in (-1, 1)]; o = cyl(0, 0, 0, 1.3, .06, .06, WD, 10); o.rotation_euler = (0, PI / 2, 0); o.location = (-.65, 0, 1.6); prism(nm("wr"), [(-.8, 1.85), (0, 2.4), (.8, 1.85), (.8, 1.93), (0, 2.5), (-.8, 1.93)], 1.9, RF, (0, 0, 0), rz=PI / 2); rod((.1, 0, 1.6), (.1, 0, 1.1), .012, YE, 5); cyl(.1, 0, .86, 1.1, .1, .13, WD, 12)
+elif N in ("oak", "oak2"):
+    s = 1 if N == "oak" else .82; random.seed(N); shaft((0, 0, -.1), (0, .03, 1.5 * s), .27 * s, .17 * s, BK, 9); [shaft((0, 0, .1), (math.cos(a) * .42, math.sin(a) * .42, -.05), .13, .05, BK, 5) for a in (.4, 2.3, 4.4)]
+    [shaft((0, .02, 1.25 * s), (x, y, z), .09, .04, BK, 5) for x, y, z in ((.6, .1, 2.1 * s), (-.5, .35, 2.2 * s), (-.1, -.55, 2.1 * s))]
+    for x, y, z, r in ((0, 0, 2.7, .92), (.72, .15, 2.25, .66), (-.62, .42, 2.35, .7), (-.2, -.72, 2.2, .64)): (leaf((x * s, y * s, z * s), r * s, 95, LF_ if r < .9 else LF2, .25, .82, .84), rock(r * 7, r * s * .8, .82, LF_, 2, at=(x * s, y * s, z * s - r * s * .45)))
+elif N == "pine":
+    random.seed(5); shaft((0, 0, -.1), (0, 0, 3.4), .2, .04, BK, 7)
+    for i in range(6):
+        z = .75 + i * .5; r = 1.12 - i * .17; n = 13; bm = bmesh.new(); t = bm.verts.new((0, 0, z + .82)); R = []
+        for k in range(n * 2): a = k / (n * 2) * math.tau + i; q = r * (1 if k % 2 else .7) * random.uniform(.92, 1.06); R.append(bm.verts.new((q * math.cos(a), q * math.sin(a), z - (.12 if k % 2 else 0))))
+        [bm.faces.new((t, R[k], R[(k + 1) % len(R)])) for k in range(len(R))]; c = bm.verts.new((0, 0, z + .1)); [bm.faces.new((c, R[(k + 1) % len(R)], R[k])) for k in range(len(R))]; mesh_from_bm(nm("pn"), bm, LP, (0, 0, 0))
+elif N == "birch":
+    random.seed(8); shaft((0, 0, -.1), (.08, 0, 2.6), .12, .05, BW, 8); [bx(-.1, .1, -.1, -.02, z, z + .05, COAL).__setattr__("location", (.02, 0, 0)) for z in (.4, .8, 1.05, 1.5)]
+    for x, y, z, r in ((.05, 0, 2.95, .55), (.3, .1, 2.35, .46), (-.28, .05, 2.45, .46), (.02, -.25, 1.95, .38)): (leaf((x, y, z), r, 70, LB, .19, 1.15, .75), rock(r * 5, r * .74, 1.1, LB, 1, at=(x, y, z - r * .6)))
+elif N == "sapling":
+    shaft((0, 0, 0), (0, 0, .5), .025, .015, BK, 5); leaf((0, 0, .6), .2, 22, LF2, .14, .9, .4)
+elif N == "stump":
+    lathe(nm("su"), [(.33, 0), (.27, .1), (.25, .34)], BK, (0, 0, 0), 10); cyl(0, 0, .33, .35, .25, .24, P("ppine", (.82, .62, .38)), 10); cyl(0, 0, .35, .355, .13, .13, P("ppine2", (.7, .48, .28)), 10)
+elif N == "log":
+    o = cyl(0, 0, 0, 1.0, .15, .15, BK, 9); o.rotation_euler = (0, PI / 2, 0); o.location = (-.5, 0, .15); o = cyl(0, 0, 0, 1.01, .125, .125, P("ppine", (.82, .62, .38)), 9); o.rotation_euler = (0, PI / 2, 0); o.location = (-.505, 0, .15)
+elif N == "rk1": rock(3, .75, .8, RK); rock(4, .32, .8, RK2, 1, at=(.72, .3, 0))
+elif N == "rk2": rock(7, .6, 1.15, RK2); rock(8, .42, .7, RK, 1, at=(-.6, -.2, 0))
+elif N == "rkiron": rock(11, .72, .85, RK); seam(11, .72, .85, FE)
+elif N == "rkcopper": rock(12, .72, .85, RK2); seam(12, .72, .85, CU)
+elif N == "rkcoal": rock(13, .7, .8, RK); seam(13, .7, .8, COAL, 12)
+elif N == "rklime": rock(15, .74, .9, LIME); rock(16, .36, .9, LIME, 1, at=(.66, -.3, 0))
+elif N == "rkmarble": rock(17, .78, .95, MAR); [rod((-.3 + k * .3, -.5, .3 + k * .2), (-.1 + k * .3, -.62, .75), .012, RK2, 4) for k in range(3)]
+elif N == "reed":
+    random.seed(2)
+    for k in range(16): a = random.uniform(0, 6.28); r = random.uniform(0, .38); x, y = r * math.cos(a), r * math.sin(a); h = random.uniform(.8, 1.45); shaft((x, y, 0), (x + random.uniform(-.12, .12), y + random.uniform(-.12, .12), h), .018, .008, GN if k % 3 else LB, 4); (k % 3 == 0) and shaft((x, y, h * .8), (x, y, h * .8 + .2), .035, .03, BK, 6)
+elif N == "t_axe":
+    rod((0, 0, -.25), (0, 0, .55), .024, WD, 8); prism(nm("ax"), [(-.03, .36), (.2, .3), (.24, .43), (.2, .56), (-.03, .5)], .035, STL, (0, 0, 0)); bx(-.06, .03, -.03, .03, .36, .5, IR, .008)
+elif N == "t_pick":
+    rod((0, 0, -.25), (0, 0, .55), .024, WD, 8); prism(nm("pk"), [(-.36, .4), (-.15, .52), (.15, .52), (.36, .4), (.14, .46), (-.14, .46)], .05, STL, (0, 0, 0)); bx(-.05, .05, -.04, .04, .44, .55, IR, .008)
+elif N == "t_shovel":
+    rod((0, 0, -.45), (0, 0, .4), .022, WD, 8); rod((-.08, 0, -.45), (.08, 0, -.45), .02, WD, 8); prism(nm("sv"), [(-.11, .36), (.11, .36), (.11, .58), (0, .7), (-.11, .58)], .025, STL, (0, 0, 0))
+elif N == "t_hammer":
+    rod((0, 0, -.2), (0, 0, .36), .02, WD, 8); bx(-.13, .13, -.045, .045, .3, .4, IR, .012)
+else: raise SystemExit("unknown " + N)
+os.makedirs("/tmp/pc", exist_ok=True); finish(f"/tmp/pc/{N}.glb", 10)

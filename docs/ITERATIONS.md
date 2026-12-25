@@ -150,3 +150,4 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_surv.js`: survival mode, weapons taught by the story, wolves (`blender/wolf.py` -> `m/wolf.glb`, fur drawn in layers), four villages, raids, prisoners, your own village, fights between friends when the host allows it (`test/pvp.py`).
 - `_hew.js`: breaking what is built, loose materials on the ground, lava. `_aim.js`: shoulder camera, sights, recoil, reloading.
 - `_match.js`: four against four with computer players in a walled town laid out by `arena.txt` (`m/arena.glb`). `_gear.js`: helmets, vests, mail, furs (`m/gear.glb`).
+- `_real.js`: in survival animals and people can die, built things can be shot, burnt and blown up, fire spreads (wood, trees, grass, with the wind), powder kegs dig craters, loose things slide, fall and break, felled trees crush. New movements: eat, pickup, sow, tend, reload, climb, work, beat. `tools/land_pack.sh` packs the land models.

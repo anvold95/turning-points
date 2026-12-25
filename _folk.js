@@ -29,7 +29,7 @@ function folkStop(a){if(a.an){const r=a.o&&aniRig(a.o);r&&aniRest(r);const i=AON
 function folkTick(dt){if(!LAND.on)return;if(!FK.on){if(T<4||!HM.on)return;FK.on=1;const H=folkH();for(const id of H.set)folkMake(id);FK.gift=1}
   if((FK.t-=dt)<0){FK.t=4;try{folkArrive()}catch(e){console.warn("folk",e)}folkGift()}
   for(const a of FK.A.values()){const d=msDist(a.x,a.z);a.g.visible=d<95;if(d>95){if(a.st!=="idle"&&a.tx!==undefined&&Math.random()<dt*.1){folkStop(a);a.x=a.tx;a.z=a.tz;a.st="idle";a.t=5}continue}
-    if(a.held||a.cb||a.raid)continue;a.gd=(folkH().gd||[]).includes(a.id)&&!a.vil?1:0;const come=(folkH().as[a.id]||[])[0]==="come";
+    if(a.held||a.cb||a.raid||a.dead)continue;a.gd=(folkH().gd||[]).includes(a.id)&&!a.vil?1:0;const come=(folkH().as[a.id]||[])[0]==="come";
     if(a.st==="idle"){a.t-=dt;if(!a.on)msPlay(a,"idle");if(come&&d>3.2){folkStop(a);a.t=-1}if(a.t<=0){folkStop(a);folkPick(a);a.st="go";a.gt=0;if(Math.hypot(a.tx-a.x,a.tz-a.z)>45){a.x=a.tx;a.z=a.tz}}}
     else if(a.st==="go"){a.gt+=dt;const ox=a.x,oz=a.z,q=msGo(a,a.tx,a.tz,come?(d>7?4.2:2.2):1.25,dt);const h0=landH(ox,oz),h=landH(a.x,a.z);if(Math.abs(h-h0)>.9*Math.hypot(a.x-ox,a.z-oz)+.05||landDeep(a.x,a.z)>.3){a.x=ox;a.z=oz;a.gt+=dt*4}
       if(q<.55||a.gt>26||come&&d<1.8){a.st="idle";a.t=a.w;a.v=0;if(a.p&&placed.includes(a.p)&&q<1.4&&a.do){const p=a.p;a.on=1;if(a.sit){a.x=p.x;a.z=p.z;a.r=p.r}else a.r=Math.atan2(p.x-a.x,p.z-a.z);msPlay(a,"idle");if(a.o&&ANI.lib&&ANI.lib.clips[a.do])a.an=aniOnce(a.o,a.do,a.do==="down_back"?{loop:0,sp:.0001,t:.9,fi:.001,fo:.001}:{loop:1,fi:.3,fo:.3})}

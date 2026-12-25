@@ -20,3 +20,7 @@ setTimeout(()=>{$("ideasBtn").onclick=ideasDraw;$("closeIdeas").textContent="✕
 
 // loading: models and pictures as they arrive
 {const M=THREE.DefaultLoadingManager,o=M.onProgress;let hi=0;M.onProgress=(u,a,b)=>{o&&o(u,a,b);if(window.__ld&&b){hi=Math.max(hi,a/Math.max(b,24));__ld(36+58*hi)}}}
+
+// the page itself never zooms: phones overlook "user-scalable=no", so two fingers belong to the game, and a page that has been zoomed anyway goes back
+{const no=e=>e.preventDefault(),two=e=>{if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},O={passive:false,capture:true};for(const n of["gesturestart","gesturechange","gestureend"])document.addEventListener(n,no,O);document.addEventListener("touchstart",two,O);document.addEventListener("touchmove",two,O);document.addEventListener("dblclick",no,O);
+const M=document.querySelector("meta[name=viewport]"),V=window.visualViewport;if(M&&V){const C="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no";let t=0;const back=()=>{clearTimeout(t);t=setTimeout(()=>{if(V.scale>1.02){M.content=C+",minimum-scale=1,maximum-scale=1.001";setTimeout(()=>{M.content=C+",minimum-scale=1,maximum-scale=1";window.scrollTo(0,0)},60)}},180)};V.addEventListener("resize",back);document.addEventListener("touchend",back,{passive:true})}}

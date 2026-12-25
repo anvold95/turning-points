@@ -145,3 +145,8 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_craft.js`: materials, tools, recipes, workshop, building skills taught by the story of each age (`TECH`).
 - `_shape.js`: shaping tools, seamless masonry, foundations, aiming; finger, mouse and keyboard, Xbox and PlayStation controllers.
 - Models: `blender/land.py` -> `m/land.glb`; moves chop, mine and dig in `blender/moves.py`.
+
+## O. Survival, arms and the paint match (25 Dec 2026, evening)
+- `_surv.js`: survival mode, weapons taught by the story, wolves (`blender/wolf.py` -> `m/wolf.glb`, fur drawn in layers), four villages, raids, prisoners, your own village, fights between friends when the host allows it (`test/pvp.py`).
+- `_hew.js`: breaking what is built, loose materials on the ground, lava. `_aim.js`: shoulder camera, sights, recoil, reloading.
+- `_match.js`: four against four with computer players in a walled town laid out by `arena.txt` (`m/arena.glb`). `_gear.js`: helmets, vests, mail, furs (`m/gear.glb`).

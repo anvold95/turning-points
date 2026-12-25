@@ -14,6 +14,8 @@ body='''
         for q in P: await q.evaluate("()=>{const v=document.getElementById('mpV');v&&v.classList.add('hidden')}")
         await A.evaluate("()=>{const s=__dbg.st();__dbg.landJump(70,70,'x')}");await B.evaluate("()=>{__dbg.landJump(70,78,'x')}");await asyncio.sleep(12)
         ST="()=>JSON.stringify([__dbg.svOn(),__dbg.SV.cfg,__dbg.GR.hp,__dbg.GR.mx,__dbg.wpCur(),Object.values(__dbg.MP.all).map(a=>[a.n,a.w,+a.x.toFixed(1),+a.z.toFixed(1),+a.g.position.y.toFixed(1),a.g.visible]),__dbg.svTargets(1).map(t=>t[3])])"
+        for q in P: await q.evaluate("async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<60&&__dbg.mode()!=='walk';i++){__dbg.advance();await w(150)}}")
+        await asyncio.sleep(2)
         for n,q in zip("AB",P):print(n,await q.evaluate(ST))
         await A.evaluate("()=>{const D=__dbg;D.SV.w='pistol';D.amSet(1);window.sh=()=>{const s=D.st(),a=Object.values(D.MP.all)[0],y=(a.g.position.y+.8)-(D.LAND.gy+1.2);s.yaw=D.AM.y=Math.atan2(-(a.x-s.px),-(a.z-s.pz));D.AM.p=Math.atan2(y,Math.hypot(a.x-s.px,a.z-s.pz))};window.IV=setInterval(()=>{sh()},50)}");await asyncio.sleep(3);await shot(A,"/tmp/pvA.png");await shot(B,"/tmp/pvB.png")
         for k in range(7):

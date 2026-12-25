@@ -175,8 +175,10 @@ const Snd=(()=>{
 /* ======================= WORLD ======================= */
 if(!window.THREE){$("note").textContent="3D couldn’t load. Check your connection and reload.";throw new Error("no three")}
 const canvas=$("gl");
+// running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
+var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
-const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent),k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
+const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
   // it was still starting when it disappeared: the browser ran out of room
   if(localStorage.getItem("tp-boot")&&k!=="0"){L=true;localStorage.setItem("tp-lite","1")}localStorage.setItem("tp-boot","1");const ok=()=>{try{localStorage.removeItem("tp-boot")}catch(e){}};setTimeout(ok,45000);addEventListener("pagehide",ok);document.addEventListener("visibilitychange",()=>{if(document.hidden)ok()})}catch(e){}return L})();
 function liteSet(on){try{localStorage.setItem("tp-lite",on?"1":"0");localStorage.removeItem("tp-boot")}catch(e){}location.reload()}
@@ -184,7 +186,7 @@ canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();let n=0;try{n=
 if(LITE){// every picture is made smaller before it reaches the graphics chip, and the large one is let go
   const P=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,"needsUpdate");Object.defineProperty(THREE.Texture.prototype,"needsUpdate",{configurable:true,set(v){const im=this.image;if(v&&im&&(im instanceof HTMLImageElement||window.ImageBitmap&&im instanceof ImageBitmap)){const w=im.width,h=im.height,s=im.src||"",m=/_n\.(webp|png|jpg)/.test(s)?128:/pano_/.test(s)?2048:Math.max(w,h)>=1024?512:256,k=Math.min(1,m/Math.max(w,h));if(k<1&&w&&h){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);this.image=c;if(im.close)im.close()}}P.set.call(this,v)}})}
 const R=new THREE.WebGLRenderer({canvas,antialias:!LITE,powerPreference:"high-performance"});
-let DPR=LITE?Math.min(devicePixelRatio||1,1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
+let DPR=LITE?Math.min(devicePixelRatio||1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
 R.setPixelRatio(DPR);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -4360,7 +4362,9 @@ const pdTap=id=>{const e=$(id);if(e&&pdSeen(e)){e.dispatchEvent(new PointerEvent
 function pdClick(e){if(!e)return;e.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true}));e.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,cancelable:true}));e.click()}
 function pdUse(){const a=$("msA");if(a&&a.classList.contains("on")&&mode==="walk"&&MS.act){MS.act();return true}const q=$("act");if(q&&!q.classList.contains("hidden")){q.click();return true}const p=$("pickB");if(p&&pdSeen(p)){pdClick(p);return true}return false}
 function pdMode(k){const b=document.body.classList;if(b.contains("pad")!==(k==="pad"))b.toggle("pad",k==="pad");if(b.contains("kb")!==(k==="kb"))b.toggle("kb",k==="kb");if(k!=="pad")pdFocus(null)}
-function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const q of L)if(q&&q.connected&&q.buttons.length>=10&&(!g||q.mapping==="standard"))g=q}catch(e){return}
+// the Xbox app hands the controller over itself (native/xbox/MainPage.xaml.cs)
+let PDX=null;try{window.chrome&&chrome.webview&&chrome.webview.addEventListener("message",e=>{const s=String(e.data);if(!s.startsWith("pad:"))return;const v=s.slice(4).split(",").map(Number);PDX={connected:true,mapping:"standard",axes:v.slice(0,4),buttons:v.slice(4,20).map(x=>({value:x,pressed:x>.5})),t:performance.now()}})}catch(e){}
+function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const q of L)if(q&&q.connected&&q.buttons.length>=10&&(!g||q.mapping==="standard"))g=q}catch(e){}if(!g&&PDX&&performance.now()-PDX.t<1500)g=PDX;
   if(!g){if(PD.mv){input.mx=input.mz=0;PD.mv=0}return}const D=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82,lx=D(g.axes[0]||0),ly=D(g.axes[1]||0),rx=D(g.axes[2]||0),ry=D(g.axes[3]||0),B=g.buttons.map(b=>b.pressed||b.value>.5),hit=i=>B[i]&&!PD.b[i];
   if(lx||ly||rx||ry||B.some(Boolean)){if(!PD.on){PD.on=1;flash("🎮 Controller ready. Menu shows the buttons")}pdMode("pad");hideHint()}
   const pan=pdPanel();if(PD.pan!==pan){PD.pan=pan;PD.t=.15;pdFocus(null)}
@@ -4389,8 +4393,8 @@ addEventListener("wheel",e=>{if((mode==="walk"||mode==="build")&&!pdPanel()&&(e.
 {let l=0;(function f(t){const dt=Math.min(.05,(t-l)/1000||0);l=t;try{padTick(dt)}catch(e){console.warn("pad",e)}requestAnimationFrame(f)})(0)}
 // ======================= AS AN APP =======================
 // Put on the Home Screen and kept on the device: no waiting, no browser bars, works on a train. (Playing together still needs the net.)
-const APP={reg:null,own:matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true,inst:null};
-if("serviceWorker"in navigator&&location.protocol==="https:"||window.__sw)(async()=>{try{const had=!!navigator.serviceWorker.controller;APP.reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});navigator.serviceWorker.addEventListener("controllerchange",()=>{// a newer version has arrived: use it at once, if nobody has started yet
+const APP={reg:null,own:!!NATIVE||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true,inst:null};
+if(!NATIVE&&("serviceWorker"in navigator&&location.protocol==="https:"||window.__sw))(async()=>{try{const had=!!navigator.serviceWorker.controller;APP.reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});navigator.serviceWorker.addEventListener("controllerchange",()=>{// a newer version has arrived: use it at once, if nobody has started yet
   if(had&&mode==="title"&&!APP.rl){APP.rl=1;location.reload()}})}catch(e){}})();
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();APP.inst=e});
 const appKept=()=>{try{return localStorage.getItem("tp-kept")}catch(e){return null}};

@@ -43,8 +43,10 @@ const Snd=(()=>{
 /* ======================= WORLD ======================= */
 if(!window.THREE){$("note").textContent="3D couldn’t load. Check your connection and reload.";throw new Error("no three")}
 const canvas=$("gl");
+// running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
+var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
-const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent),k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
+const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
   // it was still starting when it disappeared: the browser ran out of room
   if(localStorage.getItem("tp-boot")&&k!=="0"){L=true;localStorage.setItem("tp-lite","1")}localStorage.setItem("tp-boot","1");const ok=()=>{try{localStorage.removeItem("tp-boot")}catch(e){}};setTimeout(ok,45000);addEventListener("pagehide",ok);document.addEventListener("visibilitychange",()=>{if(document.hidden)ok()})}catch(e){}return L})();
 function liteSet(on){try{localStorage.setItem("tp-lite",on?"1":"0");localStorage.removeItem("tp-boot")}catch(e){}location.reload()}
@@ -52,7 +54,7 @@ canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();let n=0;try{n=
 if(LITE){// every picture is made smaller before it reaches the graphics chip, and the large one is let go
   const P=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,"needsUpdate");Object.defineProperty(THREE.Texture.prototype,"needsUpdate",{configurable:true,set(v){const im=this.image;if(v&&im&&(im instanceof HTMLImageElement||window.ImageBitmap&&im instanceof ImageBitmap)){const w=im.width,h=im.height,s=im.src||"",m=/_n\.(webp|png|jpg)/.test(s)?128:/pano_/.test(s)?2048:Math.max(w,h)>=1024?512:256,k=Math.min(1,m/Math.max(w,h));if(k<1&&w&&h){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);this.image=c;if(im.close)im.close()}}P.set.call(this,v)}})}
 const R=new THREE.WebGLRenderer({canvas,antialias:!LITE,powerPreference:"high-performance"});
-let DPR=LITE?Math.min(devicePixelRatio||1,1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
+let DPR=LITE?Math.min(devicePixelRatio||1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
 R.setPixelRatio(DPR);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();

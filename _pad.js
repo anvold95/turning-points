@@ -16,7 +16,9 @@ const pdTap=id=>{const e=$(id);if(e&&pdSeen(e)){e.dispatchEvent(new PointerEvent
 function pdClick(e){if(!e)return;e.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true}));e.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,cancelable:true}));e.click()}
 function pdUse(){const a=$("msA");if(a&&a.classList.contains("on")&&mode==="walk"&&MS.act){MS.act();return true}const q=$("act");if(q&&!q.classList.contains("hidden")){q.click();return true}const p=$("pickB");if(p&&pdSeen(p)){pdClick(p);return true}return false}
 function pdMode(k){const b=document.body.classList;if(b.contains("pad")!==(k==="pad"))b.toggle("pad",k==="pad");if(b.contains("kb")!==(k==="kb"))b.toggle("kb",k==="kb");if(k!=="pad")pdFocus(null)}
-function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const q of L)if(q&&q.connected&&q.buttons.length>=10&&(!g||q.mapping==="standard"))g=q}catch(e){return}
+// the Xbox app hands the controller over itself (native/xbox/MainPage.xaml.cs)
+let PDX=null;try{window.chrome&&chrome.webview&&chrome.webview.addEventListener("message",e=>{const s=String(e.data);if(!s.startsWith("pad:"))return;const v=s.slice(4).split(",").map(Number);PDX={connected:true,mapping:"standard",axes:v.slice(0,4),buttons:v.slice(4,20).map(x=>({value:x,pressed:x>.5})),t:performance.now()}})}catch(e){}
+function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const q of L)if(q&&q.connected&&q.buttons.length>=10&&(!g||q.mapping==="standard"))g=q}catch(e){}if(!g&&PDX&&performance.now()-PDX.t<1500)g=PDX;
   if(!g){if(PD.mv){input.mx=input.mz=0;PD.mv=0}return}const D=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82,lx=D(g.axes[0]||0),ly=D(g.axes[1]||0),rx=D(g.axes[2]||0),ry=D(g.axes[3]||0),B=g.buttons.map(b=>b.pressed||b.value>.5),hit=i=>B[i]&&!PD.b[i];
   if(lx||ly||rx||ry||B.some(Boolean)){if(!PD.on){PD.on=1;flash("🎮 Controller ready. Menu shows the buttons")}pdMode("pad");hideHint()}
   const pan=pdPanel();if(PD.pan!==pan){PD.pan=pan;PD.t=.15;pdFocus(null)}

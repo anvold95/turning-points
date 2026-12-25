@@ -1,0 +1,10 @@
+THE TURNING POINTS for PC
+
+1. Unzip the whole folder first (right-click the zip > Extract all).
+2. Connect the Xbox controller by cable or Bluetooth.
+3. Start "The Turning Points.exe".
+   Windows may say it does not know the program: More info > Run anyway.
+
+F11 or Alt+Enter: whole screen or window. Alt+F4: quit.
+Everything is on this PC. Only playing together needs the internet.
+The program has its own save: Menu > Keep a copy moves yours over.

@@ -1,7 +1,7 @@
 // ======================= AS AN APP =======================
 // Put on the Home Screen and kept on the device: no waiting, no browser bars, works on a train. (Playing together still needs the net.)
-const APP={reg:null,own:matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true,inst:null};
-if("serviceWorker"in navigator&&location.protocol==="https:"||window.__sw)(async()=>{try{const had=!!navigator.serviceWorker.controller;APP.reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});navigator.serviceWorker.addEventListener("controllerchange",()=>{// a newer version has arrived: use it at once, if nobody has started yet
+const APP={reg:null,own:!!NATIVE||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true,inst:null};
+if(!NATIVE&&("serviceWorker"in navigator&&location.protocol==="https:"||window.__sw))(async()=>{try{const had=!!navigator.serviceWorker.controller;APP.reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});navigator.serviceWorker.addEventListener("controllerchange",()=>{// a newer version has arrived: use it at once, if nobody has started yet
   if(had&&mode==="title"&&!APP.rl){APP.rl=1;location.reload()}})}catch(e){}})();
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();APP.inst=e});
 const appKept=()=>{try{return localStorage.getItem("tp-kept")}catch(e){return null}};

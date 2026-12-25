@@ -39,10 +39,10 @@ function lcol(i,j,h,sl,o,k){const t=landType(i,j,h,sl),c=LCOL[t],n=lnz(i*.11,j*.
   o[k]=r*v;o[k+1]=g*v;o[k+2]=b*v}
 // ---------- tiles ----------
 const LN=32;let LIDX=null,_lhb=new Float32Array((LN+3)*(LN+3));
-function landIndex(){const n=LN+1,I=[];for(let j=0;j<LN;j++)for(let i=0;i<LN;i++){const a=j*n+i;I.push(a,a+n,a+1,a+1,a+n,a+n+1)}const S=n*n;const E=[];for(let i=0;i<=LN;i++)E.push(i);for(let j=1;j<=LN;j++)E.push(j*n+LN);for(let i=LN-1;i>=0;i--)E.push(LN*n+i);for(let j=LN-1;j>=0;j--)E.push(j*n);LAND.E=E;for(let k=0;k<E.length-1;k++){const a=E[k],b=E[k+1],c=S+k,d=S+k+1;I.push(a,b,c,b,d,c)}return new THREE.BufferAttribute(new Uint16Array(I),1)}
+function landIndex(){const n=LN+1,I=[];for(let j=0;j<LN;j++)for(let i=0;i<LN;i++){const a=j*n+i;I.push(a,a+n,a+1,a+1,a+n,a+n+1)}const S=n*n;const E=[];for(let i=0;i<=LN;i++)E.push(i);for(let j=1;j<=LN;j++)E.push(j*n+LN);for(let i=LN-1;i>=0;i--)E.push(LN*n+i);for(let j=LN-1;j>=0;j--)E.push(j*n);LAND.E=E;for(let k=0;k<E.length-1;k++){const a=E[k],b=E[k+1],c=S+k,d=S+k+1;I.push(a,b,c,b,d,c,a,c,b,b,c,d)}return new THREE.BufferAttribute(new Uint16Array(I),1)}
 function landFill(t){const s=t.s,n=LN+1,w=LN+3,H=_lhb,p=t.P,N=t.N,C=t.C;for(let j=-1;j<=n;j++)for(let i=-1;i<=n;i++)H[(j+1)*w+i+1]=lhAt(t.x+i*s,t.z+j*s);let lo=1e9,hi=-1e9;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=(j+1)*w+i+1,h=H[o],k=(j*n+i)*3,gx=(H[o+1]-H[o-1])/(2*s),gz=(H[o+w]-H[o-w])/(2*s),l=1/Math.sqrt(gx*gx+gz*gz+1);p[k]=i*s;p[k+1]=h;p[k+2]=j*s;N[k]=-gx*l;N[k+1]=l;N[k+2]=-gz*l;lcol(t.x+i*s,t.z+j*s,h,Math.hypot(gx,gz),C,k);if(h<lo)lo=h;if(h>hi)hi=h}
-  LAND.E.forEach((a,q)=>{const k=(n*n+q)*3;a*=3;p[k]=p[a];p[k+1]=p[a+1]-s*1.6;p[k+2]=p[a+2];for(let u=0;u<3;u++){N[k+u]=N[a+u];C[k+u]=C[a+u]}});
+  LAND.E.forEach((a,q)=>{const k=(n*n+q)*3;a*=3;p[k]=p[a];p[k+1]=p[a+1]-s*4-1;p[k+2]=p[a+2];for(let u=0;u<3;u++){N[k+u]=N[a+u];C[k+u]=C[a+u]}});
   const g=t.m.geometry;for(const a of["position","normal","color"])g.attributes[a].needsUpdate=true;const c=LN*s/2;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(c,(lo+hi)/2,c),Math.hypot(c*1.42,(hi-lo)/2+s*1.6));g.boundingBox=null;const wet=lo<LAND.wl+.05;if(wet&&!t.w){const S=LN*s,w=t.w=new THREE.Mesh(LAND.wg,LAND.wm);w.scale.set(S,1,S);w.position.set(0,LAND.wl,0);w.raycast=()=>{};w.userData.noBatch=w.userData.noMap=1;w.renderOrder=2;t.m.add(w)}if(t.w)t.w.visible=wet}
 function landTile(x,z,L){const k=L+":"+x+":"+z;let t=LAND.T.get(k);if(t)return t;const V=(LN+1)*(LN+1)+LAND.E.length,g=new THREE.BufferGeometry();t={k,x,z,L,s:1<<L,P:new Float32Array(V*3),N:new Float32Array(V*3),C:new Float32Array(V*3)};g.setAttribute("position",new THREE.BufferAttribute(t.P,3));g.setAttribute("normal",new THREE.BufferAttribute(t.N,3));g.setAttribute("color",new THREE.BufferAttribute(t.C,3));g.setIndex(LIDX);const m=t.m=new THREE.Mesh(g,LAND.mat);m.position.set(x,0,z);m.receiveShadow=true;m.castShadow=false;m.raycast=()=>{};m.userData.noBatch=1;m.userData.noMap=1;m.renderOrder=-2;m.visible=false;m.matrixAutoUpdate=false;m.updateMatrix();landFill(t);scene.add(m);LAND.T.set(k,t);return t}
 function landWant(){const O=[],f=(x,z,L)=>{const S=32<<L,dx=Math.max(x-st.px,0,st.px-x-S),dz=Math.max(z-st.pz,0,st.pz-z-S),d=Math.hypot(dx,dz);if(d>620)return;if(L>0&&d<S*(L===1?.62:.8)){const h=S/2;f(x,z,L-1);f(x+h,z,L-1);f(x,z+h,L-1);f(x+h,z+h,L-1)}else O.push([x,z,L])};for(let x=-1024;x<1024;x+=512)for(let z=-1024;z<1024;z+=512)f(x,z,4);return O}
@@ -91,7 +91,7 @@ function landBrush(tool,x,z,dt,r){r=r||LBR.r;const x0=Math.floor(x-r),x1=Math.ce
   for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-x,j-z)/r;if(d>1)continue;const w=(1-d*d)*(1-d*d*.4),h=lhAt(i,j);let n=h,t;if(tool==="up")n=h+am*w;else if(tool==="down")n=h-am*w;else if(tool==="flat")n=h+(LBR.f-h)*Math.min(1,am*(d<.8?1:.5));else if(tool==="smooth")n=h+((lhAt(i-1,j)+lhAt(i+1,j)+lhAt(i,j-1)+lhAt(i,j+1))/4-h)*Math.min(1,am*w);else if(tool==="paint"){if(d<.92)t=LBR.p}V.push([i,j,n,t])}
   let need=0;if(!LFREE()&&tool!=="paint"&&tool!=="smooth"){for(const[i,j,n]of V)need+=n-lhAt(i,j);if(need>0){const H=home();const have=(H.mat&&H.mat.soil||0)+(LAND.acc||0);if(have<need)return null}}
   landTell(["h",tool,+x.toFixed(2),+z.toFixed(2),+dt.toFixed(3),r,LBR.f===null?0:+LBR.f.toFixed(2),LBR.p]);for(const v of V)vol+=landSet(v[0],v[1],v[2],v[3]);if(!LFREE()&&tool!=="paint"&&tool!=="smooth"){LAND.acc=(LAND.acc||0)-vol;const n=Math.trunc(LAND.acc);if(n){LAND.acc-=n;matAdd("soil",n,1)}}
-  landTouch(x0,x1,z0,z1);return vol}
+  landTouch(x0,x1,z0,z1);if(tool!=="paint")grMark(x,0,z,r,0);return vol}
 // a level place for a house: flat inside, a soft edge outside
 function landPad(x,z,r,h){landTell(["p",x,z,+r.toFixed(2),h]);const R=r+3;for(let j=Math.floor(z-R);j<=z+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){const d=Math.hypot(i-x,j-z);if(d>R)continue;const k=1-lss(r,R,d),o=lhAt(i,j);landSet(i,j,o+(h-o)*k)}landTouch(x-R,x+R,z-R,z+R)}
 // ---------- saving: only what you changed ----------
@@ -119,7 +119,7 @@ function landTick(dt){if(!LAND.on)return;const x=st.px,z=st.pz;for(const[o,a,b]o
   vxTick();if(VX.holes||(VX.ht=(VX.ht||0)+1)%20===0){VX.holes=VX.q.size?1:0;vxHoles()}if((LAND.t-=dt)<0){LAND.t=.12;const rr=Math.hypot(x,z);if(scene.userData.grass)scene.userData.grass.visible=rr<88;if(LAND.gr)LAND.gr.visible=rr>22;landTiles();landGrassGo()}if(LAND.fr&&Math.hypot(x-LAND.ix,z-LAND.iz)>(LAND.ix>1e8?0:12)&&(LAND.it=(LAND.it||0)-dt)<=0){LAND.it=.25;landInst()}
   if(LAND.dirty.size){const t=LAND.dirty.values().next().value;LAND.dirty.delete(t);if(LAND.T.has(t.k))landFill(t)}if(LAND.sv>0&&(LAND.sv-=dt)<=0){landSave();LAND.mpD=1}
   // the camera never goes under the ground
-  torchTick();folkTick(dt);anTick(dt);fishTick(dt);landCam();
+  grTick(dt);torchTick();folkTick(dt);anTick(dt);fishTick(dt);landCam();
   if(mode==="walk"&&plMove>.6&&landDeep(x,z)>.12&&JMP.y<.05&&(LAND.wt=(LAND.wt||0)-dt)<=0){LAND.wt=.34;try{watSplash(x,LAND.wl+.03,z,landDeep(x,z)>.5?7:4,.7);watSnd(.25)}catch(e){}}}
 setTimeout(function go(){if(ERA.key!=="school")return;if(!player||T<.2){setTimeout(go,120);return}try{landInit()}catch(e){console.warn("land",e)}},60);
 // what carries you here: the ground, or the highest floor you can step on to. Without Y: what somebody walking about down there would stand on
@@ -128,7 +128,7 @@ const landH0=(x,z)=>LAND.on?landH(x,z):0;
 // a wall above your head or a stone below your knee is not in the way
 const landOver=(y0,y1)=>{const y=(LAND.gy||0)+JMP.y;return LAND.on&&(y0>y+1.25||y1<y+.5)};
 // stepping off an edge is a fall, jumping up on something is a landing
-function landStand(){if(!LAND.on||IN.on)return floorAt(st.px,st.pz);const o=LAND.gy,g=landFloor(st.px,st.pz,o===null?undefined:o+JMP.y);if(o!==null){const d=g-o;if(JMP.y>.02||d<-.5){JMP.y=Math.max(0,JMP.y-d);gyS=g;if(JMP.y>0&&JMP.v===0)JMP.v=-.01}}LAND.gy=g;return g}
+function landStand(){return !LAND.on||IN.on?floorAt(st.px,st.pz):grStand()}
 
 // the camera stays out of the ground: in the open it is lifted over the hill, in a tunnel it comes closer
 function landCam(){const y0=(LAND.gy||0)+JMP.y+1.15,x=st.px,z=st.pz;if(vxIn(x,z)||vxIn(camPos.x,camPos.z)){const dx=camPos.x-x,dy=camPos.y-y0,dz=camPos.z-z;let k=1;for(let i=1;i<=16;i++)if(vxIn(x+dx*i/16,z+dz*i/16)?vxAt(x+dx*i/16,y0+dy*i/16,z+dz*i/16)>-.22:landH(x+dx*i/16,z+dz*i/16)+.3>y0+dy*i/16){k=Math.max(.12,(i-1.2)/16);break}if(k<1)camPos.set(x+dx*k,y0+dy*k,z+dz*k);LAND.ck=k;return}LAND.ck=1;const h=landH(camPos.x,camPos.z)+.45;if(camPos.y<h)camPos.y=h}

@@ -195,6 +195,35 @@ elif N == "rkmarble": rock(17, .78, .95, MAR); [rod((-.3 + k * .3, -.5, .3 + k *
 elif N == "reed":
     random.seed(2)
     for k in range(16): a = random.uniform(0, 6.28); r = random.uniform(0, .38); x, y = r * math.cos(a), r * math.sin(a); h = random.uniform(.8, 1.45); shaft((x, y, 0), (x + random.uniform(-.12, .12), y + random.uniform(-.12, .12), h), .018, .008, GN if k % 3 else LB, 4); (k % 3 == 0) and shaft((x, y, h * .8), (x, y, h * .8 + .2), .035, .03, BK, 6)
+elif N in ("wheat1", "wheat2"):
+    rn = random.Random(3); ripe = N == "wheat2"; W_ = P("pwheat", (.93, .70, .25), .8) if ripe else P("pshoot", (.40, .66, .20), .8)
+    for i in range(5):
+        for k in range(5):
+            x, y = -.4 + i * .2 + rn.uniform(-.04, .04), -.4 + k * .2 + rn.uniform(-.04, .04); h = rn.uniform(.62, .82) if ripe else rn.uniform(.16, .28); dx, dy = rn.uniform(-.08, .08), rn.uniform(-.08, .08)
+            shaft((x, y, 0), (x + dx, y + dy, h), .012, .007, W_, 4)
+            if ripe: o = lathe(nm("ea"), [(.001, 0), (.034, .05), (.03, .13), (.001, .2)], P("pear", (.86, .56, .16), .8), (x + dx, y + dy, h - .03), 5); o.rotation_euler = (rn.uniform(-.3, .3), rn.uniform(-.3, .3), 0)
+elif N == "sheep_b":
+    WO = P("pwool", (.95, .92, .85), .95); FA = P("pface", (.24, .19, .17), .8); rn = random.Random(5)
+    rock(5, .33, .86, WO, 2, at=(0, .02, .26)); [rock(20 + i, rn.uniform(.13, .19), .95, WO, 2, at=(rn.uniform(-.17, .17), rn.uniform(-.24, .26), rn.uniform(.36, .54))) for i in range(11)]
+    lathe(nm("hd"), [(.001, -.16), (.07, -.14), (.1, -.03), (.105, .06), (.07, .13), (.001, .15)], FA, (0, 0, 0), 12).rotation_euler = (1.25, 0, 0); bpy.data.objects[-1]; [setattr(o, "location", (0, -.42, .62)) for o in bpy.data.objects if o.name.startswith("hd")]; rock(44, .11, .8, WO, 2, at=(0, -.36, .66))
+    [shaft((q * .08, -.38, .68), (q * .2, -.36, .64), .035, .015, FA, 6) for q in (-1, 1)]; [ball(q * .062, -.51, .655, .02, WT, 8) for q in (-1, 1)]; [ball(q * .068, -.525, .655, .012, COAL, 6) for q in (-1, 1)]; ball(0, .33, .5, .06, WO, 8)
+elif N == "goat_b":
+    WO = P("pgoat", (.72, .52, .36), .9); WH = P("pgoat2", (.93, .88, .8), .9); FA = COAL
+    lathe(nm("bo"), [(.001, -.34), (.13, -.31), (.17, -.12), (.18, .1), (.14, .3), (.001, .34)], WO, (0, 0, 0), 14).rotation_euler = (PI / 2, 0, 0); [setattr(o, "location", (0, 0, .5)) for o in bpy.data.objects if o.name.startswith("bo")]; shaft((0, -.26, .54), (0, -.4, .78), .1, .075, WO, 9)
+    lathe(nm("hd"), [(.001, -.14), (.045, -.13), (.075, -.02), (.08, .05), (.001, .1)], WH, (0, 0, 0), 10).rotation_euler = (1.15, 0, 0); [setattr(o, "location", (0, -.46, .82)) for o in bpy.data.objects if o.name.startswith("hd")]
+    for q in (-1, 1): shaft((q * .035, -.42, .89), (q * .07, -.33, 1.03), .022, .014, P("phorn", (.4, .34, .27)), 6); shaft((q * .07, -.33, 1.03), (q * .1, -.24, 1.05), .014, .004, P("phorn", (.4, .34, .27)), 6); shaft((q * .06, -.41, .86), (q * .17, -.39, .83), .03, .012, WO, 5); ball(q * .062, -.5, .85, .014, FA, 6)
+    shaft((0, -.55, .74), (0, -.54, .62), .02, .004, WH, 5); shaft((0, .32, .56), (0, .4, .64), .035, .012, WH, 5)
+elif N == "hen_b":
+    WO = P("phen", (.86, .46, .2), .9); lathe(nm("bo"), [(.001, -.17), (.09, -.13), (.12, 0), (.1, .1), (.001, .17)], WO, (0, 0, 0), 12).rotation_euler = (PI / 2 + .25, 0, 0); [setattr(o, "location", (0, .02, .24)) for o in bpy.data.objects if o.name.startswith("bo")]; shaft((0, -.09, .28), (0, -.13, .42), .065, .045, WO, 9); ball(0, -.135, .43, .055, WO, 10); shaft((0, -.18, .425), (0, -.24, .415), .018, .002, YE, 5)
+    [ball(0, -.12 + k * .025, .485, .018, RD, 6) for k in range(3)]; ball(0, -.185, .39, .016, RD, 6); [ball(q * .043, -.165, .44, .01, COAL, 6) for q in (-1, 1)]; [shaft((q * .03, .13, .3), (q * .05, .24, .42 + .03 * abs(q)), .035, .01, P("phen2", (.36, .2, .12), .9), 5) for q in (-1, 0, 1)]; [rock(60 + q, .075, .5, P("phen2", (.36, .2, .12), .9), 1, at=(q * .1, .03, .21)) for q in (-1, 1)]
+elif N in ("leg_s", "leg_g", "leg_h"):
+    h, r, m = {"leg_s": (.3, .038, P("pface", (.24, .19, .17), .8)), "leg_g": (.4, .036, P("pgoat", (.72, .52, .36), .9)), "leg_h": (.13, .012, YE)}[N]; shaft((0, 0, 0), (0, 0, -h + .03), r, r * .75, m, 6); shaft((0, 0, -h + .05), (0, 0, -h), r * .95, r * 1.05, COAL if N != "leg_h" else YE, 6)
+elif N == "bobber":
+    lathe(nm("bb"), [(.001, -.05), (.045, -.02), (.05, 0)], WT, (0, 0, 0), 10); lathe(nm("bc"), [(.05, 0), (.04, .035), (.012, .055), (.01, .11)], RD, (0, 0, 0), 10)
+elif N == "t_rod":
+    rod((0, 0, -.25), (0, 0, .2), .02, WD, 8); shaft((0, 0, .2), (0, 0, 1.25), .014, .004, YE, 6); cyl(0, 0, -.06, .02, .035, .035, IR, 10)
+elif N == "fish":
+    lathe(nm("fi"), [(.001, -.17), (.04, -.12), (.06, -.02), (.045, .1), (.012, .16)], P("pfish", (.46, .66, .76), .3, .4), (0, 0, 0), 10); prism(nm("ta"), [(0, 0), (.08, .1), (0, .07), (-.08, .1)], .012, P("pfish2", (.3, .5, .62), .4), (0, 0, .14)); ball(.04, -.03, -.1, .01, COAL, 6)
 elif N == "t_axe":
     rod((0, 0, -.25), (0, 0, .55), .024, WD, 8); prism(nm("ax"), [(-.03, .36), (.2, .3), (.24, .43), (.2, .56), (-.03, .5)], .035, STL, (0, 0, 0)); bx(-.06, .03, -.03, .03, .36, .5, IR, .008)
 elif N == "t_pick":

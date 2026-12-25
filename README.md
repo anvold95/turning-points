@@ -87,3 +87,6 @@ The game saves to localStorage:
 ## Status / what's next
 
 See `DESIGN.md`. The short version: it works and it teaches, but it is **not yet immersive or compelling**.
+
+## Your own land
+Outside the garden of your school lies almost a square kilometre that is yours: fell, dig (in every direction), shape, sow, fish, keep animals, build in several storeys, and choose who lives where. The story of each age teaches a building skill. Files: `_land.js`, `_vox.js`, `_craft.js`, `_shape.js`, `_folk.js`, `_farm.js`; models in `blender/land.py`.

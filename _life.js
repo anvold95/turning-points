@@ -78,7 +78,7 @@ function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math
   else if(v==="hit"){verbClose();lifeHit(c);return}
   save();if(SW)swayHud();if(close)setTimeout(verbClose,350);else verbDraw(c)}
 document.getElementById("vbX").onclick=verbClose;
-function lifeTick(){if(!ERA.life||!CITS.length)return;{const now=performance.now(),dt=Math.min(0.05,(now-(lifeTick.l||now))/1000);lifeTick.l=now;plActTick(dt);citBodyTick(dt)}{const d=Math.hypot(st.px-lpx,st.pz-lpz);plMove+=((d>0.0005?plSp:0)-plMove)*0.2;lpx=st.px;lpz=st.pz}bumpT-=0.016;
+function lifeTick(){{const d=Math.hypot(st.px-lpx,st.pz-lpz);plMove+=((d>0.0005?plSp:0)-plMove)*0.2;lpx=st.px;lpz=st.pz}if(!ERA.life||!CITS.length)return;{const now=performance.now(),dt=Math.min(0.05,(now-(lifeTick.l||now))/1000);lifeTick.l=now;plActTick(dt);citBodyTick(dt)}bumpT-=0.016;
   sneakCit=null;if(mode==="walk")for(const c of CITS){if(c.state==="held"||c.state==="down"||LF.h&&LF.h.c===c||LF.fly.some(f=>f.c===c))continue;const dp=Math.hypot(c.x-st.px,c.z-st.pz);
     // walk into someone and they give way; run into them and it is a shove
     if(dp<0.62&&dp>0.01&&plMove>0.5){const nx=st.px+(c.x-st.px)/dp*0.64,nz=st.pz+(c.z-st.pz)/dp*0.64;if(!blocked(nx,nz)){c.x=nx;c.z=nz}

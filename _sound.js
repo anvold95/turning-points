@@ -132,6 +132,7 @@ const Snd=(()=>{
     crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
     // a voice made of one sliding tone: beasts, and what flies through the air
     slide(f0,f1,d,v,type,vib){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=G(0,sfxG),l=F('lowpass',Math.max(f0,f1)*3,.8,g);o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);if(vib){const m=ctx.createOscillator(),k=ctx.createGain();m.frequency.value=vib;k.gain.value=f0*.05;m.connect(k);k.connect(o.frequency);m.start(t);m.stop(t+d)}g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.2);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(l);o.start(t);o.stop(t+d+.03)},
+    tickHit(h){this.slide(h?1500:1050,h?1900:1000,.07,.12,"square")},
     howl(){for(let i=0;i<3;i++)setTimeout(()=>{this.slide(R(250,300),R(400,480),.7,.05,'triangle',5);setTimeout(()=>this.slide(R(430,470),R(230,280),1.6,.05,'triangle',5),620)},i*R(500,900))},
     growl(){this.slide(R(95,120),R(60,75),.5,.16,'sawtooth',28)},
     whoosh(){if(!ctx)return;const t=ctx.currentTime,g=G(0,sfxG),b=F('bandpass',500,1.2,g),s=src(wl,false,b);b.frequency.setValueAtTime(400,t);b.frequency.exponentialRampToValueAtTime(1900,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.24);s.start(t,Math.random());s.stop(t+.3)},

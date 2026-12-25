@@ -53,7 +53,7 @@ function invPick(){const k=WH.L[WH.s];if(!k||k[0]==="*")return;const s=IT[k][2],
 const BGE={t:0};const bagSpeed=()=>BGE.t>0?1.22:1;
 // things left on the ground (this visit only)
 const BDR=[];function bagLay(){for(const d of BDR)if(!d.g){const g=d.g=new THREE.Group();g.position.set(d.x,floorAt(d.x,d.z),d.z);scene.add(g);thLoad().then(()=>{pcMesh((IT[d.k][2]==="head"?"h_":"i_")+d.k,"marble",g);if(IT[d.k][2]==="head"){g.scale.setScalar(.27);g.position.y-=.03}g.traverse(o=>o.userData.noBatch=1)})}}
-let nearIt=null;function bagNear(){nearIt=null;if(mode!=="walk"||MS.cur||US)return;let b=.95;for(const d of BDR){const q=Math.hypot(d.x-st.px,d.z-st.pz);if(q<b){b=q;nearIt=d}}if(TRK&&TRK.near)nearIt=TRK.near}
+let nearIt=null;function bagNear(){nearIt=null;if(mode!=="walk"||MS.cur||US)return;let b=.95;for(const d of BDR){const q=Math.hypot(d.x-st.px,d.z-st.pz);if(q<b){b=q;nearIt=d}}if(TRK&&TRK.near)nearIt=TRK.near;else if(FK.near)nearIt={f:()=>FK.near&&folkTalk(FK.near),l:"Talk to "+FK.near.f[1]}}
 function bagTake(d){if(d.f){d.f();return}const i=BDR.indexOf(d);if(i<0)return;BDR.splice(i,1);if(d.g)scene.remove(d.g);plAct("reach",Math.atan2(d.x-st.px,d.z-st.pz));bagAdd(d.k,1)}
 function bagHud(){let b=$("bagB");if(!b){b=document.createElement("button");b.id="bagB";b.setAttribute("aria-label","Your bag");const go=e=>{e.preventDefault();e.stopPropagation();invOpen()};b.addEventListener("click",go);document.body.appendChild(b)}let n=0;for(const k in bag())if(itOk(k))n+=bag()[k];n+=(st.items||[]).length;b.innerHTML='<i>🎒</i><small>Bag</small>'+(n?`<b>${n}</b>`:"")}
 // ======================= TRADE =======================

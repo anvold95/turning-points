@@ -84,16 +84,16 @@ function landMove(ox,oz,x,z){if(!LAND.on||IN.on)return[x,z];const air=JMP.y+(LAN
   if(bad(x,z)){if(!bad(x,oz))z=oz;else if(!bad(ox,z))x=ox;else{x=ox;z=oz}}
   landNear(x,z,2,(n,d)=>{const t=LNK[lkind(n)][2],r=(t==="tree"?.3:t==="rock"?.72:0)*n.s;if(!r||d<1e-4)return;if(d<r+.3){const k=(r+.3)/d;x=n.x+(x-n.x)*k;z=n.z+(z-n.z)*k}});return[x,z]}
 // ---------- changing the land ----------
-const LBR={t:"up",r:2.5,p:6,f:null},LFREE=()=>!!home().free;
+const LBR={t:"up",r:2.5,p:6,f:null},LFREE=()=>!!home().free||!!VISIT||!!MP.guest;
 function landSet(i,j,h,t){if(Math.hypot(i,j)<48)return 0;const k=LK(i,j),e0=LAND.ed.get(k);if(LAND.rec&&!LAND.rec.has(k))LAND.rec.set(k,e0?[...e0]:null);const e=e0||[0,-1],b=lbAt(i,j),o=e[0];h=Math.max(-14,Math.min(90,h));e[0]=Math.round((h-b)*20)/20;if(t!==undefined)e[1]=t;if(!e[0]&&e[1]<0)LAND.ed.delete(k);else LAND.ed.set(k,e);return e[0]-o}
 // one touch of the brush; returns how many cubic metres were moved
 function landBrush(tool,x,z,dt,r){r=r||LBR.r;const x0=Math.floor(x-r),x1=Math.ceil(x+r),z0=Math.floor(z-r),z1=Math.ceil(z+r),V=[];let vol=0;const am=dt*(tool==="up"||tool==="down"?4.2:7);
   for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-x,j-z)/r;if(d>1)continue;const w=(1-d*d)*(1-d*d*.4),h=lhAt(i,j);let n=h,t;if(tool==="up")n=h+am*w;else if(tool==="down")n=h-am*w;else if(tool==="flat")n=h+(LBR.f-h)*Math.min(1,am*(d<.8?1:.5));else if(tool==="smooth")n=h+((lhAt(i-1,j)+lhAt(i+1,j)+lhAt(i,j-1)+lhAt(i,j+1))/4-h)*Math.min(1,am*w);else if(tool==="paint"){if(d<.92)t=LBR.p}V.push([i,j,n,t])}
   let need=0;if(!LFREE()&&tool!=="paint"&&tool!=="smooth"){for(const[i,j,n]of V)need+=n-lhAt(i,j);if(need>0){const H=home();const have=(H.mat&&H.mat.soil||0)+(LAND.acc||0);if(have<need)return null}}
-  for(const v of V)vol+=landSet(v[0],v[1],v[2],v[3]);if(!LFREE()&&tool!=="paint"&&tool!=="smooth"){LAND.acc=(LAND.acc||0)-vol;const n=Math.trunc(LAND.acc);if(n){LAND.acc-=n;matAdd("soil",n,1)}}
+  landTell(["h",tool,+x.toFixed(2),+z.toFixed(2),+dt.toFixed(3),r,LBR.f===null?0:+LBR.f.toFixed(2),LBR.p]);for(const v of V)vol+=landSet(v[0],v[1],v[2],v[3]);if(!LFREE()&&tool!=="paint"&&tool!=="smooth"){LAND.acc=(LAND.acc||0)-vol;const n=Math.trunc(LAND.acc);if(n){LAND.acc-=n;matAdd("soil",n,1)}}
   landTouch(x0,x1,z0,z1);return vol}
 // a level place for a house: flat inside, a soft edge outside
-function landPad(x,z,r,h){const R=r+3;for(let j=Math.floor(z-R);j<=z+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){const d=Math.hypot(i-x,j-z);if(d>R)continue;const k=1-lss(r,R,d),o=lhAt(i,j);landSet(i,j,o+(h-o)*k)}landTouch(x-R,x+R,z-R,z+R)}
+function landPad(x,z,r,h){landTell(["p",x,z,+r.toFixed(2),h]);const R=r+3;for(let j=Math.floor(z-R);j<=z+R;j++)for(let i=Math.floor(x-R);i<=x+R;i++){const d=Math.hypot(i-x,j-z);if(d>R)continue;const k=1-lss(r,R,d),o=lhAt(i,j);landSet(i,j,o+(h-o)*k)}landTouch(x-R,x+R,z-R,z+R)}
 // ---------- saving: only what you changed ----------
 function landPack(){const K=[...LAND.ed.keys()].sort((a,b)=>a-b),B=[];let p=0;const vi=n=>{while(n>127){B.push(n&127|128);n>>>=7}B.push(n)};for(const k of K){const e=LAND.ed.get(k);vi(k-p);p=k;const h=Math.round(e[0]*20);vi(h<0?-h*2-1:h*2);B.push(e[1]+1)}let s="";for(let i=0;i<B.length;i+=8000)s+=String.fromCharCode(...B.slice(i,i+8000));return btoa(s)}
 function landUnpack(t){LAND.ed.clear();const s=atob(t||"");let i=0,p=0;const vi=()=>{let n=0,h=0,c;do{c=s.charCodeAt(i++);n+=(c&127)*Math.pow(2,h);h+=7}while(c&128);return n};while(i<s.length){p+=vi();const h=vi(),e=s.charCodeAt(i++)-1;LAND.ed.set(p,[(h&1?-(h+1)/2:h/2)/20,e])}}
@@ -116,10 +116,10 @@ const _lgA=new THREE.Matrix4(),_lgQ=new THREE.Quaternion(),_lgP=new THREE.Vector
 function landGrassGo(all){const I=LAND.gr;if(!I)return;const R=LAND.gR,D=R*2,G=LAND.gp,U=LAND.gu;let ch=0;for(let i=0;i<I.count;i++){const x=U[i*2]+Math.round((st.px-U[i*2])/D)*D,z=U[i*2+1]+Math.round((st.pz-U[i*2+1])/D)*D;if(!all&&x===G[i*2]&&z===G[i*2+1])continue;G[i*2]=x;G[i*2+1]=z;ch=1;const h=landH(x,z),r=Math.hypot(x,z);let s=0;if(r>47&&h>LAND.wl+.5){const t=landType(Math.round(x),Math.round(z),h,landSlope(x,z));if(t===0||t===8)s=(t===8?1.25:.95)*(.6+lnz(x*.2,z*.2)*.9)}_lgA.compose(_lgP.set(x,h-.02,z),_lgQ.setFromAxisAngle(_lgY,(x*13+z*7)%6.28),_lgS.set(s||1e-4,(s||1e-4)*(t8(x)),s||1e-4));I.setMatrixAt(i,_lgA)}if(ch)I.instanceMatrix.needsUpdate=true}
 const t8=x=>.7+((Math.abs(x)*9.7)%1)*.6;
 function landTick(dt){if(!LAND.on)return;const x=st.px,z=st.pz;for(const[o,a,b]of LAND.fol){o.position.x=a+x;o.position.z=b+z;if(!o.matrixAutoUpdate)o.updateMatrix()}moonL.target.position.y=LAND.gy||0;
-  vxTick();if(VX.holes||(VX.ht=(VX.ht||0)+1)%20===0){VX.holes=VX.q.size?1:0;vxHoles()}if((LAND.t-=dt)<0){LAND.t=.12;landTiles();landGrassGo()}if(LAND.fr&&Math.hypot(x-LAND.ix,z-LAND.iz)>(LAND.ix>1e8?0:12)&&(LAND.it=(LAND.it||0)-dt)<=0){LAND.it=.25;landInst()}
+  vxTick();if(VX.holes||(VX.ht=(VX.ht||0)+1)%20===0){VX.holes=VX.q.size?1:0;vxHoles()}if((LAND.t-=dt)<0){LAND.t=.12;const rr=Math.hypot(x,z);if(scene.userData.grass)scene.userData.grass.visible=rr<88;if(LAND.gr)LAND.gr.visible=rr>22;landTiles();landGrassGo()}if(LAND.fr&&Math.hypot(x-LAND.ix,z-LAND.iz)>(LAND.ix>1e8?0:12)&&(LAND.it=(LAND.it||0)-dt)<=0){LAND.it=.25;landInst()}
   if(LAND.dirty.size){const t=LAND.dirty.values().next().value;LAND.dirty.delete(t);if(LAND.T.has(t.k))landFill(t)}if(LAND.sv>0&&(LAND.sv-=dt)<=0){landSave();LAND.mpD=1}
   // the camera never goes under the ground
-  torchTick();landCam();
+  torchTick();folkTick(dt);landCam();
   if(mode==="walk"&&plMove>.6&&landDeep(x,z)>.12&&JMP.y<.05&&(LAND.wt=(LAND.wt||0)-dt)<=0){LAND.wt=.34;try{watSplash(x,LAND.wl+.03,z,landDeep(x,z)>.5?7:4,.7);watSnd(.25)}catch(e){}}}
 setTimeout(function go(){if(ERA.key!=="school")return;if(!player||T<.2){setTimeout(go,120);return}try{landInit()}catch(e){console.warn("land",e)}},60);
 // what carries you here: the ground, or the highest floor you can step on to. Without Y: what somebody walking about down there would stand on
@@ -132,3 +132,7 @@ function landStand(){if(!LAND.on||IN.on)return floorAt(st.px,st.pz);const o=LAND
 
 // the camera stays out of the ground: in the open it is lifted over the hill, in a tunnel it comes closer
 function landCam(){const y0=(LAND.gy||0)+JMP.y+1.15,x=st.px,z=st.pz;if(vxIn(x,z)||vxIn(camPos.x,camPos.z)){const dx=camPos.x-x,dy=camPos.y-y0,dz=camPos.z-z;let k=1;for(let i=1;i<=16;i++)if(vxIn(x+dx*i/16,z+dz*i/16)?vxAt(x+dx*i/16,y0+dy*i/16,z+dz*i/16)>-.22:landH(x+dx*i/16,z+dz*i/16)+.3>y0+dy*i/16){k=Math.max(.12,(i-1.2)/16);break}if(k<1)camPos.set(x+dx*k,y0+dy*k,z+dz*k);LAND.ck=k;return}LAND.ck=1;const h=landH(camPos.x,camPos.z)+.45;if(camPos.y<h)camPos.y=h}
+
+// ---------- together with friends: every touch of the land is told to the others ----------
+const LTQ=[];function landTell(q){if(typeof MP==="undefined"||!MP.on||LAND.rm)return;LTQ.push(q);if(!landTell.t)landTell.t=setTimeout(()=>{landTell.t=0;const L=LTQ.splice(0,60);if(L.length)mpSend({k:"l",f:MP.me,q:L})},140)}
+function landGot(Q){if(!LAND.on||!Array.isArray(Q))return;const H=home(),fr=H.free,f0=LBR.f,p0=LBR.p,n=v=>mpNum(v,-500,500);LAND.rm=1;H.free=true;try{for(const q of Q.slice(0,60)){if(!Array.isArray(q))continue;if(q[0]==="b")vxBall(n(q[1]),mpNum(q[2],-60,120),n(q[3]),mpNum(q[4],.5,6),q[5]?1:0,VMT[q[6]|0]&&q[6]>=0?VMT[q[6]|0]:undefined);else if(q[0]==="h"&&/^(up|down|flat|smooth|paint)$/.test(q[1])){LBR.f=mpNum(q[6],-14,120);LBR.p=mpNum(q[7],0,8)|0;landBrush(q[1],n(q[2]),n(q[3]),mpNum(q[4],0,.1),mpNum(q[5],1,8))}else if(q[0]==="p")landPad(n(q[1]),n(q[2]),mpNum(q[3],1,12),mpNum(q[4],-14,120));else if(q[0]==="c"&&/^-?\d+_-?\d+_\d+$/.test(q[1])){LAND.cut[q[1]]=LAND.day;LAND.ix=1e9}}}catch(e){console.warn("land got",e)}LAND.rm=0;H.free=fr;LBR.f=f0;LBR.p=p0}

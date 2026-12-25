@@ -259,6 +259,70 @@ elif N == "tower":
 elif N == "banner": rod((0, 0, 0), (0, 0, 2.9), .03, WD, 7); bx(-.02, .62, -.02, .02, 2.72, 2.76, WD); prism(nm("bn"), [(.02, 1.55), (.31, 1.75), (.60, 1.55), (.60, 2.72), (.02, 2.72)], .02, RD, (0, 0, 0)); ball(0, 0, 2.94, .05, GD, 8)
 elif N == "hut":           # a round house with a thatched roof
     lathe(nm("hw"), [(1.5, 0), (1.5, 1.5), (1.38, 1.5), (1.38, 0)], A, (0, 0, 0), 22); lathe(nm("hr"), [(1.95, 0), (1.1, .85), (.35, 1.65), (.001, 1.85), (.001, 1.7), (1.8, -.05)], P("pthatch", (.78, .62, .32), .95), (0, 0, 1.45), 22); prism(nm("dr"), arch_pts(0, 0, .8, 1.3), .12, DW, (0, -1.46, 0)); ring_arch(0, .9, .4, .1, .2, 0, PI, 7, WD, WD, 1, -1.48); [shaft((1.92 * math.cos(a), 1.92 * math.sin(a), 1.42), (1.7 * math.cos(a), 1.7 * math.sin(a), 1.62), .05, .02, P("pthatch2", (.64, .48, .22), .95), 4) for a in frange(0, 6.1, 26)]
+elif N == "arena":          # a small walled bastide in Languedoc, in the 1350s: narrow streets, two squares. Laid out by arena.txt, two units a letter
+    G = [l.rstrip() for l in open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arena.txt"))]; HR, HC = len(G), len(G[0]); rn = random.Random(12)
+    LIME = P("plime", (.86, .77, .60), .95); LIM2 = P("plime2", (.78, .67, .50), .95); OCH = P("pochre", (.88, .66, .38), .95); ROS = P("prose", (.84, .55, .42), .95); PLA = P("pplas", (.93, .88, .76), .95); TER = P("pterra", (.76, .36, .20), .9); TE2 = P("pterra2", (.66, .29, .17), .9); PAV = P("ppav", (.72, .64, .51), .95); PA2 = P("ppav2", (.64, .56, .45), .95); PA3 = P("ppav3", (.78, .70, .57), .95); SHU = [P("pshu1", (.20, .42, .52), .7), P("pshu2", (.30, .46, .28), .7), P("pshu3", (.52, .20, .16), .7)]; HOL = P("phole", (.10, .08, .08), .9); CRA = P("pcrate", (.62, .42, .22), .85); CR2 = P("pcrate2", (.42, .27, .14), .85)
+    cx = lambda c: (c - HC / 2) * 2; cy = lambda r: -(r - HR / 2) * 2; at = lambda r, c: G[r][c] if 0 <= r < HR and 0 <= c < HC else "#"; done = set()
+    for r in range(HR):
+        for c in range(HC):
+            if G[r][c] == "#": continue
+            x, y = cx(c), cy(r)
+            for i in range(2):
+                for j in range(2): bx(x + i + .012, x + i + .988, y - j - .988, y - j - .012, -.12, .02 + rn.random() * .012, rn.choice([PAV, PAV, PA2, PA3]))
+    for r in range(HR):
+        for c in range(HC):
+            if G[r][c] != "#" or (r, c) in done: continue
+            w = 1
+            while c + w < HC and G[r][c + w] == "#" and (r, c + w) not in done and w < 4: w += 1
+            h = 1
+            while r + h < HR and h < 4 and all(G[r + h][c + k] == "#" and (r + h, c + k) not in done for k in range(w)): h += 1
+            done.update((r + a, c + b) for a in range(h) for b in range(w)); x0, x1, y1, y0 = cx(c), cx(c + w), cy(r), cy(r + h); H = rn.uniform(3.4, 5.4) if min(w, h) > 1 or w * h > 2 else rn.uniform(3.0, 3.8); m = rn.choice([LIME, LIM2, OCH, ROS, PLA, LIME]); bx(x0, x1, y0, y1, -.3, H, m); bx(x0 - .05, x1 + .05, y0 - .05, y1 + .05, -.3, .55, LIM2 if m != LIM2 else LIME); bx(x0 - .09, x1 + .09, y0 - .09, y1 + .09, H - .16, H + .02, TER)
+            gab = w * h > 2 and rn.random() < .8; L, D = (x1 - x0, y1 - y0); alx = L >= D; hw = (D if alx else L) / 2 + .22; ln = (L if alx else D) + .36; mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            if gab:
+                rise = hw * .5; n = max(3, round(hw / .42))
+                for q in (-1, 1):
+                    for k in range(n):
+                        a, b = hw * (1 - k / n), hw * (1 - (k + 1) / n); z0, z1 = H + rise * k / n, H + rise * (k + 1) / n; pts = [(q * (a + .05), z0), (q * b, z1), (q * b, z1 - .10), (q * (a + .05), z0 - .10)]; pts = pts if q > 0 else pts[::-1]; o = prism(nm("ro"), pts, ln, TER if (k + (q > 0)) % 2 else TE2, (0, 0, 0)); o.rotation_euler = (PI / 2, 0, PI / 2 if alx else 0); o.location = (mx, my, 0)
+                pts = [(-hw + .2, H), (hw - .2, H), (0, H + rise - .1)]
+                for e in (-1, 1): o = prism(nm("gb"), pts, .1, m, (0, 0, 0)); o.rotation_euler = (PI / 2, 0, PI / 2 if alx else 0); o.location = (mx + e * (L / 2 - .05) if alx else mx, my if alx else my + e * (D / 2 - .05), 0)
+                o = cyl(0, 0, 0, ln, .08, .08, TER, 8); o.rotation_euler = (0, PI / 2, 0) if alx else (PI / 2, 0, 0); o.location = (mx - ln / 2, my, H + rise + .02) if alx else (mx, my + ln / 2, H + rise + .02)
+            else:
+                for (a, b, d, e) in ((x0, x1, y0, y0 + .2), (x0, x1, y1 - .2, y1), (x0, x0 + .2, y0, y1), (x1 - .2, x1, y0, y1)): bx(a, b, d, e, H, H + .4, m)
+            # windows and doors where the wall faces the street
+            for a in range(h):
+                for b in range(w):
+                    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        rr, cc = r + a + dr, c + b + dc
+                        if r <= rr < r + h and c <= cc < c + w or at(rr, cc) in "#a" or not (0 <= rr < HR and 0 <= cc < HC): continue
+                        px, py = cx(c + b) + 1, cy(r + a) - 1; nx, ny = dc, -dr; fx, fy = px + nx, py + ny; ux, uy = -ny, nx; k = rn.random()
+                        def slab(u0, u1, z0, z1, d0, d1, mm): X = sorted((fx + ux * u0 + nx * d0, fx + ux * u1 + nx * d1)); Y = sorted((fy + uy * u0 + ny * d0, fy + uy * u1 + ny * d1)); bx(X[0], X[1], Y[0], Y[1], z0, z1, mm)
+                        if k < .17: slab(-.48, .48, 0, 1.95, -.01, .04, LIM2); slab(-.38, .38, 0, 1.85, 0, .06, rn.choice(SHU)); [slab(u - .012, u + .012, .05, 1.8, 0, .068, HOL) for u in (-.19, 0, .19)]
+                        elif k < .60:
+                            s = rn.choice(SHU); slab(-.32, .32, 1.5, 2.4, -.01, .035, LIM2); slab(-.25, .25, 1.57, 2.33, 0, .05, HOL); slab(-.62, -.33, 1.52, 2.38, 0, .07, s); slab(.33, .62, 1.52, 2.38, 0, .07, s); slab(-.40, .40, 1.42, 1.50, 0, .12, LIME)
+                            if rn.random() < .3: slab(-.36, .36, 1.50, 1.62, .04, .22, TER); [ball(fx + ux * u + nx * .13, fy + uy * u + ny * .13, 1.68, .09, rn.choice([GN, RD, GN]), 6) for u in (-.24, -.08, .08, .24)]
+                        if H > 4.3 and rn.random() < .7: slab(-.26, .26, 3.0, 3.75, -.01, .035, LIM2); slab(-.19, .19, 3.07, 3.68, 0, .05, HOL)
+                        if H > 3.9 and rn.random() < .16: slab(-.03, .03, 2.7, 2.76, 0, .62, DW); slab(-.2, .2, 2.02, 2.68, .30, .36, rn.choice(SHU))
+    for r in range(HR):
+        for c in range(HC):
+            k = G[r][c]; x, y = cx(c) + 1, cy(r) - 1; j = random.Random(r * 40 + c)
+            if k in "cC":
+                def crate(x, y, z, s, q): o = [bx(-s / 2 + .03, s / 2 - .03, -s / 2 + .03, s / 2 - .03, .02, s - .02, CRA)] + [bx(a, b, d, e, f, g_, CR2) for a, b, d, e, f, g_ in [(-s / 2, s / 2, -s / 2, -s / 2 + .08, 0, .12), (-s / 2, s / 2, s / 2 - .08, s / 2, 0, .12), (-s / 2, s / 2, -s / 2, -s / 2 + .08, s - .12, s), (-s / 2, s / 2, s / 2 - .08, s / 2, s - .12, s), (-s / 2, -s / 2 + .08, -s / 2, s / 2, s - .12, s), (s / 2 - .08, s / 2, -s / 2, s / 2, s - .12, s), (-s / 2, -s / 2 + .1, -s / 2, -s / 2 + .1, 0, s), (s / 2 - .1, s / 2, -s / 2, -s / 2 + .1, 0, s), (-s / 2, -s / 2 + .1, s / 2 - .1, s / 2, 0, s), (s / 2 - .1, s / 2, s / 2 - .1, s / 2, 0, s)]]; [setattr(b, "location", b.location + Vector((x, y, z))) for b in o]
+                crate(x, y, 0, 1.5 if k == "c" else 1.6, 0)
+                if k == "C": crate(x + .15, y - .1, 1.6, 1.1, 0)
+                else: lathe(nm("br"), [(.24, 0), (.31, .3), (.31, .42), (.24, .75), (.001, .75)], WD, (x + .55 * j.choice((-1, 1)) , y + .98, 0), 12) if j.random() < .4 and at(r - 1, c) == "." else None
+            elif k == "l": bx(x - 1, x + 1, y - .3, y + .3, 0, .9, LIME); bx(x - 1.04, x + 1.04, y - .36, y + .36, .84, .98, LIM2)
+            elif k == "a": # a street running east and west under a house
+                bx(x - 1, x + 1, y - 1, y + 1, 2.5, 3.7, PLA); [bx(x - 1, x + 1, y + q * 1 - (.22 if q > 0 else 0), y + q * 1 + (.22 if q < 0 else 0), 2.1, 2.5, LIM2) for q in (-1, 1)]; [bx(x - 1.02 + q * .5, x - .94 + q * .5, y - 1, y + 1, 2.38, 2.5, DW) for q in range(5)]; bx(x - 1.1, x + 1.1, y - 1, y + 1, 3.7, 3.82, TER)
+    for L, m in (("A", P("psgnA", (.16, .42, .62), .8)), ("B", P("psgnB", (.78, .24, .16), .8))):      # the two squares: a painted ring and a letter on the ground
+        Q = [(r, c) for r in range(HR) for c in range(HC) if G[r][c] == L or L == "A" and G[r][c] == "C" and r == 5 or L == "B" and G[r][c] in "cC" and r == 6 and c > 20]; X = sum(cx(c) + 1 for r, c in Q) / len(Q); Y = sum(cy(r) - 1 for r, c in Q) / len(Q)
+        for i in range(40): a = i / 40 * math.tau; a2 = (i + 1.02) / 40 * math.tau; prism(nm("rg"), [(math.cos(a) * 3.3, math.sin(a) * 3.3), (math.cos(a) * 3.65, math.sin(a) * 3.65), (math.cos(a2) * 3.65, math.sin(a2) * 3.65), (math.cos(a2) * 3.3, math.sin(a2) * 3.3)], .012, m, (X, Y, .042), rx=0)
+        S_ = {"A": [((-.8, -1.1), (0, 1.1)), ((0, 1.1), (.8, -1.1)), ((-.45, -.3), (.45, -.3))], "B": [((-.6, -1.1), (-.6, 1.1)), ((-.6, 1.1), (.4, .9)), ((.4, .9), (.4, .15)), ((.4, .15), (-.6, 0)), ((.4, .15), (.65, -.3)), ((.65, -.3), (.5, -1.0)), ((.5, -1.0), (-.6, -1.1))]}[L]
+        for (a, b), (c_, d) in S_:
+            u = Vector((c_ - a, d - b, 0)); n_ = Vector((-u.y, u.x, 0)).normalized() * .16; p0, p1 = Vector((a, b, 0)) - u.normalized() * .1, Vector((c_, d, 0)) + u.normalized() * .1; prism(nm("lt"), [((p0 + n_).x, (p0 + n_).y), ((p0 - n_).x, (p0 - n_).y), ((p1 - n_).x, (p1 - n_).y), ((p1 + n_).x, (p1 + n_).y)], .012, m, (X, Y + 2.0 if L == "A" else Y + 1.9, .044), rx=0)
+    for i in range(7):         # lines of washing over the streets
+        r, c = [(3, 11), (9, 15), (13, 15), (19, 13), (12, 3), (14, 27), (18, 21)][i]; x, y = cx(c), cy(r) - 1; rod((x - 1.6, y, 3.1), (x + 3.6, y, 3.1), .012, DW, 4); [bx(x - 1.2 + q * .75, x - .72 + q * .75, y - .012, y + .012, 2.45 + (q % 2) * .12, 3.1, [WT, RD, YE, BL, WT, GN][(q + i) % 6]) for q in range(6)]
+elif N == "bomb":           # the paint barrel
+    lathe(nm("br"), [(.001, 0), (.2, 0), (.26, .16), (.27, .28), (.26, .4), (.2, .56), (.001, .56)], WD, (0, 0, 0), 16); [lathe(nm("h"), [(r, z), (r + .012, z), (r + .012, z + .04), (r, z + .04)], IR, (0, 0, 0), 16) for r, z in ((.238, .1), (.238, .42))]; [prism(nm("s"), [(-.05, .0), (.06, -.02), (.08, .14), (-.02, .2), (-.08, .1)], .03, q, (.262 * math.cos(a), .262 * math.sin(a), .2), rz=a + PI / 2) for a, q in ((-1.57, RD), (-.4, BL), (.9, YE), (2.3, GN), (3.6, RD))]; rod((0, 0, .55), (.06, 0, .72), .014, YE, 6); ball(.06, 0, .73, .03, RD, 8)
 elif N == "t_axe":
     rod((0, 0, -.25), (0, 0, .55), .024, WD, 8); prism(nm("ax"), [(-.03, .36), (.2, .3), (.24, .43), (.2, .56), (-.03, .5)], .035, STL, (0, 0, 0)); bx(-.06, .03, -.03, .03, .36, .5, IR, .008)
 elif N == "t_pick":

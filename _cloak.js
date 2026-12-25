@@ -31,7 +31,7 @@ function ckBuild(){ckGone();const o=player.c,q=n=>o.getObjectByName(n);let sk=nu
   CK.o={for:player.c,grp,collar,pin,pinM,down,up,cloth,rest,L,sp,hd,is:inv(sp),ih:inv(hd),arms:["Left","Right"].map(s=>[q(s+"Arm"),q(s+"ForeArm"),q(s+"Hand")]),legs:["Left","Right"].map(s=>[q(s+"UpLeg"),q(s+"Leg"),q(s+"Foot")]),X:new Float32Array(N*M*3),O:new Float32Array(N*M*3),t:0,hood:0}}
 function ckGone(){if(CK.o){scene.remove(CK.o.grp);CK.o.grp.traverse(m=>{if(m.geometry)m.geometry.dispose()});CK.o=null}}
 const _cm=new THREE.Matrix4(),_cg=new THREE.Matrix4(),_c1=new THREE.Vector3(),_c2=new THREE.Vector3(),_c3=new THREE.Vector3();
-function cloakTick(dt){const want=!!st.cloak&&!!player&&player.rig&&mode!=="title";if(!want){if(CK.o)ckGone();return}if(!CK.o||CK.o.for!==player.c){ckBuild();if(!CK.o)return}const o=CK.o,N=CK.N,M=CK.M,X=o.X,O=o.O;o.grp.visible=player.g.visible;if(!o.grp.visible)return;
+function cloakTick(dt){const want=!!st.cloak&&!skOn()&&!!player&&player.rig&&mode!=="title";if(!want){if(CK.o)ckGone();return}if(!CK.o||CK.o.for!==player.c){ckBuild();if(!CK.o)return}const o=CK.o,N=CK.N,M=CK.M,X=o.X,O=o.O;o.grp.visible=player.g.visible;if(!o.grp.visible)return;
   player.g.updateMatrixWorld(true);_cm.multiplyMatrices(o.sp.matrixWorld,o.is);o.collar.matrix.copy(_cm);o.down.matrix.copy(_cm);o.pin.matrix.multiplyMatrices(_cm,o.pinM);const k=_c1.setFromMatrixColumn(_cm,1).length();
   const hood=!!st.hood;o.up.visible=hood;o.down.visible=!hood;if(hood)o.up.matrix.multiplyMatrices(o.hd.matrixWorld,o.ih);
   // pins move with the shoulders

@@ -18,7 +18,7 @@ function vxD(i,y,j){let d=lhAt(i,j)-y;d=d>4?4:d<-4?-4:d;const e=VX.ed.get(vk(i,y
 function vxAt(x,y,z){const i=Math.floor(x),k=Math.floor(y),j=Math.floor(z),u=x-i,v=y-k,w=z-j,L=(a,b,t)=>a+(b-a)*t;return L(L(L(vxD(i,k,j),vxD(i+1,k,j),u),L(vxD(i,k+1,j),vxD(i+1,k+1,j),u),v),L(L(vxD(i,k,j+1),vxD(i+1,k,j+1),u),L(vxD(i,k+1,j+1),vxD(i+1,k+1,j+1),u),v),w)}
 const vxIn=(x,z)=>VX.col.size>0&&VX.col.has(vc(Math.floor(x/16),Math.floor(z/16)));
 // is this spot inside the earth?
-const landSolid=(x,y,z)=>vxIn(x,z)?vxAt(x,y,z)>0:landH(x,z)>y;
+let landSolid=(x,y,z)=>vxIn(x,z)?vxAt(x,y,z)>0:landH(x,z)>y;
 // the ground under (or just above) height Y
 function vxFloor(x,z,Y){let y=Y+.62;if(vxAt(x,y,z)>0){for(let k=0;k<60;k++){y+=.4;if(vxAt(x,y,z)<=0)break}}let p=y;for(let k=0;k<220;k++){y-=.35;if(vxAt(x,y,z)>0){let a=y,b=p;for(let q=0;q<6;q++){const m=(a+b)/2;if(vxAt(x,m,z)>0)a=m;else b=m}return b}p=y}return y}
 const landTop=(x,z)=>vxIn(x,z)?vxFloor(x,z,landH(x,z)+1.5):landH(x,z);

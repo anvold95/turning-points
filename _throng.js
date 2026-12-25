@@ -16,7 +16,7 @@ async function vatLoad(n){const r=await fetch("m/va_"+n+".bin");if(!r.ok)throw n
   g.setAttribute("position",new THREE.BufferAttribute(p0,3));g.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(V*3),3));g.setAttribute("uv",new THREE.BufferAttribute(u2,2));g.setAttribute("aV",new THREE.BufferAttribute(a,1));g.setIndex(new THREE.BufferAttribute(I.slice(),1));
   const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/va_"+n+".webp",ok,null,no));map.encoding=THREE.sRGBEncoding;
   return{g,map,h,u:{vatT:{value:t},vatLo:{value:new THREE.Vector3(...h.lo)},vatS:{value:h.s}}}}
-function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(mob?0.8:1));
+function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(LITE?.55:mob?0.8:1));
   const MD=ERA.key==='athens'?(T.models||['man','woman','elder']).concat(['child']):T.models;T.models=MD;Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
     gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);dyePatch(mt,v.g,{inst:1,reg:names[gi],hair:names[gi]==='konig_m'?0:1});mt.color.setScalar(names[gi]==='elder'?.72:.84);
       const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=vatPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);

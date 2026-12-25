@@ -56,6 +56,9 @@ python3 -m http.server 8000   # then open http://localhost:8000
 - `_app.js` + `sw.js`: the game kept on the device. `sw.js` is written by `tools/mk_sw.py` at every build; never edit it by hand.
 - Figures are made with `blender/` (things, crowd) and packed with `tools/pack.mjs` / `tools/pack_pieces.mjs`.
 
+## The light version
+`LITE` (`_engine_raw.js`): smaller textures, 720p, fewer people in the crowd. Chosen by itself on an Xbox, or where the page went down while starting; by hand with `?lite=1` / `?lite=0` or Menu > App & picture. `test/lite.py` checks the choice. The realistic look is gone: no relief or gloss maps are loaded any more.
+
 ## Tests
 
 The tests are Playwright scripts with headless Chromium (software rendering, so a run takes a few minutes).

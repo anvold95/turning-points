@@ -370,7 +370,9 @@ s=s.replace(a,a+'smokeTick(dt);')
 # ---- GLB assets built in Blender: shared loader (meshopt-compressed files), material photos by name, leaf foliage for "plant" meshes ----
 a='function plaster(col,opt){'
 s=s.replace(a,"""const GLB_CACHE={};
-function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
+// models come with relief and gloss maps the painted look never shows: they are taken out before they are fetched
+function paintOnly(p){return{name:"PAINT",beforeRoot(){for(const m of p.json.materials||[]){delete m.normalTexture;delete m.occlusionTexture;const q=m.pbrMetallicRoughness;if(q&&q.metallicRoughnessTexture){delete q.metallicRoughnessTexture;q.metallicFactor=0;q.roughnessFactor=.85}}return null}}}
+function loadGLB(url){if(!GLB_CACHE[url])GLB_CACHE[url]=new Promise((ok,no)=>{const L=new THREE.GLTFLoader();L.register(paintOnly);if(typeof MeshoptDecoder!=="undefined")L.setMeshoptDecoder(MeshoptDecoder);L.load(url,g=>ok(g.scene),undefined,no)});return GLB_CACHE[url]}
 // leaves for clipped hedges and planted things that arrive after the build: a small extra instanced batch
 function leafBlobs(list){if(!list.length)return;const keep=LEAFQ.splice(0);for(const b of list)LEAFQ.push({x:b.x,y:b.y,z:b.z,r:b.r,sy:b.sy||1,sz:1,n:b.n||Math.round(b.r*b.r*520),col:b.col||0x3f6a34});leafPass();LEAFQ.length=0;for(const q of keep)LEAFQ.push(q)}
 const GLB_PHOTO={brick_red:["brick",0.45,null],brick_dark:["brick",0.45,null],limestone:["ashlar",0.3,null],stone:["ashlar",0.24,0xf4e8d0],stone_light:["ashlar",0.3,0xfff6e2],zinc:["zinc",0.5,0xffffff],slate:["slate",0.5,0xffffff],brick:["brick",0.45,null],plaster:["plaster",0.35,null],wood:["wood",0.5,null],tiles:["roof",0.45,null],marble:["marble",0.3,0xffffff],marble_shade:["marble",0.3,0xeee6d8],roof:["marble",0.4,0xf2ece0],snow:null,lead:null,shutter:null,shopfront:null,iron:null,water_sheet:null,earth_wall:["earth",0.3,0xe6d2ac],lacquer:null,tiles_grey:["slate",0.4,0xd2c6b4],bronze:null,paint_blue:null,paint_red:null,inside_dark:null,marble_grey:null,marble_pink:null,marble_green:null,paving:["paving",0.4,null],brick_buff:null,marble_ny:null,paint_white:null,limestone_ny:null};
@@ -398,16 +400,16 @@ s=s.replace('ERA.build({ARCH,curbRect,','ERA.build({ARCH,placeGLB,loadGLB,leafBl
 s=s.replace('ERA.build({ARCH,placeGLB,','ERA.build({LAMPS,instGLB,gradTex,meXZ:()=>[st.px,st.pz],ARCH,placeGLB,',1)
 # ---- the illustrated look: a switch in the top bar, remembered, and ?art=1 / ?art=0 in the address ----
 a='function plaster(col,opt){'
-s=s.replace(a,"""var ILLU=(()=>{try{const q=new URLSearchParams(location.search).get("art");if(q!==null)return +q;const v=localStorage.getItem("tp-art2");return v===null?1:+v}catch(e){return 1}})();
+s=s.replace(a,"""var ILLU=1;
 """+a,1)
 a='$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};'
 assert s.count(a)==1
-s=s.replace(a,a+'{const b=document.getElementById("artBtn");if(b){const lab=()=>b.textContent=ILLU?"Painted":"Real";lab();b.onclick=()=>{ILLU=ILLU?0:1;try{localStorage.setItem("tp-art2",ILLU)}catch(e){}if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()}}}')
+pass
 # ---- illustrated materials ----
-a='var ILLU=(()=>{'
+a='var ILLU=1;'
 s=s.replace(a,open('_illu.js').read().replace('var ILLUU={value:ILLU};','')+a,1)
 s=s.replace('function plaster(col,opt){','var ILLUU={value:ILLU};function plaster(col,opt){',1)
-s=s.replace('if(window.__GP)window.__GP.uniforms.illu.value=ILLU;lab()','if(window.__GP)window.__GP.uniforms.illu.value=ILLU;ILLUU.value=ILLU;lab()',1)
+pass
 a='citizenTick(dt);'
 s=s.replace(a,a+'illuTick(dt);',1)
 # ---- jumping: Space or the Jump button; a gravity arc on top of the ground height, the camera stays steady ----
@@ -452,7 +454,7 @@ s=s.replace(a,'citizenTick(dt);apartTick(dt);marketTick(dt);')
 a='throngTick(dt);cineTick(dt);'
 assert s.count(a)==1
 s=s.replace(a,'throngTick(dt);handTick(dt);mpTick(dt);waterTick(dt);trfTick(dt);plTick(dt);wayTick(dt);bagTick();spkTick(dt);bagNear();if(TRK)TRK.tick(dt);if(BGE.t>0)BGE.t-=dt;cloakTick(dt);aliveTick(dt);msTick(dt);crownTick();dcTick(dt);placeTick(dt);homeTick(dt);if(0)placeHint();cineTick(dt);')
-s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={resize,getModel,dyeOne,wyGoalT:()=>wyGoal(),wyPath:(x,z)=>{const F=wyField(x,z);if(!F)return[[x,z]];WY.f=F;let P=null;try{P=wyTrace(x,z)}catch(e){}WY.t=0;return P&&P.length?P:[[x,z]]},msEnd,PLY,PLAYS,plBeat,plOn,plDoubt,plCan,TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
+s=s.replace('window.__dbg={','window.TRF={reg:trfReg,room:trfRoom};window.__dbg={LITE,resize,getModel,dyeOne,wyGoalT:()=>wyGoal(),wyPath:(x,z)=>{const F=wyField(x,z);if(!F)return[[x,z]];WY.f=F;let P=null;try{P=wyTrace(x,z)}catch(e){}WY.t=0;return P&&P.length?P:[[x,z]]},msEnd,PLY,PLAYS,plBeat,plOn,plDoubt,plCan,TFA,loadGLB,WY,wyClear,home0,TF,TP,TV,tpAsk,travelTo,VISIT,trfDanger,mapOpen,mapShut,MPP,mapBake,wayTo,THR,fc:()=>facing,BGO,bagAdd,invOpen,invShut,invSel,invPick,trOpen,trDo,giftSet,giftOpen,pandSet,pandTell,TRK:()=>TRK,nearIt:()=>nearIt,bagTake,padTick,PROFILE,BGE,MK,verbOpen,ITEMS:IT,AL,guardNew,ALE,alStart,alCrime,alGuard,',1)
 a='collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);'
 assert s.count(a)==1
 s=s.replace(a,a+'{const jx=st.px-ox,jz=st.pz-oz,jl=Math.hypot(jx,jz),jm=Math.max(sp*1.25,3.4)*dt;if(jl>jm){st.px=ox+jx/jl*jm;st.pz=oz+jz/jl*jm}}')   # pushed out of the way, never thrown

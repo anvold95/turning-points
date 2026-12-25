@@ -5,12 +5,12 @@
 // One texture per file, shared by every material that uses it: clones share the image source, so the GPU holds a single copy.
 // (Before, each material made its own canvas and texture; on a phone dozens of 1024px copies crashed the tab.)
 // On phones the photos are scaled down to 512 px once, on load.
-var PHOTO_IMG={},PHOTO_BASE={};const PHOTO_SMALL=Math.min(screen.width,screen.height)<900||/iPhone|iPad|Android/i.test(navigator.userAgent);
+var PHOTO_IMG={},PHOTO_BASE={};const PHOTO_SMALL=LITE||Math.min(screen.width,screen.height)<900||/iPhone|iPad|Android/i.test(navigator.userAgent);
 function photoLoad(f){if(!PHOTO_IMG[f])PHOTO_IMG[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{if(!PHOTO_SMALL||im.width<=512)return ok(im);const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(im,0,0,512,512);ok(c)};im.onerror=no;im.src=(PHOTO_SMALL?"t/s/":"t/")+f+".webp"});return PHOTO_IMG[f]}
 function photoBase(f,srgb){const k=f+(srgb?"|s":"");if(!PHOTO_BASE[k])PHOTO_BASE[k]=photoLoad(f).then(im=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;
     try{t.anisotropy=Math.min(PHOTO_SMALL?4:8,R.capabilities.getMaxAnisotropy())}catch(e){}t.needsUpdate=true;return t}).catch(()=>null);return PHOTO_BASE[k]}
 function photoTexLin(f){return photoBase(f,false).then(b=>b?b.clone():null)}
-function photo(m,f,o){o=o||{};if(!m)return;Promise.all([photoBase(f,true),photoBase(f+"_h",false),photoBase(f+"_n",false)]).then(([bt,hb,nb])=>{if(!bt)return;
+function photo(m,f,o){o=o||{};if(!m)return;/* the painted look needs the colour only: no relief or gloss maps are fetched */Promise.all([photoBase(f,true),o.disp?photoBase(f+"_h",false):null,null]).then(([bt,hb,nb])=>{if(!bt)return;
   const t=bt.clone();const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);
   if(o.rep)Array.isArray(o.rep)?t.repeat.set(o.rep[0],o.rep[1]):t.repeat.set(o.rep,o.rep);
   // free the procedural canvas this photo replaces (a later render re-uploads it if another material still uses it)

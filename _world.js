@@ -250,7 +250,7 @@ function roofOf(st,P,o,w,d,h,fl,base,nb,bay,sides){
 SMAT.xwood=woodPaint(0x6a4a30);SMAT.xframe=woodPaint(0xefe8da);SMAT.xsteel=mat(0x3c4a40,0.5,{metalness:0.4});SMAT.xsolar=mat(0x1c2a44,0.15,{metalness:0.5});
 
 // ---- organic trees ----
-const LEAFM={};function leafMat(col){if(LEAFM[col])return LEAFM[col];const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0,envMapIntensity:0.4});m.normalMap=noiseN();m.normalScale=new THREE.Vector2(1.4,1.4);m.userData.col=col;return LEAFM[col]=m}
+const LEAFM={};function leafMat(col){if(LEAFM[col])return LEAFM[col];const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0,envMapIntensity:0.4});if(0)m.normalMap=noiseN();m.normalScale=new THREE.Vector2(1.4,1.4);m.userData.col=col;return LEAFM[col]=m}
 const BLOBS=[];const LEAFC={};function leafCore(col){if(LEAFC[col])return LEAFC[col];const m=leafMat(col).clone();m.color.setScalar(0.42);m.normalMap=null;return LEAFC[col]=m}
 function blobGeo(seed,col){const g=new THREE.IcosahedronGeometry(1,3);const p=g.attributes.position;const c=new Float32Array(p.count*3);const base=new THREE.Color(col);const v=new THREE.Vector3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=fbm(v.x*1.6+seed,v.y*1.6,v.z*1.6)*0.28+vnoise(v.x*5+seed,v.y*5,v.z*5)*0.07;v.multiplyScalar(1+n);if(v.y<-0.3)v.y=-0.3+(v.y+0.3)*0.45;p.setXYZ(i,v.x,v.y,v.z);
@@ -291,7 +291,7 @@ function lamp(x,z,style){LAMPS.push([x,z,style==="modern"?5.3:3.4]);const base=n
 function hills(col,inner){const g=new THREE.RingGeometry(inner||75,420,96,24);const p=g.attributes.position;const c=new Float32Array(p.count*3);const base=new THREE.Color(col);
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const r=Math.hypot(x,y),t=Math.max(0,Math.min(1,(r-(inner||75))/120));const hgt=Math.pow(t,1.4)*(28+fbm(x/60,y/60,2)*26)+fbm(x/18,y/18,5)*3*t;p.setZ(i,hgt);
     const cc=base.clone().multiplyScalar(0.8+0.3*fbm(x/25,y/25,9)+0.15*t);c[i*3]=cc.r;c[i*3+1]=cc.g;c[i*3+2]=cc.b}
-  g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,normalMap:noiseN(),normalScale:new THREE.Vector2(0.6,0.6)}));m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m)}
+  g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,normalScale:new THREE.Vector2(0.6,0.6)}));m.rotation.x=-Math.PI/2;m.position.y=-0.05;m.receiveShadow=true;scene.add(m)}
 
 // ---- grass: curved tapered blades with a root-to-tip gradient, wind, and blades that part around the player ----
 const WIND={value:0};const PPOS={value:new THREE.Vector3(0,-99,0)};
@@ -329,7 +329,7 @@ const CONTACT=new THREE.MeshBasicMaterial({map:softTex,transparent:true,depthWri
 function contact(g,r){if(g.userData.blob)return;const p=new THREE.Mesh(new THREE.PlaneGeometry(1,1),CONTACT);p.rotation.x=-Math.PI/2;p.position.y=0.025;p.scale.set(r,r,1);p.renderOrder=1;g.add(p);g.userData.blob=p}
 // normal maps for every painted surface, noise relief for plain ones
 function surfacePass(){const seen=new Set();const doM=m=>{if(!m||seen.has(m)||!m.isMeshStandardMaterial)return;seen.add(m);if(m.normalMap||m.transparent||m.vertexColors||m.alphaMap)return;if(m.emissive&&m.emissive.getHex()!==0)return;
-  if(m.map&&m.map.userData&&m.map.userData.cv){m.normalMap=nmFrom(m.map,2.4);if(m.normalScale.x===1)m.normalScale.set(0.85,0.85);m.needsUpdate=true}
+  if(0){m.normalMap=nmFrom(m.map,2.4);if(m.normalScale.x===1)m.normalScale.set(0.85,0.85);m.needsUpdate=true}
 };
   scene.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(doM)});Object.values(M).forEach(doM);
   const wn=noiseN().clone();wn.needsUpdate=true;wn.repeat.set(4,4);M.water.normalMap=wn;M.water.normalScale=new THREE.Vector2(0.6,0.6);M.water.roughness=0.04;M.water.envMapIntensity=1.6;M.water.needsUpdate=true;WATERN=wn}

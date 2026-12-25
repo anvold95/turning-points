@@ -43,8 +43,16 @@ const Snd=(()=>{
 /* ======================= WORLD ======================= */
 if(!window.THREE){$("note").textContent="3D couldn’t load. Check your connection and reload.";throw new Error("no three")}
 const canvas=$("gl");
-const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
-let DPR=Math.min(devicePixelRatio||1,1.75);
+// ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
+const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent),k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
+  // it was still starting when it disappeared: the browser ran out of room
+  if(localStorage.getItem("tp-boot")&&k!=="0"){L=true;localStorage.setItem("tp-lite","1")}localStorage.setItem("tp-boot","1");const ok=()=>{try{localStorage.removeItem("tp-boot")}catch(e){}};setTimeout(ok,45000);addEventListener("pagehide",ok);document.addEventListener("visibilitychange",()=>{if(document.hidden)ok()})}catch(e){}return L})();
+function liteSet(on){try{localStorage.setItem("tp-lite",on?"1":"0");localStorage.removeItem("tp-boot")}catch(e){}location.reload()}
+canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();let n=0;try{n=+sessionStorage.getItem("tp-lost")||0;sessionStorage.setItem("tp-lost",n+1);localStorage.setItem("tp-lite","1");localStorage.removeItem("tp-boot")}catch(x){n=9}if(n<2)location.reload()});
+if(LITE){// every picture is made smaller before it reaches the graphics chip, and the large one is let go
+  const P=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,"needsUpdate");Object.defineProperty(THREE.Texture.prototype,"needsUpdate",{configurable:true,set(v){const im=this.image;if(v&&im&&(im instanceof HTMLImageElement||window.ImageBitmap&&im instanceof ImageBitmap)){const w=im.width,h=im.height,s=im.src||"",m=/_n\.(webp|png|jpg)/.test(s)?128:/pano_/.test(s)?2048:Math.max(w,h)>=1024?512:256,k=Math.min(1,m/Math.max(w,h));if(k<1&&w&&h){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);this.image=c;if(im.close)im.close()}}P.set.call(this,v)}})}
+const R=new THREE.WebGLRenderer({canvas,antialias:!LITE,powerPreference:"high-performance"});
+let DPR=LITE?Math.min(devicePixelRatio||1,1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
 R.setPixelRatio(DPR);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -91,7 +99,7 @@ const moonPos=new THREE.Vector3(0.55,0.5,0.66).normalize().multiplyScalar(500); 
 
 // ---------- light ----------
 scene.add(new THREE.HemisphereLight(0xdcefff,0xa89270,0.62));
-const moonL=new THREE.DirectionalLight(0xfff2dc,0.95);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);
+const moonL=new THREE.DirectionalLight(0xfff2dc,0.95);moonL.castShadow=true;moonL.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);
 Object.assign(moonL.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:10,far:140});moonL.shadow.bias=-0.0006;moonL.shadow.normalBias=0.04;moonL.shadow.radius=4;scene.add(moonL);scene.add(moonL.target);
 
 // ---------- ground: grass, a stone plaza and sandy paths ----------

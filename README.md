@@ -52,6 +52,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## The story, the app
 - `_play.js`: the main story of each age as a chain of beats (table `PLAYS`): walk together, answer by stepping into a ring, missions as story steps, ideas given for deeds. `test/story.js` plays it.
+- `_way.js`: the paper crane (`m/crane.glb`, from `blender/things.py g_crane g_wing`) and the golden soles that show the way.
 - `_app.js` + `sw.js`: the game kept on the device. `sw.js` is written by `tools/mk_sw.py` at every build; never edit it by hand.
 - Figures are made with `blender/` (things, crowd) and packed with `tools/pack.mjs` / `tools/pack_pieces.mjs`.
 

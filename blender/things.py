@@ -244,5 +244,26 @@ elif N == "g_jar":        # a pithos: Pandora's was a jar, not a box
     for q in (-1, 1): pts = [(q * .3, 0, 1.02), (q * .48, 0, 1.02), (q * .53, 0, .86), (q * .4, 0, .78)]; [rod(p, r_, .035, CL, 9) for p, r_ in zip(pts, pts[1:])]
 elif N == "g_jarlid": L("jl", [(.001, .0), (.25, 0), (.33, .03), (.31, .07), (.12, .11), (.05, .13), (.05, .17), (.08, .21), (.05, .25), (.001, .26)], CL, (0, 0, 0), 36); L("bd", [(.2, .092), (.215, .1), (.23, .086)], BK, (0, 0, 0), 36)
 elif N == "g_letter": bx(-.15, .15, -.1, .1, 0, .012, PAP, .003); [rod((q * .15, .1, .012), (0, -.01, .013), .003, DW, 4) for q in (-1, 1)]; cyl(0, -.01, .014, .024, .03, .028, RD, 16)
+# ------------------------------------------------ the folded crane that shows the way: red paper with gold, white inside. The wing hinges at x = 0
+elif N in ("g_crane", "g_wing"):
+    WP = P("ppaper", (.96, .92, .82), .8); RP = P("pred", (.80, .09, .05), .6)
+    def paper(F, th=.007, top=RP, un=WP):
+        for f in F:
+            v = [Vector(p) for p in f]; n = (v[1] - v[0]).cross(v[2] - v[0]).normalized()
+            for off, m, order in ((n * th, top, 1), (n * -th, un, -1)):
+                me = bpy.data.meshes.new(nm("fold")); me.from_pydata([tuple(p + off) for p in v][::order], [], [tuple(range(len(v)))]); me.materials.append(m); link(bpy.data.objects.new(nm("fold"), me))
+    if N == "g_crane":
+        for q in (-1, 1):
+            S = lambda *t: [(q * x, y, z) for x, y, z in (t if q > 0 else t[::-1])]
+            paper([S((.0, -.2, .05), (.075, 0, .03), (0, 0, -.17)), S((.075, 0, .03), (0, .2, .05), (0, 0, -.17)), S((0, -.2, .05), (0, 0, .13), (.075, 0, .03)), S((.075, 0, .03), (0, 0, .13), (0, .2, .05))])
+            paper([S((0, -.1, -.08), (.045, -.13, .03), (0, -.44, .33)), S((.045, -.13, .03), (0, -.16, .08), (0, -.44, .33))])          # neck
+            paper([S((0, -.40, .285), (.024, -.42, .30), (0, -.60, .21)), S((.024, -.42, .30), (0, -.44, .335), (0, -.60, .21))], top=GD)   # the head, bent down
+            paper([S((0, .1, -.08), (0, .56, .36), (.045, .13, .03)), S((.045, .13, .03), (0, .56, .36), (0, .16, .08))])                  # tail
+    else:
+        R0, R1, R2 = (.0, -.21, .0), (0, 0, .035), (0, .21, 0); A0, A1, A2 = (.36, -.17, .035), (.38, .01, .075), (.36, .17, .03); B0, TP, B2 = (.62, -.07, .03), (.86, .1, -.03), (.60, .13, .03)
+        paper([(R0, A0, A1, R1), (R1, A1, A2, R2), (A0, B0, A1), (A1, B0, TP), (A1, TP, B2), (A1, B2, A2)])
+        for x, y, z, r in ((.12, -.09, .034, .036), (.25, -.07, .056, .028), (.2, .1, .046, .036), (.34, .1, .058, .026), (.48, .01, .068, .032), (.62, .04, .042, .022)):
+            for k in range(6): t = k / 6 * math.tau; cyl(x + math.cos(t) * r, y + math.sin(t) * r, z, z + .012, r * .42, r * .42, GD, 7)
+            cyl(x, y, z, z + .014, r * .4, r * .4, WP, 7)
 else: raise SystemExit("unknown " + N)
 os.makedirs("/tmp/pc", exist_ok=True); finish(f"/tmp/pc/{N}.glb", 10)

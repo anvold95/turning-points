@@ -151,3 +151,9 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_hew.js`: breaking what is built, loose materials on the ground, lava. `_aim.js`: shoulder camera, sights, recoil, reloading.
 - `_match.js`: four against four with computer players in a walled town laid out by `arena.txt` (`m/arena.glb`). `_gear.js`: helmets, vests, mail, furs (`m/gear.glb`).
 - `_real.js`: in survival animals and people can die, built things can be shot, burnt and blown up, fire spreads (wood, trees, grass, with the wind), powder kegs dig craters, loose things slide, fall and break, felled trees crush. New movements: eat, pickup, sow, tend, reload, climb, work, beat. `tools/land_pack.sh` packs the land models.
+
+## P. Animals, fire, weight (26 Dec)
+- Sheep, goats and hens are real figures (`blender/beast.py`): skeleton, wool/hair/feathers, walk, trot, run, graze, call, hurt, fall. They steer round each other, flee as a flock and never slide sideways.
+- `_fx.js`: all flames, smoke, embers and blasts in one draw call. Burning things char and glow in the cracks (`BURNU` in `_illu.js`). Fire keeps its colour at night (`fm` in `_post.js`).
+- `_body.js`: lean, bank, breath, weight shift, feet on uneven ground, tuck and spread in the air, knees that give on landing, dust.
+- Not checked: real iPhone, frame rate on a real device, fire shared between friends.

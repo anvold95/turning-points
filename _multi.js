@@ -13,7 +13,7 @@ function mpNewCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRand
 async function mpHost(code,n){mpStop();MP.host=true;MP.code=code||mpNewCode();MP.me="h";mpSay("Opening a room…");try{await mpLib()}catch(e){mpSay("Could not load. Check your connection.");return}
   const p=MP.peer=new Peer("tturning-"+MP.code,mpOpt());p.on("open",()=>{MP.on=true;mpKeep();mpDraw()});
   p.on("connection",c=>{if(Object.keys(MP.conns).length>=5){c.on("open",()=>{c.send({k:"full"});setTimeout(()=>c.close(),400)});return}const id="g"+(MP.n=(MP.n||0)+1);
-    c.on("open",()=>{MP.conns[id]=c;c.send({k:"hi",id,page:mpPage(),b:placed.slice(0,1800).map(mpPack),ops:MP.ops,v:ERA.key==="school"?VISIT||tvPack():0});mpHello(c);for(const q in MP.all){const a=MP.all[q];c.send({k:"who",f:q,n:a.n,m:a.m,l:a.l,w:a.w})}});
+    c.on("open",()=>{MP.conns[id]=c;c.send({k:"hi",id,page:mpPage(),b:placed.filter(p=>!p.vil).slice(0,1800).map(mpPack),ops:MP.ops,v:ERA.key==="school"?VISIT||tvPack():0});mpHello(c);for(const q in MP.all){const a=MP.all[q];c.send({k:"who",f:q,n:a.n,m:a.m,l:a.l,w:a.w})}});
     c.on("data",d=>{if(!d||typeof d!=="object"||!MP.conns[id])return;const now=performance.now();if(now-(c._t||0)>1000){c._t=now;c._n=0}if(++c._n>80)return;d.f=id;mpGot(d);for(const q in MP.conns)if(q!==id)mpTo(MP.conns[q],d)});
     c.on("close",()=>{delete MP.conns[id];mpGone(id);for(const q in MP.conns)mpTo(MP.conns[q],{k:"bye",f:id})})});
   p.on("error",e=>{if(e.type==="unavailable-id"){if((n||0)<10&&code){mpSay("Opening the room again…");setTimeout(()=>mpHost(code,(n||0)+1),1500)}else mpHost()}else if(!MP.on)mpSay("No contact with the meeting service. Try again in a moment.")});p.on("disconnected",()=>{if(MP.peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch(e){}},2000)})}
@@ -38,7 +38,7 @@ function mpGot(d){const f=typeof d.f==="string"?d.f.slice(0,6):"h";
   if(d.k==="bye"){mpGone(f);if(TP.f===f)tpEnd("They left",1);return}
   if(d.k==="tv"){tvGot(d,f);return}if(d.k==="tr"){tpGot(d,f);return}
   if(d.k==="who"){mpActor(f,mpStr(d.n,24)||"Someone",/^pl_(boy|girl)$/.test(d.m)?d.m:"pl_boy",lookClean(d.l));const q=MP.all[f];if(q)q.w=(Array.isArray(d.w)?d.w:[]).slice(0,2).map(k=>itOk(k)?k:"");return}
-  const a=MP.all[f];if(d.k==="l"){landGot(d.q);if(MP.host)LAND.sv=1;return}if(!a&&d.k!=="b"&&d.k!=="op")return;
+  const a=MP.all[f];if(d.k==="sv"){if(window.__land)svNet(d,f);return}if(d.k==="l"){landGot(d.q);if(MP.host)LAND.sv=1;return}if(!a&&d.k!=="b"&&d.k!=="op")return;
   if(d.k==="s"){const s={t:performance.now(),x:mpNum(d.p&&d.p[0],-500,500),z:mpNum(d.p&&d.p[1],-500,500),j:mpNum(d.p&&d.p[2],0,3),r:mpNum(d.p&&d.p[3],-99,99)};if(!a.q.length)Object.assign(a,{x:s.x,z:s.z});a.q.push(s);if(a.q.length>12)a.q.shift();a.gy=d.p[5]===undefined?undefined:mpNum(d.p[5],-70,130);a.busy=d.p[4]===1?1:0;a.pose=d.p[4]===2?2:0}
   else if(d.k==="lf"){if(d.to===MP.me&&!MP.held&&!(performance.now()<MP.safe)&&mode==="walk"){MP.held=f;MP.ht0=0;MP.air=0;if(LF.h)liftThrow(0);flash("🙌 "+a.n+" lifted you! Jump to get free");buzz(40)}}
   else if(d.k==="th"){if(d.to===MP.me&&MP.held===f){const q=mpNum(d.a,-9,9),v=d.h?6.2:.8;MP.held=null;MP.air=1;MP.ax=Math.sin(q)*v;MP.az=Math.cos(q)*v;JMP.y=1.36;JMP.v=d.h?4.4:.3;MP.safe=performance.now()+2500;MP.lie=d.h?1.5:0}}

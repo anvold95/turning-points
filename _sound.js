@@ -130,6 +130,15 @@ const Snd=(()=>{
     toggle(){on=!on;if(master)master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.1);return on},
     tension(a){tense=Math.max(0,Math.min(1,a||0))},
     crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
+    // a voice made of one sliding tone: beasts, and what flies through the air
+    slide(f0,f1,d,v,type,vib){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=G(0,sfxG),l=F('lowpass',Math.max(f0,f1)*3,.8,g);o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);if(vib){const m=ctx.createOscillator(),k=ctx.createGain();m.frequency.value=vib;k.gain.value=f0*.05;m.connect(k);k.connect(o.frequency);m.start(t);m.stop(t+d)}g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.2);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(l);o.start(t);o.stop(t+d+.03)},
+    howl(){for(let i=0;i<3;i++)setTimeout(()=>{this.slide(R(250,300),R(400,480),.7,.05,'triangle',5);setTimeout(()=>this.slide(R(430,470),R(230,280),1.6,.05,'triangle',5),620)},i*R(500,900))},
+    growl(){this.slide(R(95,120),R(60,75),.5,.16,'sawtooth',28)},
+    whoosh(){if(!ctx)return;const t=ctx.currentTime,g=G(0,sfxG),b=F('bandpass',500,1.2,g),s=src(wl,false,b);b.frequency.setValueAtTime(400,t);b.frequency.exponentialRampToValueAtTime(1900,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.24);s.start(t,Math.random());s.stop(t+.3)},
+    bang(v){if(!ctx)return;const t=ctx.currentTime;[[180,.7,.32,.75],[1400,.6,.12,.5]].forEach(([f,q,d,a])=>{const g=G(0,sfxG),b=F('lowpass',f*2,q,g),s=src(wl,false,b);g.gain.setValueAtTime(a*Math.min(1,.6+v*.25),t);g.gain.exponentialRampToValueAtTime(.001,t+d*(1+v*.3));s.start(t,Math.random());s.stop(t+1)});this.slide(140,42,.28,.4,'sine')},
+    beast(k){k==="hen"?[0,120,260].forEach((d,i)=>setTimeout(()=>this.slide(R(620,720),R(420,500),.09+.05*i,.035,'square'),d)):k==="goat"?this.slide(R(420,470),R(330,370),.55,.05,'sawtooth',11):this.slide(R(300,340),R(240,270),.7,.05,'sawtooth',8)},
+    sizzle(){if(!ctx)return;const t=ctx.currentTime,g=G(0,sfxG),s=src(wl,false,F("highpass",2400,.7,g));g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);s.start(t,Math.random());s.stop(t+1);this.slide(300,90,.3,.2,"triangle")},
+    pick(){this.slide(520+Math.random()*90,880,.09,.07,"sine")},
     splash(v){if(!ctx)return;const t=ctx.currentTime;[[900,.8,.16],[2600,.7,.09]].forEach(([f,q,d],i)=>{const g=G(0,sfxG),b=F('bandpass',f*R(.8,1.25),q,g),s=src(wl,false,b);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*(i?.5:.8),t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+v*.22);s.start(t,Math.random());s.stop(t+.6)})},
     step(){if(!ctx)return;const t=ctx.currentTime,[fq,v,d]=STEP[E.surface]||STEP.stone,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(v*R(0.7,1.1),t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
       s.connect(F(E.surface==="gravel"?"bandpass":"lowpass",fq*R(0.8,1.25),E.surface==="wood"?3:0.7,g));s.start(t);s.stop(t+d+0.03)},

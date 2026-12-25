@@ -78,7 +78,7 @@ function liftLand(o){const c=o.c;if(o.k===5)o.c.g.rotation.set(0,o.R||0,0);const
   o.t=0;o.y1=floorAt(o.X,o.Z);LF.down.push(o)}
 function lfAway(p,o){p.x=o.X;p.z=o.Z;p.ox=p.oz=0;p.fy=null;p.r=o.R;p.away=1}
 function lfHome(n,o){n.g.rotation.x=0;n.g.position.y=floorAt(o.X,o.Z);if(!n.home)return;if(Math.hypot(n.home[0]-o.X,n.home[1]-o.Z)>.4)n.walk={pts:[[n.home[0],n.home[1]]],i:0}}
-function c0(a){a.put=0;if(a.onLift)a.onLift()}
+function c0(a){a.put=0;if(window.__land&&a.f&&FK.A.get(a.id)===a)svLift(a);if(a.onLift)a.onLift()}
 // ---------- things: jars stand about the square; carry them, put them down, throw them and they break ----------
 // a wine jar as they were: foot, belly, shoulder, neck, lip, two handles, black glaze with a meander left in the clay
 function jarMake(){if(!LF.jar){const P=[[0,0],[.085,0],[.09,.018],[.05,.045],[.075,.09],[.135,.17],[.175,.27],[.188,.36],[.178,.44],[.14,.505],[.085,.55],[.062,.585],[.058,.66],[.066,.7],[.088,.715],[.092,.74],[.08,.752],[.055,.74],[.045,.69]].map(p=>new THREE.Vector2(p[0],p[1])),g=new THREE.LatheGeometry(P,28);
@@ -94,7 +94,7 @@ function thingBreak(c,o){alCrime("break");c.g.visible=false;c.gone=22;Snd.thud()
   if(ERA.life&&!MS.cur)for(const c of CITS)if(Math.hypot(c.x-o.X,c.z-o.Z)<5&&c.state!=="down"){citSay(c,["That was a good jar!","Are you mad?","My ears!"][Math.random()*3|0],"con",2);break}}
 function thingTick(dt){for(let i=LF.bits.length-1;i>=0;i--){const b=LF.bits[i];b.t+=dt;if(b.q.position.y>b.y||b.vy>0){b.vy-=11*dt;b.q.position.x+=b.vx*dt;b.q.position.z+=b.vz*dt;b.q.position.y=Math.max(b.y,b.q.position.y+b.vy*dt);b.q.rotation.x+=dt*9;b.q.rotation.z+=dt*7}if(b.t>9){scene.remove(b.q);LF.bits.splice(i,1)}}for(const c of LF.things)if(c.gone>0){c.gone-=dt;if(c.gone<=0&&msDist(c.hx,c.hz)>9){c.x=c.hx;c.z=c.hz;c.g.position.set(c.x,floorAt(c.x,c.z),c.z);c.g.rotation.set(0,c.hx,0);c.g.visible=true}else if(c.gone<=0)c.gone=2}
   if(!LF.set&&T>6&&ERA.jars){LF.set=1;ERA.jars.forEach(p=>thingAdd(p[0],p[1],p[2]))}}
-function liftTick(dt){thingTick(dt);if(LF.lock>0&&!(LF.h&&LF.h.an&&LF.h.ph!=="carry"))LF.lock=Math.max(0,LF.lock-dt);aniTick(dt);if(window.__land)gaHold();for(const a of LF.guest)if(a.mixer)a.mixer.update(dt);const o=LF.h;
+function liftTick(dt){thingTick(dt);if(LF.lock>0&&!(LF.h&&LF.h.an&&LF.h.ph!=="carry"))LF.lock=Math.max(0,LF.lock-dt);aniTick(dt);if(window.__land){gaHold();svHold()}for(const a of LF.guest)if(a.mixer)a.mixer.update(dt);const o=LF.h;
   if(o){o.t+=dt;const gone=o.k===2&&!MP.all[o.c.id]||mode!=="walk";if(gone||o.k===2&&o.t>7){if(o.k===2)LF.h=null,handLabel();else if(o.an){LF.lock=0;lfPutDone(o)}else liftThrow(0)}
     else if(o.an)lfPair(o,dt);else{const u=Math.min(1,o.t/.35),e=u*u*(3-2*u),y=player.g.position.y,k=Math.sin(o.t*11)*.05+Math.sin(o.t*6.3)*.03,hx=Math.cos(facing)*.68,hz=-Math.sin(facing)*.68;if(o.k!==2){lfPos(o,o.x0+(st.px-hx-o.x0)*e,o.y0+(y+1.36-o.y0)*e+k,o.z0+(st.pz-hz-o.z0)*e,facing-Math.PI/2,0);o.R=facing+Math.PI/2;o.T=1.5*e+k;if(o.k===5){o.X=o.x0+(st.px-o.x0)*e;o.Z=o.z0+(st.pz-o.z0)*e;o.T=0;o.Y-=.1}lfSet(o)}
       const c=player.c;_pd.set(0,1,0);for(const s of["Right","Left"]){const q=s==="Right"?-1:1,d=new THREE.Vector3(Math.cos(facing)*.22*q,1,-Math.sin(facing)*.22*q).normalize();plAim(c.getObjectByName(s+"Arm"),c.getObjectByName(s+"ForeArm"),d,e);plAim(c.getObjectByName(s+"ForeArm"),c.getObjectByName(s+"Hand"),new THREE.Vector3(0,1,0),e)}}}

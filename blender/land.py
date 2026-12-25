@@ -4,6 +4,7 @@ Materials bm_a (body), bm_t (trim), bm_r (roof) are swapped in the game for what
 import sys, random, os
 os.environ["NYLIB"] = "1"; ARG = sys.argv[1]; sys.argv[1] = "lib"
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nyc.py")).read().split('if N == "arch": arch()')[0])
+from mathutils import Matrix
 N = ARG; random.seed(N); PI = math.pi
 A = M("bm_a", (.86, .8, .7)); T = M("bm_t", (.95, .91, .82)); RF = M("bm_r", (.72, .36, .22)); WD = M("wood", (.55, .36, .2)); DW = P("pdark", (.3, .19, .11), .7); IR = P("piron", (.1, .1, .11), .5, .5); BZ = P("pbronze", (.72, .46, .18), .35, .7); GD = P("pgold", (.93, .68, .22), .3, .7); CL = P("pclay", (.73, .36, .2), .75); WT = P("pwhite", (.95, .93, .88)); RD = P("pred", (.78, .16, .12)); BL = P("pblue", (.16, .36, .62)); YE = P("pyel", (.95, .74, .26)); GN = P("pgreen", (.2, .45, .24)); LIT = P("plit", (1, .8, .42), .3); WAT = P("pwater", (.2, .55, .68), .1); LF_ = P("pleaf", (.27, .5, .16), .8); LF2 = P("pleaf2", (.38, .6, .2), .8); PK = P("ppink", (.93, .42, .6)); EA = P("pearth", (.36, .23, .14), .95)
 def ry(o, a, loc): o.rotation_euler = (PI / 2, 0, a); o.location = loc; return o
@@ -323,6 +324,66 @@ elif N == "arena":          # a small walled bastide in Languedoc, in the 1350s:
         r, c = [(3, 11), (9, 15), (13, 15), (19, 13), (12, 3), (14, 27), (18, 21)][i]; x, y = cx(c), cy(r) - 1; rod((x - 1.6, y, 3.1), (x + 3.6, y, 3.1), .012, DW, 4); [bx(x - 1.2 + q * .75, x - .72 + q * .75, y - .012, y + .012, 2.45 + (q % 2) * .12, 3.1, [WT, RD, YE, BL, WT, GN][(q + i) % 6]) for q in range(6)]
 elif N == "bomb":           # the paint barrel
     lathe(nm("br"), [(.001, 0), (.2, 0), (.26, .16), (.27, .28), (.26, .4), (.2, .56), (.001, .56)], WD, (0, 0, 0), 16); [lathe(nm("h"), [(r, z), (r + .012, z), (r + .012, z + .04), (r, z + .04)], IR, (0, 0, 0), 16) for r, z in ((.238, .1), (.238, .42))]; [prism(nm("s"), [(-.05, .0), (.06, -.02), (.08, .14), (-.02, .2), (-.08, .1)], .03, q, (.262 * math.cos(a), .262 * math.sin(a), .2), rz=a + PI / 2) for a, q in ((-1.57, RD), (-.4, BL), (.9, YE), (2.3, GN), (3.6, RD))]; rod((0, 0, .55), (.06, 0, .72), .014, YE, 6); ball(.06, 0, .73, .03, RD, 8)
+elif N[:2] in ("a_", "b_"):  # what is worn: a_ on the head (the head is a ball of radius 1 round 0,0,0), b_ round the body (the body fills -1..1 each way, height too)
+    BRZ = P("pgbrz", (.74, .48, .18), .35, .6); IRN = P("pgirn", (.52, .55, .60), .4, .6); IR2 = P("pgir2", (.34, .37, .42), .45, .5); BLU = P("pgblu", (.36, .46, .56), .5, .3); RDD = P("pgred", (.76, .14, .10), .85); LEA = P("pglea", (.42, .25, .14), .8); LE2 = P("pgle2", (.28, .17, .10), .85); QUI = P("pgqui", (.82, .74, .56), .95); TEAM = P("pteam", (.9, .9, .9), .9); FU1 = P("pgfu1", (.36, .33, .31), .98); FU2 = P("pgfu2", (.20, .18, .19), .98); FU3 = P("pgfu3", (.70, .64, .55), .98)
+    def shell(prof, m, th=.05, seg=30, cut=None):
+        """a bowl turned round z: (radius, height) pairs; cut(angle, z) -> True takes a piece away (front is -y, angle 0)"""
+        V = []; F = []; n = len(prof)
+        for s_ in (0, 1):
+            for r, z in prof:
+                for k in range(seg): a = k / seg * math.tau; q = max(.001, r - th * s_); V.append((math.sin(a) * q, -math.cos(a) * q, z - (th * .5 if s_ and r < .5 else 0)))
+        keep = lambda i, k: not (cut and cut(((k + .5) / seg * 360 + 180) % 360 - 180, (prof[i][1] + prof[i + 1][1]) / 2))
+        for i in range(n - 1):
+            for k in range(seg):
+                if not keep(i, k): continue
+                q = (k + 1) % seg; o = n * seg; F += [(i * seg + k, i * seg + q, (i + 1) * seg + q, (i + 1) * seg + k), (o + i * seg + q, o + i * seg + k, o + (i + 1) * seg + k, o + (i + 1) * seg + q)]
+                for (a, b, i2, k2) in ((i * seg + k, (i + 1) * seg + k, i, (k - 1) % seg), ((i + 1) * seg + q, i * seg + q, i, q)):
+                    if not keep(i2, k2): F.append((a, b, b + o, a + o))
+                if i == 0 or not keep(i - 1, k): F.append((i * seg + q, i * seg + k, i * seg + k + o, i * seg + q + o))
+                if i == n - 2 and prof[-1][0] > .05 or i < n - 2 and not keep(i + 1, k): F.append(((i + 1) * seg + k, (i + 1) * seg + q, (i + 1) * seg + q + o, (i + 1) * seg + k + o))
+        bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]; [bm.faces.new([vs[j] for j in f]) for f in F]; bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); o = mesh_from_bm(nm("sh"), bm, m, (0, 0, 0)); [setattr(p, "use_smooth", True) for p in o.data.polygons]; o.modifiers.new("e", "EDGE_SPLIT").split_angle = .9; return o
+    dome = lambda r=1.0, h=1.0, z=0, n=7: [(r * math.cos(i / n * PI / 2), z + h * math.sin(i / n * PI / 2)) for i in range(n)] + [(.02, z + h)]
+    def rivets(r, z, k, m, s=.035): [ball(math.sin(a) * r, -math.cos(a) * r, z, s, m, 6) for a in [i / k * math.tau for i in range(k)]]
+    if N == "a_kettle": shell([(1.42, -.10), (1.36, -.03), (1.10, .10), (1.05, .16)] + [(x, z + .16) for x, z in dome(1.03, .92)], IRN); rivets(1.07, .22, 14, BRZ); [rod((s * 1.0, -.1, .05), (s * .72, -.55, -.75), .035, LEA, 6) for s in (-1, 1)]
+    elif N == "a_hoplite":
+        shell([(1.05, -.95), (1.07, -.6), (1.08, -.3), (1.07, 0), (1.05, .2)] + [(x, z + .2) for x, z in dome(1.05, .88)], BRZ, .05, 36, lambda a, z: z < .10 and abs(a) < 62 and not (abs(a) > 34 and z < -.12) and not (abs(a) < 6 and z > -.42) and abs(a) < 62 or z < -.45 and abs(a) > 96 and abs(a) < 116)
+        shell([(1.10, .06), (1.12, .10), (1.12, .16), (1.10, .20)], BRZ, .06, 36); bx(-.06, .06, -.82, .95, 1.02, 1.14, LE2, .02)
+        for i in range(24): a = -.95 + i * .125; c = Vector((0, -math.sin(a * -1) * -1 if 0 else math.sin(a) * 1.05, .14 + math.cos(a) * 1.02)); d = Vector((0, math.sin(a), math.cos(a))); o = prism(nm("cr"), [(-.075, 0), (.075, 0), (.10, .50), (0, .56), (-.10, .50)], .13, RDD, (0, 0, 0)); o.rotation_euler = (0, 0, 0); o.matrix_world = Matrix.Translation(c) @ d.to_track_quat("Z", "X").to_matrix().to_4x4() @ Matrix.Rotation(PI / 2, 4, "X")
+    elif N == "a_galea":
+        shell([(1.06, 0), (1.06, .16)] + [(x, z + .16) for x, z in dome(1.05, .90)], IRN); shell([(1.12, .04), (1.15, .10), (1.12, .17)], BRZ, .06); shell([(1.52, -.34), (1.30, -.20), (1.06, -.02), (1.05, .05)], IRN, .05, 36, lambda a, z: abs(a) < 118)
+        shell([(1.05, -.92), (1.06, -.6), (1.06, -.3), (1.05, .02)], IRN, .05, 40, lambda a, z: not (48 - (z + .9) * 6 < abs(a) < 86 - (-z) * 14)); rod((0, 0, 1.02), (0, 0, 1.24), .05, BRZ, 8)
+        for i in range(21): a = -1.05 + i * .105; c = Vector((math.sin(a) * .98, 0, .20 + math.cos(a) * 1.02)); d = Vector((math.sin(a), 0, math.cos(a))); o = prism(nm("cr"), [(-.07, 0), (.07, 0), (.09, .42), (0, .47), (-.09, .42)], .16, RDD, (0, 0, 0)); o.matrix_world = Matrix.Translation(c) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Rotation(PI / 2, 4, "X")
+    elif N == "a_adrian": shell([(1.36, -.12), (1.28, -.02), (1.08, .08), (1.06, .14)] + [(x, z + .14) for x, z in dome(1.05, .96)], BLU); [prism(nm("rg"), [(-.045, 0), (.045, 0), (.03, .11), (-.03, .11)], .16, BLU, (0, 0, 0)).__setattr__("matrix_world", Matrix.Translation(Vector((0, math.sin(a) * 1.03, .14 + math.cos(a) * .98))) @ Vector((0, math.sin(a), math.cos(a))).to_track_quat("Z", "X").to_matrix().to_4x4() @ Matrix.Rotation(PI / 2, 4, "X")) for a in [-1.1 + i * .13 for i in range(18)]]; prism(nm("bd"), [(-.16, .30), (0, .22), (.16, .30), (.13, .55), (0, .62), (-.13, .55)], .05, GD, (0, -1.02, 0)); [rod((s * 1.0, -.1, .05), (s * .70, -.58, -.78), .035, LE2, 6) for s in (-1, 1)]
+    elif N == "a_paint": shell([(1.10, -.25), (1.10, .05)] + [(x, z + .05) for x, z in dome(1.09, .98)], TEAM, .06, 30, lambda a, z: z < 0 and abs(a) < 70); shell([(1.13, .02), (1.15, .06), (1.13, .12)], LE2, .05); shell([(1.17, -.24), (1.20, -.02)], P("pgvis", (.25, .55, .75), .15), .03, 30, lambda a, z: abs(a) > 62); [ball(math.sin(a) * .62, -math.cos(a) * .62, .86, .07, LE2, 8, .5) for a in (0, 1.05, 2.1, 3.14, 4.2, 5.2)]
+    elif N == "a_wolf":
+        rn = random.Random(3); shell([(1.12, -.55), (1.14, -.2), (1.12, .1)] + [(x, z + .1) for x, z in dome(1.10, .95)], FU1, .08, 30, lambda a, z: z < .02 and abs(a) < 74)
+        for z, r in ((-.5, 1.12), (-.25, 1.15), (0, 1.15), (.28, 1.10), (.52, .98), (.74, .78), (.92, .5)):
+            k = int(20 * r)
+            for i in range(k):
+                a = (i + rn.random() * .5) / k * math.tau; aa = math.degrees((a + PI) % math.tau - PI)
+                if z < .05 and abs(aa) < 72: continue
+                p = Vector((math.sin(a) * r, -math.cos(a) * r, z)); d = Vector((math.sin(a) * .55, -math.cos(a) * .55 + .35, -1)).normalized(); shaft(p, p + d * rn.uniform(.26, .40), .10, .008, rn.choice([FU1, FU1, FU2, FU3]), 5)
+        lathe(nm("sn"), [(.001, -.02), (.10, 0), (.17, .10), (.24, .28), (.34, .52), (.36, .7)], FU2, (0, 0, 0), 14).__setattr__("matrix_world", Matrix.Translation(Vector((0, -1.72, .40))) @ Vector((0, 1, .26)).to_track_quat("Z", "X").to_matrix().to_4x4()); ball(0, -1.73, .43, .085, BK, 10)
+        for s in (-1, 1): ball(s * .24, -1.10, .72, .07, YE, 10); ball(s * .25, -1.155, .725, .035, BK, 8); shaft((s * .52, -.12, .86), (s * .72, -.06, 1.50), .24, .02, FU2, 8); shaft((s * .53, -.19, .92), (s * .71, -.13, 1.38), .15, .01, P("pgear", (.62, .42, .36), .95), 8); shaft((s * .10, -1.56, .33), (s * .10, -1.56, .17), .03, .004, WT, 6)
+    elif N in ("b_vest", "b_cuirass", "b_mail", "b_fur", "b_paint"):
+        def tor(prof, m, th, cut=None, seg=36): o = shell(prof, m, th, seg, cut); return o
+        arm = lambda a, z: z > .18 and 58 < abs(a) < 122
+        neck = lambda a, z: z > .72 and abs(a) < 44 or z > .82 and abs(a) > 136
+        c = lambda a, z: arm(a, z) or neck(a, z)
+        if N != "b_fur": mm = {"b_vest": QUI, "b_cuirass": BRZ, "b_mail": IR2, "b_paint": TEAM}[N]; [prism(nm("ss"), [(-.86, .80), (-.80, .94), (-.50, 1.10), (0, 1.16), (.50, 1.10), (.80, .94), (.86, .80), (.76, .80), (.45, 1.0), (0, 1.06), (-.45, 1.0), (-.76, .80)], .26, mm, (0, 0, 0)).__setattr__("matrix_world", Matrix.Translation(Vector((q * .56, 0, 0))) @ Matrix.Rotation(PI / 2, 4, "Z") @ Matrix.Rotation(PI / 2, 4, "X")) for q in (-1, 1)]
+        if N == "b_vest": tor([(1.10, -1.0), (1.13, -.8), (1.10, -.55), (1.09, -.3), (1.10, 0), (1.10, .2), (1.10, .45), (1.08, .7), (1.0, .85), (.80, 1.0)], QUI, .10, c); [shaft((math.sin(a) * 1.115, -math.cos(a) * 1.115, -.98), (math.sin(a) * 1.10, -math.cos(a) * 1.10, .72 if not 58 < abs(math.degrees((a + PI) % math.tau - PI)) < 122 else .14), .045, .04, QUI, 6) for a in [i / 26 * math.tau for i in range(26)]]; shell([(1.15, -.52), (1.17, -.45), (1.15, -.36)], LEA, .06); bx(-.10, .10, -1.24, -1.14, -.53, -.35, BRZ, .02)
+        elif N == "b_cuirass": tor([(1.12, -1.0), (1.05, -.75), (1.03, -.5), (1.10, -.2), (1.16, .1), (1.18, .35), (1.14, .6), (1.02, .8), (.82, .98)], BRZ, .07, c); [ball(s * .40, -.76, .36, .44, BRZ, 18, .62) for s in (-1, 1)]; [ball(s * .17, -.93, z, .19, BRZ, 12, .7) for s in (-1, 1) for z in (-.12, -.42)]; [bx(-.13 + math.sin(a) * 1.05, .13 + math.sin(a) * 1.05, -.03 - math.cos(a) * 1.05, .03 - math.cos(a) * 1.05, -1.42, -.92, LEA, .02).__setattr__("rotation_euler", (0, 0, a)) for a in [i / 16 * math.tau for i in range(16)]]
+        elif N == "b_mail": tor([(1.18, -1.35), (1.14, -1.0), (1.10, -.6), (1.09, -.2), (1.11, .1), (1.11, .4), (1.08, .7), (1.0, .85), (.80, 1.0)], IR2, .07, c); [shell([(1.10 + .06 * (z < -.8), z), (1.135 + .06 * (z < -.8), z + .03), (1.10 + .06 * (z < -.8), z + .06)], IRN, .04, 36, c if z > .1 else None) for z in [-1.3 + i * .14 for i in range(14)]]; shell([(1.16, -.50), (1.18, -.43), (1.16, -.34)], LEA, .06)
+        elif N == "b_paint": tor([(1.10, -.85), (1.13, -.6), (1.12, -.2), (1.13, .1), (1.12, .45), (1.08, .7), (1.0, .85), (.80, 1.0)], TEAM, .10, c); [bx(-.26 + x, .26 + x, -1.30, -1.05, -.62, -.18, LE2, .05) for x in (-.33, .33)]; [bx(-.26 + x, .26 + x, -1.32, -1.28, -.32, -.18, LEA, .03) for x in (-.33, .33)]; shell([(1.15, -.78), (1.17, -.72), (1.15, -.66)], LE2, .06); bx(-.42, .42, 1.02, 1.22, -.1, .45, LE2, .06); bx(.2, .52, -1.22, -1.1, .28, .48, LEA, .03)
+        else:
+            rn = random.Random(4); tor([(1.20, .15), (1.20, .45), (1.12, .72), (1.0, .9), (.78, 1.04)], FU1, .08, lambda a, z: abs(a) < 20)
+            for z, r in ((.2, 1.18), (.42, 1.20), (.62, 1.16), (.82, 1.05), (.98, .85)):
+                k = 22
+                for i in range(k):
+                    a = (i + rn.random() * .5) / k * math.tau; aa = math.degrees((a + PI) % math.tau - PI)
+                    if abs(aa) < 20: continue
+                    p = Vector((math.sin(a) * r, -math.cos(a) * r, z)); d = Vector((math.sin(a) * .5, -math.cos(a) * .5, -1)).normalized(); shaft(p, p + d * rn.uniform(.35, .55), .13, .01, rn.choice([FU1, FU1, FU2, FU3]), 5)
+            ball(0, -1.12, .55, .11, BRZ, 10)
 elif N == "t_axe":
     rod((0, 0, -.25), (0, 0, .55), .024, WD, 8); prism(nm("ax"), [(-.03, .36), (.2, .3), (.24, .43), (.2, .56), (-.03, .5)], .035, STL, (0, 0, 0)); bx(-.06, .03, -.03, .03, .36, .5, IR, .008)
 elif N == "t_pick":

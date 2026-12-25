@@ -28,7 +28,7 @@ function mpKeep(){if(MP.leaving)return;try{if(MP.on&&MP.code)sessionStorage.setI
 function mpPage(){return location.pathname.split("/").pop()||"index.html"}
 function mpTo(c,d){try{if(c&&c.open)c.send(d)}catch(e){}}
 function mpSend(d){if(!MP.on)return;if(MP.host){d.f="h";for(const q in MP.conns)mpTo(MP.conns[q],d)}else mpTo(MP.up,d)}
-function mpHello(c){const d={k:"who",f:MP.me,n:mpNick(),m:PROFILE.char||"pl_boy",l:lookClean(PROFILE.look),w:[wear().head||"",wear().hand||""]};if(c)mpTo(c,d);else mpSend(d)}
+function mpHello(c){const d={k:"who",f:MP.me,n:mpNick(),m:PROFILE.char||"pl_boy",l:lookClean(PROFILE.look),w:[wear().head||"",wear().hand||"",wear().body||""]};if(c)mpTo(c,d);else mpSend(d)}
 const mpPack=p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.m?[p.m]:[]);
 function mpPiece(b){if(!Array.isArray(b)||typeof b[0]!=="string"||!Object.prototype.hasOwnProperty.call(PIECES,b[0])||!PROP[b[0]]||placed.length>=(LAND.on?1800:400))return;addPiece(b[0],mpNum(b[1],-480,480),mpNum(b[2],-480,480),mpNum(b[3],-60,160),mpNum(b[4],-99,99),true,typeof b[5]==="string"&&Object.prototype.hasOwnProperty.call(BMAT,b[5])?b[5]:undefined)}
 function mpGot(d){const f=typeof d.f==="string"?d.f.slice(0,6):"h";
@@ -37,7 +37,7 @@ function mpGot(d){const f=typeof d.f==="string"?d.f.slice(0,6):"h";
   if(d.k==="go"&&!MP.host&&f==="h"){const pg=String(d.page||"");if(/^[a-z0-9]+\.html$/.test(pg)){flash("👥 The others are travelling on…");setTimeout(()=>mpGo(pg),2500)}return}
   if(d.k==="bye"){mpGone(f);if(TP.f===f)tpEnd("They left",1);return}
   if(d.k==="tv"){tvGot(d,f);return}if(d.k==="tr"){tpGot(d,f);return}
-  if(d.k==="who"){mpActor(f,mpStr(d.n,24)||"Someone",/^pl_(boy|girl)$/.test(d.m)?d.m:"pl_boy",lookClean(d.l));const q=MP.all[f];if(q)q.w=(Array.isArray(d.w)?d.w:[]).slice(0,2).map(k=>itOk(k)?k:"");return}
+  if(d.k==="who"){mpActor(f,mpStr(d.n,24)||"Someone",/^pl_(boy|girl)$/.test(d.m)?d.m:"pl_boy",lookClean(d.l));const q=MP.all[f];if(q)q.w=(Array.isArray(d.w)?d.w:[]).slice(0,3).map(k=>itOk(k)?k:"");return}
   const a=MP.all[f];if(d.k==="sv"){if(window.__land)svNet(d,f);return}if(d.k==="l"){landGot(d.q);if(MP.host)LAND.sv=1;return}if(!a&&d.k!=="b"&&d.k!=="op")return;
   if(d.k==="s"){const s={t:performance.now(),x:mpNum(d.p&&d.p[0],-500,500),z:mpNum(d.p&&d.p[1],-500,500),j:mpNum(d.p&&d.p[2],0,3),r:mpNum(d.p&&d.p[3],-99,99)};if(!a.q.length)Object.assign(a,{x:s.x,z:s.z});a.q.push(s);if(a.q.length>12)a.q.shift();a.gy=d.p[5]===undefined?undefined:mpNum(d.p[5],-70,130);a.busy=d.p[4]===1?1:0;a.pose=d.p[4]===2?2:0}
   else if(d.k==="lf"){if(d.to===MP.me&&!MP.held&&!(performance.now()<MP.safe)&&mode==="walk"){MP.held=f;MP.ht0=0;MP.air=0;if(LF.h)liftThrow(0);flash("🙌 "+a.n+" lifted you! Jump to get free");buzz(40)}}

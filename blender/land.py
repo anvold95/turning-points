@@ -102,7 +102,7 @@ elif N == "cobble":
                 w = min(rn.uniform(.22, .42), .5 - x); w = .5 - x if .5 - x - w < .14 else w; X = (x + .01, x + w - .01); Y = (-.5 + rn.uniform(0, .02), -.36); q = [(X, Y), ((-Y[1], -Y[0]), X), ((-X[1], -X[0]), (-Y[1], -Y[0])), (Y, (-X[1], -X[0]))][f]; hewn(q[0][0], q[0][1], q[1][0], q[1][1], z + .01, z + .24, A if rn.random() < .65 else T, .05, .008, rn.random()); x += w
     hewn(-.46, .46, -.46, .46, .9, 1.0, A, .06, .012, 9)
 elif N == "torch":
-    rod((0, 0, 0), (0, 0, .72), .035, BK, 7); lathe(nm("tb"), [(.03, 0), (.075, .05), (.08, .14), (.05, .17)], IR, (0, 0, .68), 9); lathe(nm("tf"), [(.001, 0), (.06, .05), (.05, .14), (.001, .26)], AMB, (0, 0, .82), 7)
+    rod((0, 0, 0), (0, 0, .72), .035, BK, 7); lathe(nm("tb"), [(.03, 0), (.075, .05), (.08, .14), (.05, .17)], IR, (0, 0, .68), 9); ball(0, 0, .84, .055, COAL, 8)
 elif N == "ramp":
     prism(nm("w"), [(-.5, 0), (.5, 0), (.5, 1)], 1, A, (0, 0, 0), rz=PI / 2)
 elif N == "beam":
@@ -249,7 +249,7 @@ elif N == "w_net": lathe(nm("tb"), [(.035, -.2), (.04, .1), (.05, .2), (.09, .42
 elif N == "w_arrow": rod((0, 0, -.3), (0, 0, .26), .008, YE, 5); shaft((0, 0, .26), (0, 0, .34), .02, .002, STL, 5); [prism(nm("fe"), [(0, -.3), (.035, -.32), (.035, -.24), (0, -.2)], .004, WT if q else RD, (0, 0, 0), rz=q * 2.1) for q in range(3)]
 elif N == "net": [rod((math.cos(a) * .7, math.sin(a) * .7, 0), (0, 0, .28), .012, YE, 4) for a in frange(0, 5.6, 9)]; [rod((math.cos(a) * r, math.sin(a) * r, .28 * (1 - r / .7)), (math.cos(a + .63) * r, math.sin(a + .63) * r, .28 * (1 - r / .7)), .010, YE, 4) for r in (.25, .48, .7) for a in frange(0, 5.65, 9)]
 elif N == "campfire":
-    rn = random.Random(4); [rock(90 + i, .11, .8, RK if i % 2 else RK2, 1, at=(.46 * math.cos(i * .7), .46 * math.sin(i * .7), 0)) for i in range(9)]; [shaft((math.cos(a) * .34, math.sin(a) * .34, .03), (math.cos(a) * -.05, math.sin(a) * -.05, .38), .05, .04, BK, 7) for a in (.2, 1.4, 2.7, 3.9, 5.2)]; rock(99, .2, .4, COAL, 1, at=(0, 0, -.02)); lathe(nm("fl"), [(.001, 0), (.14, .1), (.10, .3), (.001, .52)], AMB, (0, 0, .1), 7); lathe(nm("f2"), [(.001, 0), (.08, .08), (.05, .2), (.001, .34)], P("pfire2", (1, .8, .3), .5), (.03, -.05, .1), 6)
+    rn = random.Random(4); [rock(90 + i, .11, .8, RK if i % 2 else RK2, 1, at=(.46 * math.cos(i * .7), .46 * math.sin(i * .7), 0)) for i in range(9)]; [shaft((math.cos(a) * .34, math.sin(a) * .34, .03), (math.cos(a) * -.05, math.sin(a) * -.05, .38), .05, .04, BK, 7) for a in (.2, 1.4, 2.7, 3.9, 5.2)]; rock(99, .2, .4, COAL, 1, at=(0, 0, -.02)); [ball(.13 * math.cos(q * 2.4), .13 * math.sin(q * 2.4), .05 + .02 * (q % 3), .06, AMB if q % 2 else COAL, 7) for q in range(7)]
 elif N == "palisade":
     rn = random.Random(8)
     for i in range(7): x = -1 + .143 + i * .2857; h = rn.uniform(1.75, 2.0); shaft((x, 0, -.3), (x + rn.uniform(-.02, .02), 0, h), .142, .13, BK, 8); shaft((x, 0, h), (x, 0, h + .3), .13, .01, P("ppine", (.82, .62, .38)), 8)

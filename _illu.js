@@ -6,7 +6,7 @@
 var ILLUU={value:ILLU};
 function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.userData.illu=false;m.userData.illuAvg=null;m.userData.illuMap=undefined}if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.illu=true;m.userData.illuOwn=m.uuid;
   const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
-  m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;sh.uniforms.illuCh={value:m.userData.dy||m.userData.cp?1:0};sh.uniforms.illuAvg=m.userData.illuAvg;
+  m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;sh.uniforms.burnC=BURNU.c;sh.uniforms.burnK=BURNU.k;sh.uniforms.burnN=BURNU.n;sh.uniforms.illuCh={value:m.userData.dy||m.userData.cp?1:0};sh.uniforms.illuAvg=m.userData.illuAvg;
     sh.vertexShader="varying vec3 vIW;varying vec3 vIN;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
  {vec4 iw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -14,7 +14,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
  #endif
  vIW=(modelMatrix*iw).xyz;vIN=normalize(mat3(modelMatrix)*objectNormal);}`);
     const LB=THREE.ShaderChunk.lights_fragment_begin,LS="directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ]";sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_begin>",LB.replace(LS,LS.replace("*= all","*= illuSh = all")));
-    sh.fragmentShader="float illuSh=1.;uniform float illuU,illuCh;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
+    sh.fragmentShader="float illuSh=1.;uniform vec4 burnC[6];uniform vec2 burnK[6];uniform int burnN;uniform float illuU,illuCh;uniform vec3 illuAvg;varying vec3 vIW;varying vec3 vIN;\nfloat ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}\n"
       +"vec3 dab(vec2 p,float s,float asp,float base,float spread){vec2 g=p/s,i0=floor(g-.5);vec3 R=vec3(.5,0.,.5);float best=-1.;for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 c=i0+vec2(float(i),float(j));float h1=ih(c),h2=ih(c+17.3),h3=ih(c+41.7);vec2 q=g-c-.5-(vec2(h1,h2)-.5)*.42;float a=base+(h3-.5)*spread,ca=cos(a),sa=sin(a);q=vec2(ca*q.x+sa*q.y,(-sa*q.x+ca*q.y)/asp)/.72;float e=inz(vec2(q.x*2.2,q.y*7.)+c*7.)-.5;float m=1.-smoothstep(.62,.98,q.x*q.x*q.x*q.x+q.y*q.y+e*.7);if(m>.02&&h2>best){R=mix(R,vec3(h1,m*(.82+.36*e),h3),m);best=h2;}}return R;}\n"
       +sh.fragmentShader.replace("#include <map_fragment>",`#ifdef USE_MAP
  vec4 sampledDiffuseColor=texture2D(map,vUv);if(illuU>0.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuAvg.y).rgb;diffuseColor*=sampledDiffuseColor;
@@ -48,7 +48,9 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    col*=mix(vec3(1.),t1*(.92+.17*b1.x),b1.y*fade*hu*(up?.85:1.15));col*=mix(vec3(1.),t2*(.92+.18*b2.x),b2.y*fade*hu*(up?.8:1.05));
    // light seeping through where the strokes do not quite meet
    col=mix(col,col*vec3(1.12,1.09,1.)+vec3(.03,.028,.018),(1.-b1.y)*fade*.5);col*=0.97+0.06*inz(p*2.);
-   {float hi=max(col.r,max(col.g,col.b));col*=1./(1.+max(hi-.60,0.)*.62);}outgoingLight=col*1.2+totalEmissiveRadiance;}
+   {float hi=max(col.r,max(col.g,col.b));col*=1./(1.+max(hi-.60,0.)*.62);}outgoingLight=col*1.2+totalEmissiveRadiance;
+   if(burnN>0){float bc=0.,bg=0.;for(int i=0;i<6;i++){vec3 q=vIW-burnC[i].xyz;float r=dot(q,q)/(burnC[i].w*burnC[i].w);if(r<2.2){float k=smoothstep(1.25,.45,sqrt(r)+(inz(p*4.+vIW.y)-.5)*.8);bc=max(bc,k*burnK[i].x);bg=max(bg,k*burnK[i].y);}}
+    if(bc>.01){float cr=abs(inz(p*9.+3.)+.5*inz(p*21.)-.75);outgoingLight=mix(outgoingLight,vec3(.030,.022,.022)*(.6+1.3*inz(p*13.))+outgoingLight*.05,bc);outgoingLight+=vec3(1.25,.24,.02)*bg*bc*smoothstep(.11,.0,cr)*smoothstep(.42,.72,inz(p*1.9+21.));}}}
 #include <output_fragment>`);};
   m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.needsUpdate=true}
 // patch every material in the scene now and then (models and figures arrive after the build)

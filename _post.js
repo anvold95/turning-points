@@ -21,7 +21,7 @@ vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0
     vec3 c2=texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb;m[2]+=c2;s2[2]+=c2*c2;vec3 d=texture2D(tDiffuse,uv+o).rgb;m[3]+=d;s2[3]+=d*d;}
   vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
-void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;float fm=max(smoothstep(.55,1.0,c.r)*smoothstep(2.4,3.8,c.r/max(c.b,.01)),smoothstep(1.02,1.25,c.r)*smoothstep(1.7,2.5,c.r/max(c.b,.01)));
 
 
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
@@ -50,7 +50,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
     c=hsv2rgb(h);c=pow(c,vec3(1.18));}
    }
  float v=length((vUv-.5)*vec2(1.,1.15));c*=mix(1.,illu>0.5?.86:.72,smoothstep(.45,.95,v));if(illu<0.5)c+=(hash(vUv*913.+fract(t)*37.)-.5)*.018;if(nite>.001){float fr=smoothstep(.5,.7,c.r-c.b)*smoothstep(.40,.52,c.g),L=dot(c,vec3(.3,.59,.11));vec3 nc=vec3(L)*vec3(.26,.38,.74)*.62+c*vec3(.06,.10,.20);nc=nc*nc*.55+nc*.62;float dz=texture2D(tDepth,vUv).r;vec4 wp=ivp*vec4(vUv*2.-1.,dz*2.-1.,1.);wp/=wp.w;float lt=0.;if(dz<.99999)for(int i=0;i<5;i++){float R=abs(gd[i].w);if(R<.1)continue;vec2 d=wp.xz-gd[i].xy;float r=length(d);if(i==4){lt=max(lt,.42*(1.-smoothstep(.5,2.4,r)));continue;}vec2 dr=vec2(sin(gd[i].z),cos(gd[i].z));float a=dot(d/max(r,.01),dr);float k=gd[i].z>50.?(1.-smoothstep(R*.12,R,r)):smoothstep(.835,.885,a)*(1.-smoothstep(R*.86,R,r))*(.62+.38*(1.-r/R));k=max(k,.85*(1.-smoothstep(.5,1.7,r)));lt=max(lt,k*(1.-smoothstep(2.2,4.5,wp.y)));}
-  vec3 wc=mix(c,vec3(dot(c,vec3(.3,.59,.11))),.25)*vec3(1.08,.84,.56)+vec3(.03,.012,0.);c=mix(c,mix(mix(nc,wc,fr*.8),wc,clamp(lt,0.,1.)),nite);}gl_FragColor=vec4(c,1.);}`});
+  vec3 wc=mix(c,vec3(dot(c,vec3(.3,.59,.11))),.25)*vec3(1.08,.84,.56)+vec3(.03,.012,0.);c=mix(c,mix(mix(mix(nc,wc,fr*.8),wc,clamp(lt,0.,1.)),c*vec3(1.06,1.,.9)+vec3(.05,.01,0.),fm),nite);}gl_FragColor=vec4(c,1.);}`});
   C.addPass(GP);// smooth the steps along edges, after the painting is done: on a phone that saves its battery the picture is small and every step shows
   {const AA=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2(1/400,1/800)}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 px;varying vec2 vUv;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
 void main(){vec3 m=texture2D(tDiffuse,vUv).rgb,a=texture2D(tDiffuse,vUv+vec2(-.5,-.5)*px).rgb,b=texture2D(tDiffuse,vUv+vec2(.5,-.5)*px).rgb,c=texture2D(tDiffuse,vUv+vec2(-.5,.5)*px).rgb,d=texture2D(tDiffuse,vUv+vec2(.5,.5)*px).rgb;float la=L(a),lb=L(b),lc=L(c),ld=L(d),lm=L(m),lo=min(lm,min(min(la,lb),min(lc,ld))),hi=max(lm,max(max(la,lb),max(lc,ld)));

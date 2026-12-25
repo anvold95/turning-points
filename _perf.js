@@ -21,7 +21,7 @@ const WU={k:0,t:0,rt:null,cam:null,tx:null};
 function warmTick(){if(WU.k>=20||T<2.5)return;if(mode==="walk"&&WU.k>=8)return;if(T<WU.t)return;WU.t=T+(WU.k<8?.25:1.2);if(!WU.rt){WU.rt=new THREE.WebGLRenderTarget(48,48);WU.cam=new THREE.PerspectiveCamera(95,1,.1,camera.far)}const c=WU.cam;const x=mode==="walk"?st.px:ERA.start[0],z=mode==="walk"?st.pz:ERA.start[1];c.position.set(x,floorAt(x,z)+1.7,z);c.rotation.set(0,WU.k*Math.PI/2,0);c.updateMatrixWorld();const o=R.getRenderTarget(),au=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=false;try{R.setRenderTarget(WU.rt);R.render(scene,c)}catch(e){}R.setRenderTarget(o);R.shadowMap.autoUpdate=au;R.shadowMap.needsUpdate=nu;WU.k++}
 // 3. The picture adapts to the phone all the time, not once: finer when there is room, simpler when frames run late
 const GQ={q:0,no:0,up:null,F:[],t:0,wait:4,base:null,lock:0,good:0,tries:0,last:0,shadow:2};
-const GQL=[{d:1,ao:1,bl:1,sh:2,g:1},{d:.86,ao:1,bl:1,sh:2,g:.8},{d:.74,ao:0,bl:0,sh:3,g:.6},{d:.66,ao:0,bl:0,sh:4,g:.4},{d:.58,ao:0,bl:0,sh:6,g:.25}];
+const GQL=[{d:1,ao:1,bl:1,sh:2,g:1},{d:.92,ao:1,bl:1,sh:2,g:.8},{d:.84,ao:0,bl:0,sh:3,g:.6},{d:.78,ao:0,bl:0,sh:4,g:.4},{d:.72,ao:0,bl:0,sh:6,g:.25}];
 try{const q=localStorage.getItem("tp-q2");GQ.q=Math.min(3,Math.max(0,+(q||0)))}catch(e){}
 // the player's own wish: "s" steadier (never finer than this), "f" finest (never simpler than that), otherwise the game decides
 const GQP=()=>{try{return localStorage.getItem("tp-pic")||"a"}catch(e){return"a"}},FM={n:0,ms:0,h:0,w:0};let gqP=GQP();

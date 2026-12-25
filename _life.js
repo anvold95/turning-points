@@ -44,14 +44,14 @@ function verbDraw(c,keep){uiShown();const L=ERA.life,m=lifeMem(c),g=lifeGoods(c)
     if(st.items.length)B.push(["give","🎁 Give "+st.items[st.items.length-1],"a gift"]);
     if(st.coins>=3)B.push(["bribe","🪙 Slip them 3 "+L.coin,"…for their voice","dark"]);
     if(m.wrong&&!m.sorry)B.push(["sorry","🙏 Apologise",""]);
-    B.push(["push","✋ Push","","dark"]);B.push(["steal","🫳 Pick their purse","","dark"]);B.push(["hit","👊 Hit","","dark"])}
+    B.push(["steal","🫳 Pick their purse","","dark"])}// pushing and hitting have their own buttons beside the picture
   if(CLASSROOM)for(let i=B.length-1;i>=0;i--)if(B[i][3]==="dark"||B[i][0]==="game"||B[i][0]==="sit")B.splice(i,1);
   
   $("vbG").innerHTML=B.map(b=>`<button data-v="${b[0]}" class="${b[3]||""}">${b[1]}${b[2]?"<small>"+b[2]+"</small>":""}</button>`).join("");
   $("vbG").querySelectorAll("button").forEach(b=>b.onclick=()=>verbDo(c,b.dataset.v))}
 // every third person is short of something that somebody else here sells
 function lifeWant(c){if(c.i%3!==1)return null;const g=ERA.life.goods.filter(x=>x[2]===""),own=lifeGoods(c)[0];const w=g[(c.i*7+3)%g.length][0];return w===own?g[(c.i*7+4)%g.length][0]:w}
-function verbClose(){const c=swT;$("verbV").classList.add("hidden");if(DU)return;swT=null;camera.clearViewOffset();if(player)player.g.visible=true;if(c&&c.state==="greet")c.gT=1;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");save();if(SW)swayHud();updateGoal()}
+function verbClose(){swS=null;const c=swT;$("verbV").classList.add("hidden");if(DU)return;swT=null;camera.clearViewOffset();if(player)player.g.visible=true;if(c&&c.state==="greet")c.gT=1;mode="walk";$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");save();if(SW)swayHud();updateGoal()}
 function verbSay(c,t,cls){$("vbSay").textContent=(c.name||"They")+": “"+t+"”";citAct(c,cls==="con"?"angry":"talk")}
 function lifeWear(){GARB&&(GARB.for=null)}
 function verbDo(c,v){const L=ERA.life,m=lifeMem(c),g=lifeGoods(c),pick=a=>a[Math.floor(Math.random()*a.length)];let close=false;

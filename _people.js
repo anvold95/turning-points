@@ -8,6 +8,8 @@ const DYP={athens:[0xd9a441,0xa8432f,0xf2ead6,0x2f6f9a,0x6f7f3a,0xe0762e,0x6a3f6
  DYS={athens:[.3,.72,.05],liang:[.18,.5,0],rome:[.12,.6,.12],cordoba:[.3,.9,.12],konigsberg:[0,.26,.03],paris1791:[0,.34,.09],paris1943:[0,.36,.1],jerusalem:[.12,.7,.1],today:[0,1,.34],school:[0,.9,.2]},
  DYH={athens:[5,5,2,0,1,2],liang:[9,2,0,0,0,2],rome:[4,4,3,1,1,2],cordoba:[7,4,1,0,0,2],konigsberg:[1,3,4,1,4,2],paris1791:[2,4,4,1,2,2],paris1943:[3,4,4,1,2,2],jerusalem:[5,4,3,1,1,2],today:[5,4,3,1,3,2],school:[3,3,3,1,2,2]};
 function dySeed(k){const S=DYS[k||ERA.key]||DYS.school,H=DYH[k||ERA.key]||DYH.school,s=Math.random()<S[2]?.78+Math.random()*.22:S[0]+Math.random()*(S[1]-S[0]);let t=Math.random()*H.reduce((a,b)=>a+b),h=0;while((t-=H[h])>0)h++;if(s>.7&&h>1&&h<5)h=0;return[s,(h+.5)/6,Math.random()]}
+// people who live in the square: no two of the same figure get the same jacket, hair or skin
+const _dyN={};function dyNext(n){const i=(_dyN[n]=(_dyN[n]||0)+1)-1,k=dySeed(),h=dySeed()[1];const U=_dyN["_"+n]=_dyN["_"+n]||[];for(let t=0;t<14&&U.some(u=>Math.abs(u[0]-k[0])<.11&&u[1]===k[1]);t++){const q=dySeed();k[0]=q[0];k[1]=q[1]}k[2]=((i===0?9:(i*3-3)%8)+.5)/13;U.push(k);return k}
 const dyHex=q=>(Math.round(q[0]*255)<<16)|(Math.round(q[1]*255)<<8)|Math.round(q[2]*255);
 // where is the head on this model, and which way does it look? measured once per geometry
 function dyBox(g){if(g.userData.dy)return g.userData.dy;const P=g.attributes.position,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],G=[i=>P.getX(i),i=>P.getY(i),i=>P.getZ(i)];for(let i=0;i<P.count;i+=2)for(let k=0;k<3;k++){const v=G[k](i);if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}const d=hi.map((v,k)=>v-lo[k]),u=d[1]>=d[2]?1:2,f=u===1?2:1,H=d[u];let a=1e9,b=-1e9;for(let i=0;i<P.count;i+=2)if(G[u](i)>lo[u]+H*.66){const v=G[f](i);if(v<a)a=v;if(v>b)b=v}
@@ -20,13 +22,14 @@ function dyePatch(m,geo,o){o=o||{};const pal=(o.pal||DYP[ERA.key]||DYP.athens).m
   m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,un);const dyC=`uniform sampler2D dyM;uniform vec3 dyP[8];uniform vec3 dyK;uniform float dyH,dyA;uniform vec2 dyG;
 vec3 dyHsv(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),d=a-b+1e-5,h=a==c.r?mod((c.g-c.b)/d,6.):a==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h*60.,d/(a+1e-5),a);}
 vec3 dySkin(float k){k*=5.;vec3 a=vec3(1.,.875,.79),b=vec3(.965,.78,.65),c=vec3(.88,.655,.495),d=vec3(.70,.455,.30),e=vec3(.49,.30,.19),f=vec3(.33,.20,.135);return k<1.?mix(a,b,k):k<2.?mix(b,c,k-1.):k<3.?mix(c,d,k-2.):k<4.?mix(d,e,k-3.):mix(e,f,k-4.);}
-vec3 dyHair(float k){k*=6.;return k<1.?vec3(.09,.07,.07):k<2.?vec3(.22,.13,.085):k<3.?vec3(.39,.24,.14):k<4.?vec3(.60,.26,.12):k<5.?vec3(.84,.66,.38):vec3(.72,.71,.69);}
+vec3 dyHair(float k){k*=6.;return k<1.?vec3(.125,.082,.06):k<2.?vec3(.22,.13,.085):k<3.?vec3(.39,.24,.14):k<4.?vec3(.60,.26,.12):k<5.?vec3(.84,.66,.38):vec3(.72,.71,.69);}
 vec3 dyPal(float i){int n=int(mod(i,8.)+.01);for(int j=0;j<8;j++)if(j==n)return dyP[j];return dyP[0];}
 vec3 dyGo(vec3 l,vec3 k){vec3 vDyR=texture2D(dyM,vUv).rgb;vec3 c=pow(clamp(l,0.,1.),vec3(.4545)),h=dyHsv(c);
  float sk=smoothstep(6.,12.,h.x)*(1.-smoothstep(33.,39.,h.x))*smoothstep(.13,.19,h.y)*(1.-smoothstep(.46,.56,h.y))*smoothstep(.62,.72,h.z)*step(vDyR.z,.5);
+ float sm=smoothstep(.35,.65,vDyR.x)*(1.-smoothstep(42.,50.,h.x)*(1.-step(345.,h.x)))*smoothstep(.15,.23,h.y)*smoothstep(.26,.40,h.z);sk=max(sk*step(.12,vDyR.x),sm);
  float ha=dyH*smoothstep(.35,.65,vDyR.y)*(1.-sk);
  float dh=abs(h.x-dyG.x);dh=min(dh,360.-dh);float cl=dyA*(1.-ha)*(1.-smoothstep(26.,40.,dh))*smoothstep(.14,.22,h.y);if(dyG.x<0.)cl=dyA*(1.-ha)*(1.-sk);cl*=smoothstep(.35,.65,vDyR.z);
- vec3 r=c;r=mix(r,dySkin(k.x)*clamp(c/vec3(.975,.735,.60),.55,1.22),sk);r=mix(r,dyHair(k.y)*clamp(h.z/.16,.72,1.4),ha);
+ vec3 r=c;r=mix(r,dySkin(k.x)*clamp(mix(vec3(dot(c,vec3(.3,.59,.11))/.79),c/vec3(.975,.735,.60),.5),.42,1.2),sk);r=mix(r,dyHair(k.y)*clamp(h.z/.16,.8,1.35),ha);
  float n=floor(k.z*13.);r=mix(r,dyPal(n)*clamp(h.z/dyG.y,.45,1.3),cl*step(n,8.5));
  return pow(clamp(r,0.,1.),vec3(2.2));}
 `;sh.fragmentShader=sh.fragmentShader.replace("#include <uv_pars_fragment>",m=>m+"\n"+dyC).replace("#include <map_fragment>","#include <map_fragment>\n"+(o.inst?"diffuseColor.rgb=dyGo(diffuseColor.rgb/max(diffuse,vec3(.01)),vColor.rgb)*diffuse;":"diffuseColor.rgb=dyGo(diffuseColor.rgb/max(diffuse,vec3(.01)),dyK)*diffuse;"));if(o.inst)sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","")};

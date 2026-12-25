@@ -438,13 +438,14 @@ body.kb #mapB:after{content:"M"}
 .pbub{position:fixed;left:0;top:0;z-index:8;max-width:min(300px,72vw);background:#fffdf6;color:#2a1d12;border:2px solid #d9b98a;border-radius:20px;padding:11px 17px;font:600 19px/1.28 Alegreya,Georgia,serif;text-align:center;box-shadow:0 6px 18px #2a1a0c55;pointer-events:none;opacity:0;transition:opacity .18s}.pbub.on{opacity:1}.pbub:after{content:"";position:absolute;left:50%;bottom:-9px;width:15px;height:15px;background:inherit;border:inherit;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}.pbub.ask{background:#fff3cf;border-color:#e0a83a;font-size:20px}.pbub.yes{background:#e7f6df;border-color:#5aa05a}.pbub.no{background:#fde8df;border-color:#d9785a}
 .plab{position:fixed;left:0;top:0;z-index:7;background:#1f78b8;color:#fff;border:2px solid #bfe9ff;border-radius:17px;padding:8px 15px;font:600 17.5px/1.15 Alegreya,Georgia,serif;max-width:150px;box-shadow:0 5px 14px #0b2a4455;transition:opacity .2s}
 .pcard{position:fixed;left:50%;top:44%;z-index:60;width:230px;margin:-160px 0 0 -115px;background:#fffdf6;border:3px solid #e0a83a;border-radius:22px;padding:16px 16px 18px;box-sizing:border-box;text-align:center;color:#2a1d12;box-shadow:0 18px 50px #0007;animation:pcIn .7s cubic-bezier(.2,1.3,.4,1) backwards;transition:transform .7s cubic-bezier(.6,0,.9,.4),opacity .7s}.pcard svg{width:92px;height:92px;display:block;margin:0 auto 8px}.pcard b{display:block;font:22px/1.15 Marcellus,serif;color:#2c6b41;margin-bottom:7px}.pcard span{font:17px/1.32 Alegreya,Georgia,serif}.pcard.go{transform:translate(38vw,-46vh) scale(.1) rotate(14deg);opacity:0}@keyframes pcIn{from{transform:perspective(700px) rotateY(110deg) scale(.4);opacity:0}}
-body.plOn #sway{display:none!important}body.plAsk #sight{opacity:0!important}body.plAsk #handB{visibility:hidden}body.plAsk #hint,body.plAsk #act{display:none!important}
+body.plOn #sway{display:none!important}body.plAsk .cbub,body.plAsk .cop{visibility:hidden!important}#sway{overflow:visible!important}#sway .gain{position:absolute;left:34px;top:100%;font:700 24px Marcellus,serif;font-style:normal;color:#fff;background:#2c6b41;border-radius:14px;padding:3px 13px;box-shadow:0 4px 12px #0004;animation:gn 2.6s ease-out forwards}#sway .gain.no{background:#a5401f}@keyframes gn{0%{opacity:0;transform:translateY(30px) scale(.5)}14%{opacity:1;transform:translateY(6px) scale(1.15)}24%{transform:translateY(6px)}80%{opacity:1;transform:translateY(6px)}100%{opacity:0;transform:translateY(-18px) scale(.6)}}
+body.plAsk #sight{opacity:0!important}body.plAsk #handB{visibility:hidden}body.plAsk #hint,body.plAsk #act{display:none!important}
 body.film .pbub,body.film .plab{display:none}
 .apq{display:flex;gap:8px;margin:8px 0 14px}.apq button{flex:1;padding:12px 4px;border-radius:14px;border:2px solid #d9b98a;background:#fffdf6;color:#2a1d12;font:600 17px Alegreya,Georgia,serif}.apq button.on{background:#2c6b41;border-color:#2c6b41;color:#fff}
 </style>
 
 <script src="athens.js?v=a76b40b3"></script>
 <script>__ld(30)</script>
-<script src="engine.js?v=8169bfc0"></script>
+<script src="engine.js?v=d779d958"></script>
 </body>
 </html>

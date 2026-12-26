@@ -13,6 +13,11 @@ body='''
             if await B.evaluate("()=>window.LANDT&&LANDT()&&__dbg.MP.on&&__dbg.placed.length>3"):break
         print("B",await B.evaluate(ST))
         await B.evaluate("()=>{__dbg.vxBall(60,__dbg.vxFloor(60,100,30)-1,100,2.5);__dbg.LBR.f=3;for(let i=0;i<10;i++)__dbg.landBrush('up',120,60,.05,3)}");await asyncio.sleep(4)
+        await A.evaluate("()=>{const D=__dbg;D.landJump(92,-20,'x');D.enterBuild&&0;const y=D.landTop(92,-26);D.addPiece('xw|w4;s2;l1',92,-26,y,0,1,'plaster~e8743b~~2f6fb5')}")
+        await A.evaluate("()=>{const D=__dbg;const p=D.placed[D.placed.length-1];D.mpSend({k:'b',b:D.mpPack(p)});D.PROFILE.dev=1;D.home0().free=true;D.rdBuild([[100,-10],[106,-14],[112,-12]],'lined',2.4);D.vhGet('mini');D.wdMe().hat=[5,'#c22f2a','#f7f3e8',100];D.mpHello_();D.ckSet(3,'still')}")
+        await B.evaluate("()=>__dbg.landJump(94,-14,'x')");await asyncio.sleep(9)
+        SH="()=>{const D=__dbg;return JSON.stringify([D.placed.filter(p=>p.t.includes('|')&&!p.vil).map(p=>p.t+' '+p.m),D.RD.L.length,D.VH.L.map(v=>[v.k,Math.round(v.x),Math.round(v.z)]),Object.values(D.MP.all).map(a=>a.wdr&&a.wdr.hat),+D.hHour().toFixed(1),Object.keys(D.VIL).length,D.AN.L.filter(a=>Math.abs(a.x-92)<60&&Math.abs(a.z+20)<60).slice(0,4).map(a=>[a.i,Math.round(a.x),Math.round(a.z)])])}"
+        for n,q in zip("AB",P):print(n,await q.evaluate(SH))
         for n,q in zip("AB",P):print(n,await q.evaluate("()=>JSON.stringify([+__dbg.vxFloor(60,100,30).toFixed(2),+__dbg.landH(120,60).toFixed(2),__dbg.home0().s!==undefined,(localStorage.getItem('tp-land')||'').length])"))
 '''
 exec(compile(s[:i]+body.lstrip("\\n")+s[j:],"land_together","exec"))

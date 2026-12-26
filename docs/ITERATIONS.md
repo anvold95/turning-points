@@ -162,3 +162,13 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_mnet.js`: the host keeps the match; friends send place, weapon, hits (`me`, `ht`, `pl`, `df`), the host sends rounds, places twelve times a second, hits and the end (`rd`, `ss`, `hp`, `plant`, `boom`, `end`, `over`). Your own side is always team 0 and blue on your own phone (`SK.flip`).
 - Up to five friends on either side, the computer fills the rest; somebody who comes late is in from the next round, somebody who leaves is replaced at once.
 - `test/match.py` (also with `LATE=1`) plays it between two browsers. Not tried: more than two real phones, a slow network.
+
+## R. A world that goes on, and everything can be changed (26 Dec)
+- `_goes.js`: the clock (`home0().ck`), sleeping in a bed or tent, up to fifteen extra villages that are founded and built while you are there or away, population choice. `_buddy.js`: pretend players for testing, who come in through the same door as a friend (`mpGot`).
+- `_cave.js`: your own figure is hidden when the camera is in your eyes; one bite down per press; a shaft can be climbed. The grass that follows you was once cut into fixed plots on loading (`splTick`), which is why it stayed over holes.
+- `_design.js`: one sheet (`dsOpen`) for all changes, and colours in the material name: `plaster~wall~trim~roof`.
+- `_param.js`, `_decor.js`, `_atelier.js`, `_studio.js`: pieces that carry their own drawing in their name (`xw|` walls, windows and doors, `xr|` roofs, `xb|` shapes, `xl|` lamps, `xa|` pictures and rugs, `xf|` furniture). They are saved, shared, burnt and torn down like any other piece. Pictures are 40 by 40 in sixteen colours, packed into the name.
+- `_ride.js`, `blender/wheels.py`: golf cart, small car, pick-up, sports car. Four springs, grip by ground and tyre. `_road.js`: roads drawn with a finger. Lamps, fires and headlights light the night (`lampPools`).
+- `_wardrobe.js`: hats, glasses, things on your back, any colour; weapons and tools. The match sets weapon values itself: read the unimproved ones with `wpRaw`.
+- `_same.js`: animals, people and new villages stand in the same place for friends.
+- Tests: `test/land_together.py` covers pieces, roads, cars, clothes, clock and animals between two browsers. Not tried: real phones, frame rate with many own pieces, real controllers in cars.

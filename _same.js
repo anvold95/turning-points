@@ -1,0 +1,13 @@
+// ======================= THE SAME WORLD FOR EVERYBODY =======================
+// The one whose land it is decides where animals and people are; friends see them there. New villages, vehicles, roads and lamps come along too.
+const SM={t:0,a:new Map(),p:new Map(),n:""};
+{const o=svCfg;svCfg=function(){o();if(!MP.on||!MP.host||!LAND.on)return;const H=home0();mpSend({k:"sm",v:(H.nv||[]).slice(0,16).map(v=>[v.s,v.n,v.st]),pp:pplOf()})}}
+{const g=mpGot;mpGot=function(d){if(!d||d.k!=="sm"){g(d);return}if(!LAND.on||MP.host||(typeof d.f==="string"&&d.f.slice(0,1)!=="h"&&d.f!==undefined&&d.f!=="h"))return;const n=(v,a,b)=>typeof v==="number"&&isFinite(v)?Math.max(a,Math.min(b,v)):0;
+ if(Array.isArray(d.v)){SM.pp=n(d.pp,0,4)|0;for(const q of d.v.slice(0,16)){if(!Array.isArray(q))continue;const s=n(q[0],0,15)|0,k="x"+s,st_=n(q[2],0,44)|0;if(!vlSites()[s])continue;if(!VIL[k])vlAdd({s,n:n(q[1],0,15)|0,st:st_,b:0});const v=VIL[k]&&VIL[k].v;if(v&&st_>v.st){const L=vlItems(v);if(SV.vil[k])for(let i=v.st;i<st_;i++)vlPut(k,v,L[i],1);v.st=st_}}for(const k in VIL)vlFolk(k)}
+ if(Array.isArray(d.a))for(const q of d.a.slice(0,40))if(Array.isArray(q))SM.a.set(q[0]|0,[n(q[1],-520,520),n(q[2],-520,520),n(q[3],-9,9),q[4]?1:0,T]);
+ if(Array.isArray(d.p))for(const q of d.p.slice(0,40))if(Array.isArray(q)&&typeof q[0]==="string")SM.p.set(q[0].slice(0,24),[n(q[1],-520,520),n(q[2],-520,520),n(q[3],-9,9),q[4]?1:0,T])}}
+{const o=pplOf;const t=svTick;svTick=function(dt){t(dt);if(!LAND.on||!MP.on||skOn())return;const id=Object.keys(MP.all);
+ if(MP.host){if(!id.length||MP.solo||(SM.t-=dt)>0)return;SM.t=.25;const near=(x,z)=>id.some(i=>{const a=MP.all[i];return Math.abs(a.x-x)<60&&Math.abs(a.z-z)<60}),r=v=>+v.toFixed(1),A=[],P=[];for(const a of AN.L)if(A.length<40&&near(a.x,a.z))A.push([a.i,r(a.x),r(a.z),+((a.r||0)%6.2832).toFixed(1),a.dead?1:0]);for(const a of FK.A.values())if(P.length<40&&!a.held&&near(a.x,a.z))P.push([a.id,r(a.x),r(a.z),+((a.r||0)%6.2832).toFixed(1),a.dead||a.cb&&a.cb.m==="down"?1:0]);const s=JSON.stringify([A,P]);if(s!==SM.n){SM.n=s;mpSend({k:"sm",a:A,p:P})}return}
+ const mv=(a,q,k)=>{const d=Math.hypot(q[0]-a.x,q[1]-a.z);if(d>6){a.x=q[0];a.z=q[1]}else if(d>.05){a.x+=(q[0]-a.x)*k;a.z+=(q[1]-a.z)*k}let e=q[2]-(a.r||0);a.r=(a.r||0)+Math.atan2(Math.sin(e),Math.cos(e))*k},k=Math.min(1,dt*3.2);
+ for(const a of AN.L){const q=SM.a.get(a.i);if(!q||T-q[4]>3)continue;mv(a,q,k);if(q[3]&&!a.dead)rAnimal(a,99,0)}
+ for(const a of FK.A.values()){const q=SM.p.get(a.id);if(!q||T-q[4]>3||a.held)continue;const dn=a.cb&&a.cb.m==="down"||a.dead;if(q[3]&&!dn)svDown(a,4);else if(q[3]&&a.cb)a.cb.t=Math.max(a.cb.t||0,2);else if(!q[3]&&!dn)mv(a,q,k)}}}

@@ -15,6 +15,11 @@ function solPush(x,z,r){const S=SOL;if(!S.b)return[x,z];const s=S.s;
 // a step towards a target that goes round things and people instead of into them; returns a direction, or null when there is no way
 function citSteer(c,ux,uz){const free=(x,z)=>{if(blocked(x,z)||Math.hypot(x-st.px,z-st.pz)<.7||(citNpc(x,z,.75)&&!citNpc(c.x,c.z,.75)))return false;for(const o of CITS)if(o!==c&&Math.hypot(o.x-x,o.z-z)<.62&&Math.hypot(o.x-c.x,o.z-c.z)>Math.hypot(o.x-x,o.z-z))return false;return true};
   const sd=c.sd||(c.sd=c.i%2?1:-1);for(const a of [0,.45*sd,.9*sd,-.45*sd,-.9*sd,1.4*sd,-1.4*sd]){const s=Math.sin(a),k=Math.cos(a),x=ux*k-uz*s,z=uz*k+ux*s;if(free(c.x+x*.3,c.z+z*.3)&&free(c.x+x*.65,c.z+z*.65)){if(a*sd<0)c.sd=-sd;return[x,z]}}return null}
+// everybody else who has a body: villagers, the crowd, people in a mission, the other side in a match, animals. They give way a little, but you do not walk through them
+function folkPush(x,z){const hit=(X,Z,m,a)=>{const dx=x-X,dz=z-Z;if(Math.abs(dx)>m||Math.abs(dz)>m)return;const d=Math.hypot(dx,dz);if(d>=m||d<1e-4)return;const e=m-d;x=X+dx/d*m;z=Z+dz/d*m;if(a&&a.x===X&&!a.on){const q=X-dx/d*e*.45,w=Z-dz/d*e*.45;if(!blocked(q,w)){a.x=q;a.z=w}}};
+  if(window.__land&&LAND.on){const y=LAND.gy+JMP.y;for(const a of FK.A.values())if(a.g.visible&&!a.held&&!a.dead&&!(a.cb&&a.cb.m==="down")&&!(LF.h&&LF.h.c===a)&&Math.abs((a.y||0)-y)<1.25)hit(a.x,a.z,.46,a);if(SK.on)for(const b of SK.B)if(!b.dn&&Math.abs(b.y-y)<1.25)hit(b.x,b.z,.46);for(const a of AN.L)if(a.g&&a.g.visible&&!a.dead&&Math.abs((a.y||0)-y)<.8)hit(a.x,a.z,a.k==="hen"?.32:.62,a)}
+  for(const a of MS.A)if(a.g.visible&&!a.held&&!a.air&&!(LF.h&&LF.h.c===a)&&!a.ghost)hit(a.x,a.z,.46);
+  if(!THR.court&&!THR.hide)for(const p of THR.p)if(p.x!==undefined&&!p.air&&!p.away)hit(p.x+p.ox,p.z+p.oz,.44);return[x,z]}
 // nobody stands inside anybody else: overlapping people are eased apart
 function apartTick(dt){const L=[],k=Math.min(1,dt*7);for(const c of CITS)if(c.state!=="down"&&c.state!=="held")L.push([c.x,c.z,.31,1,c]);const nc=L.length;
   for(const id in NPC){const n=NPC[id];if(n&&n.g.visible)L.push([n.g.position.x,n.g.position.z,.34,0,n])}

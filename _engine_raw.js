@@ -334,7 +334,8 @@ function tMove(e){e.preventDefault();
 function tEnd(e){for(const t of e.changedTouches){if(t.identifier===BL.id){buildUp(t.clientX,t.clientY);continue}if(t.identifier===look.id){maybeTap(t.clientX,t.clientY);look.id=null}}}
 canvas.addEventListener("touchstart",tStart,{passive:false});canvas.addEventListener("touchmove",tMove,{passive:false});
 canvas.addEventListener("touchend",tEnd);canvas.addEventListener("touchcancel",tEnd);
-document.addEventListener("touchmove",e=>{if((mode==="walk"||mode==="build")&&!(e.target.closest&&e.target.closest("#pal,#menuL,#eraMenu,.veil")))e.preventDefault()},{passive:false});
+function canScroll(t){for(let e=t&&t.nodeType===1?t:t&&t.parentElement;e&&e!==document.body;e=e.parentElement){if(e.matches("#pal,#menuL,#eraMenu,.veil"))return true;if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1){const s=getComputedStyle(e);if(/auto|scroll/.test(s.overflowX+s.overflowY))return true}}return false}
+document.addEventListener("touchmove",e=>{if((mode==="walk"||mode==="build")&&!canScroll(e.target))e.preventDefault()},{passive:false});
 let hintT=null;function hideHint(){if(hintT)return;hintT=setTimeout(()=>$("hint").style.opacity=0,2500)}
 
 function collide(x,z,r){

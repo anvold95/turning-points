@@ -131,7 +131,7 @@ setTimeout(function go(){if(ERA.key!=="school")return;if(!player||T<.2){setTimeo
 function landFloor(x,z,Y){const g=landFeet(x,z,Y),lim=Y===undefined?g+1.1:Y+.62;let h=g;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.pc?f.h:f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||.7));if(v>h&&v<=lim)h=v}return Math.hypot(x,z)<46?Math.max(h,g+solStep(x,z)):h}
 const landH0=(x,z)=>LAND.on?landH(x,z):0;
 // a wall above your head or a stone below your knee is not in the way
-const landOver=(y0,y1)=>{const y=(LAND.gy||0)+JMP.y;return LAND.on&&(y0>y+1.25||y1<y+.5)};
+const landOver=(y0,y1,lo)=>{const y=(LAND.gy||0)+JMP.y;return LAND.on&&(y0>y+1.25||y1<y+(lo?.05:.5))};
 // stepping off an edge is a fall, jumping up on something is a landing
 function landStand(){return !LAND.on||IN.on?floorAt(st.px,st.pz):grStand()}
 

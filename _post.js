@@ -2,7 +2,7 @@ let comp={render(){if(typeof illuTick==="function")illuTick(1/60);R.render(scene
 try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&R.capabilities.isWebGL2){const hf=R.extensions.has("EXT_color_buffer_float")||R.extensions.has("EXT_color_buffer_half_float");
   const rt=new THREE.WebGLRenderTarget(4,4,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,samples:LITE?2:4});rt.depthTexture=new THREE.DepthTexture(4,4);rt.depthTexture.type=THREE.UnsignedIntType;
   const C=new THREE.EffectComposer(R,rt);C.addPass(new THREE.RenderPass(scene,camera));
-  const BL=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),ERA.bloom||0.3,0.4,ILLU?2.4:1.4);if(hf)C.addPass(BL);
+  const BL=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),ERA.bloom||0.3,0.4,ILLU?2.4:1.4);if(BL.materialCopy)Object.assign(BL.materialCopy,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendEquation:THREE.AddEquation,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});if(hf)C.addPass(BL);
   const WARM=({athens:[1.07,1.0,0.9],rome:[0.95,1.0,1.07],paris1791:[1.08,1.0,0.88],paris1943:[0.9,0.97,1.12],jerusalem:[1.05,1.0,0.93],today:[1.08,0.98,0.88]})[ERA.key]||[1,1,1];
   const GP=new THREE.ShaderPass({uniforms:{illu:{value:ILLU},nite:{value:0},ivp:{value:new THREE.Matrix4()},gd:{value:Array.from({length:5},()=>new THREE.Vector4(0,0,0,0))},aoOn:{value:1},tDiffuse:{value:null},tDepth:{value:null},exp:{value:R.toneMappingExposure},t:{value:0},warm:{value:new THREE.Vector3(...WARM)},sunUV:{value:new THREE.Vector2()},sunVis:{value:0},sunCol:{value:new THREE.Color(LP.sun[0])},near:{value:camera.near},far:{value:camera.far},aspect:{value:1}},
    vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -21,7 +21,7 @@ vec3 kuwa(vec2 uv,vec2 px){vec3 m[4];vec3 s2[4];for(int k=0;k<4;k++){m[k]=vec3(0
     vec3 c2=texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb;m[2]+=c2;s2[2]+=c2*c2;vec3 d=texture2D(tDiffuse,uv+o).rgb;m[3]+=d;s2[3]+=d*d;}
   vec3 best=m[0]/16.;float bv=1e9;for(int k=0;k<4;k++){vec3 mu=m[k]/16.;vec3 v=abs(s2[k]/16.-mu*mu);float sv=v.r+v.g+v.b;if(sv<bv){bv=sv;best=mu;}}return best;}
 float lin(float d){float z=d*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
-void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;float fm=max(smoothstep(.55,1.0,c.r)*smoothstep(2.4,3.8,c.r/max(c.b,.01)),smoothstep(1.02,1.25,c.r)*smoothstep(1.7,2.5,c.r/max(c.b,.01)));
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;float fm=smoothstep(.06,.5,1.-texture2D(tDiffuse,vUv).a)*smoothstep(1.5,2.2,c.r/max(c.b,.01))*smoothstep(.12,.5,c.r);
 
 
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,

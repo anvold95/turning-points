@@ -107,8 +107,16 @@ const Snd=(()=>{
     (function car(){setTimeout(()=>{if(ctx.state==="running"){const t=ctx.currentTime,d=R(4,7),g=G(0,pan(R(-0.6,0.6),ambG)),bp=F("bandpass",300,0.6,g),s=src(nb,true,bp);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*2.5,t+d*0.5);g.gain.linearRampToValueAtTime(0,t+d);bp.frequency.setValueAtTime(260,t);bp.frequency.linearRampToValueAtTime(700,t+d*0.5);bp.frequency.linearRampToValueAtTime(240,t+d);s.start(t);s.stop(t+d+0.1)}car()},R(7,20)*1000)})()}
   function crackle(){if(ctx&&ctx.state==="running"&&fireAmt>0.05){const t=ctx.currentTime,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((0.1*Math.random()+0.03)*fireAmt,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(F("highpass",R(1500,4500),0,g));s.start(t);s.stop(t+0.1)}setTimeout(crackle,90+Math.random()*500)}
   // ---------- start ----------
+  // a call, another app or a locked screen stops the sound; a phone only lets it start again when a finger is lifted, so every such touch asks
+  let wT=0,wC=-1;const wake=()=>{try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+  const again=()=>{if(!ctx){if(typeof mode!=="undefined"&&mode!=="title"&&document.hidden===false)start();return}if(document.hidden)return;if(ctx.state!=="running"){wake();return}
+    // it says it is running, but its clock stands still
+    const n=performance.now();if(n-wT>1500){if(wC===ctx.currentTime)try{ctx.suspend().then(wake,wake)}catch(e){}wT=n;wC=ctx.currentTime}};
+  for(const e of["pointerup","touchend","click","keydown"])addEventListener(e,again,{capture:true,passive:true});
   function start(){
-    if(ctx){if(ctx.state!=="running"&&!document.hidden)ctx.resume();return}
+    // the ring switch on the side of an iPhone silences web pages; a game is heard all the same, as in an app
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+    if(ctx){if(ctx.state!=="running"&&!document.hidden)wake();return}
     try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}
     sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const mk=ctx.createGain();mk.gain.value=2.2;comp.connect(mk);mk.connect(master);bus=comp;
@@ -121,7 +129,7 @@ const Snd=(()=>{
     if(A.wind)wind(A.wind);if(A.birds)birds(A.birds);if(A.cicada)cicada(A.cicada);if(A.water)water(A.water);if(A.rain)rain(A.rain);
     if(A.murmur)murmur(A.murmur);if(A.typew)typew();if(A.bell)bells(A.bell[0],A.bell[1],A.bell[2]);if(A.anvil)anvil();if(A.hum)hum(A.hum);
     mT=ctx.currentTime+2.5;setInterval(sched,200);setTimeout(crackle,500);
-    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
+    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else wake()});addEventListener("pageshow",()=>wake());addEventListener("focus",()=>{if(ctx.state!=="running")wake()});
   }
   function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
   const STEP={stone:[650,0.09,0.09],wood:[300,0.11,0.12],gravel:[1500,0.07,0.13],grass:[900,0.05,0.1]};

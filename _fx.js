@@ -2,7 +2,7 @@
 // Everything that burns is drawn in one go: cards that face you, painted by a shader with moving noise. Flames are asked for anew each frame (fxFlame, fxFire); smoke, embers and blasts live on by themselves (FX.P).
 const FX={P:[],L:[],S:[],n:LITE?170:420,t:0,sc:0,B:[],u:{t:{value:0},day:{value:1},fogC:{value:new THREE.Color()},fogD:{value:0}}};
 function fxMake(){const G=new THREE.InstancedBufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0],3));G.setIndex([0,1,2,0,2,3]);const a=(n,s)=>{const b=new THREE.InstancedBufferAttribute(new Float32Array(FX.n*s),s);b.setUsage(THREE.DynamicDrawUsage);G.setAttribute(n,b);return b};FX.a=[a("iP",4),a("iS",4),a("iA",4),a("iC",4)];G.instanceCount=0;
-  const m=new THREE.ShaderMaterial({uniforms:FX.u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation,
+  const m=new THREE.ShaderMaterial({uniforms:FX.u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,
    vertexShader:`attribute vec4 iP,iS,iA,iC;varying vec2 vU;varying vec4 vS,vA,vC;varying float vD;
 void main(){vU=vec2(position.x*2.,position.y);vS=iS;vA=iA;vC=iC;vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),p=iP.xyz;
  if(iS.z<.5){vec3 up=normalize(mix(vec3(0.,1.,0.),U,.35));p+=R*(position.x*iS.x+iP.w*position.y*position.y*iS.y)+up*position.y*iS.y;}

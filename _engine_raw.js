@@ -465,7 +465,7 @@ function frame(now){
     camLook.lerp(tmp2.set(fp.x,fp.y+(innerWidth<innerHeight?0.55:0.8),fp.z),Math.min(1,dt*3));
     const want=Math.atan2(tmp.x,tmp.z);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*5);st.yaw=Math.atan2(-tmp.x,-tmp.z)}
   else if(mode==="build")buildCam(dt);
-  else{const dist=(innerWidth<innerHeight?5.2:4.4)+(LCH.on&&LCH.big?2.5:0),ly=(innerWidth<innerHeight?1.38:.9)+Math.max(0,JMP.y-.9)*.85;const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
+  else{const dist=(innerWidth<innerHeight?5.2:4.4)+(LCH.on&&LCH.big?2.5:0),ly=(innerWidth<innerHeight?1.38:.9)+(jpHas()&&LAND.on?JMP.y:Math.max(0,JMP.y-.9)*.85);const cp=Math.cos(pitch);tmp.set(st.px,gy+ly,st.pz);
     tmp2.set(st.px+Math.sin(st.yaw)*cp*dist,gy+ly-Math.sin(pitch)*dist,st.pz+Math.cos(st.yaw)*cp*dist);tmp2.y=Math.max(gy+0.4,tmp2.y);
     camPos.lerp(tmp2,Math.min(1,dt*8));camLook.lerp(tmp,Math.min(1,dt*10))}
   buildTick(dt);useArms(dt);if(US&&US.cam){const f=facing,k=Math.min(1,US.t/1.6);camPos.lerp(tmp2.set(st.px-Math.sin(f)*2.6,gy+1.2,st.pz-Math.cos(f)*2.6),Math.min(1,dt*3));camLook.lerp(tmp.set(st.px+Math.sin(f)*6,gy+1.4+k*7,st.pz+Math.cos(f)*6),Math.min(1,dt*2.4))}

@@ -29,7 +29,7 @@ function mpPage(){return location.pathname.split("/").pop()||"index.html"}
 function mpTo(c,d){try{if(c&&c.open)c.send(d)}catch(e){}}
 function mpSend(d){if(!MP.on)return;if(MP.host){d.f="h";for(const q in MP.conns)mpTo(MP.conns[q],d)}else mpTo(MP.up,d)}
 function mpHello(c){const d={k:"who",f:MP.me,n:mpNick(),m:PROFILE.char||"pl_boy",l:lookClean(PROFILE.look),w:[wear().head||"",wear().hand||"",wear().body||""]};if(c)mpTo(c,d);else mpSend(d)}
-const mpPack=p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.m?[p.m]:[]);
+const mpPack=p=>[p.t,+p.x.toFixed(2),+p.z.toFixed(2),+p.y.toFixed(2),+p.r.toFixed(2)].concat(p.tl?[p.m||"",p.tl]:p.m?[p.m]:[]);
 function mpPiece(b){if(!Array.isArray(b)||typeof b[0]!=="string"||!(b[0].indexOf("|")>0?LAND.on&&PIECES[b[0]]:Object.prototype.hasOwnProperty.call(PIECES,b[0])&&PROP[b[0]])||placed.length>=(LAND.on?1800:400))return;addPiece(b[0],mpNum(b[1],-790,790),mpNum(b[2],-790,790),mpNum(b[3],-60,160),mpNum(b[4],-99,99),true,typeof b[5]==="string"&&(matReg(b[5]),Object.prototype.hasOwnProperty.call(BMAT,b[5]))?b[5]:undefined)}
 // somebody is here whose name never arrived: ask them again
 const MPW={};function mpWho(f){const n=performance.now();if(n-(MPW[f]||0)<1500)return;MPW[f]=n;const m={k:"hu",f:MP.me,to:f};if(MP.host)mpTo(MP.conns[f],m);else mpSend(m)}

@@ -65,7 +65,7 @@ function citizenTick(dt){if(!CITS.length)return;citBubT-=dt;citGreetT-=dt;const 
         if(c.chatT<=0){c.chatT=rnd(5,8);m.chatT=Math.max(m.chatT,rnd(2.5,4));citAct(c,"talk");citAct(m,"idle");
           if(dp<11&&citBubT<=0&&walking){const pool=CITCFG.gossip.filter(l=>l[1]===0||(l[1]>0)===(c.op>0)),l=CITCFG.hot>0?(CITCFG.hot--,CITCFG.gossip[0]):pool[Math.floor(Math.random()*pool.length)];if(l){citSay(c,l[0],l[1]>0?"pro":l[1]<0?"con":"",5);citBubT=rnd(5,9);(st.heard=st.heard||{})[l[0]]=1;if(Object.keys(st.heard).length<=2)updateGoal()}}}
         if(c.wait<=0){m.mate=null;m.state="stand";m.wait=rnd(1,4);citAct(m,"idle");c.mate=null;citTarget(c)}}}
-    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head)headOff(c,c.head);citLegs(c,dt);if(dp<45)c.mixer.update(dt);
+    c.g.position.set(c.x,floorAt(c.x,c.z),c.z);if(c.head)headOff(c,c.head);citLegs(c,dt);c.md=(c.md||0)+dt;c.mk=((c.mk||0)+1)%(dp<36?1:dp<60?2:4);if(!c.mk&&dp<110){c.mixer.update(c.md);c.md=0};
     // a head that follows you when you pass
     if(c.head&&dp<45){let d=0;if(dp<5+(typeof lifeNotice==="function"?lifeNotice()*0.06:0)&&c.state!=="chat"&&c.state!=="down"&&!(typeof lifeSneak==="function"&&dp>1&&lifeSneak(c))){d=Math.atan2(st.px-c.x,st.pz-c.z)-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d))}headOn(c,c.head,d,dt)}
     if(c.bub){c.bubT-=dt;if(c.bubT<=0||!(walking||mode==="sway"))c.bub.classList.remove("on");

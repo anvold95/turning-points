@@ -117,5 +117,68 @@ elif N == "gc_bar":
 elif N == "gc_bull":
     pipe([(-.42, -1.20, .28), (-.42, -1.34, .34), (-.38, -1.37, .62), (0, -1.39, .66), (.38, -1.37, .62), (.42, -1.34, .34), (.42, -1.20, .28)], .024, CHR); pipe([(-.40, -1.36, .47), (0, -1.385, .48), (.40, -1.36, .47)], .018, CHR); [rod((x, -1.375, .33), (x, -1.38, .65), .014, CHR) for x in (-.14, .14)]; pipe([(-.42, -1.34, .34), (0, -1.38, .32), (.42, -1.34, .34)], .02, CHR)
 elif N == "gc_flag": rod((.50, 1.14, .60), (.52, 1.18, 2.35), .008, WT, 5); prism(nm("fl"), [(0, 0), (.34, .1), (0, .22)], .01, RD, (.52, 1.18, 2.10), rz=0)
+elif N in ("cs_body", "cp_body", "cr_body"):
+    # three cars: a small round one, a pick-up, an open sports car
+    K = {"cs_body": ([(-1.62, .48, .32, .50, 2.6), (-1.57, .62, .25, .60, 3), (-1.36, .71, .20, .72, 3.4), (-1.0, .745, .19, .79, 3.6), (-.62, .755, .19, .84, 4), (0, .76, .19, .86, 4.6), (.6, .755, .19, .86, 4.2), (1.1, .74, .20, .83, 3.6), (1.42, .70, .24, .73, 3), (1.58, .60, .30, .60, 2.6), (1.62, .46, .36, .52, 2.4)], 1.0, 1.0, .27, (-.60, 1.0), .62),
+         "cp_body": ([(-2.0, .66, .42, .74, 3), (-1.96, .76, .34, .86, 3.6), (-1.7, .80, .30, .94, 4.4), (-1.3, .815, .29, .97, 5), (-.7, .82, .29, 1.0, 5.5), (0, .82, .29, 1.0, 6), (.5, .82, .29, 1.0, 6), (1.2, .82, .29, .98, 6), (1.9, .81, .31, .97, 5.5), (1.98, .76, .36, .92, 4.5)], 1.28, 1.22, .34, (-.62, .52), .70),
+         "cr_body": ([(-1.78, .44, .26, .38, 2.6), (-1.72, .62, .21, .46, 3), (-1.45, .74, .17, .56, 3), (-1.05, .79, .16, .64, 3.2), (-.6, .785, .16, .68, 3.6), (0, .775, .16, .70, 4), (.5, .785, .16, .72, 3.8), (1.0, .80, .17, .75, 3.2), (1.4, .76, .20, .71, 3), (1.62, .66, .26, .62, 2.7), (1.68, .5, .32, .54, 2.4)], 1.12, 1.02, .28, (-.42, .62), .60)}[N]
+    SC, yf, yr, r, cav, cw = K; b = loft(SC, A, 48); xw = max(q[1] for q in SC)
+    cut(b, *[(s * xw, y, r, r + .055, .56) for s in (-1, 1) for y in (-yf, yr)])
+    q = b.modifiers.new("c", "BOOLEAN"); o = bx(-cw, cw, cav[0], cav[1], .30 if N != "cp_body" else .42, 1.6, A, .06); q.operation = "DIFFERENCE"; q.object = o; q.solver = "EXACT"; bpy.context.view_layer.objects.active = b; bpy.ops.object.modifier_apply(modifier="c"); bpy.data.objects.remove(o, do_unlink=True)
+    if N == "cp_body": q = b.modifiers.new("d", "BOOLEAN"); o = bx(-.70, .70, .66, 1.90, .60, 1.6, A, .03); q.operation = "DIFFERENCE"; q.object = o; q.solver = "EXACT"; bpy.context.view_layer.objects.active = b; bpy.ops.object.modifier_apply(modifier="d"); bpy.data.objects.remove(o, do_unlink=True); [bx(-.68, .68, y, y + .025, .60, .61, PLA) for y in [.72 + .12 * i for i in range(10)]]; pipe([(-.76, .62, 1.0), (-.76, 1.92, .99), (.76, 1.92, .99), (.76, .62, 1.0)], .022, PLA)
+    fl = .30 if N != "cp_body" else .42; bx(-cw, cw, cav[0], cav[1], fl - .01, fl + .012, MAT); sz = {"cs_body": .30, "cp_body": .43, "cr_body": .28}[N]; sy = {"cs_body": .12, "cp_body": .02, "cr_body": .16}[N]
+    for s in (-1, 1):
+        cushion(s * .33 - .27, s * .33 + .27, sy - .24, sy + .26, sz, sz + .13, T); q = cushion(s * .33 - .26, s * .33 + .26, -.05, .05, 0, .48, T); q.matrix_world = Matrix.Translation((s * .33, sy + .33, sz + .10)) @ Matrix.Rotation(-.18, 4, "X"); q = cushion(s * .33 - .13, s * .33 + .13, -.035, .035, 0, .13, T); q.matrix_world = Matrix.Translation((s * .33, sy + .425, sz + .60)) @ Matrix.Rotation(-.1, 4, "X")
+        for y in (-yf, yr): arch(s * (xw - .012), y, r, r + .05, .05, PLA if N == "cp_body" else A, -6, 186, .028); cyl(s * .4, y, .2, .3, .05, .05, PLA, 8)
+        # lamps, mirrors, handles
+        zf = {"cs_body": (.40, -1.565, .53, .105), "cp_body": (.56, -1.965, .70, .10), "cr_body": (.50, -1.675, .43, .09)}[N]
+        l = lathe(nm("la"), [(.001, 0), (zf[3] * .8, .0), (zf[3], .02), (zf[3] * 1.04, .07), (zf[3] * .9, .072), (zf[3] * .8, .04), (.001, .04)], CHR, (0, 0, 0), 22); l.matrix_world = Matrix.Translation((s * zf[0], zf[1], zf[2])) @ Matrix.Rotation(PI / 2 - .12, 4, "X") @ Matrix.Rotation(s * .16, 4, "Y"); g = lathe(nm("lg"), [(.001, .066), (zf[3] * .5, .062), (zf[3] * .86, .044)], LMP, (0, 0, 0), 20); g.matrix_world = l.matrix_world
+        yb = {"cs_body": 1.58, "cp_body": 1.955, "cr_body": 1.62}[N]; zb = {"cs_body": .62, "cp_body": .74, "cr_body": .58}[N]; bx(s * (SC[-2][1] - .13) - .08, s * (SC[-2][1] - .13) + .08, yb - .02, yb + .045, zb - .055, zb + .055, LMR, .015); bx(s * (SC[-2][1] - .13) - .05, s * (SC[-2][1] - .13) + .05, yb - .01, yb + .05, zb - .1, zb - .062, P("plito", (1, .5, .08), .3), .008)
+        zt = {"cs_body": .88, "cp_body": 1.04, "cr_body": .74}[N]; rod((s * (xw - .06), cav[0] + .04, zt - .04), (s * (xw + .08), cav[0] + .02, zt + .05), .012, PLA, 6); q = ball(s * (xw + .12), cav[0] + .02, zt + .08, .065, A, 12); q.scale = (1.1, .55, .8); bx(s * (xw + .12) - .05, s * (xw + .12) + .05, cav[0] + .05, cav[0] + .062, zt + .045, zt + .115, CHR, .004)
+        bx(s * xw - .012, s * xw + .012, cav[1] - .42, cav[1] - .28, zt - .20, zt - .175, CHR, .006)
+        for y in (cav[0] - .02, cav[1] - .16): bx(s * (xw - .004) - .004, s * (xw - .004) + .004, y - .005, y + .005, .26 + (.1 if N == "cp_body" else 0), zt - .09, PLA)
+    f = SC[0][0]; k = SC[-1][0]; zz = {"cs_body": .34, "cp_body": .46, "cr_body": .27}[N]; w0 = SC[1][1]; cm = CHR if N != "cp_body" else PLA
+    pipe([(-w0 - .06, f + .22, zz), (-w0 * .8, f - .02, zz), (0, f - .055, zz), (w0 * .8, f - .02, zz), (w0 + .06, f + .22, zz)], .042, cm); pipe([(-w0 - .04, k - .2, zz + .02), (-w0 * .8, k + .02, zz + .02), (0, k + .045, zz + .02), (w0 * .8, k + .02, zz + .02), (w0 + .04, k - .2, zz + .02)], .042, cm)
+    [bx(-.30, .30, SC[0][0] - .012, SC[0][0] + .05, z, z + .018, PLA if N != "cp_body" else CHR, .004) for z in [zz + .09 + .035 * i for i in range(3 if N != "cp_body" else 6)]]; bx(-.15, .15, k + .0, k + .055, zz + .07, zz + .16, WT, .006)
+    # dashboard, dials, pedals, gear stick
+    dz = {"cs_body": .80, "cp_body": .97, "cr_body": .66}[N]; loft([(cav[0] - .02, cw - .02, dz - .16, dz + .03, 5), (cav[0] + .12, cw - .01, dz - .17, dz + .04, 6), (cav[0] + .19, cw - .03, dz - .14, dz + .01, 5)], PLA, 28); [lathe(nm("di"), [(.001, 0), (.05, 0), (.05, .012), (.001, .014)], WT, (0, 0, 0), 16) and None for _ in ()]
+    for x in (-.40, -.27): d = lathe(nm("di"), [(.001, .016), (.045, .014), (.052, 0)], WT, (0, 0, 0), 18); d.matrix_world = Matrix.Translation((x, cav[0] + .185, dz - .05)) @ Matrix.Rotation(-PI / 2 + PI, 4, "X")
+    rod((0, sy - .28, fl), (.0, sy - .34, fl + .26), .01, CHR, 6); ball(0, sy - .345, fl + .27, .028, PLA, 10)
+    if N == "cr_body": pipe([(.55, 1.5, .24), (.55, 1.76, .25)], .032, CHR); pipe([(.45, 1.5, .24), (.45, 1.76, .25)], .032, CHR); [cushion(s * .33 - .16, s * .33 + .16, .66, .98, .70, .84, A) for s in (-1, 1)]
+    else: pipe([(.5, k - .3, zz - .08), (.5, k + .08, zz - .07)], .028, CHR)
+elif N in ("cs_top", "cp_top", "cs_open", "cr_top"):
+    R_ = {"cs_top": [(.83, .71, -.74, 1.18), (1.12, .66, -.47, 1.05), (1.36, .59, -.22, .86), (1.42, .565, -.13, .80)], "cs_open": [(.83, .71, -.74, 1.18), (1.12, .66, -.47, 1.05), (1.36, .59, -.22, .86), (1.42, .565, -.13, .80)], "cp_top": [(.98, .775, -.78, .60), (1.26, .74, -.55, .585), (1.52, .69, -.33, .56), (1.58, .67, -.27, .55)], "cr_top": [(.68, .74, -.52, .5), (.92, .66, -.22, .5), (1.0, .64, -.1, .5)]}[N]
+    n = 48; e = 5.0
+    def ring(q, off=0):
+        z, w, a, b = q; c = (a + b) / 2; h = (b - a) / 2 + off; return [Vector((math.copysign(abs(math.cos(t)) ** (2 / e), math.cos(t)) * (w + off), c + math.copysign(abs(math.sin(t)) ** (2 / e), math.sin(t)) * h, z)) for t in [i / n * math.tau for i in range(n)]]
+    G = [ring(q) for q in R_]
+    def strip(rs, m, sel=None):
+        V = [p for r in rs for p in r]; F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rs) - 1) for i in range(n) if not sel or sel(i)]; me = bpy.data.meshes.new(nm("gl")); me.from_pydata(V, [], F); me.materials.append(m); me.polygons.foreach_set("use_smooth", [True] * len(F)); return link(bpy.data.objects.new(nm("gl"), me))
+    front = lambda i: G[0][i].y < (R_[0][2] + .10) and G[0][(i + 1) % n].y < (R_[0][2] + .10)
+    if N in ("cs_top", "cp_top"):
+        strip(G[:3], GLS); T2 = [ring(q, .012) for q in R_]; zt = R_[-1][0]
+        rf = loft([(R_[2][2] - .05, .40, zt - .07, zt - .03, 4), (R_[2][2] + .02, R_[2][1] - .02, zt - .08, zt + .02, 5), ((R_[2][2] + R_[2][3]) / 2, R_[2][1] + .015, zt - .08, zt + .075, 5), (R_[2][3] - .03, R_[2][1] - .02, zt - .08, zt + .02, 5), (R_[2][3] + .03, .40, zt - .07, zt - .03, 4)], RF, 40)
+        cor = [i for i in range(n) if abs(abs(G[0][i].x) - R_[0][1] * .93) < .06 and (abs(G[0][i].y - R_[0][2]) < .14 or abs(G[0][i].y - R_[0][3]) < .14)]
+        for sx in (-1, 1):
+            for far in (0, 1):
+                L_ = [min(r, key=lambda p: (p.x - sx * q[1] * .97) ** 2 + (p.y - (q[3] if far else q[2])) ** 2) for r, q in zip(T2, R_)]; pipe([tuple(p) for p in L_[:3]], .034, RF)
+            m_ = [Vector((sx * (q[1] + .012), .36 if N == "cs_top" else .5, q[0])) for q in R_[:3]]; pipe([tuple(p) for p in m_], .024, RF)
+        r0 = T2[0]; pipe([tuple(p) for p in r0] + [tuple(r0[0])], .018, PLA if N == "cp_top" else CHR, 6)
+    else:
+        g = strip(G[:3] if N == "cs_open" else G, GLS, front); fr = [i for i in range(n) if front(i)]; ia = min(fr, key=lambda i: G[0][i].x); ib = max(fr, key=lambda i: G[0][i].x); top = G[2] if N == "cs_open" else G[-1]
+        arc = sorted([i for i in range(n) if front(i) or front((i - 1) % n)], key=lambda i: G[0][i].x); pipe([tuple(G[0][arc[0]])] + [tuple(top[i]) for i in arc] + [tuple(G[0][arc[-1]])], .02, CHR)
+        if N == "cs_open": [pipe([(-.62, y, .86), (-.60, y + .03, 1.02), (0, y + .05, 1.06), (.60, y + .03, 1.02), (.62, y, .86)], .07, RF) for y in (.98,)]; cushion(-.6, .6, .92, 1.2, .84, 1.0, RF)
+        else: pipe([(-.52, .62, .72), (-.50, .66, 1.0), (-.18, .67, 1.02), (-.15, .64, .74)], .022, CHR); pipe([(.52, .62, .72), (.50, .66, 1.0), (.18, .67, 1.02), (.15, .64, .74)], .022, CHR)
+elif N == "cr_wing": [bx(s * .5 - .015, s * .5 + .015, 1.36, 1.5, .72, .98, PLA, .006) for s in (-1, 1)]; o = loft([(1.30, .74, .985, 1.005, 4), (1.36, .76, .975, 1.02, 4), (1.52, .76, .985, 1.03, 4), (1.60, .74, 1.01, 1.03, 4)], A, 20); [bx(s * .76 - .012, s * .76 + .012, 1.28, 1.62, .92, 1.08, A, .008) for s in (-1, 1)]
+elif N == "cs_rack": [pipe([(-.56, y, 1.42), (-.54, y, 1.56), (.54, y, 1.56), (.56, y, 1.42)], .016, CHR) for y in (.0, .3, .6)]; [pipe([(x, -.05, 1.56), (x, .65, 1.56)], .014, CHR) for x in (-.5, 0, .5)]; hewn(-.4, .1, .05, .5, 1.575, 1.80, WD, .03, .0, 2); [bx(x, x + .04, .04, .51, 1.57, 1.81, STR) for x in (-.3, -.05)]; cushion(.14, .5, .05, .52, 1.575, 1.74, BAG)
+elif N in ("cw_1", "cw_2", "cw_3", "cw_4"):
+    r, w, h = {"cw_1": (.27, .19, .165), "cw_2": (.28, .23, .19), "cw_3": (.34, .26, .18), "cw_4": (.27, .17, .175)}[N]; lay(tyre(r, w, h, 0, 16 if N == "cw_3" else 0, CHR if N != "cw_3" else IR)); L = []
+    if N == "cw_1": L = [lathe(nm("cp"), [(.001, .075), (.05, .075), (.075, .055), (.10, .05), (h - .01, .066)], CHR, (0, 0, 0), 26), lathe(nm("ww"), [(h + .012, .068), (h + .05, .07), (h + .05, .066), (h + .012, .064)], WT, (0, 0, 0), 30)]; O_ = .034
+    elif N == "cw_2":
+        L = [lathe(nm("cp"), [(.001, .04), (.035, .04), (.045, .02), (.045, 0)], IR, (0, 0, 0), 16), lathe(nm("rm"), [(h - .02, .0), (h - .005, .05), (h + .008, .05), (h + .008, 0)], CHR, (0, 0, 0), 30), lathe(nm("bk"), [(.001, -.02), (h - .02, -.02)], PLA, (0, 0, 0), 24)]; O_ = .065
+        for i in range(10): a = i // 2 / 5 * math.tau + (.10 if i % 2 else -.10); L.append(rod((math.cos(a) * .03, math.sin(a) * .03, .02), (math.cos(a) * (h - .01), math.sin(a) * (h - .01), .035), .014, CHR, 6))
+    elif N == "cw_3": L = [lathe(nm("cp"), [(.001, .06), (.04, .06), (.05, .03), (h - .01, .015)], IR, (0, 0, 0), 24)] + [lathe(nm("ho"), [(.001, .03), (.016, .03), (.016, .04), (.001, .04)], CHR, (math.cos(a) * .10, math.sin(a) * .10, 0), 8) for a in [i / 6 * math.tau for i in range(6)]]; O_ = .08
+    else: L = [rod((math.cos(a) * .02, math.sin(a) * .02, .04), (math.cos(a + (.25 if i % 2 else -.25)) * h, math.sin(a + (.25 if i % 2 else -.25)) * h, .045 if i % 2 else .01), .006, CHR, 5) for i, a in enumerate([i / 22 * math.tau for i in range(22)])] + [lathe(nm("cp"), [(.001, .08), (.03, .075), (.04, .04), (.04, 0)], CHR, (0, 0, 0), 16)]; O_ = .032
+    bpy.context.view_layer.update(); lay(L, O_)
 else: raise SystemExit("unknown " + N)
 os.makedirs("/tmp/pc", exist_ok=True); finish(f"/tmp/pc/{N}.glb", 10)

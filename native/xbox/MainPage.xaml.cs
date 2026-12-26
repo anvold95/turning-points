@@ -33,7 +33,7 @@ namespace TurningPoints
                     c.SetVirtualHostNameToFolderMapping("turningpoints.game", Package.Current.InstalledLocation.Path + "\\game", CoreWebView2HostResourceAccessKind.Allow);
                     await c.AddScriptToExecuteOnDocumentCreatedAsync("window.__NATIVE='xbox'");
                     c.ProcessFailed += (o, a) => Say("The game stopped (" + a.ProcessFailedKind + "). Start it again. In Dev Home, set the app type to Game: it then gets more memory.");
-                    web.Source = new Uri("https://turningpoints.game/index.html");
+                    web.Source = new Uri("https://turningpoints.game/menu.html");
                     web.Focus(FocusState.Programmatic);
                     tick.Tick += (o, a) => Pad();
                     tick.Start();

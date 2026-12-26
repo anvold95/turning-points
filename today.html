@@ -6,7 +6,7 @@
 <title>The Turning Points</title>
 <meta name="description" content="A 3D game for your phone. Walk through nine turning points in the history of ideas, from Socrates’ trial to a garden in today’s city, and change people’s minds before the vote.">
 <meta property="og:title" content="The Turning Points"><meta property="og:description" content="One old man. 501 votes. Change their minds before the water runs out."><meta property="og:type" content="website"><meta property="og:image" content="https://anvold95.github.io/turning-points/press/cover.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="m/load_today.webp" fetchpriority="high"><meta name="theme-color" content="#1580e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turning Points"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="press/icon-192.png"><link rel="apple-touch-icon" href="press/icon-180.png">
+<link rel="preload" as="image" href="m/key_today.webp" media="(orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="m/key_today_w.webp" media="(orientation:landscape)" fetchpriority="high"><meta name="theme-color" content="#1580e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turning Points"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="press/icon-192.png"><link rel="apple-touch-icon" href="press/icon-180.png">
 <style>
 @font-face{font-family:Alegreya;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Alegreya;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2")}
@@ -133,17 +133,9 @@ body.building #stickBase{display:none}
 
 <style>
 .veil{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px)}
-#title{background:radial-gradient(ellipse at 50% 45%,#fff7e8aa 0%,#fff7e8f0 75%);flex-direction:column;text-align:center;color:#4a2f1c}
-#title .sub,#title .note{color:#8a6a4a!important}
-#title h1{font-size:clamp(38px,9vw,64px);line-height:1.05;margin:0 0 10px;color:#4a2f1c}
-#title .ch{color:#d0603f;font-family:Marcellus,serif;font-size:19px}
-#title .sub{color:var(--dim);margin:2px 0 24px}
 .big{font-size:18px;min-height:52px;padding:12px 34px;border-radius:30px;background:var(--clay);color:#1a0f0a;margin:6px;box-shadow:0 6px 30px #d0703f55}
 .big:disabled{opacity:.5}
 .ghost{font-size:16px;min-height:48px;padding:10px 26px;border-radius:30px;border:1px solid #d0703f99;background:#120d0b99;margin:6px}
-#title .note{font-size:14px;color:var(--dim);margin-top:16px;max-width:340px}
-#bar{width:200px;height:4px;background:#ffffff22;border-radius:2px;margin:14px auto 0;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
 .card{width:min(360px,100%);background:radial-gradient(ellipse at 50% 0%,#2a1a12,#120d0b 70%);border:1px solid var(--clay);border-radius:16px;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 70px #000c,0 0 0 6px #120d0b,0 0 0 7px #d0703f55;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 .card .k{font-size:14px;color:var(--clay2);font-family:Marcellus,serif}
@@ -167,14 +159,52 @@ body.building #stickBase{display:none}
 #endV .next{background:#120d0b;border:1px dashed #d0703f99;border-radius:12px;padding:14px 16px;margin:18px 0}
 </style>
 
-<div id="title" class="veil"><div id="ldP" style="background-image:url(m/load_today.webp)"></div>
-  <div class="tt"><h1>The Turning Points</h1>
-  <div class="ch">Chapter IX · The Carrier Bag</div>
-  <div class="sub">Washington Square, New York, 2017</div></div>
-  <div class="tb"><div class="note" id="note">Lighting the torches…</div><div id="bar"><i></i></div>
-  <div><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div></div>
-<script>/* the bar moves with what has really arrived: files first, then models */
-(function(){var b=document.querySelector("#bar i"),n=document.getElementById("note"),p=4,L=["A road was once planned straight through this park.","Some doors can be opened. Look for the lamp beside them.","Somebody stood here with a pram, and said no.","👁 Focus shows doors, clues and people who know something.","🔨 Build anywhere. What you build stays."],k=0;window.__ld=function(v){p=Math.max(p,v);b.style.width=Math.min(96,p)+"%"};__ld(4);if(L.length){n.textContent=L[0];window.__ldT=setInterval(function(){n.classList.add("o");setTimeout(function(){k=(k+1)%L.length;n.textContent=L[k];n.classList.remove("o")},350)},4200)}window.__ldI=setInterval(function(){if(p<34)__ld(p+(34-p)*.05)},120)})()</script>
+<style>
+/* ---- on the way: one screen between all places ---- */
+.jr{position:fixed!important;inset:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;overflow:hidden;background:#2f8fe6;color:#fffaf0;padding:calc(env(safe-area-inset-top) + 5.5vh) 22px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box}.jr.hidden{display:none!important}
+.jr .ja{position:absolute;inset:0;z-index:0;background:var(--a) center/cover no-repeat;transform-origin:60% 62%}.jr.mv .ja{animation:jrz 22s ease-out forwards}@keyframes jrz{to{transform:scale(1.10)}}
+.jr::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0a4f9e8a 0%,#0a4f9e33 24%,#0a4f9e00 40%,#1c120800 56%,#1c120878 80%,#1c1208cc 100%)}.jr>*{position:relative;z-index:2}.jr>.ja{position:absolute;z-index:0}
+.jr .wm{font:15px/1 Marcellus,Georgia,serif;letter-spacing:.02em;opacity:.92;text-shadow:0 1px 8px #0a3f80aa;margin:0 0 3.2vh}
+.jr h1{font:clamp(44px,13.4vw,86px)/.98 Marcellus,Georgia,serif;color:#fffaf0;margin:0;text-shadow:0 2px 0 #0a3f8044,0 6px 30px #0a3f8099;text-wrap:balance}
+.jr .sub{font:italic 21px/1.25 Alegreya,Georgia,serif;color:#fffaf0;margin:8px 0 0;text-shadow:0 1px 10px #0a3f80cc}.jr .ch{font:19px/1.3 Marcellus,Georgia,serif;color:#ffe9a8;margin:10px 0 0;text-shadow:0 1px 10px #0a3f80cc}
+.jr .tb{width:100%;display:flex;flex-direction:column;align-items:flex-start}
+.jr .note{font:19px/1.35 Alegreya,Georgia,serif;color:#fffaf0;min-height:4em;display:flex;align-items:flex-end;margin:0 0 10px;max-width:min(62vw,22em);text-shadow:0 1px 6px #000a;transition:opacity .35s}.jr .note.o{opacity:0}
+/* the road: ten stops, and you on it */
+.jr .rd{position:relative;width:100%;height:92px}.jr .rd .ln{position:absolute;left:5%;right:5%;top:58px;height:4px;border-radius:2px;background:#fffaf055}
+#bar,.jr .bar{position:absolute;left:5%;right:5%;top:58px;width:auto;height:4px;margin:0;border-radius:2px;background:none;overflow:visible}#bar i,.jr .bar i{position:absolute;top:0;height:4px;border-radius:2px;background:#ffd978;box-shadow:0 0 12px #ffd97899;transition:left .35s linear,width .35s linear}
+.jr .rd u{position:absolute;top:60px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fffaf0;opacity:.75;text-decoration:none}.jr .rd u.v{background:#ffd978;opacity:1}.jr .rd u.t{width:20px;height:20px;margin:-10px 0 0 -10px;opacity:1;background:#fffaf0;box-shadow:0 0 0 4px #ffd978}
+.jr .rd u.h{width:20px;height:19px;margin:-11px 0 0 -10px;border-radius:0;background:currentColor;color:#fffaf0;opacity:1;box-shadow:none;clip-path:polygon(50% 0,100% 45%,86% 45%,86% 100%,60% 100%,60% 64%,40% 64%,40% 100%,14% 100%,14% 45%,0 45%)}.jr .rd u.h.t{color:#ffd978;transform:scale(1.3)}
+.jr .rd small{position:absolute;top:74px;transform:translateX(-50%);font:15px/1.1 Alegreya,Georgia,serif;white-space:nowrap;text-shadow:0 1px 4px #000}.jr .rd small.l{transform:none}.jr .rd small.r{transform:translateX(-100%)}
+.jr .wk{position:absolute;top:0;width:58px;height:58px;margin-left:-29px;background:url(m/walk.webp) 0 0/800% 100%;animation:jrw .62s steps(8) infinite;transition:left .35s linear;filter:drop-shadow(0 3px 4px #0007)}.jr .wk.b{transform:scaleX(-1)}.jr.rdy .wk{animation-play-state:paused}@keyframes jrw{to{background-position:-464px 0}}
+.jr .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px}.jr .btn .big{min-width:230px;min-height:58px;font-size:22px}.jr:not(.rdy) .btn,.jr.auto .btn,.jr.auto #eraOpen,.jr.auto #chapters,.jr:not(.rdy) #eraOpen{display:none!important}.jr.rdy:not(.auto) .rd{display:none}
+.jr #eraOpen{min-height:44px;padding:8px 20px;margin-top:6px;border-radius:22px;background:#1c120899;border:1px solid #fffaf066;color:#fffaf0;font:17px Marcellus,Georgia,serif}.jr #hook{display:none}
+.jr.big1 .ja{}@media (orientation:landscape){.jr .ja{background-image:var(--w)}.jr h1{font-size:clamp(40px,9.6vh,92px)}.jr .wm{margin-bottom:1.6vh}.jr{padding:calc(env(safe-area-inset-top) + 4vh) 3.4vw calc(env(safe-area-inset-bottom) + 20px)}}
+#jrO{z-index:400;opacity:0;transition:opacity .36s}#jrO.on{opacity:1}#jrF{z-index:390;transition:opacity .8s;pointer-events:none}#jrF.off{opacity:0}
+@media (prefers-reduced-motion:reduce){.jr .wk{animation:none!important}.jr .bar i,.jr .wk{transition:none!important}}
+#creator .cbox h2,#creator .cbox h2+p{color:#fffaf0!important;text-shadow:0 1px 3px #1c1208,0 2px 14px #1c1208cc}
+</style>
+<script>
+/* Between two places there is a road. The same screen closes the place you leave and opens the one you come to. */
+window.JR=(function(){var E=[["school","school","","Your school","A place outside time","Everything here is yours"],["athens","index","I","Athens","399 BC","The Porch of the King"],["liang","liang","II","Daliang","320 BC","The Child at the Well"],["rome","rome","III","Carnuntum","171 AD","The Emperor’s Notebook"],["cordoba","cordoba","IV","Córdoba","1180","Truth Does Not Contradict Truth"],["konigsberg","konigsberg","V","Königsberg","1784","Dare to Think"],["paris1791","paris1791","VI","Paris","1791","The Rights of Woman"],["paris1943","paris1943","VII","Paris","1943","No Excuses"],["jerusalem","jerusalem","VIII","Jerusalem","1961","Stop and Think"],["today","today","IX","New York","2017","The Carrier Bag"]];
+ var ix=function(k){for(var i=0;i<E.length;i++)if(E[i][0]===k||E[i][1]===k)return i;return-1},X=function(i){return i/(E.length-1)*100},G=function(s,k){try{return s.getItem(k)}catch(e){return null}},P=function(s,k,v){try{s.setItem(k,v)}catch(e){}};
+ function done(){try{return JSON.parse(localStorage.getItem("tp-profile")||"{}").done||{}}catch(e){return{}}}
+ function art(k){var p=E[ix(k)][1];return"--a:url(m/key_"+p+".webp);--w:url(m/key_"+p+"_w.webp)"}
+ function road(to,from,id){var D=done(),h='<div class="ln"></div>';for(var i=0;i<E.length;i++)h+='<u class="'+(i?"":"h ")+(D[E[i][0]]||i===from?"v ":"")+(i===to?"t":"")+'" style="left:'+(5+X(i)*.9)+'%"></u>';var lb=function(i){return'<small class="'+(i<1?"l":i>8?"r":"")+'" style="left:'+(i<1?1:i>8?99:5+X(i)*.9)+'%">'+E[i][3]+"</small>"};h+=lb(to);if(from!==to&&Math.abs(from-to)>1)h+=lb(from);return h+'<div class="bar"'+(id?' id="bar"':"")+'><i></i></div><div class="wk'+(to<from?" b":"")+'"></div>'}
+ function head(k){var e=E[ix(k)];return'<div class="tt"><div class="wm">The Turning Points</div><h1>'+e[3]+'</h1><div class="sub">'+e[4]+'</div><div class="ch">'+(e[2]?"Chapter "+e[2]+" · ":"")+e[5]+"</div></div>"}
+ function set(el,to,from,p){var a=X(from),b=X(to),x=a+(b-a)*Math.min(1,p/100),i=el.querySelector(".bar i"),w=el.querySelector(".wk");if(!i)return;i.style.left=Math.min(a,x)+"%";i.style.width=Math.abs(x-a)+"%";w.style.left=5+x*.9+"%"}
+ function from(k){var f=ix(G(sessionStorage,"tp-from")||G(localStorage,"tp-last")||"school");return f<0||f===ix(k)?ix(k)===0?1:ix(k)-1:f}
+ // leaving: page is the address, k where you are now
+ function go(page,k){var pg=String(page).split(/[?#]/)[0].replace(".html",""),to=ix(pg);if(to<0){location.href=page;return}if(document.getElementById("jrO"))return;P(sessionStorage,"tp-from",k||G(localStorage,"tp-last")||"school");P(sessionStorage,"tp-auto","1");P(sessionStorage,"tp-in","1");var f=from(E[to][0]),o=document.createElement("div");o.id="jrO";o.className="jr";o.style.cssText=art(E[to][0]);o.innerHTML='<div class="ja"></div>'+head(E[to][0])+'<div class="tb"><div class="note"></div><div class="rd">'+road(to,f)+"</div></div>";document.body.appendChild(o);set(o,to,f,3);
+  var n=0,I=new Image(),on=function(){if(n++)return;o.classList.add("on");setTimeout(function(){location.href=page},420)};I.onload=function(){I.decode?I.decode().then(on,on):on()};I.onerror=on;I.src="m/key_"+E[to][1]+(innerWidth>innerHeight?"_w":"")+".webp";setTimeout(on,700)}
+ addEventListener("pageshow",function(e){if(e.persisted){var o=document.getElementById("jrO");o&&o.remove()}});
+ return{E:E,ix:ix,art:art,road:road,head:head,set:set,from:from,go:go,done:done,get:G,put:P}})();
+</script>
+<div id="title" class="veil jr mv"><div class="ja"></div>
+  <div class="tt"><div class="wm">The Turning Points</div><h1>Washington Square</h1><div class="sub">Washington Square, New York, 2017</div><div class="ch">Chapter IX · The Carrier Bag</div></div>
+  <div class="tb"><div class="note" id="note"></div><div class="rd"></div>
+  <div class="btn"><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div></div>
+<script>/* you walk as far as what has really arrived: files first, then models */
+(function(){var t=document.getElementById("title"),k="today",to=JR.ix(k),fr=JR.from(k),n=document.getElementById("note"),p=3,L=["A road was once planned straight through this park.","Some doors can be opened. Look for the lamp beside them.","Somebody stood here with a pram, and said no.","👁 Focus shows doors, clues and people who know something.","🔨 Build anywhere. What you build stays."],q=0;t.style.cssText=JR.art(k);t.querySelector(".tt").outerHTML=JR.head(k);t.querySelector(".rd").innerHTML=JR.road(to,fr,1);if(JR.get(sessionStorage,"tp-auto"))t.classList.add("auto");window.__ld=function(v){p=Math.max(p,v);JR.set(t,to,fr,v>=100?100:Math.min(97,p))};__ld(3);if(L.length){n.textContent=L[0];window.__ldT=setInterval(function(){n.classList.add("o");setTimeout(function(){q=(q+1)%L.length;n.textContent=L[q];n.classList.remove("o")},350)},4600)}window.__ldI=setInterval(function(){if(p<34)__ld(p+(34-p)*.05)},120)})()</script>
 </div>
 
 <div id="travelV" class="veil hidden" style="background:#05080fdd;flex-direction:column;text-align:center">
@@ -241,19 +271,17 @@ html,body{background:#cfe3d2}
 .card,.mini,#panel,#used,#goal,#meter,#purse,#sway,#endV .next,#duel .card,#duel .df,#duel .tip,.cbub.intent{
  background:var(--grain),linear-gradient(var(--paper),var(--paper2))!important;color:var(--ink)!important;border:1.5px solid #2b3a2f55!important;
  border-radius:18px 22px 16px 24px/20px 16px 24px 18px!important;box-shadow:0 10px 30px #2b3a2f33,inset 0 0 0 4px #ffffff66!important}
-.card h2,.mini h3,#panel .name,#endV h2,#ideasV h2,#title h1{color:var(--ink)!important}
-.card .k,.mini h3,#endV .k,#title .ch{color:var(--sky)!important}
-.card .tag,#title .sub,#title .note,.small{color:var(--dim)!important}
+.card h2,.mini h3,#panel .name,#endV h2,#ideasV h2{color:var(--ink)!important}
+.card .k,.mini h3,#endV .k{color:var(--sky)!important}
+.card .tag,.small{color:var(--dim)!important}
 #top button,.ghost,#pal button,#bRow button,#cList button,#choices button,#duel .qs button,#swayV .cards button,#tblV button,#trialV button.alt,#verbV .g button,#act2 .opts button,#act,#pickB,#buildBtn,#jumpBtn{
  background:var(--grain),var(--paper)!important;color:var(--ink)!important;border:1.5px solid #2b3a2f66!important;box-shadow:0 4px 14px #2b3a2f2a!important}
 #choices button:active,#top button:active,.ghost:active{background:#e6f0dc!important}
 .big,#bRow #bPlace,#pal button.on,#cList button.on,#buildUI.on~#buildBtn,body.building #buildBtn{
  background:var(--grain),linear-gradient(#4f9e66,#3a8352)!important;color:#fbf6e9!important;border:1.5px solid #2b5a3a!important;box-shadow:0 6px 20px #3d8a5655,inset 0 -3px 0 #2b5a3a55!important}
-#title{background:radial-gradient(ellipse at 50% 45%,#fbf6e9b0 0%,#fbf6e9f2 75%)!important;color:var(--ink)!important}
 #cardV,#travelV{background:#e9f0e2bb!important}
 #ideasV,#endV,#swayV,#verbV{background:var(--grain),#f3eedfee!important;color:var(--ink)!important}
 #endV li{border-bottom-color:#2b3a2f22!important}#endV li span{color:var(--leaf)!important}#endV .q{border-left-color:var(--leaf)!important}
-#bar{background:#2b3a2f22!important}#bar i,#meter b{background:var(--leaf)!important}#meter b.off{background:#c9cfbf!important}
 #face{border-color:var(--leaf)!important;background-color:#e8efdf!important}
 #top{background:linear-gradient(#fbf6e966,#0000)!important}#top .where{color:var(--ink)!important;text-shadow:0 1px 3px #fbf6e9}
 #stickBase{border-color:#fbf6e9cc!important;background:#fbf6e933!important}#sKnob{background:#fbf6e9ee!important;box-shadow:0 2px 10px #2b3a2f55!important}
@@ -278,11 +306,6 @@ body.film #top,body.film #goal,body.film #stickBase,body.film #buildBtn,body.fil
 #duel .go{background:linear-gradient(#d9743f,#b9531f)!important;font-size:18px!important}#duel .qs button{font-size:16.5px!important;min-height:46px;border-radius:16px!important}#duel .learn{background:#fffdf5!important;color:var(--ink)!important;font-size:18px;border:2px solid var(--leaf)}#duel .learn b{color:var(--leaf)!important;font-size:21px}
 body.duelOn #top,body.duelOn #goal,body.duelOn #purse,body.duelOn #sway{visibility:hidden!important}
 #duel>*{flex:none}
-#title{background:linear-gradient(#17140fb8 0%,#17140f55 26%,#17140f00 46%,#17140f00 56%,#17140fcc 84%)!important;justify-content:flex-start!important;padding-top:calc(env(safe-area-inset-top) + 34px)!important;color:#fffaf0!important}
-#title h1{color:#fffaf0!important;text-shadow:0 3px 14px #000a;font-size:clamp(40px,11.4vw,64px)!important;margin:0 0 6px!important}#title .ch{color:#ffe3a6!important;text-shadow:0 2px 8px #000c;font-size:18px!important}#title .sub{color:#fffaf0!important;text-shadow:0 2px 8px #000c;margin:0 0 6px!important}
-#hook{font:600 23px/1.34 Alegreya,Georgia,serif;margin:auto 0 14px;text-shadow:0 2px 6px #000,0 0 24px #000c}#title .note{color:#fffaf0dd!important;margin-top:10px!important;text-shadow:0 1px 4px #000}#title .big{font-size:21px;min-width:210px}#title .ghost{min-height:44px}
-#bar{margin:8px auto 0!important;background:#fff3!important}#title:has(#begin:not([disabled])) #bar{visibility:hidden}
-#eraOpen{margin-top:4px;min-height:44px;padding:8px 18px;color:#fffaf0;font:16px Marcellus,serif;text-decoration:underline;text-underline-offset:4px;background:none;text-shadow:0 1px 5px #000}
 #chapters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin-top:6px}#chapters.hidden{display:none}#chapters a{font:14.5px Marcellus,serif;padding:10px 14px;border-radius:18px;text-decoration:none}
 #creator{background:linear-gradient(#0000 50%,#fbf6e9ee 66%)!important}#creator .chips button,#cList button{min-height:46px;font-size:16px;padding:8px 18px}#creator .chips button.on{background:var(--leaf)!important;border-color:var(--leaf)!important;color:#fff!important}
 #purse{top:calc(env(safe-area-inset-top) + 40px)!important;left:14px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:14.5px!important;text-shadow:0 1px 3px #fbf6e9,0 0 6px #fbf6e9}
@@ -295,7 +318,6 @@ body.duelOn #top,body.duelOn #goal,body.duelOn #purse,body.duelOn #sway{visibili
 #swayV .h .cop:before,#verbV .h .cop:before{content:none}
 body.goalMin #goal.cr small{display:none!important}body.goalMin #goal{padding:5px 12px!important}body.goalMin #goal.cr b{font-size:15px!important}
 #top .where{background:#fbf6e9d9;border-radius:14px;padding:4px 11px;text-shadow:none!important}#insight,#top .where i,#top .where small{color:#8a5a10!important;opacity:1!important}
-#hook{margin:14px 0 auto!important}
 #top .where{flex:none!important}#purse{top:calc(env(safe-area-inset-top) + 48px)!important;left:22px!important}
 #menuWay{font:15px/1.35 Alegreya,Georgia,serif;color:var(--ink);padding:4px 6px 0}#menuWay b,#menuWay span{color:var(--ink)!important}#menuWay:empty{display:none}#goNext{width:100%;margin:6px 0 10px}
 #used{top:calc(env(safe-area-inset-top) + 172px)!important;z-index:8!important;white-space:normal!important;width:max-content;max-width:86vw;text-align:center;font-size:16.5px!important}
@@ -310,7 +332,6 @@ body.goalMin #goal.cr small{display:none!important}body.goalMin #goal{padding:5p
 #insightN{color:#7a4c08!important;font-weight:600}body:has(#talk:not(.hidden)) #hint{opacity:0!important}
 .endA{display:grid;gap:8px;margin:12px 0 18px}.endA button{min-height:46px;border-radius:14px;border:1.5px solid #2b3a2f66;background:#fffaf0;color:var(--ink);font:inherit;font-size:16.5px;padding:8px 14px;text-align:left}.endA p{margin:0 0 6px;font-size:17px;line-height:1.45}
 #purse{top:calc(env(safe-area-inset-top) + 14px)!important;left:auto!important;right:12px!important;background:#fbf6e9d9;border-radius:14px;padding:6px 11px!important;color:#5a3a10!important;text-shadow:none!important;font-size:15px!important}@media(max-width:380px){#purse{padding:6px 7px!important;right:4px!important}}
-#title{background:linear-gradient(#0d2a55a8 0%,#0d2a5540 24%,#0d2a5500 40%,#17140f00 60%,#17140fb0 88%)!important}
 body:has(#sway:not(.hidden)) #goal{top:calc(env(safe-area-inset-top) + 124px)!important}body:has(#sway:not(.hidden)) #used{top:calc(env(safe-area-inset-top) + 190px)!important}#swayV,#duel,#verbV,#court .sheet{background-color:#fbf6e9!important;opacity:1}
 #also{top:calc(env(safe-area-inset-top) + 124px)!important;background:#fbf6e9e0!important;color:#2b3a2f!important}
 #swayV #swOut .go,#duel .learn .go{margin-top:10px;background:var(--grain),linear-gradient(#3d8a55,#2c6b41)!important;color:#fffaf0!important;text-align:center!important;min-height:48px;border-radius:24px!important;font:18px Marcellus,serif!important;border:0!important;width:100%}#duel .learn .go{margin-top:12px;display:block}#voice em{display:block;font-style:normal;font-weight:600;color:#b0472f;margin-top:4px}
@@ -397,13 +418,6 @@ body.building #snB,body.film #snB,body.onms #snB,body.msdlg #snB,body.looking #s
 </style>
 <style>
 /* ---- the first thing you see: the place itself ---- */
-#title{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center;padding:calc(env(safe-area-inset-top) + 7vh) 20px calc(env(safe-area-inset-bottom) + 26px)!important;background:#8fc4e8!important;overflow:hidden;text-align:center}#title.hidden{display:none!important}#title.rdy{background:none!important}
-#ldP{position:absolute;inset:-3%;background:center/cover no-repeat;animation:ldz 26s ease-in-out infinite alternate;transition:opacity 1.6s 1.3s}#title.rdy #ldP{opacity:0;pointer-events:none}@keyframes ldz{to{transform:scale(1.09) translateY(-1.5%)}}
-#title::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0b3a66a0 0%,#0b3a6640 26%,#0000 44%,#0000 58%,#2a180cb8 86%,#2a180ce0 100%)}#title>*{position:relative;z-index:2}#title>#ldP{position:absolute;z-index:0}
-#title h1{font:clamp(38px,11.4vw,64px)/1.02 Marcellus,Georgia,serif!important;color:#fffaf0!important;margin:0 0 10px!important;text-shadow:0 2px 0 #0b3a6655,0 4px 22px #0b3a66aa;text-wrap:balance}#title .ch{font:20px/1.25 Marcellus,Georgia,serif!important;color:#ffe9a8!important;text-shadow:0 1px 8px #0b3a66}#title .sub{font:19px/1.3 Alegreya,Georgia,serif!important;color:#fffaf0!important;text-shadow:0 1px 8px #0b3a66}#title #hook{color:#fffaf0!important;text-shadow:0 1px 8px #0b3a66;font:19px/1.35 Alegreya,Georgia,serif!important;margin:8px auto 0;max-width:22em}
-#title .tb{width:min(420px,100%);display:flex;flex-direction:column;align-items:center;gap:13px;margin-top:auto}#title .note{color:#fffaf0!important;font:18px/1.35 Alegreya,Georgia,serif!important;min-height:2.7em;display:grid;place-items:center;transition:opacity .35s;margin:0!important;text-wrap:balance;text-shadow:0 1px 6px #000}#title .note.o{opacity:0}
-#title #bar{width:100%;height:9px;border-radius:5px;background:#fffaf03d!important;overflow:hidden;margin:0!important}#title #bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffd978,#fff1b8)!important;transition:width .5s;width:4%}#title.rdy #bar{display:none}
-#title #begin,#title #cont{min-width:220px;min-height:58px;font-size:22px!important}#title:not(.rdy) #begin{display:none}#title #eraOpen{text-decoration:none!important;text-shadow:none!important;background:#fffaf0e6!important;color:#3a2412!important;border:1.5px solid #d9b98a!important;border-radius:22px;padding:10px 20px;margin-top:12px}#title:not(.rdy) #eraOpen{display:none}#chapters{max-height:34vh;overflow:auto}
 .iti{display:inline-block;flex:none;line-height:1.35;text-align:center;font-style:normal}
 #bagB{position:fixed;right:166px;bottom:calc(env(safe-area-inset-bottom) + 32px);width:58px;height:58px;border-radius:50%;z-index:6;background:#fffaf0;border:1.5px solid #d9b98a;color:#5a3a1c;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:12px/1 Alegreya,Georgia,serif;box-shadow:0 3px 12px #4a2f1444}#bagB i{font-style:normal;font-size:23px;line-height:1.1}#bagB small{font-size:12.5px}#bagB b{position:absolute;right:-3px;top:-3px;min-width:20px;height:20px;border-radius:10px;background:#c4502f;color:#fff;font:600 12px/20px system-ui;padding:0 5px;box-sizing:border-box}
 body.building #bagB,body.film #bagB,body.onms #bagB,body.msdlg #bagB,body.looking #bagB,body.menuOn #bagB,body.duelOn #bagB,body.wheelOn #bagB,#stickBase.hidden~#bagB{display:none}
@@ -552,6 +566,6 @@ body.building.bwalk #stickBase{display:block!important}body.building.bwalk #jump
 
 <script src="today.js?v=197fc296"></script>
 <script>__ld(30)</script>
-<script src="engine.js?v=55bf9a94"></script>
+<script src="engine.js?v=48235028"></script>
 </body>
 </html>

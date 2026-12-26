@@ -10,14 +10,14 @@ let saved=null,choice=Math.max(0,PLAYERS.findIndex(p=>p[0]===PROFILE.char));
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;mesh(new THREE.PlaneGeometry(1.5,0.56),mat(0xffffff,0.8,{map:t,side:THREE.DoubleSide}),0,1.4,-4.2,false,false,g);
  mesh(new THREE.CylinderGeometry(0.06,0.06,1.4,6),M.wood,0,0.7,-4.25,true,true,g)}
 function setTexts(){document.title="The Turning Points · "+ERA.short;
-  $("title").querySelector(".ch").textContent=ERA.chapter;$("title").querySelector(".sub").textContent=ERA.sub;
+  
   $("top").querySelector(".where").firstChild.textContent=ERA.where+" ";
   $("endV").querySelector("ol").innerHTML=ERA.endItems.map(([a,b])=>`<li><span>${a}</span><div>${b}</div></li>`).join("");
   $("endV").querySelector(".q").textContent=ERA.endQ;$("endV").querySelector(".next").innerHTML=ERA.nextHTML;$("endV").querySelector(".small").innerHTML=ERA.credits;
   $("travelV").querySelector("h2").textContent=ERA.travelTitle;$("travelV").querySelector("p").textContent=ERA.travelText;if(ERA.next&&!$("goNext")){const n=document.createElement("button");n.id="goNext";n.className="big";n.textContent="Next chapter ▸";n.onclick=()=>travelTo(ERA.next);const r=$("roam");r.parentNode.insertBefore(n,r);r.className="ghost"}$("travelOk").textContent=ERA.next?"Travel on":"Keep building";$("meter").firstChild.textContent=(ERA.meterLabel||"Patience")+" ";
   const i=ERA_LIST.findIndex(e=>e[0]===ERA.key);const list=ERA_LIST;
   if(!$("hook")){const h=document.createElement("p");h.id="hook";h.innerHTML=ERA.hook||"";$("title").querySelector(".tt").appendChild(h)}
-  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Choose another era";o.onclick=()=>{ch.classList.toggle("hidden");o.textContent=ch.classList.contains("hidden")?"Choose another era":"Close"};const tb=$("title").querySelector(".tb");tb.appendChild(ch);tb.appendChild(o)}
+  let ch=$("chapters");if(!ch){ch=document.createElement("div");ch.id="chapters";ch.className="hidden";const o=document.createElement("button");o.id="eraOpen";o.textContent="Main menu";o.onclick=()=>{location.href="menu.html"};const tb=$("title").querySelector(".tb");tb.appendChild(ch);tb.appendChild(o)}
   ch.innerHTML=list.map(e=>`<a href="${e[1]}" ${e[0]===ERA.key?"data-cur":""}>${PROFILE.done[e[0]]?"✓ ":""}${e[2]}</a>`).join("");
   // in-game travel menu: jump between eras at any time
   if(!$("erasBtn")){const b=document.createElement("button");b.id="erasBtn";b.textContent="Eras";$("top").insertBefore(b,$("snd"));
@@ -30,7 +30,7 @@ function setTexts(){document.title="The Turning Points · "+ERA.short;
 function ready(){
   for(const n of ERA.npcs){NPC[n.id]=makeActor(n.id,LOOKS[n.id]?n.id:{},n.x,n.z,n.rot||0);if(n.hidden)NPC[n.id].g.visible=false;if(LOOKS[n.id])FACE[n.who]=portrait(LOOKS[n.id])}
   loadCustoms();setTimeout(()=>{try{spawnThrong()}catch(e){console.warn('throng',e)}},600);PLACE_Q.forEach(f=>f());setTexts();
-  clearInterval(window.__ldT);clearInterval(window.__ldI);$("bar").firstElementChild.style.width="100%";$("title").classList.add("rdy");$("begin").disabled=false;$("note").classList.remove("o");$("note").textContent=ERA.note;
+  clearInterval(window.__ldT);clearInterval(window.__ldI);__ld(100);$("title").classList.add("rdy");$("begin").disabled=false;$("note").classList.remove("o");$("note").textContent=ERA.note;
   try{saved=JSON.parse(localStorage.getItem("tp-"+ERA.key)||"null")}catch(e){}
   if(saved&&/[?&]redo=1/.test(location.search)){const o=saved;saved=Object.assign(freshState(),{started:true,builds:o.builds||[],coins:o.coins,items:o.items});if(PROFILE.flags)delete PROFILE.flags[ERA.key]}
   if(saved&&saved.started){$("cont").classList.remove("hidden");$("cont").className="big";$("begin").className="ghost";$("begin").textContent="Start again";$("begin").parentNode.style.cssText="display:flex;flex-direction:column-reverse;align-items:center"}
@@ -50,7 +50,7 @@ function start(){
   if(player)scene.remove(player.g);player=makeActor("player",{},st.px,st.pz,0);player.c.visible=false;
   getModel(PROFILE.char||PLAYERS[0][0]).then(g=>{attachRig(player,{scene:THREE.SkeletonUtils.clone(g.scene),animations:g.animations},1);lookMine(player)}).catch(()=>{player.c.visible=true});
   facing=Math.PI+(st.yaw||0);
-  PROFILE.vis=PROFILE.vis||{};PROFILE.vis[ERA.key]=1;placeAll(VISIT?VISIT.b:st.builds);
+  PROFILE.vis=PROFILE.vis||{};PROFILE.vis[ERA.key]=1;placeAll(VISIT?VISIT.b:st.builds);try{localStorage.setItem("tp-last",ERA.key);sessionStorage.setItem("tp-in","1")}catch(e){}
   if(ERA.restore)ERA.restore(st,NPC);
   st.followers=st.followers||[];regroup(true);
   $("title").classList.add("hidden");$("endV").classList.add("hidden");$("top").classList.remove("hidden");$("buildBtn").classList.remove("hidden");$("stickBase").classList.remove("hidden");$("hint").classList.remove("hidden");$("hint").style.opacity=1;$("ideaCount").textContent=st.cards.length;

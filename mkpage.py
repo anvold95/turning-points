@@ -7,7 +7,10 @@ TIPS=dict(athens=["In 399 BC a jury of 501 citizens is drawn by lot.","The river
 def q(t,k,d=''):
     m=re.search(k+r'\s*:\s*"((?:[^"\\]|\\.)*)"',t);return m.group(1).replace('\\"','"') if m else d
 for era,page in [a.split('=') for a in sys.argv[1:]]:
-    t=open(era+'.js').read();pg=page[:-5];h=head.replace('@@PG@@',pg+'.webp'+V('m/load_'+pg+'.webp') if 0 else pg).replace('@@CH@@',q(t,'chapter')).replace('@@SUB@@',q(t,'\\bsub')).replace('@@TIPS@@',','.join(json.dumps(x,ensure_ascii=False) for x in sum(zip(TIPS[era],G),())+tuple(G[2:])))
-    h=h.replace('<meta name="theme-color"','<link rel="preload" as="image" href="m/load_'+pg+'.webp" fetchpriority="high"><meta name="theme-color"',1)
+    t=open(era+'.js').read();pg=page[:-5];h=head.replace('@@JCSS@@',open('_journey.css').read()).replace('@@JJS@@',open('_journey.js').read()).replace('@@KEY@@',era).replace('@@CH@@',q(t,'chapter')).replace('@@PLACE@@',q(t,'\\bsub').split(',')[0]).replace('@@SUB@@',q(t,'\\bsub')).replace('@@TIPS@@',','.join(json.dumps(x,ensure_ascii=False) for x in sum(zip(TIPS[era],G),())+tuple(G[2:])))
+    h=h.replace('<meta name="theme-color"','<link rel="preload" as="image" href="m/key_'+pg+'.webp" media="(orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="m/key_'+pg+'_w.webp" media="(orientation:landscape)" fetchpriority="high"><meta name="theme-color"',1)
+    if era=='athens':h=h.replace('<meta charset="utf-8">','<meta charset="utf-8"><script>/* the front door is the menu; travellers and guests with an invitation walk straight in */try{if(!sessionStorage.getItem("tp-in")&&!/[?&](room|redo|play|lite)=/.test(location.search)&&!navigator.webdriver)location.replace("menu.html"+location.search)}catch(e){}</script>',1)
     open(page,'w').write(h+theme+'\n<script src="'+era+'.js'+V(era+'.js')+'"></script>\n<script>__ld(30)</script>\n<script src="engine.js'+V('engine.js')+'"></script>\n'+tail)
     print('wrote',page)
+
+h=open('_menu_page.html').read().replace('@@JCSS@@',open('_journey.css').read()).replace('@@JJS@@',open('_journey.js').read());open('menu.html','w').write(h)

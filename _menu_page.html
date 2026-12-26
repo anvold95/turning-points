@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Turning Points</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Build a world of your own, or walk through nine turning points in the history of ideas and change people’s minds.">
+<meta name="theme-color" content="#1580e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turning Points"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="press/icon-192.png"><link rel="apple-touch-icon" href="press/icon-180.png">
+<link rel="preload" as="image" href="m/key_school.webp" media="(orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="m/key_school_w.webp" media="(orientation:landscape)" fetchpriority="high">
+<style>
+@font-face{font-family:Alegreya;font-weight:400;font-display:swap;src:url(fonts/alegreya-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:600;font-display:swap;src:url(fonts/alegreya-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/alegreya-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:Marcellus;font-display:swap;src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+2122}
+@font-face{font-family:Marcellus;font-display:swap;src:url(fonts/marcellus-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-2AF,U+1E00-1EFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#2f8fe6;color:#fffaf0;font:19px/1.35 Alegreya,Georgia,serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit}
+@@JCSS@@
+#bg,#bg i{position:fixed;inset:0}#bg i{background:var(--a) center/cover no-repeat;opacity:0;transition:opacity 1.3s}#bg i.on{opacity:1}
+@media (orientation:landscape){#bg i{background-image:var(--w)}}
+#sh{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#0a4f9e8a 0%,#0a4f9e33 26%,#0a4f9e00 40%,#1c120800 44%,#1c12084a 58%,#1c120878 76%,#1c1208c0 100%)}
+@media (orientation:landscape){#sh{background:linear-gradient(90deg,#1c1208c4 0%,#1c120866 34%,#1c120800 58%),linear-gradient(#0a4f9e66 0%,#0a4f9e00 36%)}}
+.vw{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 6vh) 24px calc(env(safe-area-inset-bottom) + 22px);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,transform .35s,visibility 0s .35s}.vw.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s .12s,transform .45s .12s}
+@media (orientation:landscape){.vw{padding:calc(env(safe-area-inset-top) + 7vh) 6vw calc(env(safe-area-inset-bottom) + 4vh)}}
+h1{font:clamp(50px,15vw,112px)/.94 Marcellus,Georgia,serif;margin:0;max-width:6.4em;text-shadow:0 2px 0 #0a3f8044,0 6px 34px #0a3f80aa}#st h1{font-size:clamp(46px,13.4vw,96px)}
+.go{display:block;position:relative;padding:11px 0 11px 20px;max-width:min(66vw,440px)}.go::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:2px;background:#fffaf0;opacity:.55;transition:background .2s,opacity .2s,top .2s,bottom .2s}
+.go b{display:block;font:400 clamp(29px,8vw,40px)/1.05 Marcellus,Georgia,serif;text-shadow:0 2px 12px #1c1208cc}.go span{display:block;margin-top:3px;text-shadow:0 1px 6px #1c1208}.go:hover::before,.go:focus-visible::before,.go:active::before,.go.f::before{background:#ffd978;opacity:1;top:10px;bottom:10px}.go:focus-visible{outline:none}.go:active b{color:#ffe9a8}
+.go.c b{color:#ffe9a8}.sm{display:flex;gap:22px;margin:10px 0 0 20px;font-size:17px}.sm a,.sm button{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:#fffaf066;text-underline-offset:4px;text-shadow:0 1px 5px #1c1208}
+#st .top{display:flex;flex-direction:column;align-items:flex-start}.bk{min-height:44px;margin:-8px 0 6px -4px;padding:0 10px 0 4px;font:18px Marcellus,Georgia,serif;text-shadow:0 1px 8px #0a3f80}.dt{font-style:italic;font-size:23px;margin-top:8px;text-shadow:0 1px 10px #0a3f80cc}.cp{font:20px/1.25 Marcellus,Georgia,serif;color:#ffe9a8;margin-top:8px;text-shadow:0 1px 10px #0a3f80cc}
+.hk{margin:0 0 14px;max-width:min(64vw,21em);font-size:20px;line-height:1.32;text-shadow:0 1px 6px #1c1208;min-height:4em;display:flex;align-items:flex-end}
+.big{min-height:58px;padding:12px 34px;border-radius:30px;background:#ffd978;color:#3a2412;font:22px Marcellus,Georgia,serif;box-shadow:0 6px 22px #0005}.big:active{transform:translateY(1px)}.big:focus-visible,.bk:focus-visible,.sm :focus-visible,.stp:focus-visible{outline:3px solid #fffaf0;outline-offset:3px}
+.rw{display:flex;align-items:center;gap:14px}.rw .nx{width:58px;height:58px;border-radius:50%;border:1.5px solid #fffaf099;display:grid;place-items:center;font:26px/1 Marcellus,serif;background:#1c120866}.rw .nx:disabled{opacity:.3}
+.wy{position:relative;height:58px;margin-top:20px}.wy::before{content:"";position:absolute;left:5.55%;right:5.55%;top:20px;height:3px;border-radius:2px;background:#fffaf066}.stp{position:absolute;top:0;width:11.1%;height:52px;transform:translateX(-50%);text-align:center;font:16px/1 Marcellus,Georgia,serif;padding-top:37px;text-shadow:0 1px 4px #000}.stp::before{content:"";position:absolute;left:50%;top:21px;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fffaf0;transition:transform .2s,background .2s}.stp.v::before{background:#ffd978}.stp.on::before{transform:scale(1.6);box-shadow:0 0 0 3px #ffd978}.stp.on{color:#ffe9a8}
+.kb{display:none}@media (hover:hover) and (min-height:560px){.kb{display:block;font-size:16px;opacity:.85;margin-top:8px}}
+@media (max-height:620px){.hk{min-height:0;font-size:18px}.go{padding:6px 0 6px 20px}.vw{padding-top:calc(env(safe-area-inset-top) + 3vh)}h1{font-size:clamp(40px,12vh,72px)}#st h1{font-size:clamp(38px,11vh,64px)}.wy{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<div id="bg"></div><div id="sh"></div>
+<main class="vw on" id="hm"><h1>The Turning Points</h1>
+ <nav id="nv"></nav></main>
+<section class="vw" id="st" aria-hidden="true"><div class="top"><button class="bk" id="bk">‹ Back</button><h1 id="pl"></h1><div class="dt" id="dt"></div><div class="cp" id="cp"></div></div>
+ <div><p class="hk"><span id="hk"></span></p><div class="rw"><button class="big" id="en"></button><button class="nx" id="pv" aria-label="Earlier">‹</button><button class="nx" id="nx" aria-label="Later">›</button></div><div class="wy" id="wy"></div><div class="kb">← → choose, Enter to go in, Esc back</div></div></section>
+<script>
+@@JJS@@
+(function(){var $=function(i){return document.getElementById(i)},E=JR.E,HK={athens:"One old man. 501 votes. Change their minds before the water runs out.",liang:"The granaries are full. The villages are starving. Change the court’s mind before dusk.",rome:"The plague is in the camp and the river has frozen. Hold them together until the night horn.",cordoba:"They are bringing the books out. Someone has a torch. Talk to them.",konigsberg:"Tonight the town votes on what you are allowed to read.",paris1791:"“The rights of man.” One woman has asked an awkward question, and a mob is on its way.",paris1943:"Someone is in the cellar. The patrol comes at curfew. Who will talk?",jerusalem:"A man says he only followed orders. What will everyone take home from it?",today:"Tonight the neighbours vote: a road through the square?"};
+ try{sessionStorage.setItem("tp-in","1")}catch(e){}
+ var sv=function(k){try{return JSON.parse(localStorage.getItem("tp-"+k)||"null")}catch(e){return null}},started=function(k){var s=sv(k);return!!(s&&s.started)},D=JR.done(),last=JR.get(localStorage,"tp-last");if(!last||JR.ix(last)<0||!started(last)){last=null;for(var i=1;i<E.length;i++)if(started(E[i][0]))last=E[i][0];if(!last&&started("school"))last="school"}
+ var L=[],cur=-1,view="hm",sel=1,t=0,sl=0;E.forEach(function(e){var i=document.createElement("i");L.push(i);$("bg").appendChild(i)});
+ function show(k){var i=JR.ix(k);if(i===cur)return;var el=L[i];if(!el.dataset.l){el.dataset.l=1;var a=JR.art(k),m=new Image(),f=function(){el.style.cssText=a;requestAnimationFrame(function(){requestAnimationFrame(function(){if(cur===i)on()})})};m.onload=f;m.onerror=f;m.src="m/key_"+E[i][1]+(innerWidth>innerHeight?"_w":"")+".webp"}cur=i;var on=function(){L.forEach(function(x,j){x.classList.toggle("on",j===i)})};if(el.style.cssText)on()}
+ // on the front page the traveller stands still while the world changes round them
+ function slide(){clearInterval(t);t=setInterval(function(){if(view!=="hm"||document.hidden)return;sl=(sl+1)%E.length;show(E[sl][0])},5200)}
+ function go(k){JR.go(E[JR.ix(k)][1]+".html",last||"school")}
+ function item(c,b,s,f){var x=document.createElement("button");x.className="go "+c;x.innerHTML="<b>"+b+"</b><span>"+s+"</span>";x.onclick=f;$("nv").appendChild(x);return x}
+ var n=E.filter(function(e){return e[0]!=="school"&&D[e[0]]}).length;
+ if(last&&last!=="school")item("c","Continue",E[JR.ix(last)][3]+", "+E[JR.ix(last)][4],function(){go(last)});
+ var a=item("","Your school",started("school")?"Back to what you have built":"Build, dig and fly. A world of your own",function(){go("school")});a.onmouseenter=function(){sl=0;show("school");slide()};
+ item("","The story",n?n+" of nine turning points behind you":"Nine turning points, from Athens to New York",function(){story(last&&last!=="school"?JR.ix(last):Math.min(9,nxt()))});
+ var sm=document.createElement("div");sm.className="sm";sm.innerHTML='<a href="about.html">About the game</a>';$("nv").appendChild(sm);
+ function nxt(){for(var i=1;i<E.length;i++)if(!D[E[i][0]])return i;return 1}
+ for(var i=1;i<E.length;i++)(function(i){var b=document.createElement("button");b.className="stp";b.style.left=(i-.5)/9*100+"%";b.textContent=E[i][2];b.setAttribute("aria-label",E[i][3]+", "+E[i][4]);b.onclick=function(){pick(i)};$("wy").appendChild(b)})(i);
+ function pick(i){sel=Math.max(1,Math.min(9,i));var e=E[sel],k=e[0];show(k);$("pl").textContent=e[3];$("dt").textContent=e[4];$("cp").textContent="Chapter "+e[2]+" · "+e[5];$("hk").textContent=HK[k];$("en").textContent=D[k]?"Go back there":started(k)?"Continue here":sel===1&&!last?"Begin here":"Start here";$("pv").disabled=sel===1;$("nx").disabled=sel===9;[].forEach.call($("wy").children,function(b,j){b.classList.toggle("on",j+1===sel);b.classList.toggle("v",!!D[E[j+1][0]])});for(var q=-1;q<2;q+=2){var z=E[sel+q];if(z&&sel+q>0){var m=new Image();m.src="m/key_"+z[1]+(innerWidth>innerHeight?"_w":"")+".webp"}}}
+ function sw(v){view=v;$("hm").classList.toggle("on",v==="hm");$("st").classList.toggle("on",v==="st");$("hm").setAttribute("aria-hidden",v!=="hm");$("st").setAttribute("aria-hidden",v!=="st")}
+ function story(i){sw("st");pick(i);foc=0;if(pad||key)$("en").focus()}
+ $("bk").onclick=function(){sw("hm");foc=0;focus()};$("en").onclick=function(){go(E[sel][0])};$("pv").onclick=function(){pick(sel-1)};$("nx").onclick=function(){pick(sel+1)};
+ // finger, keys, controller
+ var foc=0,pad=0,key=0,x0=null,y0=0;function focus(){var b=$("nv").querySelectorAll(".go");foc=(foc+b.length)%b.length;(pad||key)&&b[foc].focus();[].forEach.call(b,function(q,i){q.classList.toggle("f",(pad||key)&&i===foc)})}
+ addEventListener("pointerdown",function(e){x0=e.clientX;y0=e.clientY});addEventListener("pointerup",function(e){if(view==="st"&&x0!==null&&Math.abs(e.clientX-x0)>46&&Math.abs(e.clientX-x0)>Math.abs(e.clientY-y0)*1.4)pick(sel+(e.clientX<x0?1:-1));x0=null});
+ function act(d){if(document.getElementById("jrO"))return;if(view==="st"){if(d==="l")pick(sel-1);else if(d==="r")pick(sel+1);else if(d==="ok")go(E[sel][0]);else if(d==="no")$("bk").click()}else{if(d==="u"){foc--;focus()}else if(d==="d"){foc++;focus()}else if(d==="ok"){var b=$("nv").querySelectorAll(".go")[foc];b&&b.click()}}}
+ addEventListener("keydown",function(e){var m={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",Escape:"no",Backspace:"no",w:"u",s:"d",a:"l",d:"r"}[e.key];if(e.key==="Enter"||e.key===" "){if(document.activeElement&&document.activeElement.matches("button,a"))return;m="ok"}if(!m)return;e.preventDefault();if(!key){key=1;if(view==="hm"&&(m==="u"||m==="d")){foc=m==="u"?1:-1}}act(m)});
+ var B={};function poll(){var g=navigator.getGamepads?[].slice.call(navigator.getGamepads()).filter(Boolean)[0]:null;if(g){var P=function(i){return g.buttons[i]&&g.buttons[i].pressed},A=g.axes,s={ok:P(0),no:P(1),u:P(12)||A[1]<-.6,d:P(13)||A[1]>.6,l:P(14)||P(4)||A[0]<-.6,r:P(15)||P(5)||A[0]>.6};if(!pad){pad=1;focus()}for(var k in s){if(s[k]&&!B[k])act(k);B[k]=s[k]}}requestAnimationFrame(poll)}poll();
+ show("school");slide();if(/[?&]story/.test(location.search))story(nxt());
+ addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+ if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script></body></html>

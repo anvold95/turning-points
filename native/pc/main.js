@@ -15,7 +15,7 @@ app.whenReady().then(() => {
   });
   Menu.setApplicationMenu(null);
   const w = new BrowserWindow({ width: 1280, height: 800, fullscreen: !process.argv.includes("--window"), backgroundColor: "#0b1626", icon: path.join(ROOT, "press/icon-512.png"), webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true } });
-  w.loadURL("game://turningpoints/index.html");
+  w.loadURL("game://turningpoints/menu.html");
   // F11 or Alt+Enter: window or whole screen
   w.webContents.on("before-input-event", (e, i) => { if (i.type === "keyDown" && (i.key === "F11" || i.key === "Enter" && i.alt)) { e.preventDefault(); w.setFullScreen(!w.isFullScreen()); } });
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: "deny" }; });

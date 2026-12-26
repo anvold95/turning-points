@@ -133,17 +133,9 @@ body.building #stickBase{display:none}
 
 <style>
 .veil{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px)}
-#title{background:radial-gradient(ellipse at 50% 45%,#fff7e8aa 0%,#fff7e8f0 75%);flex-direction:column;text-align:center;color:#4a2f1c}
-#title .sub,#title .note{color:#8a6a4a!important}
-#title h1{font-size:clamp(38px,9vw,64px);line-height:1.05;margin:0 0 10px;color:#4a2f1c}
-#title .ch{color:#d0603f;font-family:Marcellus,serif;font-size:19px}
-#title .sub{color:var(--dim);margin:2px 0 24px}
 .big{font-size:18px;min-height:52px;padding:12px 34px;border-radius:30px;background:var(--clay);color:#1a0f0a;margin:6px;box-shadow:0 6px 30px #d0703f55}
 .big:disabled{opacity:.5}
 .ghost{font-size:16px;min-height:48px;padding:10px 26px;border-radius:30px;border:1px solid #d0703f99;background:#120d0b99;margin:6px}
-#title .note{font-size:14px;color:var(--dim);margin-top:16px;max-width:340px}
-#bar{width:200px;height:4px;background:#ffffff22;border-radius:2px;margin:14px auto 0;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
 .card{width:min(360px,100%);background:radial-gradient(ellipse at 50% 0%,#2a1a12,#120d0b 70%);border:1px solid var(--clay);border-radius:16px;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 70px #000c,0 0 0 6px #120d0b,0 0 0 7px #d0703f55;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 .card .k{font-size:14px;color:var(--clay2);font-family:Marcellus,serif}
@@ -167,14 +159,16 @@ body.building #stickBase{display:none}
 #endV .next{background:#120d0b;border:1px dashed #d0703f99;border-radius:12px;padding:14px 16px;margin:18px 0}
 </style>
 
-<div id="title" class="veil"><div id="ldP" style="background-image:url(m/load_@@PG@@.webp)"></div>
-  <div class="tt"><h1>The Turning Points</h1>
-  <div class="ch">@@CH@@</div>
-  <div class="sub">@@SUB@@</div></div>
-  <div class="tb"><div class="note" id="note">Lighting the torches…</div><div id="bar"><i></i></div>
-  <div><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div></div>
-<script>/* the bar moves with what has really arrived: files first, then models */
-(function(){var b=document.querySelector("#bar i"),n=document.getElementById("note"),p=4,L=[@@TIPS@@],k=0;window.__ld=function(v){p=Math.max(p,v);b.style.width=Math.min(96,p)+"%"};__ld(4);if(L.length){n.textContent=L[0];window.__ldT=setInterval(function(){n.classList.add("o");setTimeout(function(){k=(k+1)%L.length;n.textContent=L[k];n.classList.remove("o")},350)},4200)}window.__ldI=setInterval(function(){if(p<34)__ld(p+(34-p)*.05)},120)})()</script>
+<style>
+@@JCSS@@</style>
+<script>
+@@JJS@@</script>
+<div id="title" class="veil jr mv"><div class="ja"></div>
+  <div class="tt"><div class="wm">The Turning Points</div><h1>@@PLACE@@</h1><div class="sub">@@SUB@@</div><div class="ch">@@CH@@</div></div>
+  <div class="tb"><div class="note" id="note"></div><div class="rd"></div>
+  <div class="btn"><button class="big" id="begin" disabled>Begin</button><button class="ghost hidden" id="cont">Continue</button></div></div>
+<script>/* you walk as far as what has really arrived: files first, then models */
+(function(){var t=document.getElementById("title"),k="@@KEY@@",to=JR.ix(k),fr=JR.from(k),n=document.getElementById("note"),p=3,L=[@@TIPS@@],q=0;t.style.cssText=JR.art(k);t.querySelector(".tt").outerHTML=JR.head(k);t.querySelector(".rd").innerHTML=JR.road(to,fr,1);if(JR.get(sessionStorage,"tp-auto"))t.classList.add("auto");window.__ld=function(v){p=Math.max(p,v);JR.set(t,to,fr,v>=100?100:Math.min(97,p))};__ld(3);if(L.length){n.textContent=L[0];window.__ldT=setInterval(function(){n.classList.add("o");setTimeout(function(){q=(q+1)%L.length;n.textContent=L[q];n.classList.remove("o")},350)},4600)}window.__ldI=setInterval(function(){if(p<34)__ld(p+(34-p)*.05)},120)})()</script>
 </div>
 
 <div id="travelV" class="veil hidden" style="background:#05080fdd;flex-direction:column;text-align:center">

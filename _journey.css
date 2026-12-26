@@ -1,0 +1,22 @@
+/* ---- on the way: one screen between all places ---- */
+.jr{position:fixed!important;inset:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;overflow:hidden;background:#2f8fe6;color:#fffaf0;padding:calc(env(safe-area-inset-top) + 5.5vh) 22px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box}.jr.hidden{display:none!important}
+.jr .ja{position:absolute;inset:0;z-index:0;background:var(--a) center/cover no-repeat;transform-origin:60% 62%}.jr.mv .ja{animation:jrz 22s ease-out forwards}@keyframes jrz{to{transform:scale(1.10)}}
+.jr::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0a4f9e8a 0%,#0a4f9e33 24%,#0a4f9e00 40%,#1c120800 56%,#1c120878 80%,#1c1208cc 100%)}.jr>*{position:relative;z-index:2}.jr>.ja{position:absolute;z-index:0}
+.jr .wm{font:15px/1 Marcellus,Georgia,serif;letter-spacing:.02em;opacity:.92;text-shadow:0 1px 8px #0a3f80aa;margin:0 0 3.2vh}
+.jr h1{font:clamp(44px,13.4vw,86px)/.98 Marcellus,Georgia,serif;color:#fffaf0;margin:0;text-shadow:0 2px 0 #0a3f8044,0 6px 30px #0a3f8099;text-wrap:balance}
+.jr .sub{font:italic 21px/1.25 Alegreya,Georgia,serif;color:#fffaf0;margin:8px 0 0;text-shadow:0 1px 10px #0a3f80cc}.jr .ch{font:19px/1.3 Marcellus,Georgia,serif;color:#ffe9a8;margin:10px 0 0;text-shadow:0 1px 10px #0a3f80cc}
+.jr .tb{width:100%;display:flex;flex-direction:column;align-items:flex-start}
+.jr .note{font:19px/1.35 Alegreya,Georgia,serif;color:#fffaf0;min-height:4em;display:flex;align-items:flex-end;margin:0 0 10px;max-width:min(62vw,22em);text-shadow:0 1px 6px #000a;transition:opacity .35s}.jr .note.o{opacity:0}
+/* the road: ten stops, and you on it */
+.jr .rd{position:relative;width:100%;height:92px}.jr .rd .ln{position:absolute;left:5%;right:5%;top:58px;height:4px;border-radius:2px;background:#fffaf055}
+#bar,.jr .bar{position:absolute;left:5%;right:5%;top:58px;width:auto;height:4px;margin:0;border-radius:2px;background:none;overflow:visible}#bar i,.jr .bar i{position:absolute;top:0;height:4px;border-radius:2px;background:#ffd978;box-shadow:0 0 12px #ffd97899;transition:left .35s linear,width .35s linear}
+.jr .rd u{position:absolute;top:60px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fffaf0;opacity:.75;text-decoration:none}.jr .rd u.v{background:#ffd978;opacity:1}.jr .rd u.t{width:20px;height:20px;margin:-10px 0 0 -10px;opacity:1;background:#fffaf0;box-shadow:0 0 0 4px #ffd978}
+.jr .rd u.h{width:20px;height:19px;margin:-11px 0 0 -10px;border-radius:0;background:currentColor;color:#fffaf0;opacity:1;box-shadow:none;clip-path:polygon(50% 0,100% 45%,86% 45%,86% 100%,60% 100%,60% 64%,40% 64%,40% 100%,14% 100%,14% 45%,0 45%)}.jr .rd u.h.t{color:#ffd978;transform:scale(1.3)}
+.jr .rd small{position:absolute;top:74px;transform:translateX(-50%);font:15px/1.1 Alegreya,Georgia,serif;white-space:nowrap;text-shadow:0 1px 4px #000}.jr .rd small.l{transform:none}.jr .rd small.r{transform:translateX(-100%)}
+.jr .wk{position:absolute;top:0;width:58px;height:58px;margin-left:-29px;background:url(m/walk.webp) 0 0/800% 100%;animation:jrw .62s steps(8) infinite;transition:left .35s linear;filter:drop-shadow(0 3px 4px #0007)}.jr .wk.b{transform:scaleX(-1)}.jr.rdy .wk{animation-play-state:paused}@keyframes jrw{to{background-position:-464px 0}}
+.jr .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px}.jr .btn .big{min-width:230px;min-height:58px;font-size:22px}.jr:not(.rdy) .btn,.jr.auto .btn,.jr.auto #eraOpen,.jr.auto #chapters,.jr:not(.rdy) #eraOpen{display:none!important}.jr.rdy:not(.auto) .rd{display:none}
+.jr #eraOpen{min-height:44px;padding:8px 20px;margin-top:6px;border-radius:22px;background:#1c120899;border:1px solid #fffaf066;color:#fffaf0;font:17px Marcellus,Georgia,serif}.jr #hook{display:none}
+.jr.big1 .ja{}@media (orientation:landscape){.jr .ja{background-image:var(--w)}.jr h1{font-size:clamp(40px,9.6vh,92px)}.jr .wm{margin-bottom:1.6vh}.jr{padding:calc(env(safe-area-inset-top) + 4vh) 3.4vw calc(env(safe-area-inset-bottom) + 20px)}}
+#jrO{z-index:400;opacity:0;transition:opacity .36s}#jrO.on{opacity:1}#jrF{z-index:390;transition:opacity .8s;pointer-events:none}#jrF.off{opacity:0}
+@media (prefers-reduced-motion:reduce){.jr .wk{animation:none!important}.jr .bar i,.jr .wk{transition:none!important}}
+#creator .cbox h2,#creator .cbox h2+p{color:#fffaf0!important;text-shadow:0 1px 3px #1c1208,0 2px 14px #1c1208cc}

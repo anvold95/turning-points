@@ -5,7 +5,7 @@
 // One uniform switches it on and off without recompiling (ILLUU.value 0/1).
 var ILLUU={value:ILLU};
 function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.userData.illu=false;m.userData.illuAvg=null;m.userData.illuMap=undefined}if(!m||m.userData.illu||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;m.userData.illu=true;m.userData.illuOwn=m.uuid;
-  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
+  const prev=m.onBeforeCompile&&m.onBeforeCompile.il?m.onBeforeCompile.il[0]:m.onBeforeCompile,pk=m.customProgramCacheKey&&m.customProgramCacheKey.il?m.customProgramCacheKey.il[0]:m.customProgramCacheKey;
   m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;sh.uniforms.burnC=BURNU.c;sh.uniforms.burnK=BURNU.k;sh.uniforms.burnN=BURNU.n;sh.uniforms.illuCh={value:m.userData.dy||m.userData.cp?1:0};sh.uniforms.illuAvg=m.userData.illuAvg;
     sh.vertexShader="varying vec3 vIW;varying vec3 vIN;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
  {vec4 iw=vec4(transformed,1.);
@@ -52,7 +52,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    if(burnN>0){float bc=0.,bg=0.;for(int i=0;i<6;i++){vec3 q=vIW-burnC[i].xyz;float r=dot(q,q)/(burnC[i].w*burnC[i].w);if(r<2.2){float k=smoothstep(1.25,.45,sqrt(r)+(inz(p*4.+vIW.y)-.5)*.8);bc=max(bc,k*burnK[i].x);bg=max(bg,k*burnK[i].y);}}
     if(bc>.01){float cr=abs(inz(p*9.+3.)+.5*inz(p*21.)-.75);outgoingLight=mix(outgoingLight,vec3(.030,.022,.022)*(.6+1.3*inz(p*13.))+outgoingLight*.05,bc);outgoingLight+=vec3(1.25,.24,.02)*bg*bc*smoothstep(.11,.0,cr)*smoothstep(.42,.72,inz(p*1.9+21.));}}}
 #include <output_fragment>`);};
-  m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.needsUpdate=true}
+  m.onBeforeCompile.il=[prev];m.customProgramCacheKey=()=>(pk?pk.call(m):"")+"|illu";m.customProgramCacheKey.il=[pk];m.needsUpdate=true}
 // patch every material in the scene now and then (models and figures arrive after the build)
 const ILLU_AVG=new WeakMap();function illuAvgOf(t){if(!t||!t.image)return null;if(ILLU_AVG.has(t.image))return ILLU_AVG.get(t.image);const im=t.image;if(!(im.width>0))return null;
   try{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];gg+=d[i+1];b+=d[i+2];n++}if(!n)n=1;

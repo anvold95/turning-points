@@ -187,3 +187,7 @@ clip("sprint", SP, 1, hip=lambda t: V(0, -.035 + .03 * w(t, 2 / SP, .12), 0), hr
 # ---- hello: one hand up, and it waves ----
 clip("wave", 1.7, hip=V(0, 0, 0), sp=tr((0, V(0, 0, 0)), (.3, V(-2, -6, 4)), (1.35, V(-2, -6, 4)), (1.7, V(0, 0, 0))), hd=tr((0, V(0, 0, 0)), (.3, V(-4, 0, -7)), (1.35, V(-4, 0, -7)), (1.7, V(0, 0, 0))),
      rh=lambda t: tr((0, V(-.2, .52, .06)), (.32, V(-.33, 1.12, .12), "o"), (1.3, V(-.33, 1.12, .12)), (1.7, V(-.2, .52, .06)))(t) + V(.09 * w(t, 2.4) * min(1, max(0, (t - .25) / .15)) * min(1, max(0, (1.4 - t) / .15)), 0, 0), re=V(-1, -.7, -.2))
+# ---- carried by a jet pack: leaning into it, arms out a little for balance, the legs hanging after ----
+clip("jet", 1.2, 1, loc=1, hip=lambda t: V(.006 * w(t, 4 / 1.2), .02 + .012 * w(t, 2 / 1.2), 0), hr=lambda t: E(17 + 1.5 * w(t, 1 / 1.2), 0, 1.5 * w(t, 1 / 1.2, .3)), sp=lambda t: V(4, 0, 0), hd=lambda t: V(-20, 0, 0),
+     lh=lambda t: V(.36 + .02 * w(t, 2 / 1.2), .62 + .025 * w(t, 1 / 1.2), .02), rh=lambda t: V(-.36 - .02 * w(t, 2 / 1.2, .2), .62 + .025 * w(t, 1 / 1.2, .4), .02), le=V(.6, -.1, -1), re=V(-.6, -.1, -1),
+     lf=lambda t: V(.085, .10 + .01 * w(t, 2 / 1.2), -.10 + .05 * w(t, 1 / 1.2)), rf=lambda t: V(-.085, .16 + .01 * w(t, 2 / 1.2, .3), -.24 + .05 * w(t, 1 / 1.2, .5)), lk=V(.2, 0, 1), rk=V(-.2, 0, 1), lt=V(42, 0, 0), rt=V(52, 0, 0))

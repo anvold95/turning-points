@@ -31,7 +31,7 @@ function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getG
       if(hit(0)&&PD.t<=0){const L=pdList();if(PD.f&&L.includes(PD.f))pdClick(PD.f);else if(mode==="talk"&&$("cardV").classList.contains("hidden")&&!$("choices").children.length)advance();else if(mode==="cine")$("cine")&&$("cine").click();else pdMove(0,1)}
       if(hit(1)){if(typeof CR!=="undefined"&&CR.on){craftShut();PD.b=B;return}pdBack()}if(hit(9)){const m=$("menuL");m&&m.classList.add("hidden")}
       if(MS.cur&&MS.cur.foot){if(hit(4)||hit(6))MS.cur.foot(0);if(hit(5)||hit(7))MS.cur.foot(1)}}}
-  else{input.mx=lx;input.mz=ly;PD.mv=1;if(rx||ry){st.yaw-=rx*dt*2.7;pitch=Math.max(-.8,Math.min(.3,pitch-ry*dt*1.5))}
+  else{input.mx=lx;input.mz=ly;PD.mv=1;if(rx||ry){st.yaw-=rx*dt*2.7;pitch=pLim(pitch-ry*dt*1.5)}
     if(typeof shPad==="function"&&shPad(B,hit,dt)){}else if(mode==="build"){if(hit(0))pdTap("bPlace");if(hit(2))pdTap("bRot");if(hit(1))$("buildBtn").click();if(hit(3))pdTap("bDel");const s=hit(5)||hit(15)?1:hit(4)||hit(14)?-1:0;if(s){const L=[...document.querySelectorAll("#pal button")],i=L.findIndex(e=>e.classList.contains("on"));const e=L[(i+s+L.length)%L.length];if(e){e.click();e.scrollIntoView({inline:"center",block:"nearest"})}}if(hit(12)||hit(13)){const L=[...document.querySelectorAll("#bTabs button")],i=L.findIndex(e=>e.classList.contains("on"));L.length&&L[(i+(B[13]?1:-1)+L.length)%L.length].click()}}
     else{if(hit(0)&&!(MS.cur&&MS.cur.foot))jump();if(hit(2)||hit(0)&&US)pdUse();if(hit(3)&&typeof invOpen==="function")invOpen();if(hit(7))handDo(1);if(hit(6))handDo(0);if(hit(5))liftDo();if(hit(4))senseGo();if(hit(1))useEnd();if(hit(13))$("buildBtn").click();if(hit(12)||hit(8))typeof mapOpen==="function"&&mapOpen();if(MS.cur&&MS.cur.foot){if(hit(14))MS.cur.foot(0);if(hit(15))MS.cur.foot(1)}}
     if(hit(9))$("menuB")&&$("menuB").click()}
@@ -43,5 +43,5 @@ addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.met
   if(pdPanel())return;if(k==="b"){$("buildBtn").click()}else if(LAND.on&&mode==="build"&&/^(r|enter|delete|backspace)$/.test(k)){if(k==="r")shBtn("bRot");if(k==="enter")bPlaceNow()}else if((k==="i"||k==="tab")&&mode==="walk"){e.preventDefault();typeof invOpen==="function"&&invOpen()}else if(k==="m"&&mode==="walk"){typeof mapOpen==="function"&&mapOpen()}else if(mode==="build"){if(k==="enter")pdTap("bPlace");if(k==="r")pdTap("bRot");if(k==="delete"||k==="backspace")pdTap("bDel")}});
 addEventListener("pointerdown",e=>{if(e.isTrusted&&e.pointerType==="touch")pdMode("")},true);addEventListener("blur",()=>{input.keys={}});
 // with a mouse: the wheel tilts the view a little
-addEventListener("wheel",e=>{if((mode==="walk"||mode==="build")&&!pdPanel()&&(e.target===canvas))pitch=Math.max(-.8,Math.min(.3,pitch-Math.sign(e.deltaY)*.05))},{passive:true});
+addEventListener("wheel",e=>{if((mode==="walk"||mode==="build")&&!pdPanel()&&(e.target===canvas))pitch=pLim(pitch-Math.sign(e.deltaY)*.05)},{passive:true});
 {let l=0;(function f(t){const dt=Math.min(.05,(t-l)/1000||0);l=t;try{padTick(dt)}catch(e){console.warn("pad",e)}requestAnimationFrame(f)})(0)}

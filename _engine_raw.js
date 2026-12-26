@@ -294,7 +294,7 @@ canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;if(m
   if(look.id===null){look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t0:performance.now()}}});
 canvas.addEventListener("pointermove",e=>{if(BL.id==="m"&&e.pointerType!=="touch"){buildMove(e.clientX,e.clientY);return}
   if(e.pointerId===stick.id){let dx=e.clientX-stick.x,dy=e.clientY-stick.y;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}$("knob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx}
-  else if(e.pointerId===look.id){st.yaw-=(e.clientX-look.x)*0.0042;pitch=Math.max(-0.8,Math.min(0.3,pitch+(e.clientY-look.y)*0.0035));look.x=e.clientX;look.y=e.clientY;hideHint()}});
+  else if(e.pointerId===look.id){st.yaw-=(e.clientX-look.x)*0.0042;pitch=pLim(pitch+(e.clientY-look.y)*0.0035);look.x=e.clientX;look.y=e.clientY;hideHint()}});
 function endPtr(e){if(BL.id==="m"){buildUp(e.clientX,e.clientY);return}if(e.pointerId===look.id){maybeTap(e.clientX,e.clientY);look.id=null}}
 // the on-screen joystick (works with touch, pen and mouse)
 const sb=$("stickBase");
@@ -330,7 +330,7 @@ function tStart(e){if(mode!=="walk"&&mode!=="build")return;e.preventDefault();
 function tMove(e){e.preventDefault();
   for(const t of e.changedTouches){if(t.identifier===BL.id){buildMove(t.clientX,t.clientY);continue}
     if(t.identifier===stick.id){let dx=t.clientX-stick.x,dy=t.clientY-stick.y;const l=Math.hypot(dx,dy),mx=48;if(l>mx){dx*=mx/l;dy*=mx/l}$("knob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx}
-    else if(t.identifier===look.id){st.yaw-=(t.clientX-look.x)*0.0048;pitch=Math.max(-0.8,Math.min(0.3,pitch+(t.clientY-look.y)*0.0035));look.x=t.clientX;look.y=t.clientY;hideHint()}}}
+    else if(t.identifier===look.id){st.yaw-=(t.clientX-look.x)*0.0048;pitch=pLim(pitch+(t.clientY-look.y)*0.0035);look.x=t.clientX;look.y=t.clientY;hideHint()}}}
 function tEnd(e){for(const t of e.changedTouches){if(t.identifier===BL.id){buildUp(t.clientX,t.clientY);continue}if(t.identifier===look.id){maybeTap(t.clientX,t.clientY);look.id=null}}}
 canvas.addEventListener("touchstart",tStart,{passive:false});canvas.addEventListener("touchmove",tMove,{passive:false});
 canvas.addEventListener("touchend",tEnd);canvas.addEventListener("touchcancel",tEnd);

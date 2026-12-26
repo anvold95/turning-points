@@ -187,5 +187,5 @@ function svFist(hit){const t=handTarget(1);if(!t||t.k!==6||!t.c.f)return false;c
 const svFoe=R=>{for(const w of SV.en)if(w.hp>0&&msDist(w.x,w.z)<R)return w;for(const a of FK.A.values())if(a.foe&&!(a.cb&&a.cb.m==="down")&&msDist(a.x,a.z)<R)return a;return null};
 // with a mouse the left button strikes, once you live out here
 canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button!==0||!LAND.on||mode!=="walk"||!svOn()&&!svPvp()||!wpCur())return;e.stopImmediatePropagation();e.preventDefault();pdMode("kb");SV.md=1;svAttack()},true);
-canvas.addEventListener("pointermove",e=>{if(SV.md&&e.pointerType!=="touch"&&e.buttons&1&&mode==="walk"){st.yaw-=e.movementX*.0032;pitch=Math.max(-.8,Math.min(.3,pitch+e.movementY*.0026))}});addEventListener("pointerup",()=>{SV.md=0});
+canvas.addEventListener("pointermove",e=>{if(SV.md&&e.pointerType!=="touch"&&e.buttons&1&&mode==="walk"){st.yaw-=e.movementX*.0032;pitch=pLim(pitch+e.movementY*.0026)}});addEventListener("pointerup",()=>{SV.md=0});
 function wpOf(k){return WP[WPK.find(q=>WP[q].k===k)]}

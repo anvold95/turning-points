@@ -59,7 +59,7 @@ const LNK={oak:["wood",4,"tree"],oak2:["wood",3,"tree"],pine:["wood",4,"tree"],b
 function landNodes(a,b){const k=(a+64)*128+b+64;let L=LAND.nd.get(k);if(L)return L;L=[];LAND.nd.set(k,L);let s=((a*73856093)^(b*19349663))>>>0;s=s%2147483646+1;const rn=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<4;i++)rn();
   for(let q=0;q<16;q++){const x=(a+rn())*32,z=(b+rn())*32,u=rn(),v=rn(),w=rn();const r=Math.hypot(x,z);if(r<55||Math.max(Math.abs(x),Math.abs(z))>LAND.W+30)continue;if(LVIL.some(v=>Math.hypot(v[0]-x,v[1]-z)<(v[2]||19))||lvd(x,z)<62)continue;const h=landBase(x,z);if(h<-1.5)continue;const sl=Math.hypot(landBase(x+1,z)-landBase(x-1,z),landBase(x,z+1)-landBase(x,z-1))/2;let t="";
     if(h<.15){if(h>-1.3&&u<.5)t="reed"}else{const red=Math.hypot(x-292,z+252)<140,qu=Math.hypot(x+262,z-34)<76,mo=Math.hypot(x+262,z+268)<205,wood=lnz(x*.013+5,z*.013+9),dens=qu?.03:red?.05:Math.hypot(x+230,z-232)<125?.95:wood>.6?.85:wood>.47?.32:.09;
-      if(qu&&u<.34)t=v<.55?"rklime":"rkmarble";else if(red&&u<.26)t=v<.4?"rkcopper":v<.6?"rk2":"";else if((mo||z<-330)&&u<.3)t=v<.3?"rkiron":v<.52?"rkcoal":v<.76?"rk1":"rk2";else if(u<.035)t=v<.5?"rk1":v<.62?"rkcoal":"rk2";
+      if(qu&&u<.34)t=v<.3?"rk1":"";else if(red&&u<.26)t=v<.3?"rk1":v<.5?"rk2":"";else if((mo||z<-330)&&u<.3)t=v<.34?"":v<.7?"rk1":"rk2";else if(u<.035)t=v<.55?"rk1":"rk2";
       if(!t&&sl<.95&&h<44&&w<dens)t=h>13||z<-250?"pine":v<.42?"oak":v<.72?"oak2":v<.88?"birch":"pine"}
     if(t)L.push({k:t,x,z,s:.8+v*.55+(LNK[t][2]==="tree"?.25:0),r:u*6.28,id:a+"_"+b+"_"+q,hp:0})}
   return L}

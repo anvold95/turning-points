@@ -385,6 +385,25 @@ elif N[:2] in ("a_", "b_"):  # what is worn: a_ on the head (the head is a ball 
                     p = Vector((math.sin(a) * r, -math.cos(a) * r, z)); d = Vector((math.sin(a) * .5, -math.cos(a) * .5, -1)).normalized(); shaft(p, p + d * rn.uniform(.35, .55), .13, .01, rn.choice([FU1, FU1, FU2, FU3]), 5)
             ball(0, -1.12, .55, .11, BRZ, 10)
 elif N == "keg": lathe(nm("br"), [(.001, 0), (.20, 0), (.27, .17), (.28, .30), (.27, .43), (.20, .60), (.001, .60)], WD, (0, 0, 0), 18); [lathe(nm("h"), [(r, z), (r + .012, z), (r + .012, z + .05), (r, z + .05)], IR, (0, 0, 0), 18) for r, z in ((.246, .09), (.246, .46))]; lathe(nm("rb"), [(.282, .20), (.292, .22), (.292, .38), (.282, .40)], RD, (0, 0, 0), 18); rod((0, 0, .59), (.05, 0, .74), .014, YE, 6); rod((.05, 0, .74), (.13, .02, .80), .012, YE, 6)
+elif N in ("stalg", "stalt"):
+    # dripstone: a leaning cone in rings, thick at the root, with small ones beside it
+    rn = random.Random(3 if N == "stalg" else 8); sg = 1 if N == "stalg" else -1
+    for x, y, h, r in ((0, 0, 1.0, .24), (.27, .10, .52, .14), (-.20, .20, .38, .12), (.05, -.27, .28, .10)):
+        lx, ly = rn.uniform(-.06, .06), rn.uniform(-.06, .06); pts = [(r * (1 - t) ** .8 * (1 + .13 * math.sin(t * 21 + x * 9)) + .006, h * t) for t in [i / 11 for i in range(12)]]
+        o = lathe(nm("st"), [(.001, -.05)] + pts + [(.001, h + .01)], RK2 if x else RK, (x, y, 0), 9)
+        for v in o.data.vertices: v.co.x += lx * v.co.z * 2; v.co.y += ly * v.co.z * 2; v.co.z *= sg
+        if sg < 0: o.data.flip_normals()
+elif N in ("crys1", "crys2"):
+    # six-sided crystals, each with its own point, out of one root
+    rn = random.Random(11 if N == "crys1" else 23); k = 7 if N == "crys1" else 4
+    for i in range(k):
+        a = i * 2.4 + rn.random(); t = 0 if not i else rn.uniform(.35, .85); d = Vector((math.cos(a) * math.sin(t), math.sin(a) * math.sin(t), math.cos(t))); L = (.95 if not i else rn.uniform(.35, .75)) * (1 if N == "crys1" else 1.35); r = L * rn.uniform(.13, .18)
+        q = Vector((0, 0, 1)).rotation_difference(d); bm = bmesh.new(); R = [[bm.verts.new(q @ Vector((math.cos(j * PI / 3) * w, math.sin(j * PI / 3) * w, z))) for j in range(6)] for w, z in ((r * .8, -.1), (r, L * .3), (r * .92, L * .78))]; tip = bm.verts.new(q @ Vector((r * .2, 0, L)))
+        for A1, B1 in zip(R, R[1:]): [bm.faces.new((A1[j], A1[(j + 1) % 6], B1[(j + 1) % 6], B1[j])) for j in range(6)]
+        [bm.faces.new((R[2][j], R[2][(j + 1) % 6], tip)) for j in range(6)]; mesh_from_bm(nm("cr"), bm, WT, (0, 0, 0))
+elif N == "mprop":
+    # a frame of the old mine: two leaning posts, a cap, wedges, a lagging board
+    [rod((s * .86, 0, -.1), (s * .70, 0, 1.86), .085, WD, 9) for s in (-1, 1)]; rod((-.98, 0, 1.92), (.98, .02, 1.95), .095, WD, 9); [bx(s * .74 - .09, s * .74 + .09, -.06, .06, 1.80, 1.86, DW, .01) for s in (-1, 1)]; bx(-.8, .8, -.32, -.12, 2.0, 2.04, DW, .01); bx(-.7, .85, .1, .3, 2.0, 2.05, WD, .01)
 elif N == "grave": rock(12, .30, .7, RK, 2, at=(0, .05, 0)); bx(-.22, .22, -.02, .10, .08, .78, RK2, .04); prism(nm("tp"), [(-.22, 0), (.22, 0), (.17, .12), (0, .18), (-.17, .12)], .12, RK2, (0, .04, .77)); bx(-.12, .12, -.035, -.015, .52, .55, RK); bx(-.10, .10, -.035, -.015, .42, .45, RK); [rock(60 + i, .10, .7, RK if i % 2 else RK2, 1, at=(-.42 + .21 * i, -.42 - .06 * (i % 2), 0)) for i in range(5)]
 elif N == "w_torch": rod((0, 0, -.28), (0, 0, .42), .022, WD, 8); lathe(nm("rg"), [(.001, .36), (.05, .37), (.065, .45), (.055, .56), (.001, .60)], BK, (0, 0, 0), 10); [rod((math.cos(a) * .056, math.sin(a) * .056, .40), (math.cos(a + 1.2) * .058, math.sin(a + 1.2) * .058, .55), .010, YE, 4) for a in (0, 1.57, 3.14, 4.71)]
 elif N == "t_axe":

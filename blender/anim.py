@@ -107,6 +107,10 @@ elif os.environ.get("SHOW"):
         for i in range(K):
             t = d * i / (K - (0 if loop else 1)); P = f(t); r = ry(-cr); P0 = dict(P)
             o = freeze(P, 0, 0, 0); T = Matrix.Translation((GAP * i, 0, 0)) @ Matrix.Rotation(-cr, 4, "Z"); o.data.transform(T); obs.append(o)
+            def bar(p, q, r, c):
+                import mathutils; p, q = B(p), B(q); bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=(q - p).length, location=(0, 0, 0), vertices=12); x = bpy.context.object; me = x.data; me.transform(Matrix.Translation((p + q) / 2) @ (q - p).to_track_quat("Z", "Y").to_matrix().to_4x4()); me.transform(T); m = mats.get(c) or bpy.data.materials.new("c"); mats[c] = m; m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs[0].default_value = (*c, 1); me.materials.clear(); me.materials.append(m); obs.append(x)
+            if a.startswith("nc_"): Q = solve(P)[2]; h = Q["RightHand"]; o2 = np.asarray(P["op"]); d1 = N(o2 - h); bar(h - d1 * .08, h + d1 * .20, .019, (.5, .1, .05)); bar(h + d1 * .20, o2, .006, (.2, .2, .2)); bar(o2, o2 + np.asarray(P["oq"])[:, 1] * .28, .019, (.5, .1, .05))
+            if a.startswith("bz_"): Q = solve(P)[2]; h = Q["RightHand"]; u = tr((0, 0.), (.3, .95), (1.55, .95), (2.0, 0.))(t) if a == "bz_load" else .0; f3 = np.array([0, math.sin(u), math.cos(u)]); u3 = np.array([0, math.cos(u), -math.sin(u)]); c = h + u3 * .11; bar(c - f3 * .40, c + f3 * .42, .058, (.25, .4, .2)); bar(h, c, .014, (.5, .3, .1))
             if "op" in P and v:
                 vd, vl, vf, _ = CLIPS[v]; o = freeze(vf(t % vd), 0, 0, 1, (P["op"], np.asarray(P["oq"]))); o.data.transform(T); obs.append(o)
         cam.location = (GAP * (K - 1) / 2, -20, 5.2); cam.rotation_euler = (math.radians(77), 0, 0); cam.data.ortho_scale = GAP * K; sc.render.resolution_x = 1600; sc.render.resolution_y = int(1600 * 2.3 / (GAP * K)); cam.data.shift_y = .0

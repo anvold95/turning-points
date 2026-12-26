@@ -8,7 +8,7 @@ const swDeep=(x,z)=>!LAND.on||IN.on||landH(x,z)>=LAND.wl?-9:LAND.wl-swFloor(x,z)
 // ---------- sprint ----------
 function sprTick(dt){const m=Math.hypot(input.mx,input.mz),K=input.keys,kb=K.shift&&(K.w||K.a||K.s||K.d||K.arrowup),ok=mode==="walk"&&!LF.h&&!AM.on&&!US&&!VH.on&&!(GR.limp>0)&&!MS.top&&!FO.on;if(m<.55||!ok)SPR.l=0;const on=ok&&(SPR.l||SPR.tch&&m>.8||kb)?1:0;if(on&&!SPR.on&&!SWI.on){Snd.whoosh&&Snd.whoosh();buzz(12)}SPR.on=on;
   const b=$("stickBase");if(SPR.cl!==on&&b){SPR.cl=on;b.classList.toggle("spr",!!on)}
-  const run=on&&!SWI.on&&plMove>4.7&&JMP.y<.05&&player;if(run){if(!SPR.a||!AONE.includes(SPR.a)){if(!AONE.some(a=>a.r===aniRig(player.c)))SPR.a=aniOnce(player.c,"sprint",{loop:1,fi:.16})}if(SPR.a)SPR.a.sp=Math.max(.8,plMove/6.4)}else if(SPR.a){swFade(SPR.a);SPR.a=null}
+  const run=on&&!SWI.on&&plMove>4.7&&JMP.y<.05&&player;if(run){if(!SPR.a||!AONE.includes(SPR.a)){if(!AONE.some(a=>a.r===aniRig(player.c)&&!a.rest))SPR.a=aniOnce(player.c,"sprint",{loop:1,fi:.16})}if(SPR.a)SPR.a.sp=Math.max(.8,plMove/6.4)}else if(SPR.a){swFade(SPR.a);SPR.a=null}
   SPR.w=(SPR.w||0)+((on&&plMove>4.7&&!SWI.on?1:0)-(SPR.w||0))*Math.min(1,dt*5)}
 // how fast you may go: read by the walking itself
 const goTop=t=>SWI.on?(swUnder()?(SPR.on?3.7:2.7)*Math.max(.35,Math.cos(SWI.vp||0)):(SPR.on?3.3:2.2)):SPR.on?6.9:t;

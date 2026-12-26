@@ -119,7 +119,9 @@ const Snd=(()=>{
     if(ctx){if(ctx.state!=="running"&&!document.hidden)wake();return}
     try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}
     sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
-    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const mk=ctx.createGain();mk.gain.value=2.2;comp.connect(mk);mk.connect(master);bus=comp;
+    // one bad number anywhere silences a compressor for good (and with it the whole game): somebody listens, and puts in a fresh one
+    const inp=ctx.createGain();bus=inp;let comp,mk,an;const chain=()=>{try{inp.disconnect();if(an){comp.disconnect();mk.disconnect();an.disconnect()}}catch(e){}comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;mk=ctx.createGain();mk.gain.value=2.2;an=ctx.createAnalyser();an.fftSize=256;inp.connect(comp);comp.connect(mk);mk.connect(master);mk.connect(an)};chain();
+    if(!start.w){const B=new Float32Array(256);let ct=-1,still=0;start.w=setInterval(()=>{if(!ctx||document.hidden)return;if(ctx.state!=="running"){if(navigator.userActivation&&navigator.userActivation.hasBeenActive)wake();return}an.getFloatTimeDomainData(B);if(!(Math.abs(B[0])<1e6)||!(Math.abs(B[128])<1e6)){console.warn("sound mended");chain();try{window.SND_FIX&&SND_FIX()}catch(e){}}if(ctx.currentTime===ct){if(++still===2)try{ctx.suspend().then(wake,wake)}catch(e){}}else still=0;ct=ctx.currentTime},1500)}
     musG=G(0.85);ambG=G(1);sfxG=G(1);
     wb=mkBuf(0.3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
     wl=mkBuf(2.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});

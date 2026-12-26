@@ -2,7 +2,7 @@
 // Round the garden outside time lies a country of about a square kilometre: snow mountains in the north-west, a lake, a river, a white quarry,
 // a canyon of red clay, woods, and in the south the sea with an island. All of it can be dug, raised, painted, felled and built on.
 // The country itself is a formula (landBase); only what you changed is saved (PROFILE key "tp-land"). It is drawn as a tree of tiles: fine near you, coarse far away.
-const LAND={on:0,W:470,wl:-.8,b:new Map(),ed:new Map(),nd:new Map(),cut:{},pl:[],T:new Map(),show:[],gy:null,q:[],t:0,im:{},ix:1e9,iz:1e9,dirty:new Set()};
+const LAND={fd:.62,on:0,W:470,wl:-.8,b:new Map(),ed:new Map(),nd:new Map(),cut:{},pl:[],T:new Map(),show:[],gy:null,q:[],t:0,im:{},ix:1e9,iz:1e9,dirty:new Set()};
 const LTYPE=["grass","soil","sand","rock","clay","lime","path","snow","meadow"];
 {let P=new Uint8Array(512),s=9157;for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1),t=P[i];P[i]=P[j];P[j]=t}for(let i=0;i<256;i++)P[256+i]=P[i];LAND.P=P}
 function lnz(x,z){const P=LAND.P,i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g),a=i&255,b=j&255,p=P[a]+b,q=P[(a+1)&255]+b,A=P[p&511],B=P[q&511],C=P[(p+1)&511],D=P[(q+1)&511];return((A+(B-A)*u)*(1-v)+(C+(D-C)*u)*v)/255}
@@ -18,9 +18,9 @@ function landBase(x,z){const r=Math.hypot(x,z);if(r<46)return 0;if(!_lvOff)for(l
   const n=lss(-330,-440,wz)*lss(-80,40,x);if(n>0)h+=n*(16+20*lfb(x*.02,z*.02));
   const c=lss(150,96,Math.hypot(wx-292,wz+252));if(c>0){const top=15+7*lnz(x*.02,z*.02),d=lpath(LCAN,wx,wz),w=lss(9,24,d+(lnz(x*.1,z*.1)-.5)*7);const k=1.6+(top-1.6)*w,st=3.1,s=Math.floor(k/st)*st+st*lss(.55,1,(k/st)%1);h+=(s-h)*c}
   const q=lss(84,58,Math.hypot(wx+262,wz-34));if(q>0){const k=1+17*lss(66,14,Math.hypot(wx+282,wz-30)),st=2.6,s=Math.floor(k/st)*st+st*lss(.78,1,(k/st)%1);h+=(s-h)*q}
-  const lk=Math.hypot((wx-196)/1.15,wz-66);h+=(Math.min(h,-.8-5.5*lss(62,30,lk))-h)*lss(86,58,lk);
+  const lk=Math.hypot((wx-196)/1.15,wz-66);h+=(Math.min(h,-.8-5.5*lss(62,30,lk)-9*lss(40,10,lk))-h)*lss(86,58,lk);
   const rv=lpath(LRIV,x+(wx-x)*.5,z+(wz-z)*.5),up=lss(-60,-190,x)*0;h+=(-2.5+up-h)*lss(24,4.5,rv);
-  const sea=wz-(352+10*Math.sin(x*.013));if(sea>-60){const isl=Math.hypot(x-52,z-436),b=lss(-60,0,sea);h=h*(1-b)+b*(.9-lss(0,16,sea)*1.9-lss(10,70,sea)*7);if(isl<62)h=Math.max(h,-9+22*lss(62,12,isl+(lnz(x*.05,z*.05)-.5)*22))}
+  const sea=wz-(352+10*Math.sin(x*.013));if(sea>-60){const isl=Math.hypot(x-52,z-436),b=lss(-60,0,sea);h=h*(1-b)+b*(.9-lss(0,16,sea)*1.9-lss(10,70,sea)*7-lss(34,96,sea)*13*lss(58,92,isl));if(isl<62)h=Math.max(h,-9+22*lss(62,12,isl+(lnz(x*.05,z*.05)-.5)*22))}
   const vq=lvd(x+(wx-x)*.4,z+(wz-z)*.4);if(vq<96){const vr=lvd(x,z),t=lss(66,22,vq);h=h*(1-t)+3*t+40*Math.pow(1-vq/96,1.35)*(1+.10*(lnz(x*.13,z*.13)-.5)*lss(16,30,vr));if(vr<24)h+=(34.6-10*lss(16,9,vr)-h)*lss(24,17,vr)}
   return h*lss(46,84,r)}
 const LK=(i,j)=>(i+1024)*2048+j+1024;
@@ -84,7 +84,7 @@ function landInstMake(){for(const k in LNK){let G=PCG[k];if(!G)continue;if(LCR[k
   const trunk=(g,col,h,w)=>{g=g.index?g.toNonIndexed():g;const t=new THREE.CylinderGeometry(w*.7,w,h,5,1,true).toNonIndexed();t.translate(0,h/2-.1,0);const n=g.attributes.position.count,q=t.attributes.position.count,o=new THREE.BufferGeometry();for(const a of["position","normal"]){const A=new Float32Array((n+q)*3);A.set(g.attributes[a].array);A.set(t.attributes[a].array,n*3);o.setAttribute(a,new THREE.BufferAttribute(A,3))}const C=new Float32Array((n+q)*3),c1=new THREE.Color(col),c2=new THREE.Color(0x5a4030);for(let i=0;i<n+q;i++)(i<n?c1:c2).toArray(C,i*3);o.setAttribute("color",new THREE.BufferAttribute(C,3));return o};
   LAND.fr=far(trunk(b,0x4f8a2c,1.7,.15),0xffffff);LAND.fp=far(trunk(c,0x2a6638,1.1,.14),0xffffff);for(const f of[LAND.fr,LAND.fp])f.material.vertexColors=true;LAND.fk=far(r,0x9a9890)}
 // ---------- standing, walking, bumping ----------
-const landFeet=(x,z,Y)=>{if(vxIn(x,z)){const g=landH(x,z);return Y===undefined?landTop(x,z):Math.max(vxFloor(x,z,Y),g<LAND.wl?LAND.wl-.62:-99)}return Math.max(landH(x,z),LAND.wl-.62)},landDeep=(x,z)=>LAND.wl-landH(x,z);
+const landFeet=(x,z,Y)=>{if(vxIn(x,z)){const g=landH(x,z);return Y===undefined?landTop(x,z):Math.max(vxFloor(x,z,Y),g<LAND.wl?LAND.wl-LAND.fd:-99)}return Math.max(landH(x,z),LAND.wl-LAND.fd)},landDeep=(x,z)=>LAND.wl-landH(x,z);
 function landMove(ox,oz,x,z){if(!LAND.on||IN.on)return[x,z];const air=JMP.y+(LAND.gy||0),bad=(a,b)=>{const d=Math.hypot(a-ox,b-oz);if(d<1e-5)return false;if(vxIn(a,b)||vxIn(ox,oz)){const e=.28/d,u=a+(a-ox)*e,v=b+(b-oz)*e;return landSolid(u,air+.72,v)||landSolid(u,air+1.2,v)}const k=.3/d,h=landH(a+(a-ox)*k,b+(b-oz)*k),h0=landH(ox,oz),g=floorAt(ox,oz,air);if(g>h0+.25)return h>g+.5&&h>air+.3;return(h-h0)/(d+.3)>1.5&&h>air+.25};
   if(bad(x,z)){if(!bad(x,oz))z=oz;else if(!bad(ox,z))x=ox;else{x=ox;z=oz}}
   landNear(x,z,2,(n,d)=>{const t=LNK[lkind(n)][2],r=(t==="tree"?.3:t==="rock"?.72:0)*n.s;if(!r||d<1e-4)return;if(d<r+.3){const k=(r+.3)/d;x=n.x+(x-n.x)*k;z=n.z+(z-n.z)*k}});return[x,z]}
@@ -125,10 +125,10 @@ function landTick(dt){if(!LAND.on)return;const x=st.px,z=st.pz;for(const[o,a,b]o
   if(LAND.dirty.size){const t=LAND.dirty.values().next().value;LAND.dirty.delete(t);if(LAND.T.has(t.k))landFill(t)}if(LAND.sv>0&&(LAND.sv-=dt)<=0){landSave();LAND.mpD=1}
   // the camera never goes under the ground
   grTick(dt);svTick(dt);torchTick();folkTick(dt);anTick(dt);fishTick(dt);landCam();
-  if(mode==="walk"&&plMove>.6&&landDeep(x,z)>.12&&JMP.y<.05&&(LAND.wt=(LAND.wt||0)-dt)<=0){LAND.wt=.34;try{watSplash(x,LAND.wl+.03,z,landDeep(x,z)>.5?7:4,.7);watSnd(.25)}catch(e){}}}
+  if(mode==="walk"&&plMove>.6&&landDeep(x,z)>.12&&!SWI.on&&JMP.y<.05&&(LAND.wt=(LAND.wt||0)-dt)<=0){LAND.wt=.34;try{watSplash(x,LAND.wl+.03,z,landDeep(x,z)>.5?7:4,.7);watSnd(.25)}catch(e){}}}
 setTimeout(function go(){if(ERA.key!=="school")return;if(!player||T<.2){setTimeout(go,120);return}try{landInit()}catch(e){console.warn("land",e)}},60);
 // what carries you here: the ground, or the highest floor you can step on to. Without Y: what somebody walking about down there would stand on
-function landFloor(x,z,Y){const g=landFeet(x,z,Y),lim=Y===undefined?g+1.1:Y+.62;let h=g;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.pc?f.h:f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||.7));if(v>h&&v<=lim)h=v}return Math.hypot(x,z)<46?Math.max(h,g+solStep(x,z)):h}
+function landFloor(x,z,Y){const g=landFeet(x,z,Y),lim=Y===undefined?g+1.1:Y+.62;let h=g;for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f.maxz){const v=f.fn?f.fn(x,z):f.pc?f.h:f.h*Math.min(1,Math.min(x-f.minx,f.maxx-x,z-f.minz,f.maxz-z)/(f.ramp||.7));if(v>h&&v<=lim)h=v}if(typeof RD!=="undefined"&&RD.L.length){const v=rdY(x,z);if(v!==null&&v>h&&v<=lim+.1)h=v}return Math.hypot(x,z)<46?Math.max(h,g+solStep(x,z)):h}
 const landH0=(x,z)=>LAND.on?landH(x,z):0;
 // a wall above your head or a stone below your knee is not in the way
 const landOver=(y0,y1,lo)=>{const y=(LAND.gy||0)+JMP.y;return LAND.on&&(y0>y+1.25||y1<y+(lo?.05:.5))};

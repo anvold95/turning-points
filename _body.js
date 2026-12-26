@@ -1,7 +1,7 @@
 // ======================= BODIES WITH WEIGHT =======================
 // Laid over whatever a figure is doing: it leans into a start and back into a stop, banks in a turn, breathes and shifts its weight, sets each foot on the ground where the ground is, tucks and spreads in the air and gives at the knees when it lands.
 const BD={R:new Map(),v:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3(),q:new THREE.Quaternion(),p:new THREE.Quaternion(),w:new THREE.Quaternion(),u:new THREE.Vector3(0,1,0),on:1};
-const BDN=/^(down_|climb|ride_|fly_|sit_|swing|work$|tend$)/;
+const BDN=/^(down_|climb|ride_|fly_|sit_|swing|swim|tread|work$|tend$)/;
 function bdSave(S,B){let s=S.sv.get(B);if(!s)S.sv.set(B,s={q:new THREE.Quaternion(),z:new THREE.Quaternion(),p:new THREE.Vector3(),y:new THREE.Vector3(),n:-1});if(s.n!==BD.n){s.n=BD.n;s.q.copy(B.quaternion);s.p.copy(B.position)}return s}
 function bdRest(){for(const S of BD.R.values())for(const[B,s]of S.sv)if(s.n===BD.n){if(B.quaternion.equals(s.z))B.quaternion.copy(s.q);if(B.position.equals(s.y))B.position.copy(s.p)}}
 // turn a bone about an axis given in the world

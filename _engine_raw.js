@@ -298,8 +298,8 @@ canvas.addEventListener("pointermove",e=>{if(BL.id==="m"&&e.pointerType!=="touch
 function endPtr(e){if(BL.id==="m"){buildUp(e.clientX,e.clientY);return}if(e.pointerId===look.id){maybeTap(e.clientX,e.clientY);look.id=null}}
 // the on-screen joystick (works with touch, pen and mouse)
 const sb=$("stickBase");
-function stickMove(cx,cy){const r=sb.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l}$("sKnob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx;walkTo=null}
-function stickEnd(){stick.id=null;input.mx=input.mz=0;$("sKnob").style.transform=""}
+function stickMove(cx,cy){const r=sb.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);const l=Math.hypot(dx,dy),mx=50;SPR.tch=l>86&&dy<-40?1:SPR.tch&&l>66&&dy<0?1:0;if(l>mx){dx*=mx/l;dy*=mx/l}$("sKnob").style.transform=`translate(${dx}px,${dy}px)`;input.mx=dx/mx;input.mz=dy/mx;walkTo=null}
+function stickEnd(){SPR.tch=0;stick.id=null;input.mx=input.mz=0;$("sKnob").style.transform=""}
 sb.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;if(mode!=="walk"&&mode!=="build")return;e.preventDefault();try{sb.setPointerCapture(e.pointerId)}catch(_){}stick.id=e.pointerId;stickMove(e.clientX,e.clientY);hideHint();Snd.start()});
 sb.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&e.pointerId===stick.id){e.preventDefault();stickMove(e.clientX,e.clientY)}});
 sb.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")stickEnd()});sb.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")stickEnd()});
@@ -439,15 +439,15 @@ function frame(now){
   if(mx||mz)walkTo=null;
   marker.material.opacity=walkTo?0.5+Math.sin(T*6)*0.3:Math.max(0,marker.material.opacity-dt*2);
   const mag=autoV?1:Math.min(1,Math.hypot(mx,mz));let moving=false;
-  if((mode==="walk"||mode==="build")&&mag>0.08){const run=!LF.h&&(autoV?autoV[2]>6:(mag>0.9||k["shift"]));const top=MS.top?MS.top:run?4.6:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
+  if((mode==="walk"||mode==="build")&&mag>0.08){const run=!LF.h&&(autoV?autoV[2]>6:(mag>0.9||k["shift"]));const top=MS.top?MS.top:run?goTop(4.6):SWI.on?1.3:Math.max(.7,1.75*Math.min(1,mag/.9));plV+=(top-plV)*Math.min(1,dt*(top>plV?7:9));const sp=plV;
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
     const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
-    const ox=st.px,oz=st.pz;{const q=Math.min(1,dt*(autoV?16:11)),u=bagSpeed();PV.x+=(vx*sp*u-PV.x)*q;PV.z+=(vz*sp*u-PV.z)*q}[st.px,st.pz]=collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);if(dt>0){PV.x=(st.px-ox)/dt;PV.z=(st.pz-oz)/dt;const w=Math.hypot(PV.x,PV.z);if(w>7){PV.x*=7/w;PV.z*=7/w}}moving=true;
+    const ox=st.px,oz=st.pz;{const q=Math.min(1,dt*(autoV?16:11)),u=bagSpeed();PV.x+=(vx*sp*u-PV.x)*q;PV.z+=(vz*sp*u-PV.z)*q}[st.px,st.pz]=collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);if(dt>0){PV.x=(st.px-ox)/dt;PV.z=(st.pz-oz)/dt;const w=Math.hypot(PV.x,PV.z);if(w>9){PV.x*=9/w;PV.z*=9/w}}moving=true;
     if(autoV){const prog=Math.hypot(st.px-ox,st.pz-oz);if(prog<sp*dt*0.3)walkTo.stuck+=dt;else walkTo.stuck=0}
     const want=Math.atan2(vx,vz);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*10);
-    if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(1.65,sp/2.6))}
-    const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;Snd.step()}}
+    if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(2.2,sp/2.6))}
+    const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;SWI.on||Snd.step()}}
   else{plV=0;if((mode==="walk"||mode==="build")&&Math.hypot(PV.x,PV.z)>.08&&!US&&!IN.lv){const q=Math.max(0,1-dt*9);PV.x*=q;PV.z*=q;const a=st.px,b=st.pz;[st.px,st.pz]=collide(a+PV.x*dt,b+PV.z*dt,.35)}else PV.x=PV.z=0;if(player)play(player,"idle",0.26)}
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}

@@ -20,6 +20,7 @@ const SND_ERAS={
 };
 const Snd=(()=>{
   const KEY=(window.ERA&&ERA.key)||"athens",E=SND_ERAS[KEY]||SND_ERAS.athens;
+  let gen=0,lp=null,an=null,vol=1,mend=0,zero=0,tagA=null,sink="";const setTimeout=(f,ms)=>{const g=gen;return window.setTimeout(()=>{if(g===gen)f()},ms)},setInterval=(f,ms)=>{const g=gen,i=window.setInterval(()=>{if(g===gen)f();else clearInterval(i)},ms);return i};
   let ctx=null,master=null,bus=null,rev=null,musG=null,ambG=null,sfxG=null,murG=null,on=true,sr=44100,wb=null,nb=null,wl=null;
   let lastTick=0,lastVoice=0,fireAmt=0,tense=0,crowdAmt=1,mT=0,tT=0;
   const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -108,20 +109,28 @@ const Snd=(()=>{
   function crackle(){if(ctx&&ctx.state==="running"&&fireAmt>0.05){const t=ctx.currentTime,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((0.1*Math.random()+0.03)*fireAmt,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(F("highpass",R(1500,4500),0,g));s.start(t);s.stop(t+0.1)}setTimeout(crackle,90+Math.random()*500)}
   // ---------- start ----------
   // a call, another app or a locked screen stops the sound; a phone only lets it start again when a finger is lifted, so every such touch asks
-  let wT=0,wC=-1;const wake=()=>{try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-  const again=()=>{if(!ctx){if(typeof mode!=="undefined"&&mode!=="title"&&document.hidden===false)start();return}if(document.hidden)return;if(ctx.state!=="running"){wake();return}
+  let wT=0,wC=-1,tries=0;const wake=()=>{try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}},LV=()=>on?.9*vol:0;
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1;
+  // an iPhone lets the ring switch silence a web page unless it plays a recording: so it plays one, of nothing at all
+  function hush(){if(!IOS)return;try{if(!tagA){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
+    tagA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));tagA.loop=true;tagA.setAttribute("playsinline","")}if(tagA.paused){const p=tagA.play();p&&p.catch&&p.catch(()=>{})}}catch(e){}}
+  // everything is thrown away and made anew: the one cure that works whatever is wrong
+  function anew(why){const o=ctx;console.warn("sound made anew",why||"");mend++;gen++;ctx=null;an=null;zero=0;tries=0;wC=-1;for(const k in cache)delete cache[k];try{window.SND_FIX&&SND_FIX()}catch(e){}try{o&&o.close&&o.close().catch(()=>{})}catch(e){}start()}
+  const again=()=>{if(!ctx){if(typeof mode!=="undefined"&&mode!=="title"&&document.hidden===false)start();return}if(document.hidden)return;hush();if(ctx.state!=="running"){const n=performance.now();if(n-wT>700){wT=n;if(++tries>3){anew("would not wake");return}}wake();return}tries=0;
     // it says it is running, but its clock stands still
-    const n=performance.now();if(n-wT>1500){if(wC===ctx.currentTime)try{ctx.suspend().then(wake,wake)}catch(e){}wT=n;wC=ctx.currentTime}};
+    const n=performance.now();if(n-wT>1500){if(wC===ctx.currentTime){wT=n;anew("clock stands still");return}wT=n;wC=ctx.currentTime}};
   for(const e of["pointerup","touchend","click","keydown"])addEventListener(e,again,{capture:true,passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden){ctx.suspend();if(tagA)tagA.pause()}else{wake();hush()}});addEventListener("pageshow",()=>{if(ctx)wake()});addEventListener("focus",()=>{if(ctx&&ctx.state!=="running")wake()});
+  // somebody listens at the very end of the line: a bad number that has got stuck, or a silence where there should be wind and birds, and the sound is made anew
+  const EB=new Float32Array(2048);function peak(){if(!an)return 0;an.getFloatTimeDomainData(EB);let p=0;for(let i=0;i<2048;i+=2){const v=Math.abs(EB[i]);if(!(v<1e6))return NaN;if(v>p)p=v}return p}
+  window.setInterval(()=>{if(!ctx||document.hidden)return;if(ctx.state!=="running"){if(navigator.userActivation&&navigator.userActivation.hasBeenActive)wake();return}const p=peak();if(p!==p){anew("bad number");return}if(on&&vol>0&&p<1e-7&&ctx.currentTime>4){if(++zero>4&&mend<6)anew("silence")}else zero=0},1500);
   function start(){
     // the ring switch on the side of an iPhone silences web pages; a game is heard all the same, as in an app
-    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}hush();
     if(ctx){if(ctx.state!=="running"&&!document.hidden)wake();return}
-    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}
-    sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
-    // one bad number anywhere silences a compressor for good (and with it the whole game): somebody listens, and puts in a fresh one
-    const inp=ctx.createGain();bus=inp;let comp,mk,an;const chain=()=>{try{inp.disconnect();if(an){comp.disconnect();mk.disconnect();an.disconnect()}}catch(e){}comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;mk=ctx.createGain();mk.gain.value=2.2;an=ctx.createAnalyser();an.fftSize=256;inp.connect(comp);comp.connect(mk);mk.connect(master);mk.connect(an)};chain();
-    if(!start.w){const B=new Float32Array(256);let ct=-1,still=0;start.w=setInterval(()=>{if(!ctx||document.hidden)return;if(ctx.state!=="running"){if(navigator.userActivation&&navigator.userActivation.hasBeenActive)wake();return}an.getFloatTimeDomainData(B);if(!(Math.abs(B[0])<1e6)||!(Math.abs(B[128])<1e6)){console.warn("sound mended");chain();try{window.SND_FIX&&SND_FIX()}catch(e){}}if(ctx.currentTime===ct){if(++still===2)try{ctx.suspend().then(wake,wake)}catch(e){}}else still=0;ct=ctx.currentTime},1500)}
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}if(ctx.state!=="running")wake();if(sink&&ctx.setSinkId)ctx.setSinkId(sink).catch(()=>{});
+    sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=LV();lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.4;lp.frequency.value=Math.min(2e4,sr*.45);an=ctx.createAnalyser();an.fftSize=2048;master.connect(lp);lp.connect(an);an.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const mk=ctx.createGain();mk.gain.value=2.2;comp.connect(mk);mk.connect(master);bus=comp;
     musG=G(0.85);ambG=G(1);sfxG=G(1);
     wb=mkBuf(0.3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
     wl=mkBuf(2.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
@@ -131,13 +140,16 @@ const Snd=(()=>{
     if(A.wind)wind(A.wind);if(A.birds)birds(A.birds);if(A.cicada)cicada(A.cicada);if(A.water)water(A.water);if(A.rain)rain(A.rain);
     if(A.murmur)murmur(A.murmur);if(A.typew)typew();if(A.bell)bells(A.bell[0],A.bell[1],A.bell[2]);if(A.anvil)anvil();if(A.hum)hum(A.hum);
     mT=ctx.currentTime+2.5;setInterval(sched,200);setTimeout(crackle,500);
-    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else wake()});addEventListener("pageshow",()=>wake());addEventListener("focus",()=>{if(ctx.state!=="running")wake()});
   }
   function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
   const STEP={stone:[650,0.09,0.09],wood:[300,0.11,0.12],gravel:[1500,0.07,0.13],grass:[900,0.05,0.1]};
   return{start,
     fire(a){fireAmt=a},
-    toggle(){on=!on;if(master)master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.1);return on},
+    toggle(){on=!on;if(ctx&&master)master.gain.setTargetAtTime(LV(),ctx.currentTime,0.1);return on},
+    volume(v){if(v!==undefined){vol=Math.max(0,Math.min(1.6,v));if(ctx&&master)master.gain.setTargetAtTime(LV(),ctx.currentTime,.05)}return vol},isOn(){return on},anew,peak,
+    // under water everything is dull
+    muffle(u){if(ctx&&lp)lp.frequency.setTargetAtTime(u?700:Math.min(2e4,sr*.45),ctx.currentTime,u?.05:.09)},
+    async sinkTo(id){sink=id;if(ctx&&ctx.setSinkId)try{await ctx.setSinkId(id);return true}catch(e){}return false},state(){return{state:ctx?ctx.state:"none",sr,mend,ios:IOS,t:ctx?ctx.currentTime:0}},
     tension(a){tense=Math.max(0,Math.min(1,a||0))},
     crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
     // a voice made of one sliding tone: beasts, and what flies through the air

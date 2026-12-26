@@ -45,6 +45,9 @@ if(!window.THREE){$("note").textContent="3D couldn’t load. Check your connecti
 const canvas=$("gl");
 // running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
 var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
+// after an update the keeper of files (sw.js) may still be yesterday's and hand out yesterday's movements and models: ask which day it is, and if it is wrong go past it
+{const V="@@ASSETS@@",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
+if(!NATIVE&&V[0]!=="@")window.fetch=function(u,o){const p=typeof u==="string"?u:u&&u.url||"",m=p.match(/(?:^|\/)([mt]\/[^?#]+)$/);if(!m||o&&o.method&&o.method!=="GET")return F.apply(this,arguments);if(!C)return F(m[1]+"?v="+V);const go=()=>st===2?F(m[1]+"?n="+V,{headers:{Range:"bytes=0-"}}).then(async r=>r.status===206?new Response(await r.arrayBuffer(),{status:200,headers:{"content-type":r.headers.get("content-type")||""}}):r):F(m[1]);return st?go():ask.then(go)}}
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
 const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
   // it was still starting when it disappeared: the browser ran out of room

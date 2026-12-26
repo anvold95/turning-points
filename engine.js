@@ -39,6 +39,7 @@ const SND_ERAS={
 };
 const Snd=(()=>{
   const KEY=(window.ERA&&ERA.key)||"athens",E=SND_ERAS[KEY]||SND_ERAS.athens;
+  let gen=0,lp=null,an=null,vol=1,mend=0,zero=0,tagA=null,sink="";const setTimeout=(f,ms)=>{const g=gen;return window.setTimeout(()=>{if(g===gen)f()},ms)},setInterval=(f,ms)=>{const g=gen,i=window.setInterval(()=>{if(g===gen)f();else clearInterval(i)},ms);return i};
   let ctx=null,master=null,bus=null,rev=null,musG=null,ambG=null,sfxG=null,murG=null,on=true,sr=44100,wb=null,nb=null,wl=null;
   let lastTick=0,lastVoice=0,fireAmt=0,tense=0,crowdAmt=1,mT=0,tT=0;
   const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -127,20 +128,28 @@ const Snd=(()=>{
   function crackle(){if(ctx&&ctx.state==="running"&&fireAmt>0.05){const t=ctx.currentTime,s=src(wb),g=G(0,sfxG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((0.1*Math.random()+0.03)*fireAmt,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(F("highpass",R(1500,4500),0,g));s.start(t);s.stop(t+0.1)}setTimeout(crackle,90+Math.random()*500)}
   // ---------- start ----------
   // a call, another app or a locked screen stops the sound; a phone only lets it start again when a finger is lifted, so every such touch asks
-  let wT=0,wC=-1;const wake=()=>{try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-  const again=()=>{if(!ctx){if(typeof mode!=="undefined"&&mode!=="title"&&document.hidden===false)start();return}if(document.hidden)return;if(ctx.state!=="running"){wake();return}
+  let wT=0,wC=-1,tries=0;const wake=()=>{try{const p=ctx.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}},LV=()=>on?.9*vol:0;
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1;
+  // an iPhone lets the ring switch silence a web page unless it plays a recording: so it plays one, of nothing at all
+  function hush(){if(!IOS)return;try{if(!tagA){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
+    tagA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));tagA.loop=true;tagA.setAttribute("playsinline","")}if(tagA.paused){const p=tagA.play();p&&p.catch&&p.catch(()=>{})}}catch(e){}}
+  // everything is thrown away and made anew: the one cure that works whatever is wrong
+  function anew(why){const o=ctx;console.warn("sound made anew",why||"");mend++;gen++;ctx=null;an=null;zero=0;tries=0;wC=-1;for(const k in cache)delete cache[k];try{window.SND_FIX&&SND_FIX()}catch(e){}try{o&&o.close&&o.close().catch(()=>{})}catch(e){}start()}
+  const again=()=>{if(!ctx){if(typeof mode!=="undefined"&&mode!=="title"&&document.hidden===false)start();return}if(document.hidden)return;hush();if(ctx.state!=="running"){const n=performance.now();if(n-wT>700){wT=n;if(++tries>3){anew("would not wake");return}}wake();return}tries=0;
     // it says it is running, but its clock stands still
-    const n=performance.now();if(n-wT>1500){if(wC===ctx.currentTime)try{ctx.suspend().then(wake,wake)}catch(e){}wT=n;wC=ctx.currentTime}};
+    const n=performance.now();if(n-wT>1500){if(wC===ctx.currentTime){wT=n;anew("clock stands still");return}wT=n;wC=ctx.currentTime}};
   for(const e of["pointerup","touchend","click","keydown"])addEventListener(e,again,{capture:true,passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden){ctx.suspend();if(tagA)tagA.pause()}else{wake();hush()}});addEventListener("pageshow",()=>{if(ctx)wake()});addEventListener("focus",()=>{if(ctx&&ctx.state!=="running")wake()});
+  // somebody listens at the very end of the line: a bad number that has got stuck, or a silence where there should be wind and birds, and the sound is made anew
+  const EB=new Float32Array(2048);function peak(){if(!an)return 0;an.getFloatTimeDomainData(EB);let p=0;for(let i=0;i<2048;i+=2){const v=Math.abs(EB[i]);if(!(v<1e6))return NaN;if(v>p)p=v}return p}
+  window.setInterval(()=>{if(!ctx||document.hidden)return;if(ctx.state!=="running"){if(navigator.userActivation&&navigator.userActivation.hasBeenActive)wake();return}const p=peak();if(p!==p){anew("bad number");return}if(on&&vol>0&&p<1e-7&&ctx.currentTime>4){if(++zero>4&&mend<6)anew("silence")}else zero=0},1500);
   function start(){
     // the ring switch on the side of an iPhone silences web pages; a game is heard all the same, as in an app
-    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}hush();
     if(ctx){if(ctx.state!=="running"&&!document.hidden)wake();return}
-    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}
-    sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=on?0.9:0;master.connect(ctx.destination);
-    // one bad number anywhere silences a compressor for good (and with it the whole game): somebody listens, and puts in a fresh one
-    const inp=ctx.createGain();bus=inp;let comp,mk,an;const chain=()=>{try{inp.disconnect();if(an){comp.disconnect();mk.disconnect();an.disconnect()}}catch(e){}comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;mk=ctx.createGain();mk.gain.value=2.2;an=ctx.createAnalyser();an.fftSize=256;inp.connect(comp);comp.connect(mk);mk.connect(master);mk.connect(an)};chain();
-    if(!start.w){const B=new Float32Array(256);let ct=-1,still=0;start.w=setInterval(()=>{if(!ctx||document.hidden)return;if(ctx.state!=="running"){if(navigator.userActivation&&navigator.userActivation.hasBeenActive)wake();return}an.getFloatTimeDomainData(B);if(!(Math.abs(B[0])<1e6)||!(Math.abs(B[128])<1e6)){console.warn("sound mended");chain();try{window.SND_FIX&&SND_FIX()}catch(e){}}if(ctx.currentTime===ct){if(++still===2)try{ctx.suspend().then(wake,wake)}catch(e){}}else still=0;ct=ctx.currentTime},1500)}
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null;return}if(ctx.state!=="running")wake();if(sink&&ctx.setSinkId)ctx.setSinkId(sink).catch(()=>{});
+    sr=ctx.sampleRate;master=ctx.createGain();master.gain.value=LV();lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.4;lp.frequency.value=Math.min(2e4,sr*.45);an=ctx.createAnalyser();an.fftSize=2048;master.connect(lp);lp.connect(an);an.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;const mk=ctx.createGain();mk.gain.value=2.2;comp.connect(mk);mk.connect(master);bus=comp;
     musG=G(0.85);ambG=G(1);sfxG=G(1);
     wb=mkBuf(0.3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
     wl=mkBuf(2.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
@@ -150,13 +159,16 @@ const Snd=(()=>{
     if(A.wind)wind(A.wind);if(A.birds)birds(A.birds);if(A.cicada)cicada(A.cicada);if(A.water)water(A.water);if(A.rain)rain(A.rain);
     if(A.murmur)murmur(A.murmur);if(A.typew)typew();if(A.bell)bells(A.bell[0],A.bell[1],A.bell[2]);if(A.anvil)anvil();if(A.hum)hum(A.hum);
     mT=ctx.currentTime+2.5;setInterval(sched,200);setTimeout(crackle,500);
-    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else wake()});addEventListener("pageshow",()=>wake());addEventListener("focus",()=>{if(ctx.state!=="running")wake()});
   }
   function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
   const STEP={stone:[650,0.09,0.09],wood:[300,0.11,0.12],gravel:[1500,0.07,0.13],grass:[900,0.05,0.1]};
   return{start,
     fire(a){fireAmt=a},
-    toggle(){on=!on;if(master)master.gain.setTargetAtTime(on?0.9:0,ctx.currentTime,0.1);return on},
+    toggle(){on=!on;if(ctx&&master)master.gain.setTargetAtTime(LV(),ctx.currentTime,0.1);return on},
+    volume(v){if(v!==undefined){vol=Math.max(0,Math.min(1.6,v));if(ctx&&master)master.gain.setTargetAtTime(LV(),ctx.currentTime,.05)}return vol},isOn(){return on},anew,peak,
+    // under water everything is dull
+    muffle(u){if(ctx&&lp)lp.frequency.setTargetAtTime(u?700:Math.min(2e4,sr*.45),ctx.currentTime,u?.05:.09)},
+    async sinkTo(id){sink=id;if(ctx&&ctx.setSinkId)try{await ctx.setSinkId(id);return true}catch(e){}return false},state(){return{state:ctx?ctx.state:"none",sr,mend,ios:IOS,t:ctx?ctx.currentTime:0}},
     tension(a){tense=Math.max(0,Math.min(1,a||0))},
     crowd(a){crowdAmt=a;if(murG)murG.gain.setTargetAtTime(murG._v*a,ctx.currentTime,0.4)},
     // a voice made of one sliding tone: beasts, and what flies through the air
@@ -197,6 +209,9 @@ if(!window.THREE){$("note").textContent="3D couldn’t load. Check your connecti
 const canvas=$("gl");
 // running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
 var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
+// after an update the keeper of files (sw.js) may still be yesterday's and hand out yesterday's movements and models: ask which day it is, and if it is wrong go past it
+{const V="5b13fc8766",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
+if(!NATIVE&&V[0]!=="@")window.fetch=function(u,o){const p=typeof u==="string"?u:u&&u.url||"",m=p.match(/(?:^|\/)([mt]\/[^?#]+)$/);if(!m||o&&o.method&&o.method!=="GET")return F.apply(this,arguments);if(!C)return F(m[1]+"?v="+V);const go=()=>st===2?F(m[1]+"?n="+V,{headers:{Range:"bytes=0-"}}).then(async r=>r.status===206?new Response(await r.arrayBuffer(),{status:200,headers:{"content-type":r.headers.get("content-type")||""}}):r):F(m[1]);return st?go():ask.then(go)}}
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
 const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
   // it was still starting when it disappeared: the browser ran out of room
@@ -3559,7 +3574,7 @@ function setY(e,cx,cz,q){const r=q*Math.PI/2,s=Math.round(Math.sin(r)),c=Math.ro
 function ghostFor(t){if(ghost)scene.remove(ghost);ghost=new THREE.Group();ghost.userData.noBatch=1;scene.add(ghost);const me=ghost;ghostType=t;pcLoad().then(()=>{if(ghost!==me)return;const G=[];
     if(BL.set){let H=[];for(const e of BSETS[BL.set][3]){const d=PIECES[e[0]],r=e[3]*Math.PI/2;const y=d.lid?2.4:["shelf","table","stool","rug","telescope","globe","candles","bench","fountain"].includes(e[0])&&BSETS[BL.set][3].some(f=>f[0]==="floor")?.1:e[0]==="statue"?.9:e[0]==="board"?.5:0;const p={t:e[0],m:BOLD(e[0])?e[5]||BL.m:null,b:new THREE.Group()};const o=new THREE.Group();o.position.set(e[1],y,e[2]);o.rotation.y=r;o.add(p.b);pcFill(p);me.add(o)}}
     else{const p={t,m:BOLD(t)?BL.m:null,b:new THREE.Group()};pcFill(p);me.add(p.b)}
-    const C=new Map();me.traverse(m=>{if(m.isMesh){let c=C.get(m.material);if(!c){c=m.material.clone();c.userData=Object.assign({},m.material.userData);c.transparent=true;c.opacity=Math.min(.78,c.opacity);if(!c.emissive)c.emissive=new THREE.Color(0);C.set(m.material,c)}m.material=c;m.castShadow=false}});me.userData.C=[...C.values()];
+    const C=new Map();me.traverse(m=>{if(m.isMesh){let c=C.get(m.material);if(!c){c=m.material.clone();c.userData=Object.assign({},m.material.userData);c.transparent=true;c.opacity=Math.min(.78,c.opacity);C.set(m.material,c)}m.material=c;m.castShadow=false}});me.userData.C=[...C.values()].filter(c=>c.emissive);
     const s=BL.set?BSETS[BL.set][2]/2+.4:1,ar=new THREE.Mesh(new THREE.ConeGeometry(.16,.34,3),new THREE.MeshBasicMaterial({color:0x2f8a52,transparent:true,opacity:.85,depthWrite:false}));ar.rotation.x=Math.PI/2;ar.position.set(0,.06,(BL.set?s:bhalf(t,0)[1])+.4);ar.scale.y=1.2;me.add(ar)})}
 function bgrid(on){if(on&&!BL.g){const n=16,L=[];for(let i=-n/2;i<=n/2;i++)L.push(i,0,-n/2,i,0,n/2,-n/2,0,i,n/2,0,i);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(L,3));BL.g=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.34,depthWrite:false}));scene.add(BL.g)}if(BL.g)BL.g.visible=on}
 function enterBuild(){if(mode!=="walk")return;useEnd();mode="build";buildUI();document.body.classList.add("building");$("buildUI").classList.remove("hidden");$("act").classList.add("hidden");$("goal").classList.add("hidden");$("buildBtn").textContent="✓ Done";plbClear();
@@ -6468,13 +6483,13 @@ function swStep(dt){const x=st.px,z=st.pz,fl=swFloor(x,z),top=swTop(),K=input.ke
   else{SWI.br=Math.min(1,SWI.br+dt/3.2);SWI.dt=.4}
   // strokes at the surface
   if(!un&&mv>.6&&(SWI.st=(SWI.st||0)-dt*(SPR.on?1.5:1))<0){SWI.st=.58;const s=SWI.sd=-(SWI.sd||1);watSplash(x+Math.sin(facing)*.7+Math.cos(facing)*.25*s,LAND.wl+.03,z+Math.cos(facing)*.7-Math.sin(facing)*.25*s,5,.55,PV.x,PV.z);watRing(x,z,.8);watSnd(.16)}else if(!un&&mv<=.6&&(SWI.st=(SWI.st||0)-dt)<0){SWI.st=1.1;watRing(x+(Math.random()-.5)*.3,z+(Math.random()-.5)*.3,.45)}
-  if(LAND.wl-fl<1.0&&SWI.y<=fl+.1||fl>SWI.y+.5&&LAND.wl-fl<1.05){const g=Math.max(fl,LAND.wl-1);swOut();LAND.gy=g;gyS=Math.min(gyS,g+.3);watSplash(x,LAND.wl+.03,z,10,.7);watSnd(.3)}
+  if(LAND.wl-fl<.95&&SWI.y<=fl+.1||fl>SWI.y+.5&&LAND.wl-fl<1.0){const g=Math.max(fl,LAND.wl-1);swOut();LAND.gy=g;gyS=Math.min(gyS,g+.3);watSplash(x,LAND.wl+.03,z,10,.7);watSnd(.3)}
   if(player&&SWI.on){const f=go||Math.abs(SWI.vy)>1;swClip(SWI,player.c,f?un||dn?"swimu":"swim":"tread",f?(un?.75:.8)+Math.max(mv,Math.abs(SWI.vy))*.17:1)}}
 // what you stand on: nothing, out here
 {const o=grStand;grStand=function(){const dt=Math.max(0,Math.min(.05,T-(SWI.lt||T)));SWI.lt=T;sprTick(dt);if(SWI.on&&(!LAND.on||IN.on||US||VH.on||MS.cur&&MS.cur.foot))swOut();
   if(SWI.on){if(Math.hypot(st.px-GR.px,st.pz-GR.pz)>8){swOut();LAND.gy=null}else{GR.px=st.px;GR.pz=st.pz;swStep(dt);if(SWI.on){LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return LAND.gy}}
   const v=JMP.v||SWI.lv||0;SWI.lv=JMP.v;LAND.fd=1;const g=o();LAND.fd=.62;
-  if(!VH.on&&!US&&T>SWI.no&&(mode==="walk"||mode==="build")&&!LF.h&&!RL.cl&&!(player&&player.c._rag)&&g+JMP.y<LAND.wl-.9&&swDeep(st.px,st.pz)>1.1&&landFloor(st.px,st.pz,g+JMP.y)<LAND.wl-.6){swIn(v);GR.px=st.px;GR.pz=st.pz;LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return g}}
+  if(!VH.on&&!US&&T>SWI.no&&(mode==="walk"||mode==="build")&&!RL.cl&&!(player&&player.c._rag)&&g+JMP.y<LAND.wl-.88&&swDeep(st.px,st.pz)>1.03&&landFloor(st.px,st.pz,g+JMP.y)<LAND.wl-.6){if(LF.h){if(T>(SWI.lh||0)){SWI.lh=T+1.5;liftDo()}return g}swIn(v);GR.px=st.px;GR.pz=st.pz;LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return g}}
 // up out of the water: one kick and you are over the edge
 {const j=jump;jump=function(){if(!SWI.on||mode!=="walk")return j();if(swUnder()){SWI.hj=T+.32;return}const v=SWI.vy;swOut();SWI.no=T+.5;LAND.gy=LAND.wl-1;JMP.y=Math.max(0,SWI.y-LAND.gy);JMP.v=6.3;gyS=LAND.gy;watSplash(st.px,LAND.wl+.03,st.pz,22,1.3,PV.x,PV.z);swRing(st.px,st.pz,1);watSnd(.7)}}
 {const o=vhOut;vhOut=function(){const v=VH.on;o();if(v&&swDeep(st.px,st.pz)>1.1){SWI.y0=Math.min(swTop(),v.y+.3);LAND.gy=SWI.y0;SWI.no=0}}}
@@ -6492,7 +6507,7 @@ function swCam(dt){if(!LAND.on)return;const p=player&&player.g;if(SWI.on&&p&&p.v
   if(wet&&LAND.wm&&!SWI.bv){SWI.bv=1}
   swHud()}
 // ---------- sound: everything goes dull down there ----------
-function swMuf(on){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx;if(!SWI.lp){if(!on)return;SWI.lp=C.createBiquadFilter();SWI.lp.type="lowpass";SWI.lp.Q.value=.4;SWI.lp.frequency.value=2e4;D.master.disconnect();D.master.connect(SWI.lp);SWI.lp.connect(C.destination)}SWI.lp.frequency.setTargetAtTime(on?520:2e4,C.currentTime,on?.05:.09)}
+function swMuf(on){if(!Snd.muffle||!on&&!SWI.mf)return;SWI.mf=on?1:0;Snd.muffle(on)}
 function swBlip(){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx;for(let i=0;i<3;i++){const t=C.currentTime+i*.07+Math.random()*.04,o=C.createOscillator(),g=C.createGain(),f=260+Math.random()*260;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(D.bus);o.start(t);o.stop(t+.1)}}
 function swGasp(b){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx,t=C.currentTime+.05,L=.55,B=C.createBuffer(1,C.sampleRate*L,C.sampleRate),d=B.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/d.length,.55));const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=B;f.type="bandpass";f.Q.value=1.6;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2300,t+L);g.gain.value=.16+.2*(1-b);s.connect(f);f.connect(g);g.connect(D.bus);s.start(t)}
 // ---------- the breath you have left, and the button that takes you down ----------
@@ -6726,6 +6741,27 @@ function wdTick(dt){if(!LAND.on||!LAND.fr||!WLD.s)return;const m=wdM(st.px,st.pz
 {const t=svTick;svTick=function(dt){t(dt);wdTick(dt)}}
 // slippery: read by the walking
 const icy=()=>LAND.on&&WLD.s&&JMP.y<.05&&wdM(st.px,st.pz)>480&&wdAt(st.px,st.pz)==="ice"&&!SWI.on&&wdIce(st.px,st.pz)?.16:1;
+// ======================= WHAT YOU HEAR =======================
+// Menu, Sound: louder, softer, a test, and a needle that shows whether the game itself is making sound. If the needle moves and you hear nothing, it goes out somewhere else.
+// A PlayStation controller on a cable is also a pair of headphones: Windows gladly sends all sound there. The PC version finds the real loudspeaker again by itself.
+const EAR={v:1,pad:/wireless controller|dualsense|dualshock|playstation|xbox/i,L:[]};
+try{const q=JSON.parse(localStorage.getItem("tp-ear")||"{}");if(q.v>0)EAR.v=q.v;Snd.volume(EAR.v)}catch(e){}
+const earKeep=()=>{try{localStorage.setItem("tp-ear",JSON.stringify({v:EAR.v}))}catch(e){}};
+const earSony=()=>{try{for(const g of navigator.getGamepads())if(g&&/054c|dualsense|dualshock|wireless controller/i.test(g.id))return true}catch(e){}return false};
+async function earLook(){EAR.L=[];try{if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices||!("setSinkId"in(window.AudioContext||{}).prototype))return;const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audiooutput");EAR.L=L.filter(d=>d.deviceId!=="communications"&&d.label)}catch(e){}
+  if(EAR.ch||!EAR.L.length)return;const def=EAR.L.find(d=>d.deviceId==="default");if(def&&EAR.pad.test(def.label)){const o=EAR.L.find(d=>d.deviceId!=="default"&&!EAR.pad.test(d.label));if(o&&EAR.to!==o.deviceId){EAR.to=o.deviceId;if(await Snd.sinkTo(o.deviceId))flash("🔊 The controller had taken the sound. Now it comes from "+o.label.replace(/\s*\([^)]*\)$/,""))}}else if(EAR.to){EAR.to=0;Snd.sinkTo("")}}
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener("devicechange",()=>setTimeout(earLook,600));
+addEventListener("gamepadconnected",()=>setTimeout(async()=>{await earLook();if(!EAR.L.length&&earSony()&&/Windows/.test(navigator.userAgent)&&!EAR.to){let n=0;try{n=+localStorage.getItem("tp-earh")||0;localStorage.setItem("tp-earh",n+1)}catch(e){}if(n<3)flash("🔊 No sound? The controller may have taken it. Menu, Sound tells you how")}},2500));
+setTimeout(earLook,4000);
+// a browser gives no sound before a real key or click: a controller alone does not count
+setInterval(()=>{if(mode==="title"||NATIVE||document.hidden||!Snd.isOn())return;const s=Snd.state();if(s.state!=="running"&&s.state!=="none"&&isPad()&&!(EAR.hn>2)){EAR.hn=(EAR.hn||0)+1;flash("🔇 Press any key once, or click, and the sound comes on")}},6000);
+function earSay(){const s=Snd.state(),p=Snd.peak(),ios=s.ios;if(!Snd.isOn())return["The sound is turned off here.",0];if(s.state!=="running")return["The browser is holding the sound back. Tap <b>Play a test</b>.",0];if(EAR.hi>.004)return[ios?"The game is playing. If you hear nothing: turn the volume up with the buttons on the side, switch off Silent Mode, and see that no headphones or loudspeaker are connected in Control Centre.":earSony()?"The game is playing. If you hear nothing, your PlayStation controller has taken the sound: click the loudspeaker in the Windows taskbar and choose your own loudspeaker or headphones.":"The game is playing. If you hear nothing, look at which loudspeaker your device uses, and that this tab is not muted.",1];return["Nothing is coming out. Tap <b>Start the sound again</b>.",0]}
+function earOpen(){let v=$("earV");if(!v){v=document.createElement("div");v.id="earV";v.className="veil hidden";v.style.zIndex=160;document.body.appendChild(v);v.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===v||b&&b.dataset.e==="x"){v.classList.add("hidden");clearInterval(EAR.iv);return}if(!b)return;const k=b.dataset.e;
+    if(k==="on"){Snd.toggle();$("snd").textContent=Snd.isOn()?"Sound on":"Sound off";earDraw()}else if(k==="t"){Snd.start();setTimeout(()=>{Snd.sting("win")},120)}else if(k==="r"){Snd.anew("asked");setTimeout(()=>Snd.sting("win"),250);earDraw()}else if(k==="d"){EAR.ch=1;Snd.sinkTo(b.dataset.d).then(()=>{EAR.now=b.dataset.d;Snd.sting("win");earDraw()})}});
+    v.addEventListener("input",e=>{if(e.target.type==="range"){EAR.v=e.target.value/100;Snd.volume(EAR.v);earKeep();const o=v.querySelector("output");if(o)o.textContent=e.target.value+" %"}})}
+  EAR.hi=0;v.classList.remove("hidden");earDraw();earLook().then(earDraw);clearInterval(EAR.iv);EAR.iv=setInterval(()=>{const p=Snd.peak()||0;EAR.hi=Math.max(p,(EAR.hi||0)*.94);const m=$("earM");if(m)m.style.transform="scaleX("+Math.min(1,Math.pow(Math.min(1,EAR.hi*1.6),.45))+")";const s=earSay(),q=$("earT");if(q&&q.dataset.s!==s[0]){q.dataset.s=s[0];q.innerHTML=s[0]}},70)}
+function earDraw(){const v=$("earV"),on=Snd.isOn();v.innerHTML=`<div class="card dsC earC"><div class="dsH"><b>Sound</b><button data-e="x" aria-label="Close">✕</button></div><div class="dsB"><div class="earB"><i id="earM"></i></div><p id="earT"></p><div class="dsO"><label>Volume<output>${Math.round(EAR.v*100)} %</output></label><input type="range" min="5" max="160" step="5" value="${Math.round(EAR.v*100)}"></div>${EAR.L.length>1?`<div class="dsO"><label>Comes out of</label><div class="earL">${EAR.L.map(d=>`<button data-e="d" data-d="${d.deviceId}" class="${(EAR.now||EAR.to||"default")===d.deviceId?"on":""}">${d.label.replace(/</g,"")}</button>`).join("")}</div></div>`:""}<div class="earR"><button data-e="t">🔔 Play a test</button><button data-e="r">↻ Start the sound again</button><button data-e="on">${on?"Turn sound off":"Turn sound on"}</button></div></div></div>`}
+setTimeout(()=>{const b=$("snd");if(b)b.onclick=()=>{const m=$("menuL");m&&m.classList.add("hidden");Snd.start();earOpen()}},0);
 // ======================= CONTROLLER, KEYBOARD, BIG SCREEN =======================
 // Any standard controller (Xbox, PlayStation, a Bluetooth one on the phone): sticks to walk and look, buttons to act; in menus the stick moves from button to button.
 // Keys: WASD walk, mouse drag look, Space jump, E use, F hit, G push, R lift, Q focus, B build, I bag, M map, 1-9 choose an answer, Esc menu/back.

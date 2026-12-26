@@ -34,13 +34,13 @@ function swStep(dt){const x=st.px,z=st.pz,fl=swFloor(x,z),top=swTop(),K=input.ke
   else{SWI.br=Math.min(1,SWI.br+dt/3.2);SWI.dt=.4}
   // strokes at the surface
   if(!un&&mv>.6&&(SWI.st=(SWI.st||0)-dt*(SPR.on?1.5:1))<0){SWI.st=.58;const s=SWI.sd=-(SWI.sd||1);watSplash(x+Math.sin(facing)*.7+Math.cos(facing)*.25*s,LAND.wl+.03,z+Math.cos(facing)*.7-Math.sin(facing)*.25*s,5,.55,PV.x,PV.z);watRing(x,z,.8);watSnd(.16)}else if(!un&&mv<=.6&&(SWI.st=(SWI.st||0)-dt)<0){SWI.st=1.1;watRing(x+(Math.random()-.5)*.3,z+(Math.random()-.5)*.3,.45)}
-  if(LAND.wl-fl<1.0&&SWI.y<=fl+.1||fl>SWI.y+.5&&LAND.wl-fl<1.05){const g=Math.max(fl,LAND.wl-1);swOut();LAND.gy=g;gyS=Math.min(gyS,g+.3);watSplash(x,LAND.wl+.03,z,10,.7);watSnd(.3)}
+  if(LAND.wl-fl<.95&&SWI.y<=fl+.1||fl>SWI.y+.5&&LAND.wl-fl<1.0){const g=Math.max(fl,LAND.wl-1);swOut();LAND.gy=g;gyS=Math.min(gyS,g+.3);watSplash(x,LAND.wl+.03,z,10,.7);watSnd(.3)}
   if(player&&SWI.on){const f=go||Math.abs(SWI.vy)>1;swClip(SWI,player.c,f?un||dn?"swimu":"swim":"tread",f?(un?.75:.8)+Math.max(mv,Math.abs(SWI.vy))*.17:1)}}
 // what you stand on: nothing, out here
 {const o=grStand;grStand=function(){const dt=Math.max(0,Math.min(.05,T-(SWI.lt||T)));SWI.lt=T;sprTick(dt);if(SWI.on&&(!LAND.on||IN.on||US||VH.on||MS.cur&&MS.cur.foot))swOut();
   if(SWI.on){if(Math.hypot(st.px-GR.px,st.pz-GR.pz)>8){swOut();LAND.gy=null}else{GR.px=st.px;GR.pz=st.pz;swStep(dt);if(SWI.on){LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return LAND.gy}}
   const v=JMP.v||SWI.lv||0;SWI.lv=JMP.v;LAND.fd=1;const g=o();LAND.fd=.62;
-  if(!VH.on&&!US&&T>SWI.no&&(mode==="walk"||mode==="build")&&!LF.h&&!RL.cl&&!(player&&player.c._rag)&&g+JMP.y<LAND.wl-.9&&swDeep(st.px,st.pz)>1.1&&landFloor(st.px,st.pz,g+JMP.y)<LAND.wl-.6){swIn(v);GR.px=st.px;GR.pz=st.pz;LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return g}}
+  if(!VH.on&&!US&&T>SWI.no&&(mode==="walk"||mode==="build")&&!RL.cl&&!(player&&player.c._rag)&&g+JMP.y<LAND.wl-.88&&swDeep(st.px,st.pz)>1.03&&landFloor(st.px,st.pz,g+JMP.y)<LAND.wl-.6){if(LF.h){if(T>(SWI.lh||0)){SWI.lh=T+1.5;liftDo()}return g}swIn(v);GR.px=st.px;GR.pz=st.pz;LAND.gy=SWI.y;gyS=SWI.y;return SWI.y}return g}}
 // up out of the water: one kick and you are over the edge
 {const j=jump;jump=function(){if(!SWI.on||mode!=="walk")return j();if(swUnder()){SWI.hj=T+.32;return}const v=SWI.vy;swOut();SWI.no=T+.5;LAND.gy=LAND.wl-1;JMP.y=Math.max(0,SWI.y-LAND.gy);JMP.v=6.3;gyS=LAND.gy;watSplash(st.px,LAND.wl+.03,st.pz,22,1.3,PV.x,PV.z);swRing(st.px,st.pz,1);watSnd(.7)}}
 {const o=vhOut;vhOut=function(){const v=VH.on;o();if(v&&swDeep(st.px,st.pz)>1.1){SWI.y0=Math.min(swTop(),v.y+.3);LAND.gy=SWI.y0;SWI.no=0}}}
@@ -58,7 +58,7 @@ function swCam(dt){if(!LAND.on)return;const p=player&&player.g;if(SWI.on&&p&&p.v
   if(wet&&LAND.wm&&!SWI.bv){SWI.bv=1}
   swHud()}
 // ---------- sound: everything goes dull down there ----------
-function swMuf(on){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx;if(!SWI.lp){if(!on)return;SWI.lp=C.createBiquadFilter();SWI.lp.type="lowpass";SWI.lp.Q.value=.4;SWI.lp.frequency.value=2e4;D.master.disconnect();D.master.connect(SWI.lp);SWI.lp.connect(C.destination)}SWI.lp.frequency.setTargetAtTime(on?520:2e4,C.currentTime,on?.05:.09)}
+function swMuf(on){if(!Snd.muffle||!on&&!SWI.mf)return;SWI.mf=on?1:0;Snd.muffle(on)}
 function swBlip(){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx;for(let i=0;i<3;i++){const t=C.currentTime+i*.07+Math.random()*.04,o=C.createOscillator(),g=C.createGain(),f=260+Math.random()*260;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(D.bus);o.start(t);o.stop(t+.1)}}
 function swGasp(b){const D=Snd._dbg&&Snd._dbg();if(!D||!D.ctx)return;const C=D.ctx,t=C.currentTime+.05,L=.55,B=C.createBuffer(1,C.sampleRate*L,C.sampleRate),d=B.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/d.length,.55));const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=B;f.type="bandpass";f.Q.value=1.6;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2300,t+L);g.gain.value=.16+.2*(1-b);s.connect(f);f.connect(g);g.connect(D.bus);s.start(t)}
 // ---------- the breath you have left, and the button that takes you down ----------

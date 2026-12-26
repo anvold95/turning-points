@@ -21,7 +21,7 @@ let PDX=null;try{window.chrome&&chrome.webview&&chrome.webview.addEventListener(
 function padTick(dt){let g=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const q of L)if(q&&q.connected&&q.buttons.length>=10&&(!g||q.mapping==="standard"))g=q}catch(e){}if(!g&&PDX&&performance.now()-PDX.t<1500)g=PDX;
   if(!g){if(PD.mv){input.mx=input.mz=0;PD.mv=0}return}const D=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;let ry=D(g.axes[3]||0);const lx=D(g.axes[0]||0),ly=D(g.axes[1]||0),rx=D(g.axes[2]||0),B=g.buttons.map(b=>b.pressed||b.value>.5),hit=i=>B[i]&&!PD.b[i];
   if(lx||ly||rx||ry||B.some(Boolean)){if(!PD.on){PD.on=1;flash("🎮 Controller ready. Menu shows the buttons")}pdMode("pad");hideHint();if(!(PD.sn>performance.now())){PD.sn=performance.now()+2000;try{Snd.start()}catch(e){}}}
-  const pan=pdPanel();document.body.classList.toggle("ps",/playstation|dualsense|dualshock|054c|sony/i.test(g.id||""));if(PD.pan!==pan){PD.pan=pan;PD.t=.15;pdFocus(null)}
+  const pan=pdPanel();if(!pan&&hit(11)&&(mode==="walk"&&!(MS.cur&&MS.cur.foot)))viewFlip();document.body.classList.toggle("ps",/playstation|dualsense|dualshock|054c|sony/i.test(g.id||""));if(PD.pan!==pan){PD.pan=pan;PD.t=.15;pdFocus(null)}
   if(PD.t>0)PD.t-=dt;
   if(pan){if(PD.mv){input.mx=input.mz=0;PD.mv=0}
     const wheel=document.body.classList.contains("wheelOn")&&typeof invAim==="function";

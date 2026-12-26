@@ -157,3 +157,8 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_fx.js`: all flames, smoke, embers and blasts in one draw call. Burning things char and glow in the cracks (`BURNU` in `_illu.js`). Fire keeps its colour at night (`fm` in `_post.js`).
 - `_body.js`: lean, bank, breath, weight shift, feet on uneven ground, tuck and spread in the air, knees that give on landing, dust.
 - Not checked: real iPhone, frame rate on a real device, fire shared between friends.
+
+## Q. The paint match with friends (26 Dec)
+- `_mnet.js`: the host keeps the match; friends send place, weapon, hits (`me`, `ht`, `pl`, `df`), the host sends rounds, places twelve times a second, hits and the end (`rd`, `ss`, `hp`, `plant`, `boom`, `end`, `over`). Your own side is always team 0 and blue on your own phone (`SK.flip`).
+- Up to five friends on either side, the computer fills the rest; somebody who comes late is in from the next round, somebody who leaves is replaced at once.
+- `test/match.py` (also with `LATE=1`) plays it between two browsers. Not tried: more than two real phones, a slow network.

@@ -52,7 +52,7 @@ function rgPose(R){const B=R.B,P=R.p,W=R.W,l0=R.l0,g=B.Hips.parent;g.updateWorld
   for(const[s,a,e,h,u,k,f]of[["Left",3,5,7,9,11,13],["Right",4,6,8,10,12,14]]){const sh=B[s+"Shoulder"],sw=sh?W[s+"Shoulder"].copy(top).multiply(l0[s+"Shoulder"]):top;const x=aim(s+"Arm",sw,d(a,e));aim(s+"ForeArm",x,d(e,h));const y=aim(s+"UpLeg",W.Hips,d(u,k)),z=aim(s+"Leg",y,d(k,f)),F=B[s+"Foot"];if(F){// the foot lies down with the rest instead of standing through the ground
       _r1.copy(R.ch[s+"Foot"]).applyQuaternion(l0[s+"Foot"]).applyQuaternion(z).normalize();const l=.15*R.k,lo=(R.f[f]+.03*R.k-P[f].y)/l;_r4.copy(P[f]).sub(P[k]).normalize();if(R.t>.4)_r1.lerp(_r4,.28*Math.min(1,(R.t-.4)*2)).normalize();if(_r1.y<lo){const H=Math.hypot(_r1.x,_r1.z)||.001,Y=Math.max(-.98,Math.min(.98,lo)),q=Math.sqrt(1-Y*Y)/H;_r1.set(_r1.x*q,Y,_r1.z*q)}aim(s+"Foot",z,_r3.copy(_r1))}}
   if(R.liv)B.Spine01&&B.Spine01.rotateX(Math.sin(T*2.1)*.018)}
-function rgWake(R){if(R.ph===3){R.ph=2;R.sl=0;R.t=Math.max(R.t,.5);R.st0=1}}
+function rgWake(R){if(R.ph===3){R.ph=2;R.sl=0;R.t=R.t>4?.5:Math.max(R.t,.5);R.st0=1}}
 // push a lying body: walking into it, a blow, a blast
 function ragPush(R,x,y,z,vx,vy,vz,rad){if(!R||!R.p)return;rgWake(R);R.sl=0;const h=1/90;R.p.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y,p.z-z),k=Math.max(0,1-d/rad);if(k>0){R.x[i].x-=vx*k*h;R.x[i].y-=vy*k*h;R.x[i].z-=vz*k*h}})}
 function ragTick(dt){for(let i=RG.L.length-1;i>=0;i--){const R=RG.L[i];if(!R.on||!R.o.parent){RG.L.splice(i,1);continue}if(R.ph===1){if(!AONE.includes(R.cl)){R.cl=null;rgGo(R);continue}if(R.cl.t>=R.ln)rgGo(R);else if(dt>.001){R.pp=rgRead(R);R.pd=0;R.pf=1}continue}

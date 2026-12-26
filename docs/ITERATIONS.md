@@ -172,3 +172,11 @@ The game can be kept on the device (`_app.js`, `sw.js`, made by `tools/mk_sw.py`
 - `_wardrobe.js`: hats, glasses, things on your back, any colour; weapons and tools. The match sets weapon values itself: read the unimproved ones with `wpRaw`.
 - `_same.js`: animals, people and new villages stand in the same place for friends.
 - Tests: `test/land_together.py` covers pieces, roads, cars, clothes, clock and animals between two browsers. Not tried: real phones, frame rate with many own pieces, real controllers in cars.
+
+## S. Water, wheels, rock and ice (26 December)
+- Swimming, diving and breath; sprint; cars that can be tuned, with a boost; tyres that really slide; a sled to pull or slide on; people in the back of the pick-up.
+- Whatever a car hits is thrown by that very push: people with loose limbs, animals that tumble and get up, things that fly, trees that go over. Roads carry you.
+- People no longer follow you: they talk to each other, rest, eat, look at the water, and say hello once.
+- Building on foot: the shelf folds away, stick and jump come back.
+- Ore lies in veins, with clues above it and flakes of gold in the river. Caves have brooks, crystals, old mines and lava. Down there: a compass, a wider view, joints in the rock.
+- The land goes on outside the old one, different in every world: a fjord with falls, a glacier with a lake of bergs, and mesas, stone pillars or craters.

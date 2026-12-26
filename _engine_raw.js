@@ -443,12 +443,12 @@ function frame(now){
     const fx=-Math.sin(st.yaw),fz=-Math.cos(st.yaw),rx=Math.cos(st.yaw),rz=-Math.sin(st.yaw);
     const mg=Math.max(Math.hypot(mx,mz),.001);let vx=(fx*-mz+rx*mx)/mg,vz=(fz*-mz+rz*mx)/mg;
     if(autoV){vx=autoV[0];vz=autoV[1]}
-    const ox=st.px,oz=st.pz;{const q=Math.min(1,dt*(autoV?16:11)),u=bagSpeed();PV.x+=(vx*sp*u-PV.x)*q;PV.z+=(vz*sp*u-PV.z)*q}[st.px,st.pz]=collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);if(dt>0){PV.x=(st.px-ox)/dt;PV.z=(st.pz-oz)/dt;const w=Math.hypot(PV.x,PV.z);if(w>9){PV.x*=9/w;PV.z*=9/w}}moving=true;
+    const ox=st.px,oz=st.pz;{const q=Math.min(1,dt*(autoV?16:11)*icy()),u=bagSpeed();PV.x+=(vx*sp*u-PV.x)*q;PV.z+=(vz*sp*u-PV.z)*q}[st.px,st.pz]=collide(st.px+PV.x*dt,st.pz+PV.z*dt,0.35);if(dt>0){PV.x=(st.px-ox)/dt;PV.z=(st.pz-oz)/dt;const w=Math.hypot(PV.x,PV.z);if(w>9){PV.x*=9/w;PV.z*=9/w}}moving=true;
     if(autoV){const prog=Math.hypot(st.px-ox,st.pz-oz);if(prog<sp*dt*0.3)walkTo.stuck+=dt;else walkTo.stuck=0}
     const want=Math.atan2(vx,vz);let d=want-facing;d=Math.atan2(Math.sin(d),Math.cos(d));facing+=d*Math.min(1,dt*10);
     if(player){play(player,run?"run":"walk",0.22);if(player.act.walk)player.act.walk.timeScale=Math.max(.6,sp/.78);if(player.act.run)player.act.run.timeScale=Math.max(.7,Math.min(2.2,sp/2.6))}
     const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;SWI.on||Snd.step()}}
-  else{plV=0;if((mode==="walk"||mode==="build")&&Math.hypot(PV.x,PV.z)>.08&&!US&&!IN.lv){const q=Math.max(0,1-dt*9);PV.x*=q;PV.z*=q;const a=st.px,b=st.pz;[st.px,st.pz]=collide(a+PV.x*dt,b+PV.z*dt,.35)}else PV.x=PV.z=0;if(player)play(player,"idle",0.26)}
+  else{plV=0;if((mode==="walk"||mode==="build")&&Math.hypot(PV.x,PV.z)>.08&&!US&&!IN.lv){const q=Math.max(0,1-dt*9*icy());PV.x*=q;PV.z*=q;const a=st.px,b=st.pz;[st.px,st.pz]=collide(a+PV.x*dt,b+PV.z*dt,.35)}else PV.x=PV.z=0;if(player)play(player,"idle",0.26)}
   const gy=floorAt(st.px,st.pz);
   if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
   // --- camera ---

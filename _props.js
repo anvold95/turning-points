@@ -7,7 +7,7 @@ const PROPSETS={athens:[["p_house_greek",5,3,2.6,"edge"],["p_house_greek",8.5,7,
  cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_palm",6.5,4,0.5,"any"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
  konigsberg:[["p_house_konig",11.049999999999999,9,2.7,"far"],["p_oak",5.5,4,0.8,"any"],["p_carriage",2.4,1,1.6,"any"]],
  paris1791:[["p_house_paris",12.75,9,2.4,"far"],["p_oak",5.5,3,0.8,"any"],["p_carriage",2.4,2,1.6,"any"],["p_cart",1.7,1,1.3,"any"]],
- paris1943:[["p_house_paris",12.75,9,2.4,"far"],["p_car_1943",1.6,2,1.7,"any"]],
+ paris1943:[["p_house_paris",12.75,9,2.4,"far"]],
  jerusalem:[["p_house_jeru",9.35,9,2.7,"far"],["p_palm",6.5,2,0.5,"any"],["p_cypress",6.5,2,0.6,"edge"],["p_olive",4,1,0.7,"any"],["p_car_1961",1.45,2,1.6,"any"]],
  today:[["p_house_today",11.9,9,2.8,"far"],["p_oak",5.5,4,0.8,"any"],["p_car_today",1.5,3,1.6,"any"]]};
 const PROPS=[];

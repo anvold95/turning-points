@@ -91,15 +91,20 @@ EAVES = FL[-1]
 NF = len(FL) - 1  # floors including the shop floor
 FY = -D / 2                              # facade plane y
 
+def win_h(f):
+    """how tall the windows of a floor are: there has to be room above them for the frame, the pediment and the string course (or balcony brackets) of the next floor"""
+    return (FL[f + 1] - FL[f]) - (1.25 if f == 1 else 0.95 if f >= NF - 2 else 0.75)
 # ---------------------------------------------------------------- the stone block with real window openings
 body = box("body", W, D, EAVES, (0, 0, EAVES / 2), STONE)
 cutters = []
 for f in range(1, NF):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
+    z0 = FL[f] + 0.05; h = win_h(f)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         c = box("c", 1.28, 1.2, h, (x, FY, z0 + h / 2), STONE)
         boolean_cut(body, c)
+if SHOPK == "flore":   # the cafe itself: a room behind the arches, furnished by blender/paris43.py
+    boolean_cut(body, box("c", W - 1.2, 8.2, 3.9, (0, FY + 0.5 + 4.1, 1.9), STONE))
 # the shop floor: tall arched-headed openings for the café front
 for b in range(BAYS):
     x = -W / 2 + BAY * (b + 0.5)
@@ -113,7 +118,7 @@ bev = body.modifiers.new("bev", "BEVEL"); bev.width = 0.025; bev.segments = 2; b
 
 # window glass and frames set back in the reveals, warm rooms behind
 for f in range(1, NF):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
+    z0 = FL[f] + 0.05; h = win_h(f)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         box("room", 1.24, 0.6, h, (x, FY + 0.75, z0 + h / 2), INSIDE)
@@ -133,6 +138,7 @@ for f in range(1, NF):
 P_STRING = profile_curve("p_string", [(0, 0), (0.12, 0), (0.18, 0.06), (0.18, 0.16), (0.1, 0.22), (0, 0.22)])
 P_CORNICE = profile_curve("p_cornice", [(0, 0), (0.1, 0), (0.16, 0.08), (0.2, 0.08), (0.42, 0.3), (0.62, 0.36), (0.66, 0.5), (0, 0.5)])
 P_ARCH = profile_curve("p_arch", [(0, 0), (0.09, 0), (0.12, 0.03), (0.12, 0.09), (0.16, 0.12), (0.16, 0.2), (0, 0.2)])
+P_PED = profile_curve("p_ped", [(0, 0), (0.12, 0), (0.17, 0.04), (0.22, 0.05), (0.22, 0.10), (0, 0.10)])
 P_SILL = profile_curve("p_sill", [(0, 0), (0.16, 0), (0.2, 0.05), (0.2, 0.12), (0, 0.12)])
 def along_facade(z, ext=0.0):
     return [(-W / 2 - ext, FY, z), (W / 2 + ext, FY, z)]
@@ -144,19 +150,20 @@ for f in range(1, NF):
 sweep("cornice", along_facade(EAVES - 0.5, 0.35), P_CORNICE, STONE2)
 # window architraves (a moulded frame around each opening) and sills; pediments on the noble floor
 for f in range(1, NF):
-    z0 = FL[f] + 0.05; h = (FL[f + 1] - FL[f]) - (0.75 if f < NF - 1 else 0.6)
+    z0 = FL[f] + 0.05; h = win_h(f)
     for b in range(BAYS):
         x = -W / 2 + BAY * (b + 0.5)
         hw = 0.64 + 0.1
         sweep("arch", [(x - hw, FY, z0), (x - hw, FY, z0 + h + 0.1), (x + hw, FY, z0 + h + 0.1), (x + hw, FY, z0)], P_ARCH, STONE2)
         sweep("sill", [(x - 0.85, FY, z0 - 0.12), (x + 0.85, FY, z0 - 0.12)], P_SILL, STONE2)
         if f == 1:
-            # a triangular pediment on brackets over each noble-floor window
-            pz = z0 + h + 0.3
-            sweep("ped", [(x - 0.95, FY, pz), (x, FY, pz + 0.55), (x + 0.95, FY, pz)], P_STRING, STONE2)
-            sweep("pedb", [(x - 0.95, FY, pz), (x + 0.95, FY, pz)], P_STRING, STONE2)
-            for sx in (-0.88, 0.88):
-                box("console", 0.16, 0.3, 0.42, (x + sx, FY - 0.15, pz - 0.2), STONE2, 0.02)
+            # a triangular pediment on brackets over each noble-floor window; it ends well below the string course of the floor above
+            pz = z0 + h + 0.32
+            sweep("pedb", [(x - 0.98, FY, pz), (x + 0.98, FY, pz)], P_PED, STONE2)
+            sweep("ped", [(x - 1.0, FY, pz + 0.10), (x, FY, pz + 0.38), (x + 1.0, FY, pz + 0.10)], P_PED, STONE2)
+            me = bpy.data.meshes.new("tym"); me.from_pydata([(x - .9, FY - .05, pz + .1), (x + .9, FY - .05, pz + .1), (x, FY - .05, pz + .4), (x - .9, FY + .02, pz + .1), (x + .9, FY + .02, pz + .1), (x, FY + .02, pz + .4)], [], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]); me.materials.append(STONE); link(bpy.data.objects.new("tym", me))
+            for sx in (-0.86, 0.86):
+                box("console", 0.14, 0.2, 0.34, (x + sx, FY - 0.1, pz - 0.17), STONE2, 0.02); box("console", 0.11, 0.12, 0.16, (x + sx, FY - 0.06, pz - 0.40), STONE2, 0.02)
         if 1 < f < NF - 1:
             # a French balconette: a short wrought-iron rail across the lower part of the window
             box("rail", 1.3, 0.04, 0.04, (x, FY - 0.12, z0 + 0.95), IRON)
@@ -231,7 +238,7 @@ if SHOPK == "none":
             for k in range(6):
                 box("grille", 0.03, 0.03, 2.0, (x - w / 2 + 0.2 + k * (w - 0.4) / 5, FY + 0.2, 2.3), IRON)
 # ---------------------------------------------------------------- the shop front
-for b in (range(BAYS) if SHOPK != "none" else []):
+for b in (range(BAYS) if SHOPK == "shop" else []):
     x = -W / 2 + BAY * (b + 0.5)
     w = BAY - 0.9
     box("shopglass", w, 0.03, 3.4, (x, FY + 0.35, 1.85), GLASS)
@@ -246,12 +253,7 @@ for b in (range(BAYS) if SHOPK != "none" else []):
         box("panel", w / 2 - 0.2, 0.05, 0.45, (x + sx, FY + 0.2, 0.45), SHOP, 0.03)
     box("sj", 0.08, 0.14, 2.0, (x, FY + 0.3, 1.85), SHOP, 0.015)
 # the fascia (with the name in raised letters on the Flore; other shops get their sign painted on in the game)
-if SHOPK != "none": box("fascia", W - 0.4, 0.2, 0.7, (0, FY - 0.05, 4.0), SHOP, 0.03)
-if SHOPK == "flore":
-    bpy.ops.object.text_add(location=(0, FY - 0.16, 3.78), rotation=(math.pi / 2, 0, 0))
-    t = bpy.context.object; t.data.body = "CAFÉ DE FLORE"; t.data.align_x = "CENTER"; t.data.size = 0.5; t.data.extrude = 0.02
-    t.data.materials.append(GOLD)
-    bpy.ops.object.convert(target="MESH")
+if SHOPK != "none": box("fascia", W - 0.4, 0.2, 0.42, (0, FY - 0.05, 3.86), SHOP, 0.03)
 if os.environ.get("AWNING"):
     pass  # the game builds the Flore's glazed terrace and canopy in front of this facade
 # planters of clipped box hedges along the noble-floor balcony, as at the Flore

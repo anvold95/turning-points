@@ -5,7 +5,6 @@ test/*.png
 test/shots/
 meshy_output/
 test/node_modules
-m/haussmann_flore.glb
 native/pc/node_modules
 native/pc/game
 native/xbox/game

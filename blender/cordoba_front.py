@@ -6,7 +6,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _kit import *
 KIND = os.environ.get("KIND", "front"); FR = KIND == "front"
-W = M("stone_light", (0.80, 0.71, 0.55), .8); R = M("brick_red", (0.42, 0.10, 0.055), .9); K = M("stone", (0.62, 0.53, 0.38), .8); C = M("marble_pink", (0.45, 0.24, 0.20), .4); C2 = M("marble", (0.68, 0.64, 0.58), .4)
+W = M("stone_light", (0.80, 0.71, 0.55), .8); R = M("brick_red", (0.60, 0.16, 0.09), .9); K = M("stone", (0.62, 0.53, 0.38), .8); C = M("marble_pink", (0.45, 0.24, 0.20), .4); C2 = M("marble", (0.68, 0.64, 0.58), .4)
 SP, D, CZ, RI, RO, TOP = (5.44, .90, 4.50, 1.92, 2.52, 7.75) if FR else (3.57, .62, 4.42, 1.34, 1.72, 8.18)
 A0 = .52 if FR else .50; ZS = CZ - RI * math.sin(A0); XJ = RI * math.cos(A0)      # how far the circle runs on below its centre: the horseshoe
 def poly(P, d, m, y=0):

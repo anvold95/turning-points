@@ -98,23 +98,31 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   instGLB("m/cgal.glb",galL);
   {const AW=5.44,X0=-51.7,X1=51.7,NB=32,SP=2.32,Z0=2,Z1=Z0+NB*SP+1.4,H=7.4,MX=X0+AW*5.5;  // 19 aisles after Almanzor; the mihrab stays on the axis of the first 11
    for(const x of [X0,X1]){bbox(1.2,H+0.6,Z1-Z0,wallM,x,(H+0.6)/2,(Z0+Z1)/2,0);for(let z=Z0+2;z<Z1;z+=7)bbox(1.6,H,1.8,stoneM,x+(x<0?-1.2:1.2),H/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
-   bbox(X1-X0+1.2,H+0.6,1.2,wallM,0,(H+0.6)/2,Z1,0);for(let x=X0+3;x<X1;x+=7)bbox(1.8,H,1.6,stoneM,x,H/2,Z1+1.2,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
+   {const a=X0-.6,b=X1+.6,m=MX;bbox(m-1.15-a,H+.6,1.2,wallM,(a+m-1.15)/2,(H+.6)/2,Z1,0);bbox(b-m-1.15,H+.6,1.2,wallM,(b+m+1.15)/2,(H+.6)/2,Z1,0);bbox(2.3,H+.6-3.7,1.2,wallM,m,(H+.6+3.7)/2,Z1,0);bbox(3.4,4.4,.4,wallM,m,2.2,Z1+1.7,0);for(const q of[-1,1])bbox(.4,4.4,1.3,wallM,m+q*1.5,2.2,Z1+1.1,0);bbox(3.6,.3,2,roofA,m,4.45,Z1+1.1,0)}
+   for(let x=X0+3;x<X1;x+=7)if(Math.abs(x-MX)>3)bbox(1.8,H,1.6,stoneM,x,H/2,Z1+1.2,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the forest of columns: 18 arcades of 32 bays (blender/cordoba_bay.py), drawn as instances in cells of eight bays so what is behind you is not drawn
-   {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
+   {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){if(k>2&&k<7&&i>28)continue;const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
     for(const c in cells)instGLB("m/cbay"+c[0]+".glb",cells[c])}
    // the front to the court: every aisle open under one great horseshoe arch
    instGLB("m/cfront.glb",Array.from({length:19},(_,k)=>[X0+AW*(k+0.5),0,Z0-0.4,0,1,1,1]));
-   // a gabled tile roof over every aisle, painted beams under it
-   for(let k=0;k<19;k++){const w=AW,cx=X0+AW*(k+0.5),rh=1.5,L=Math.hypot(w/2+0.15,rh),ang=Math.atan2(rh,w/2+0.15);
-     for(const sd of[-1,1]){const g=new THREE.BoxGeometry(L,0.16,Z1-Z0+1);g.translate(-sd*L/2,0,0);g.rotateZ(-sd*ang);B(g,roofA,cx+sd*(w/2+0.15),H+0.1,(Z0+Z1)/2,0,0,0,1,1,1)}
-     bbox(w-0.6,0.1,Z1-Z0,mat(0x8a5a3a,0.9),cx,H-0.35,(Z0+Z1)/2,0)}
-   {const bm2=mat(0x5a3420,0.9);const n=Math.floor((Z1-Z0)/1.6),im=new THREE.InstancedMesh(new THREE.BoxGeometry(X1-X0,0.22,0.2),bm2,n),m4=new THREE.Matrix4();for(let i=0;i<n;i++)im.setMatrixAt(i,m4.makeTranslation(0,H-0.5,Z0+0.8+i*1.6));im.raycast=()=>{};scene.add(im)}
+   // the maqsura of al-Hakam II (965): screens of crossing arches, three ribbed domes, the mihrab with its mosaics between two doors
+   const MZ=Z1-0.6-5.44,inM=k=>k>3&&k<7;instGLB("m/cmscreen.glb",[4,5,6].map(k=>[X0+AW*(k+.5),0,MZ,0,1,1,1]).concat([4,5,6,7].map(k=>[X0+AW*k,0,MZ+2.72,Math.PI/2,1,1,1])));
+   instGLB("m/cmdome.glb",[[MX,7.62,MZ+2.72,0,1,1.12,1],[MX-AW,7.62,MZ+2.72,0,1,.86,1],[MX+AW,7.62,MZ+2.72,0,1,.86,1]]);
+   instGLB("m/cmmihrab.glb",[[MX,0,Z1-0.6,0,1,1,1]]);
+   for(const q of[-1,1]){const l=new THREE.PointLight(0xffdca0,.7,8,1.5);l.position.set(MX+q*1.2,4.6,Z1-3);scene.add(l)}
+   for(const[a,b]of[[MZ,Z1]])for(const q of[-1,1])bbox(.5,1.3,b-a,wallM,MX+q*AW*1.5,8.2,(a+b)/2,0);bbox(AW*3+.5,1.3,.5,wallM,MX,8.2,MZ,0);
+   // a gabled tile roof over every aisle, painted beams under it; gutters of lead between the roofs, a row of ridge tiles on each
+   const ridge=mat(0xb8622f,.9),lead=mat(0x5b4a4c,.8);
+   for(let k=0;k<19;k++){const w=AW,cx=X0+AW*(k+0.5),rh=1.5,Ze=inM(k)?MZ-.2:Z1+.5,Zs=Z0-.5,Lz=Ze-Zs,Zc=(Ze+Zs)/2,L=Math.hypot(w/2+0.15,rh),ang=Math.atan2(rh,w/2+0.15);
+     for(const sd of[-1,1]){const g=new THREE.BoxGeometry(L,0.16,Lz);g.translate(-sd*L/2,0,0);g.rotateZ(-sd*ang);B(g,roofA,cx+sd*(w/2+0.15),H+0.1,Zc,0,0,0,1,1,1)}
+     bbox(.34,.2,Lz+.1,ridge,cx,H+0.1+rh+.06,Zc,0);if(k)bbox(.5,.12,Lz,lead,cx-w/2,H+.24,Zc,0);
+     bbox(w-0.6,0.1,Ze-Z0,mat(0x8a5a3a,0.9),cx,H-0.35,(Z0+Ze)/2,0)}
+   {const bm2=mat(0x5a3420,0.9);const n=Math.floor((Z1-Z0)/1.6),im=new THREE.InstancedMesh(new THREE.BoxGeometry(X1-X0,0.22,0.2),bm2,n+9),m4=new THREE.Matrix4();let c=0;const S1=new THREE.Matrix4();for(let i=0;i<n;i++){const z=Z0+0.8+i*1.6;if(z<MZ-.2)im.setMatrixAt(c++,m4.makeTranslation(0,H-0.5,z));else for(const[a,b]of[[X0,MX-AW*1.5],[MX+AW*1.5,X1]])im.setMatrixAt(c++,m4.makeTranslation((a+b)/2,H-0.5,z).multiply(S1.makeScale((b-a)/(X1-X0),1,1)))}im.count=c;im.raycast=()=>{};scene.add(im)}
    {const g=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,Z1-Z0),mat(0xd8c4a0,0.9));photo(g.material,"paving",{rep:26,tint:0xe0cfae});g.rotation.x=-Math.PI/2;g.position.set(0,0.02,(Z0+Z1)/2);g.receiveShadow=true;scene.add(g)}
    for(let k=1;k<18;k+=3)for(let z=10;z<Z1-4;z+=16){const x=X0+AW*(k+0.5);mesh(new THREE.CylinderGeometry(0.012,0.012,2.6,5),M.gold,x,5.7,z,false,false);mesh(new THREE.TorusGeometry(0.55,0.05,6,24),M.gold,x,4.4,z,false,false).rotation.x=Math.PI/2;for(let q=0;q<8;q++){const a=q*0.785;mesh(new THREE.SphereGeometry(0.07,8,6),mat(0xffe0a0,0.4,{emissive:0xffb050,emissiveIntensity:1.6}),x+Math.cos(a)*0.55,4.36,z+Math.sin(a)*0.55,false,false)}}
    // the mihrab: a horseshoe niche framed in gold mosaic in the qibla wall
-   {const gold=mat(0xd8a640,0.35,{metalness:0.5,emissive:0x5a3a08}),z=Z1-0.62;bbox(4.4,6.2,0.2,gold,MX,3.1,z,0);bbox(2.2,3.4,0.25,mat(0x241a12,0.9),MX,1.9,z-0.05,0);B(hsGeo,gold,MX,3.6,z-0.2,0,0,0,0.75,0.9,1);
-    for(let k=0;k<7;k++)bbox(0.4,0.6,0.22,vous,MX-1.6+k*0.53,5.7,z-0.06,0);
-    for(const [dx,dz,r] of [[0,-3.6,2.7],[-5.4,-3.6,2.2],[5.4,-3.6,2.2],[0,-29,2.6]]){const dm=new THREE.Mesh(new THREE.SphereGeometry(r,8,6,0,Math.PI*2,0,Math.PI/2),roofA);dm.scale.y=0.75;dm.position.set(MX+dx,H+2.6,Z1+dz);dm.castShadow=true;scene.add(dm);mesh(new THREE.CylinderGeometry(r+0.1,r+0.1,2.4,8),wallM,MX+dx,H+1.5,Z1+dz)}}}
+   // the lantern of the older crossing, where al-Hakam's part begins
+   instGLB("m/cmdome.glb",[[MX,H+.9,Z1-29,0,1,.9,1]])}
   // the minaret of Abd al-Rahman III on the north wall, 47 m high: twin windows in tiers, a second stage, the gilded apples on top
   {const mx=-21.8,mz=-47.5;bbox(6.8,26,6.8,stoneM,mx,13,mz);bbox(7.5,0.6,7.5,stoneM,mx,26.2,mz);for(let q=0;q<5;q++)for(const [dx,dz] of [[-3.2+q*1.6,-3.3],[-3.2+q*1.6,3.3],[-3.3,-3.2+q*1.6],[3.3,-3.2+q*1.6]])bbox(0.8,1,0.8,stoneM,mx+dx,27,mz+dz,0);bbox(3.8,7,3.8,wallM,mx,30,mz);bbox(4.3,0.4,4.3,stoneM,mx,33.6,mz);
    {const dm=mesh(new THREE.SphereGeometry(1.9,16,10,0,6.3,0,1.6),roofA,mx,33.8,mz)}for(let k=0;k<3;k++)mesh(new THREE.SphereGeometry(0.42-k*0.09,12,10),M.gold,mx,36+k*0.75,mz);

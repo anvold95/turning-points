@@ -34,17 +34,20 @@ def ring(cz, r0, r1, a0, a1, n, dx, clip, cc=None):
     for i in range(n):
         A = [a0 + (a1 - a0) * (i + q / 2) / n for q in range(3)]; P = [(C0 + hit(a, r0) * cos(a), cc + hit(a, r0) * sin(a)) for a in A] + [(C0 + hit(a, r1) * cos(a), cc + hit(a, r1) * sin(a)) for a in A[::-1]]
         slab([(max(-SP + clip, min(-clip, y)), z) for y, z in P], dx + (.03 if i % 2 else 0), R if i % 2 else W)
-ring(3.93, 1.18, 1.74, .28, pi - .28, 13, .50, .17)
-for s_ in (0, 1):
-    P = [(C0 + 1.18 * cos(a), 3.93 + 1.18 * sin(a)) for a in (-.35, -.14, .07, .28)] + [(-.17, 3.93 + 1.28 * sin(.28) * 1.02), (-.17, 3.53)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in P], .50, W)
-    # brick courses at the foot of the pier
-    for q in range(2): bx(-.285, .285, *((-.175, .175) if s_ == 0 else (-.175, .175)), 3.60 + q * .16, 3.67 + q * .16, R) if s_ == 0 else None
-ring(6.03, 1.22, 1.73, .80, pi - .80, 11, .86, .0, 5.60)
-# the plain feet of the upper arch, wall between the arches, three thin mouldings over the bricks
-for s_ in (0, 1):
-    P = [(C0 + 1.22 * cos(a), 6.03 + 1.22 * sin(a)) for a in (0, .2, .4, .56)] ; Q_ = [(-.0, 5.97)] + [(P[0][0], 5.97)] + P + [(0, 7.05)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in Q_], .82, W)
-    P = [(C0 + 1.62 * cos(pi / 2 - (pi / 2 - .5) * i / 7), 6.03 + 1.62 * sin(pi / 2 - (pi / 2 - .5) * i / 7)) for i in range(8)]; Q_ = P + [(0, 6.8), (0, 7.95), (C0, 7.95)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in Q_], .74, W)
-for r in (1.76, 1.85):
-    for i in range(12):
-        A = [.58 + (pi - 1.16) * (i + q) / 12 for q in (0, 1)]; slab([(max(-SP, min(0, C0 + q * cos(a))), 6.03 + q * sin(a)) for q, a in ((r, A[0]), (r, A[1]), (r + .05, A[1]), (r + .05, A[0]))], .88 if r > 1.8 else .92, K)
-finish("m/_raw_cbay%d.glb" % V, samples=16)
+if os.environ.get("END"):
+    bx(-.27, .27, -1.02, .17, 3.53, 7.95, W); bx(-.41, .41, -.10, .17, 5.97, 7.95, W); bx(-.30, .30, -1.02, -.36, 0, 3.53, W); bx(-.34, .34, -1.02, -.32, 3.33, 3.53, K)
+else:
+    ring(3.93, 1.18, 1.74, .28, pi - .28, 13, .50, .17)
+    for s_ in (0, 1):
+        P = [(C0 + 1.18 * cos(a), 3.93 + 1.18 * sin(a)) for a in (-.35, -.14, .07, .28)] + [(-.17, 3.93 + 1.28 * sin(.28) * 1.02), (-.17, 3.53)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in P], .50, W)
+        # brick courses at the foot of the pier
+        for q in range(2): bx(-.285, .285, *((-.175, .175) if s_ == 0 else (-.175, .175)), 3.60 + q * .16, 3.67 + q * .16, R) if s_ == 0 else None
+    ring(6.03, 1.22, 1.73, .80, pi - .80, 11, .86, .0, 5.60)
+    # the plain feet of the upper arch, wall between the arches, three thin mouldings over the bricks
+    for s_ in (0, 1):
+        P = [(C0 + 1.22 * cos(a), 6.03 + 1.22 * sin(a)) for a in (0, .2, .4, .56)] ; Q_ = [(-.0, 5.97)] + [(P[0][0], 5.97)] + P + [(0, 7.05)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in Q_], .82, W)
+        P = [(C0 + 1.62 * cos(pi / 2 - (pi / 2 - .5) * i / 7), 6.03 + 1.62 * sin(pi / 2 - (pi / 2 - .5) * i / 7)) for i in range(8)]; Q_ = P + [(0, 6.8), (0, 7.95), (C0, 7.95)]; slab([(y, z) if s_ == 0 else (-SP - y, z) for y, z in Q_], .74, W)
+    for r in (1.76, 1.85):
+        for i in range(12):
+            A = [.58 + (pi - 1.16) * (i + q) / 12 for q in (0, 1)]; slab([(max(-SP, min(0, C0 + q * cos(a))), 6.03 + q * sin(a)) for q, a in ((r, A[0]), (r, A[1]), (r + .05, A[1]), (r + .05, A[0]))], .88 if r > 1.8 else .92, K)
+finish("m/_raw_cbay%s.glb" % ("E" if os.environ.get("END") else V), samples=16)

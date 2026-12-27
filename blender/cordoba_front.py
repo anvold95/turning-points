@@ -7,6 +7,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _kit import *
 KIND = os.environ.get("KIND", "front"); FR = KIND == "front"
 W = M("stone_light", (0.80, 0.71, 0.55), .8); R = M("brick_red", (0.60, 0.16, 0.09), .9); K = M("stone", (0.62, 0.53, 0.38), .8); C = M("marble_pink", (0.45, 0.24, 0.20), .4); C2 = M("marble", (0.68, 0.64, 0.58), .4)
+if KIND == "win":   # a twin window for the minaret: two horseshoes on a slim column in a square frame, dark behind.  Front = -Y, back at y = 0
+    DK = M("inside_dark", (.05, .045, .05), .95)
+    def pol(P, y0, y1, m):
+        bm = bmesh.new(); a = [bm.verts.new((x, y0, z)) for x, z in P]; b = [bm.verts.new((x, y1, z)) for x, z in P]; bm.faces.new(a); bm.faces.new(b[::-1]); n = len(P)
+        for k in range(n): j = (k + 1) % n; bm.faces.new((a[k], b[k], b[j], a[j]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); mesh_from_bm(nm("p"), bm, m)
+    bx(-1.0, 1.0, -.06, .02, 0, 1.75, DK); pi = math.pi
+    for s in (-1, 1):
+        cx = s * .50; ri, ro = .38, .60; a0 = -.42
+        for i in range(11):
+            t = [a0 + (pi - 2 * a0) * (i + q / 2) / 11 for q in range(3)]; c = lambda x: max(min(x, .5), -.5)
+            pol([(cx + ri * math.cos(u), 1.30 + ri * math.sin(u)) for u in t] + [(cx + c(ro * math.cos(u)), 1.30 + ro * math.sin(u)) for u in t[::-1]], -.20 - (.02 if i % 2 else 0), 0, R if i % 2 else W)
+        bx(*sorted((s * .86, s * 1.12)), -.18, 0, 0, 1.16, W); bx(*sorted((s * .82, s * 1.14)), -.22, 0, 1.06, 1.16, K); bx(*sorted((s * 1.02, s * 1.16)), -.22, 0, 0, 2.12, K)
+    lathe("s", [(.09, 0), (.07, .10), (.065, .84), (.12, 1.02), (.15, 1.06), (.15, 1.16), (0, 1.16)], C, (0, -.10, 0), 10); bx(-1.16, 1.16, -.22, 0, 2.02, 2.16, K); bx(-1.25, 1.25, -.28, 0, -.16, 0, K); bx(-1.02, 1.02, -.05, 0, 1.75, 2.02, W)
+    finish("m/_raw_cwin.glb", samples=16); sys.stdout.flush(); os._exit(0)
 SP, D, CZ, RI, RO, TOP = (5.44, .90, 4.50, 1.92, 2.52, 7.75) if FR else (3.57, .62, 4.42, 1.34, 1.72, 8.18)
 A0 = .52 if FR else .50; ZS = CZ - RI * math.sin(A0); XJ = RI * math.cos(A0)      # how far the circle runs on below its centre: the horseshoe
 def poly(P, d, m, y=0):

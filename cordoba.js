@@ -85,12 +85,14 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   const roofA=smat("andalus","roofM"),colG=new THREE.CylinderGeometry(0.22,0.25,3.4,14),capG=new THREE.CylinderGeometry(0.36,0.28,0.32,14);
   const T=(x,z,ry)=>new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(1,1,1));
   // a courtyard gallery: columns and horseshoe arches along local x at local z=0, a back wall at local z=-4.6 with an optional gateway, a flat roof
+  const wbox=(bm,lx0,lx1,lz0,lz1)=>{const P=[[lx0,lz0],[lx1,lz0],[lx0,lz1],[lx1,lz1]].map(([a,b])=>new THREE.Vector3(a,0,b).applyMatrix4(bm));addBox(Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),Math.min(...P.map(p=>p.z)),Math.max(...P.map(p=>p.z)))};
   const galL=[];
   function gallery(bm,n,sp,gap){for(let i=0;i<n;i++){const x=i*sp;B(colG,stoneM,x,1.7,0,0,0,0,1,1,1,bm);B(capG,stoneM,x,3.5,0,0,0,0,1,1,1,bm);
       if(i<n-1){const p=new THREE.Vector3(x+sp/2,0,0).applyMatrix4(bm);galL.push([p.x,0,p.z,Math.atan2(bm.elements[8],bm.elements[10]),1,1,1])}}
     const L=(n-1)*sp;const seg=(a,b)=>{if(b>a)bbox(b-a,8.2,1.0,wallM,(a+b)/2,4.1,-4.6,0,bm)};if(gap!=null){seg(-0.6,gap-1.78);seg(gap+1.78,L+0.6);for(const q of[-1,1])bbox(0.61,3.78,1.0,wallM,gap+q*1.48,1.89,-4.6,0,bm);const p=new THREE.Vector3(gap,0,-4.6).applyMatrix4(bm);galL.push([p.x,0,p.z,Math.atan2(bm.elements[8],bm.elements[10]),1,1,1.6])}else seg(-0.6,L+0.6);
-    bbox(L+1.4,0.45,5.4,stoneM,L/2,8.4,-2.2,0,bm)}
-  const colL=[];const wbox=(bm,lx0,lx1,lz0,lz1)=>{const P=[[lx0,lz0],[lx1,lz0],[lx0,lz1],[lx1,lz1]].map(([a,b])=>new THREE.Vector3(a,0,b).applyMatrix4(bm));addBox(Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),Math.min(...P.map(p=>p.z)),Math.max(...P.map(p=>p.z)))};
+    for(const e of[0,L]){const o=e?1:-1;bbox(.8,8.2,.8,wallM,e+o*.12,4.1,0,0,bm);bbox(.7,8.2,4.4,wallM,e+o*.35,4.1,-2.3,0,bm);bbox(1.0,.34,1.0,stoneM,e+o*.12,.17,0,0,bm);bbox(.95,.16,.95,stoneM,e+o*.12,3.7,0,0,bm);wbox(bm,Math.min(e,e+o*.7),Math.max(e,e+o*.7),-4.6,.4)}
+    bbox(L+1.7,0.45,5.6,stoneM,L/2,8.4,-2.2,0,bm);for(let q=-.5;q<L+.6;q+=.9)bbox(.5,.42,.4,wallM,q,8.8,.35,0,bm)}
+  const colL=[];
   // the court is as wide as the hall (103 units) and 46 deep; galleries on the north, west and east
   {const bm=T(-50,-40,0);gallery(bm,29,3.57,33);for(let i=0;i<29;i++)colliders.circ.push([-50+i*3.57,-40,0.3]);wbox(bm,-0.6,31.4,-5.1,-4.1);wbox(bm,34.6,100.6,-5.1,-4.1)}
   {const bm=T(-46,-36,Math.PI/2);gallery(bm,11,3.57,17.8);for(let i=0;i<11;i++)colliders.circ.push([-46,-36+i*3.57,0.3])}addBox(-51.2,-50,-46,-20);addBox(-51.2,-50,-16.4,2.5);
@@ -101,8 +103,10 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
    {const a=X0-.6,b=X1+.6,m=MX;bbox(m-1.15-a,H+.6,1.2,wallM,(a+m-1.15)/2,(H+.6)/2,Z1,0);bbox(b-m-1.15,H+.6,1.2,wallM,(b+m+1.15)/2,(H+.6)/2,Z1,0);bbox(2.3,H+.6-3.7,1.2,wallM,m,(H+.6+3.7)/2,Z1,0);bbox(3.4,4.4,.4,wallM,m,2.2,Z1+1.7,0);for(const q of[-1,1])bbox(.4,4.4,1.3,wallM,m+q*1.5,2.2,Z1+1.1,0);bbox(3.6,.3,2,roofA,m,4.45,Z1+1.1,0)}
    for(let x=X0+3;x<X1;x+=7)if(Math.abs(x-MX)>3)bbox(1.8,H,1.6,stoneM,x,H/2,Z1+1.2,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the forest of columns: 18 arcades of 32 bays (blender/cordoba_bay.py), drawn as instances in cells of eight bays so what is behind you is not drawn
-   {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){if(k>2&&k<7&&i>28)continue;const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
-    for(const c in cells)instGLB("m/cbay"+c[0]+".glb",cells[c])}
+   {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){if(k>2&&k<7&&i>29)continue;const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
+    for(const c in cells)instGLB("m/cbay"+c[0]+".glb",cells[c]);
+    // every row ends on a column of its own, with a pier back to the south wall
+    instGLB("m/cbayE.glb",[...Array(18).keys()].filter(k=>k<3||k>6).map(k=>[X0+AW*(k+1),0,Z0+NB*SP,0,0.8,0.8,0.8]))}
    // the front to the court: every aisle open under one great horseshoe arch
    instGLB("m/cfront.glb",Array.from({length:19},(_,k)=>[X0+AW*(k+0.5),0,Z0-0.4,0,1,1,1]));
    // the maqsura of al-Hakam II (965): screens of crossing arches, three ribbed domes, the mihrab with its mosaics between two doors
@@ -124,9 +128,9 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
    // the lantern of the older crossing, where al-Hakam's part begins
    instGLB("m/cmdome.glb",[[MX,H+.9,Z1-29,0,1,.9,1]])}
   // the minaret of Abd al-Rahman III on the north wall, 47 m high: twin windows in tiers, a second stage, the gilded apples on top
-  {const mx=-21.8,mz=-47.5;bbox(6.8,26,6.8,stoneM,mx,13,mz);bbox(7.5,0.6,7.5,stoneM,mx,26.2,mz);for(let q=0;q<5;q++)for(const [dx,dz] of [[-3.2+q*1.6,-3.3],[-3.2+q*1.6,3.3],[-3.3,-3.2+q*1.6],[3.3,-3.2+q*1.6]])bbox(0.8,1,0.8,stoneM,mx+dx,27,mz+dz,0);bbox(3.8,7,3.8,wallM,mx,30,mz);bbox(4.3,0.4,4.3,stoneM,mx,33.6,mz);
+  {const mx=-21.8,mz=-47.8;const wins=[];bbox(6.8,26,6.8,stoneM,mx,13,mz);bbox(7.5,0.6,7.5,stoneM,mx,26.2,mz);for(let q=0;q<5;q++)for(const [dx,dz] of [[-3.2+q*1.6,-3.3],[-3.2+q*1.6,3.3],[-3.3,-3.2+q*1.6],[3.3,-3.2+q*1.6]])bbox(0.8,1,0.8,stoneM,mx+dx,27,mz+dz,0);bbox(3.8,7,3.8,wallM,mx,30,mz);bbox(4.3,0.4,4.3,stoneM,mx,33.6,mz);
    {const dm=mesh(new THREE.SphereGeometry(1.9,16,10,0,6.3,0,1.6),roofA,mx,33.8,mz)}for(let k=0;k<3;k++)mesh(new THREE.SphereGeometry(0.42-k*0.09,12,10),M.gold,mx,36+k*0.75,mz);
-   for(let t=0;t<4;t++)for(const sx of[-1.1,1.1]){const y=5+t*5.4;B(hsGeo,vous,mx+sx,y+1.5,mz+3.35,0,0,0,0.42,0.42,0.5);bbox(0.95,1.7,0.12,mat(0x2a2018,0.9),mx+sx,y+0.75,mz+3.4,0)}colliders.circ.push([mx,mz,4])}
+   for(let t=0;t<4;t++)for(const[dx,dz,a]of[[0,3.4,0],[0,-3.4,Math.PI],[3.4,0,Math.PI/2],[-3.4,0,-Math.PI/2]])if(t||dz<0||dx)wins.push([mx+dx,(t||!dz)?5+t*5.3+(dz>0?4:0)*(t?0:1):5,mz+dz,a,1.15,1.15,1]);wins.push([mx,10.3-0,mz+3.4,0,1.15,1.15,1]);instGLB("m/cwin.glb",wins.filter((w,i,L)=>L.findIndex(q=>q.every((v,k)=>v===w[k]))===i));for(const y of[9.2,14.5,19.8])bbox(7.0,.3,7.0,stoneM,mx,y,mz,0);colliders.circ.push([mx,mz,4])}
   // the court of oranges: rows of orange trees in their irrigation rings, a fountain for ablutions
   for(const x of[-40,-32,-24,-16,16,24,32,40])for(const z of[-31,-23,-15,-7]){tree(x,z,0.95);const fm=mat(0xf28a1a,0.4);for(let k=0;k<16;k++){const a=Math.random()*6.28,r=rnd(0.9,1.5),y=rnd(2.3,3.6);mesh(new THREE.SphereGeometry(0.08,8,6),fm,x+Math.cos(a)*r,y,z+Math.sin(a)*r,false,false)}
     const ring=new THREE.Mesh(new THREE.RingGeometry(0.4,0.9,16),stoneM);ring.rotation.x=-Math.PI/2;ring.position.set(x,0.03,z);scene.add(ring)}

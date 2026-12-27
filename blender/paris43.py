@@ -230,5 +230,20 @@ elif N == "morris":
     for j, (r, z) in enumerate(((.735, 2.96), (.68, 3.08), (.60, 3.20), (.48, 3.31))):
         n = 22 - j * 3
         for k in range(n): a = (k + j * .5) * math.tau / n; o = bx(-.012, .012, -r * PI / n * .92, r * PI / n * .92, -.075, .065, GN, .012); o.matrix_world = Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(-.22 - j * .22, 4, "Y")
+elif N == "plan":
+    # a lost drawing: an old chest-top of planks, the sheet held flat by a stone and an inkwell, two more rolled up with a red ribbon
+    for i in range(3): bx(-.36, .36, -.24 + i * .16, -.085 + i * .16, .30, .335, DW, .008)
+    for s in (-1, 1): bx(s * .30 - .025, s * .30 + .025, -.23, .23, 0, .30, DW, .008); [bx(-.33, .33, s * .215 - .012, s * .215 + .012, z, z + .13, DW, .006) for z in (.02, .16)]
+    PA = P("p4sheet", (.93, .84, .62), .9); INK = P("p4ink", (.22, .16, .30), .8); n = 14; V = []; F = []
+    for i in range(n + 1):
+        x = -.25 + .50 * i / n; u = i / n; z = .340 + (.075 * max(0, u - .82) / .18 if u > .82 else 0) + (.05 * max(0, .12 - u) / .12)
+        V += [(x, -.17, z), (x, .17, z + .004)]
+    F = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]; me = bpy.data.meshes.new(nm("sh")); me.from_pydata(V, [], F); me.materials.append(PA); o = link(bpy.data.objects.new(nm("sh"), me)); q = o.modifiers.new("s", "SOLIDIFY"); q.thickness = .004
+    for a, b_, c_, d in ((-.12, .10, -.09, -.086), (-.12, .10, .086, .09), (-.12, -.116, -.09, .09), (.096, .10, -.09, .09), (-.18, .16, -.002, .002)): bx(a, b_, c_, d, .3455, .3475, INK)
+    pipe([(math.cos(i / 14 * math.tau) * .055 - .01, math.sin(i / 14 * math.tau) * .055, .347) for i in range(15)], .0022, INK, 4); [bx(.12, .12 + w, y, y + .004, .3465, .3480, INK) for y, w in ((.10, .06), (.085, .05), (.07, .06), (-.10, .05))]
+    hewn(-.21, -.14, .07, .13, .345, .385, P("p4st", (.52, .50, .47), .9), .015, .004, 3); turned(.24, -.12, .336, [(.001, 0), (.032, 0), (.036, .03), (.018, .042), (.022, .05), (.001, .046)], BLKB, 12); rod((.24, -.12, .37), (.31, -.05, .50), .004, WT, 5)
+    for y, r, a in ((.19, .030, .06), (.13, .024, -.08)):
+        L = made(lambda: (lathe(nm("ro"), [(.010, -.21), (r, -.21), (r, .21), (.010, .21), (.010, -.21)], PA, (0, 0, 0), 14), lathe(nm("rb"), [(r, -.02), (r + .004, -.02), (r + .004, .02), (r, .02)], RD, (0, 0, 0), 14))); bpy.context.view_layer.update()
+        for o in L: o.matrix_world = Matrix.Translation((.05, y, .365 + (.03 if r < .03 else 0))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(PI / 2, 4, "Y") @ o.matrix_world
 else: raise SystemExit("unknown " + N)
 finish(f"/tmp/pc/{N}.glb", 10)

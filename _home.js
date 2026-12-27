@@ -124,7 +124,7 @@ function homeTick(dt){if(ERA.key!=="school")return;const H=home();if(!HM.on){if(
   if(HM.site){homeSiteTick(dt);return}homePeople(dt);
   if(HM.face){if(mode==="mission"){const p=HM.face.g.position,a=Math.atan2(st.px-p.x,st.pz-p.z)+.35;if(player)player.g.visible=false;focusOn([p.x+Math.sin(a)*1.75,p.y+1.3,p.z+Math.cos(a)*1.75],[p.x,p.y+.72,p.z],46,5)}else{play(HM.face,"idle");HM.face=null;if(player)player.g.visible=true}}
   if(mode!=="walk"){if(MS.at)msAct(null);return}
-  if(!homeToday().told&&!HM.told&&T>2.5&&Object.keys(st.talked||{}).length>0){HM.told=1;homeNews();return}
+  if(!homeToday().told&&!HM.told&&PROFILE.fly1!==1&&!(RGS.i>0)&&T>2.5&&Object.keys(st.talked||{}).length>0){HM.told=1;homeNews();return}
   // the visitor waits by the entrance
   const D=homeToday();if(!D.vd&&!HM.vis&&T>3){const v=HVIS[D.v],p=msFree(2.6,12.2);HM.vis=msActor(v[1],(D.v*70)%360-180,p[0],p[1]);HM.vis.r=Math.PI}if(HM.vis){const a=HM.vis;a.wt=(a.wt||0)+dt;if(a.wt>240&&!HM.vgo&&msDist(a.x,a.z)>5){HM.vgo=1;D.vd=1}if(HM.vgo){if(msGo(a,1,32,1.1,dt)<1.5){a.x=999;HM.vis=null}}else if(msDist(a.x,a.z)<4){const w=Math.atan2(st.px-a.x,st.pz-a.z);let d=w-a.r;d=Math.atan2(Math.sin(d),Math.cos(d));a.r+=d*Math.min(1,dt*4)}a.g.position.set(a.x,0,a.z);a.g.rotation.set(0,a.r,0);a.mixer&&a.mixer.update(dt)}
   let A=null;if(HM.vis&&!HM.vgo&&msDist(HM.vis.x,HM.vis.z)<2)A=["🚪 "+HVIS[D.v][0],()=>homeVisit()];

@@ -174,9 +174,10 @@ return {key:"athens",jars:[[19,-17.6],[20.2,-17.2],[26,-14],[-9,-7.6],[-6,10],[9
  place:"Athens",hook:"One old man. 501 votes.<br>Change their minds before the water runs out.",titleCam:[[-19.0,1.25,-17.9],[-23.0,1.75,-20.5]],
  prologue:[
   {cam:[96,34,-62],look:[20,0,30],to:[62,24,-40],lookTo:[-20,4,40],d:7,t:"Athens, spring 399 BC. The war was lost five years ago, and the Thirty Tyrants are gone. There is an amnesty. It does not cover grudges."},
-  {cam:[-6,3.4,-34],look:[-30,3,-20],to:[-13,2.4,-27],lookTo:[-24,1.6,-20.4],d:6,t:"They have found an old man who asks questions."},
   {cam:[29,3.4,-7],look:[20,1.0,-16],to:[20,2.4,-7.5],lookTo:[8,1.0,-18],d:6.5,t:"Soon 501 citizens will decide whether he lives. Today they are here, buying fish."},
-  {p:1,cam:[-1,3.2,-13],look:[-8,1.4,-20],to:[-5.6,1.7,-17.6],lookTo:[-8,1.25,-20],d:5,t:"You came to hear him. You may end up doing more than that.",s:"objection"}],
+  {film:"film/athens",d:10,cam:[-5.6,1.7,-17.6],look:[-8,1.25,-20],L:[[.9,"They have found an old man who asks questions."],[4.9,""],[6.1,"You came to hear him. You may end up doing more than that."]],or:[
+   {cam:[-6,3.4,-34],look:[-30,3,-20],to:[-13,2.4,-27],lookTo:[-24,1.6,-20.4],d:6,t:"They have found an old man who asks questions."},
+   {p:1,cam:[-1,3.2,-13],look:[-8,1.4,-20],to:[-5.6,1.7,-17.6],lookTo:[-8,1.25,-20],d:5,t:"You came to hear him. You may end up doing more than that.",s:"objection"}]}],
  sights:[
   {id:"law",x:-25,z:-18,r:7,name:"The King’s Porch",the:"the laws on the King’s porch",t:"The laws of Athens stand here on stone, for anyone to read. Solon threw out most of the old ones and wrote new.",ev:"Solon changed the laws, and the city honours him for it."},
   {id:"gods",x:3.6,z:2.2,r:8,name:"The Altar of the Twelve Gods",the:"the altar of the gods",t:"The roads of Attica are measured from here. This is where you set out for Delphi, to ask Apollo what is true.",ev:"Apollo’s own oracle said no one was wiser than Socrates."},

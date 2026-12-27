@@ -38,7 +38,7 @@ function shingles(col,opt){opt=opt||{};const c=new THREE.Color(col);
   const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;return m}
 function brick(col){const c=new THREE.Color(col);const cv=cvs(256,(g,S)=>{g.fillStyle="#cfc4b4";g.fillRect(0,0,S,S);const rh=S/12,cw=S/4;for(let r=0;r<12;r++)for(let k=-1;k<=4;k++){g.fillStyle="#"+c.clone().offsetHSL(rnd(-.02,.02),0,rnd(-.08,.06)).getHexString();g.fillRect(k*cw+(r%2)*cw/2+2,r*rh+2,cw-4,rh-4)}});
   const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;return m}
-const GLASS=new THREE.MeshPhysicalMaterial({color:0x131c26,roughness:0.03,metalness:0.0,clearcoat:1,clearcoatRoughness:0.02,reflectivity:0.9,envMapIntensity:1.25});
+const GLASS=new THREE.MeshPhysicalMaterial({color:0x131c26,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3,roughness:0.03,metalness:0.0,clearcoat:1,clearcoatRoughness:0.02,reflectivity:0.9,envMapIntensity:1.25});
 const GLASS_LIT=new THREE.MeshStandardMaterial({color:0xffd590,roughness:0.3,metalness:0,emissive:0xffb24a,emissiveIntensity:1.3});
 const IRON=mat(0x26282c,0.45,{metalness:0.6});GLASS.userData.noCast=GLASS.userData.noReceive=true;GLASS_LIT.userData.noCast=GLASS_LIT.userData.noReceive=true;
 function railMat(){const cv=cvs(128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle="#fff";g.fillRect(0,0,S,10);g.fillRect(0,S-10,S,10);for(let i=0;i<8;i++){g.fillRect(i*16+6,0,4,S)}g.lineWidth=4;g.strokeStyle="#fff";for(let i=0;i<4;i++){g.beginPath();g.arc(i*32+16,S/2,10,0,6.3);g.stroke()}});

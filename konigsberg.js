@@ -105,16 +105,16 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
   runWithGaps(NA[0]-0.2,NA[1]+0.2,BR.north);runWithGaps(SA[0]-0.2,SA[1]+0.2,BR.south);addBox(KX-0.2,160,SA[1],NA[0]);
   addBox(CH[0]-0.2,CH[1]+0.2,SA[1],-61.9);addBox(CH[0]-0.2,CH[1]+0.2,-58.1,NA[0]);
   // a bridge: deck rising to a gentle hump, railings with posts, piers in the water; timber or stone
-  function bridge(x,z,len,alongX,stone){const W=3.6,dk=stone?ashlar(0x9a948a,{rows:1,cols:6}):M.wood,rail=stone?ashlar(0x8a857c,{rows:1}):M.darkwood;
+  function bridge(x,z,len,alongX,stone,loose){const LB=loose&&(window.KBR=[]),BXX=!loose?bbox:(w,h,d,m,px,py,pz,ry,bm)=>{const g=new THREE.BoxGeometry(w,h,d),u=g.attributes.uv,o=new THREE.Mesh(g,m);for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*Math.max(w,d)*.5,u.getY(i)*.6);o.position.set(px,py,pz).applyMatrix4(bm);o.castShadow=o.receiveShadow=true;o.userData.noBatch=1;scene.add(o);LB.push(o)};const W=3.6,dk=stone?ashlar(0x9a948a,{rows:1,cols:6}):M.wood,rail=stone?ashlar(0x8a857c,{rows:1}):M.darkwood;
     const bm=new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,alongX?Math.PI/2:0,0)),new THREE.Vector3(1,1,1));
-    const n=8;for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,zm=(t0+t1)/2*len-len/2,y=0.25+0.45*Math.sin(Math.PI*(t0+t1)/2);bbox(W,0.3,len/n+0.05,dk,0,y,zm,0,bm);
-      for(const sx of[-1,1])bbox(stone?0.35:0.12,stone?0.7:0.9,len/n+0.05,rail,sx*(W/2-0.1),y+(stone?0.5:0.6),zm,0,bm)}
-    for(const t of[-0.25,0.25])bbox(W-0.4,1.2,stone?1.2:0.4,stone?rail:M.darkwood,0,-0.3,t*len,0,bm);
+    const n=8;for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,zm=(t0+t1)/2*len-len/2,y=0.25+0.45*Math.sin(Math.PI*(t0+t1)/2);BXX(W,0.3,len/n+0.05,dk,0,y,zm,0,bm);
+      for(const sx of[-1,1])BXX(stone?0.35:0.12,stone?0.7:0.9,len/n+0.05,rail,sx*(W/2-0.1),y+(stone?0.5:0.6),zm,0,bm)}
+    for(const t of[-0.25,0.25])BXX(W-0.4,1.2,stone?1.2:0.4,stone?rail:M.darkwood,0,-0.3,t*len,0,bm);
     const fn=alongX?((px,pz)=>0.4+0.45*Math.sin(Math.PI*Math.min(1,Math.max(0,(px-x+len/2)/len)))):((px,pz)=>0.4+0.45*Math.sin(Math.PI*Math.min(1,Math.max(0,(pz-z+len/2)/len))));
     floors.push(alongX?{minx:x-len/2,maxx:x+len/2,minz:z-W/2,maxz:z+W/2,fn}:{minx:x-W/2,maxx:x+W/2,minz:z-len/2,maxz:z+len/2,fn});
     if(alongX){addBox(x-len/2,x+len/2,z-W/2-0.4,z-W/2);addBox(x-len/2,x+len/2,z+W/2,z+W/2+0.4)}else{addBox(x-W/2-0.4,x-W/2,z-len/2,z+len/2);addBox(x+W/2,x+W/2+0.4,z-len/2,z+len/2)}}
   bridge(31,-24,12,false,false);  // Krämerbrücke
-  bridge(9,-24,12,false,true);    // Schmiedebrücke
+  bridge(9,-24,12,false,false,1);    // Schmiedebrücke: of loose planks, because one day everybody jumps on it (_echo.js)
   bridge(-75,-24,12,false,false);   // Holzbrücke
   bridge(31,-91,12,false,true);   // Grüne Brücke
   bridge(9,-91,12,false,false);   // Köttelbrücke

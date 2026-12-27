@@ -55,7 +55,7 @@ h1{font:clamp(50px,15vw,112px)/.94 Marcellus,Georgia,serif;margin:0;max-width:6.
 @media (max-height:620px){.hk{min-height:0;font-size:18px}.go{padding:6px 0 6px 20px}.vw{padding-top:calc(env(safe-area-inset-top) + 3vh)}h1{font-size:clamp(40px,12vh,72px)}#st h1{font-size:clamp(38px,11vh,64px)}.wy{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #fv{position:fixed;inset:0;z-index:50;background:#17140f}#fv video{width:100%;height:100%;object-fit:contain}#fv .bk{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;margin:0;padding:0 16px;border-radius:22px;background:#1c1208aa}#fm{display:inline-flex;align-items:center;margin:0 0 6px -4px;font-size:20px;color:#ffe9a8;text-shadow:0 1px 6px #1c1208}#fm[hidden]{display:none}
-</style></head>
+.pr{margin:0 0 6px;max-width:21em;font:400 19px/1.4 Alegreya,Georgia,serif;color:#fff;text-shadow:0 1px 8px #0009}.new h1{font-size:clamp(38px,11.5vw,84px)}.new .go{padding:8px 0 8px 20px;max-width:min(84vw,440px)}.new .go:not(.c) b{font-size:21px}@media (orientation:portrait){.new .pr{font-size:18px;margin-bottom:12px}}</style></head>
 <body>
 <div id="bg"></div><div id="sh"></div>
 <main class="vw on" id="hm"><h1>The Turning Points</h1>
@@ -89,7 +89,8 @@ window.JR=(function(){var E=[["school","school","","Your school","A place outsid
  function item(c,b,s,f){var x=document.createElement("button");x.className="go "+c;x.innerHTML="<b>"+b+"</b><span>"+s+"</span>";x.onclick=f;$("nv").appendChild(x);return x}
  var n=E.filter(function(e){return e[0]!=="school"&&D[e[0]]}).length;
  if(last&&last!=="school")item("c","Continue",E[JR.ix(last)][3]+", "+E[JR.ix(last)][4],function(){go(last)});
- var a=item("","Your school",started("school")?"Back to what you have built":"Build, dig and fly. A world of your own",function(){go("school")});a.onmouseenter=function(){sl=0;show("school");slide()};
+ var nw=!last&&!n&&!started("school");if(nw){$("hm").classList.add("new");var pr=document.createElement("p");pr.className="pr";pr.textContent="Travel to nine turning points in history. Take the ideas home, and build a world of your own.";$("nv").appendChild(pr);item("c","Begin","Athens, 399 BC. One old man, 501 votes",function(){go("athens")})}
+ var a=item("","Your school",started("school")?"Back to what you have built":"An open world of your own. Build, dig, drive and fly",function(){go("school")});a.onmouseenter=function(){sl=0;show("school");slide()};
  item("","The story",n?n+" of nine turning points behind you":"Nine turning points, from Athens to New York",function(){story(last&&last!=="school"?JR.ix(last):Math.min(9,nxt()))});
  var sm=document.createElement("div");sm.className="sm";sm.innerHTML='<a href="about.html">About the game</a>';$("nv").appendChild(sm);
  function nxt(){for(var i=1;i<E.length;i++)if(!D[E[i][0]])return i;return 1}

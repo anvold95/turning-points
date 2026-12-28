@@ -2,7 +2,7 @@
 import numpy as np, time
 OUT = sys.argv[2]; LS = int(sys.argv[3]); QK = float(sys.argv[4]) if len(sys.argv) > 4 else 1; ONLY = sys.argv[5].split(",") if len(sys.argv) > 5 else None; os.makedirs(OUT, exist_ok=True)
 GL = {"steel": .75, "brass": .62, "glassy": .55, "black": .16, "oxblood": .13, "bottle": .15, "ceramic": .26, "white": .12, "slip": .24, "lemon": .10, "oak": .10, "oak_y": .10}
-RES = {"floor": (4096, 2048, 1), "walls": (4096, 2048, .7), "ceil": (4096, 2048, 2), "furn": (4096, 2048, 2), "small": (2048, 2048, 7), "cloth": (2048, 2048, 2), "fig": (2048, 1024, 1.2)}
+RES = {"floor": (4096, 2048, 1), "walls": (4096, 2048, .7), "ceil": (4096, 2048, 1), "furn": (4096, 2048, 2), "small": (2048, 2048, 7), "cloth": (2048, 2048, 2), "fig": (2048, 1024, 1.2)}
 dg = C.evaluated_depsgraph_get(); J = {}
 for g, L in GRP.items():
     if g == "out": continue

@@ -38,6 +38,7 @@ function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;con
     if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],q=i-[0,18,44,78][ring],a=G.a+(q/n-.5)*5.0+(ring%2)*.09,rr=3.1+ring*1.25+((i*7)%5)*.11;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=G.x+Math.sin(a)*rr;p.z=G.z+Math.cos(a)*rr;p.fy=null}p.ox=p.oz=0;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;clip=(i*13+(T*.25|0))%9===0?"talk":"idle"}
     else{if(p.sx!==undefined){p.x=p.sx;p.z=p.sz;p.sx=undefined;p.fy=null}
       if(p.air)clip=p.ac||"talk";
+      else if(p.bk){clip=brThr(p,dt)}
       else if(p.away){let tx=p.hx,tz=p.hz;if(p.path){const a=p.path[p.i],b=p.path[p.i+1];tx=a[0]+(b[0]-a[0])*p.u;tz=a[1]+(b[1]-a[1])*p.u}const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<.35)p.away=0;else{let w=Math.atan2(dx,dz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));p.r+=Math.max(-3.4,Math.min(3.4,w*5))*dt;p.v+=(1.25*Math.max(0,Math.cos(w))-p.v)*Math.min(1,dt*4);const q=solPush(p.x+Math.sin(p.r)*p.v*dt,p.z+Math.cos(p.r)*p.v*dt,.22);p.x=q[0];p.z=q[1];clip=p.v>.1?"walk":"idle"}}
       else if(p.path){const P=p.path,a=P[p.i],b=P[p.i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L*p.d,uz=(b[1]-a[1])/L*p.d;
         let w=Math.atan2(ux,uz)-p.r;w=Math.atan2(Math.sin(w),Math.cos(w));   // turn first, then set off; everyone keeps to the right

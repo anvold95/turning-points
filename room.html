@@ -46,6 +46,10 @@ void main(){
 #else
  d+=(ns(w*240.)-.5)*.10*f1+(ns(w*700.)-.5)*.12*f2;
 #endif
+
+#ifdef FIG
+ d=1.+(d-1.)*.25;
+#endif
  a*=d;if(mode>.5&&mode<1.5)a=vec3(.62)*mix(1.,d,.6);if(mode>1.5){
 #ifdef CLOTH
  a=vec3(.8,.76,.67)*d;
@@ -57,14 +61,17 @@ void main(){
 #ifdef FLOOR
   if(N.y>.9){vec2 q=rp.xy/rp.w;float dd=.9+3.2*ns(w*vec3(5.,5.,5.));vec3 m=vec3(0.);float j=h12(gl_FragCoord.xy)*6.28;for(int i=0;i<6;i++){float A=j+float(i)*1.047,ra=.0035*sqrt(float(i)+.5);m+=texture2D(refl,q+vec2(cos(A),sin(A)*1.8)*ra,2.2).rgb;}m/=6.;float oak=step(w.z,-4.6);c+=m*(.022+.62*F)*(.75+.35*ns(w*vec3(9.,9.,9.)))*mix(1.,.55,oak);}
 #else
+#ifdef FIG
+  {vec3 m=textureCubeLodEXT(env,e,2.6).rgb,m2=textureCubeLodEXT(env,e,5.).rgb;c+=m*(.030+.30*F)+m2*F*.12;}
+#endif
   if(g>.02){float ro=mix(4.5,1.2,smoothstep(.05,.7,g));vec3 m=textureCubeLodEXT(env,vec3(-e.x,e.y,e.z)*vec3(-1.,1.,1.),ro).rgb;if(g>.5)c=mix(c,m*a*1.5,.75);else c+=m*(g*.32+F*.45);}
   else c+=textureCubeLodEXT(env,e,5.).rgb*F*.10;
 #endif
  }
  gl_FragColor=fin(c);}`})}
-const TL=new THREE.TextureLoader(),ld=(f,px)=>new Promise((ok,no)=>TL.load("room/"+f+".webp?v=2",t=>{t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;ok(t)},undefined,no));
+const TL=new THREE.TextureLoader(),ld=(f,px)=>new Promise((ok,no)=>TL.load("room/"+f+".webp?v=3",t=>{t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;ok(t)},undefined,no));
 const big=!phone&&R.capabilities.maxTextureSize>=8192||Q.has("big"),GL=new THREE.GLTFLoader();GL.setMeshoptDecoder(MeshoptDecoder);const N7=["walls","floor","ceil","furn","small","cloth","fig"];let floorM;
-Promise.all([new Promise((ok,no)=>GL.load("room/room.glb?v=2",ok,undefined,no)),MeshoptDecoder.ready].concat(N7.map(async n=>[n,n==="cloth"?null:await ld(n+"_c"+(big&&/walls|floor|ceil|furn/.test(n)?"4":"")),n==="fig"?null:await ld(n+"_l")]))).then(([G,,...T])=>{
+Promise.all([new Promise((ok,no)=>GL.load("room/room.glb?v=3",ok,undefined,no)),MeshoptDecoder.ready].concat(N7.map(async n=>[n,n==="cloth"?null:await ld(n+"_c"+(big&&/walls|floor|ceil|furn/.test(n)?"4":"")),n==="fig"?null:await ld(n+"_l")]))).then(([G,,...T])=>{
   const M={};for(const[n,c,l]of T)M[n]=MT(n,c||l,l);G.scene.updateMatrixWorld(true);const L=[];G.scene.traverse(o=>o.isMesh&&L.push(o));for(const o of L){const n=(o.name.match(/walls|floor|ceil|furn|small|cloth|fig/)||[o.parent.name.replace("rm_","")])[0];o.material=M[n]||M[(o.parent.name.match(/walls|floor|ceil|furn|small|cloth|fig/)||["walls"])[0]];o.frustumCulled=false;if(n==="floor")floorM=o}S.add(G.scene);sky();dust();look();ready()}).catch(e=>{$("#v").textContent="The room did not load: "+e.message});
 // outside: our own painted hills, far too bright, as it is when you look out from a room
 function sky(){TL.load("m/pano_cordoba.webp",t=>{t.wrapS=THREE.RepeatWrapping;const o=new THREE.Mesh(new THREE.CylinderGeometry(26,26,20.4,64,1,true),new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:Object.assign({p:{value:t}},U),vertexShader:"varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:COMMON+"uniform sampler2D p;varying vec2 u;void main(){vec4 c=texture2D(p,vec2(1.-u.x+.31,u.y));vec3 s=mix(vec3(.93,.96,1.),vec3(.62,.80,1.),smoothstep(.45,1.,u.y));vec3 k=mix(s,mix(lin(c.rgb),vec3(.8,.87,.95),.42),c.a)*2.6;gl_FragColor=fin(mode>.5&&mode<1.5?vec3(1.6):k);}"}));o.position.set(2.8,2.6,-3);S.add(o);shoot()})}

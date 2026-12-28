@@ -20,11 +20,12 @@ for g, L in GRP.items():
             for j, l in enumerate(fl): l[ca] = (k, k, k, 1); l[uv0].uv = suv[b2[i] + j] if suv else (0, 0)
         t.free()
     if g in ("walls", "ceil", "floor"):     # nobody sees the outside of the house
-        kill = []
+        ol = bm.faces.layers.int.new("out"); kill = []
         for f in bm.faces:
             c = f.calc_center_median()
             if c.x < -T + .003 or c.x > X + .02 or c.y < -.02 or c.y > Y2 + .02 or (g == "walls" and (c.z > H + .205 or c.z < .001)) or (g != "ceil" and c.z < -.004) or (g == "ceil" and c.z > H + .205): kill.append(f)
-        bmesh.ops.delete(bm, geom=kill, context="FACES")
+        # (they stay while the light is computed, or it would get in between the walls)
+        for f in kill: f[ol] = 1
     bm.normal_update(); me = bpy.data.meshes.new(g); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; o = bpy.data.objects.new("rm_" + g, me); S.collection.objects.link(o); J[g] = o
 for g, L in GRP.items(): [bpy.data.objects.remove(o) for o in L]
 for m in bpy.data.materials:                # the figure's own picture keeps its own coordinates
@@ -33,8 +34,20 @@ for m in bpy.data.materials:                # the figure's own picture keeps its
             if n.type == "TEX_IMAGE" and not n.inputs["Vector"].links: u = m.node_tree.nodes.new("ShaderNodeUVMap"); u.uv_map = "src"; m.node_tree.links.new(u.outputs[0], n.inputs["Vector"])
 def only(o): bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); C.view_layer.objects.active = o
 tri = 0
+def hid(o):
+    b = bmesh.from_edit_mesh(o.data); l = b.faces.layers.int.get("out")
+    if l:
+        for f in b.faces: f.select = f[l] == 0
+        bmesh.update_edit_mesh(o.data)
+def hid2(o):
+    a = o.data.attributes.get("out")
+    if a:
+        u = o.data.uv_layers["bake"].data
+        for p in o.data.polygons:
+            if a.data[p.index].value:
+                for i in p.loop_indices: u[i].uv = (-2, -2)
 for g, o in J.items():
-    only(o); l = o.data.uv_layers.new(name="bake"); o.data.uv_layers.active = l; l.active_render = True; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0016 if g in ("small", "furn") else .002, area_weight=0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT"); tri += sum(len(p.vertices) - 2 for p in o.data.polygons)
+    only(o); l = o.data.uv_layers.new(name="bake"); o.data.uv_layers.active = l; l.active_render = True; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); hid(o); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0016 if g in ("small", "furn") else .002, area_weight=0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT"); hid2(o); tri += sum(len(p.vertices) - 2 for p in o.data.polygons)
 print("TRIS", tri, flush=True)
 def denoise(a):
     S.use_nodes = True; T_ = S.node_tree; T_.nodes.clear(); h, w = a.shape[:2]; im = bpy.data.images.new("dn", w, h, float_buffer=True, alpha=False); im.colorspace_settings.name = "Linear Rec.709"; b = np.ones((h, w, 4), np.float32); b[..., :3] = a; im.pixels.foreach_set(b.ravel()); im.update(); n = T_.nodes.new("CompositorNodeImage"); n.image = im; d = T_.nodes.new("CompositorNodeDenoise"); d.use_hdr = True; v = T_.nodes.new("CompositorNodeComposite"); T_.links.new(n.outputs[0], d.inputs[0]); T_.links.new(d.outputs[0], v.inputs[0]); r = S.render; r.resolution_x, r.resolution_y = w, h; r.image_settings.file_format = "OPEN_EXR"; r.image_settings.color_depth = "32"; f = OUT + "/_dn.exr"; r.filepath = f; r.use_compositing = True
@@ -61,7 +74,9 @@ bpy.ops.export_scene.gltf(filepath=OUT + "/room.glb", use_selection=True, export
 def verts(o, smp):
     me = o.data; ca = me.color_attributes.new("lit", "FLOAT_COLOR", "POINT"); me.color_attributes.active_color = ca; only(o); S.cycles.samples = smp; S.render.bake.target = "VERTEX_COLORS"; bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}); S.render.bake.target = "IMAGE_TEXTURES"; n = len(me.vertices); a = np.empty(n * 4, np.float32); ca.data.foreach_get("color", a); a = a.reshape(n, 4)[:, :3]; e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
     raw = a.copy()
-    def sm(a): b = a.copy(); w = np.ones(n); np.add.at(b, e[:, 0], a[e[:, 1]]); np.add.at(b, e[:, 1], a[e[:, 0]]); np.add.at(w, e[:, 0], 1); np.add.at(w, e[:, 1], 1); return b / w[:, None]
+    co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); _, gi = np.unique(np.round(co.reshape(-1, 3) * 3000).astype(np.int64), axis=0, return_inverse=True); gi = gi.ravel(); gn = np.bincount(gi)[:, None]
+    def weld(a): t = np.zeros((len(gn), 3)); np.add.at(t, gi, a); return (t / gn)[gi]
+    def sm(a): b = a.copy(); w = np.ones(n); np.add.at(b, e[:, 0], a[e[:, 1]]); np.add.at(b, e[:, 1], a[e[:, 0]]); np.add.at(w, e[:, 0], 1); np.add.at(w, e[:, 1], 1); return weld(b / w[:, None])
     out = raw.copy(); q = raw
     for it in range(1, 29):
         q = sm(q)

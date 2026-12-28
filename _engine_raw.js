@@ -93,13 +93,14 @@ function floorAt(x,z){for(const f of floors)if(x>f.minx&&x<f.maxx&&z>f.minz&&z<f
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:"varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader:"varying vec3 vP;void main(){float h=clamp(vP.y,-.1,1.);vec3 zen=vec3(.30,.60,.95);vec3 hor=vec3(.82,.93,.99);vec3 c=mix(hor,zen,pow(max(h,0.),.6));float s=pow(max(dot(normalize(vec3(.55,.5,.66)),vP),0.),180.);c+=vec3(1.,.95,.8)*s*1.5;gl_FragColor=vec4(c,1.);}"})));
-function gradTex(stops,size=128){const c=document.createElement("canvas");c.width=c.height=size;const g=c.getContext("2d");const r=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);stops.forEach(s=>r.addColorStop(s[0],s[1]));g.fillStyle=r;g.fillRect(0,0,size,size);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+// drawn as plain numbers, not on a canvas: a private browser window adds random specks to what comes off a canvas, and they showed as coloured dust in the clouds
+function gradTex(stops,size=128){const S=stops.map(([p,c])=>{let v=(c.match(/rgba?\(([^)]+)\)/)||[])[1];v=v?v.split(",").map(Number):[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));return[p,v[0],v[1],v[2],v.length>3?v[3]:1]}),d=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const r=Math.min(1,Math.hypot(x+.5-size/2,y+.5-size/2)/(size/2));let i=0;while(i<S.length-2&&r>S[i+1][0])i++;const A=S[i],B=S[i+1],t=Math.max(0,Math.min(1,(r-A[0])/(B[0]-A[0]))),o=(y*size+x)*4;for(let k=0;k<3;k++)d[o+k]=A[k+1]+(B[k+1]-A[k+1])*t;d[o+3]=(A[4]+(B[4]-A[4])*t)*255}
+  const t=new THREE.DataTexture(d,size,size,THREE.RGBAFormat);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const glowTex=gradTex([[0,"rgba(255,255,255,1)"],[.25,"rgba(255,220,160,.8)"],[1,"rgba(255,140,40,0)"]]);
 const softTex=gradTex([[0,"rgba(0,0,0,.45)"],[.6,"rgba(0,0,0,.2)"],[1,"rgba(0,0,0,0)"]]);
 const cloudTex=gradTex([[0,"rgba(255,255,255,1)"],[.55,"rgba(255,255,255,.9)"],[1,"rgba(255,255,255,0)"]]);
-const clouds=new THREE.Group();scene.add(clouds);
-for(let i=0;i<16;i++){const a=Math.random()*6.28,r=rnd(180,320),y=rnd(70,150);const cg=new THREE.Group();cg.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
-  for(let k=0;k<5;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,fog:false,depthWrite:false,transparent:true,opacity:0.95}));s.position.set(rnd(-25,25),rnd(-5,6),rnd(-8,8));const sc=rnd(28,48);s.scale.set(sc,sc*0.62,1);cg.add(s)}clouds.add(cg)}
+const clouds=new THREE.Group();scene.add(clouds); // empty: the painted sky has its own clouds
 const moonPos=new THREE.Vector3(0.55,0.5,0.66).normalize().multiplyScalar(500); // the sun (kept the old name)
 
 // ---------- light ----------

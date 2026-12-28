@@ -87,7 +87,7 @@ void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothst
  // big heaped clouds low in the sky, thin ones above; flat bases, lit tops
  float a=az+t*.0006;float cl=fb(vec2(a*26.,y*9.5),26.)+.10*vp(vec2(a*104.,y*34.),104.);float band=smoothstep(.04,.13,y)*(1.-smoothstep(.34,.62,y));float m=smoothstep(.57,.63,cl)*band;
  float sh=fb(vec2(a*26.,y*9.5-.42),26.);vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
- float th=smoothstep(.6,.78,fb(vec2(a*32.,y*3.+20.),32.))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
+ vec2 hp=d.xz/(y+.35)*vec2(3.2,5.6)+vec2(200.+t*.006,200.);float th=smoothstep(.56,.76,fb(hp,8192.))*smoothstep(.35,.6,y)*.42;c=mix(c,vec3(.9,.95,1.),th);
  float g=max(dot(d,sd),0.);c+=vec3(1.,.78,.42)*(pow(g,22.)*.16+pow(g,260.)*.55);
 
  gl_FragColor=vec4(min(c,vec3(mdl>.5?4.:1.25)),1.);

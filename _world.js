@@ -304,7 +304,7 @@ function bladeTuft(){const P=[],C=[],I=[];let v=0;const nb=8;
     for(let s=0;s<S-1;s++){const b=v+s*2;I.push(b,b+1,b+2,b+1,b+3,b+2)}const b=v+(S-1)*2;I.push(b,b+1,b+2);v+=S*2+1}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
   const n=new Float32Array(P.length);for(let i=0;i<n.length;i+=3){n[i]=0;n[i+1]=1;n[i+2]=0}g.setAttribute("normal",new THREE.BufferAttribute(n,3));return g}
-function grassField(){const ground=[];scene.traverse(o=>{if(o.isMesh&&o.material===M.grass)ground.push(o)});if(!ground.length)return;scene.updateMatrixWorld(true);
+function grassField(){if(typeof ILLU!=="undefined"&&ILLU>1&&R.capabilities.isWebGL2){M.grass.color.setRGB(0.5,0.66,0.36);return}const ground=[];scene.traverse(o=>{if(o.isMesh&&o.material===M.grass)ground.push(o)});if(!ground.length)return;scene.updateMatrixWorld(true);
   const flat=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.y<0.25&&bb.max.y-bb.min.y<0.2)flat.push(o)}});
   const mob=matchMedia("(pointer:coarse)").matches;const N=mob?20000:36000;const blade=bladeTuft();
   const gm=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:0.75,side:THREE.DoubleSide,emissive:0x2a3a08,emissiveIntensity:0.0});

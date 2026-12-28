@@ -5186,7 +5186,7 @@ function menuTiles(){const m=$("menuL");if(!m)return;let h=$("mnH");if(!h){h=doc
     if(b.id==="artBtn")lb=ILLU>1?"Look: model":"Look: painted";
     b.className="mn-"+z;const s=b.id==="msBtn"&&al?al.split(" · ").length+" kinds":b.id==="ideasBtn"?`<em id="ideaCount">${st.cards.length}</em> with you`:b.id==="erasBtn"?"nine ages":"";b.innerHTML=mnIc(ic)+`<span>${lb}${s?`<small>${s}</small>`:""}</span>`}}
 {const b=$("artBtn");if(b)b.onclick=()=>{try{localStorage.setItem("tp-look",ILLU>1?"painted":"model")}catch(e){}save();location.href=location.pathname}}
-setTimeout(function go(){const b=$("menuB"),m=$("menuL"),i=$("ideasBtn");if(!b||!m||!i){setTimeout(go,300);return}if(!$("menuBg")){const g=document.createElement("div");g.id="menuBg";document.body.appendChild(g)}m.parentNode===document.body||document.body.appendChild(m);m.appendChild(i);
+setTimeout(function go(){const b=$("menuB"),m=$("menuL"),i=$("ideasBtn");if(!b||!m||!i){setTimeout(go,300);return}if(!$("menuBg")){const g=document.createElement("div");g.id="menuBg";document.body.appendChild(g)}m.parentNode===document.body||document.body.appendChild(m);m.appendChild(i);{const q=$("artBtn");if(q)m.appendChild(q)}
   new MutationObserver(()=>{const on=!m.classList.contains("hidden");document.body.classList.toggle("menuOn",on);if(on)menuTiles()}).observe(m,{attributes:true,attributeFilter:["class"]});
   m.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.id==="ideasBtn"||t.id==="erasBtn")m.classList.add("hidden");else setTimeout(menuTiles,0)})},600);
 // the controls are explained once, the very first time

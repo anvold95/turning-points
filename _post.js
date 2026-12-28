@@ -27,10 +27,14 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
 
  // ambient occlusion from the depth buffer: corners, joints, the foot of walls and the undersides of things darken a little,
  // which is what makes objects sit in the world instead of floating on it
- if(aoOn>0.5&&dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=(mdl>.5?.42:.75)/z0;float rr=mdl>.5?hash(vUv*91.)*6.28:.4;
-   for(int i=0;i<12;i++){float fi=float(i);float a=fi*2.39996+rr;float r=rad*(0.25+0.75*fract(fi*0.618));vec2 o=vec2(cos(a)/aspect,sin(a))*r;
+ if(aoOn>0.5&&dr<0.99999){float z0=lin(dr);if(z0<70.){float occ=0.;float rad=(mdl>.5?.42:.75)/z0;float rr=mdl>.5?hash(vUv*91.)*.75:.4;
+   float ns_=aoOn<.9?6.:12.;for(int i=0;i<12;i++){float fi=float(i);if(fi>=ns_)break;float a=fi*2.39996+rr;float r=rad*(0.25+0.75*fract(fi*0.618));vec2 o=vec2(cos(a)/aspect,sin(a))*r;
      float zs=lin(texture2D(tDepth,vUv+o).r);float d=z0-zs;occ+=step(0.04,d)*(1.-smoothstep(0.6,2.2,d));}
-   float ao=smoothstep(0.08,1.,occ/12.);c*=1.-ao*(mdl>.5?.50:.62)*(1.-smoothstep(40.,70.,z0));}}
+   float ao=smoothstep(0.08,1.,occ/ns_);
+   if(mdl>.5){// and once more, wide: under an awning, between houses, beneath a table
+    float o2=0.,nw=aoOn<.9?5.:9.;for(int i=0;i<9;i++){if(float(i)>=nw)break;float fi=float(i),a=fi*2.39996+rr*1.7,r=(1.5/z0)*(.35+.65*fract(fi*.618+.2));vec2 o=vec2(cos(a)/aspect,sin(a))*r;float zs=lin(texture2D(tDepth,vUv+o).r),d=z0-zs;o2+=step(.10,d)*(1.-smoothstep(1.8,4.5,d));}
+    float a2=smoothstep(.18,1.,o2/nw);vec3 k=vec3(1.)-ao*vec3(.66,.68,.60)*(1.-smoothstep(40.,70.,z0));c*=k*(vec3(1.)-a2*vec3(.42,.42,.34)*(1.-smoothstep(30.,60.,z0)));}
+   else c*=1.-ao*.62*(1.-smoothstep(40.,70.,z0));}}
  // pencil contour: where the depth jumps (silhouettes, the edge of a roof against the wall behind) a soft, broken coloured-pencil line
  if((illu>0.5||mdl>.5)&&dr<0.99999){float z0=lin(dr);float px=0.0013*(0.8+0.5*vnoise(vUv*vec2(40.,70.)));float mx=0.;
    for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 o=vec2(cos(a)*px,sin(a)*px*aspect);float zs=lin(texture2D(tDepth,vUv+o).r);mx=max(mx,(zs-z0)/z0);}
@@ -62,7 +66,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
   {const AA=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2(1/400,1/800)}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 px;varying vec2 vUv;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
 void main(){vec3 m=texture2D(tDiffuse,vUv).rgb,a=texture2D(tDiffuse,vUv+vec2(-.5,-.5)*px).rgb,b=texture2D(tDiffuse,vUv+vec2(.5,-.5)*px).rgb,c=texture2D(tDiffuse,vUv+vec2(-.5,.5)*px).rgb,d=texture2D(tDiffuse,vUv+vec2(.5,.5)*px).rgb;float la=L(a),lb=L(b),lc=L(c),ld=L(d),lm=L(m),lo=min(lm,min(min(la,lb),min(lc,ld))),hi=max(lm,max(max(la,lb),max(lc,ld)));
 if(hi-lo<max(.035,hi*.09)){gl_FragColor=vec4(m,1.);return;}vec2 g=vec2(-((la+lb)-(lc+ld)),(la+lc)-(lb+ld));float r=1./(min(abs(g.x),abs(g.y))+max((la+lb+lc+ld)*.03,.008));g=clamp(g*r,-6.,6.)*px;vec3 A=.5*(texture2D(tDiffuse,vUv-g*.1667).rgb+texture2D(tDiffuse,vUv+g*.1667).rgb),B=A*.5+.25*(texture2D(tDiffuse,vUv-g*.5).rgb+texture2D(tDiffuse,vUv+g*.5).rgb);float q=L(B);gl_FragColor=vec4(q<lo||q>hi?A:B,1.);}`});const ss=AA.setSize.bind(AA);AA.setSize=(w,h)=>{ss(w,h);AA.uniforms.px.value.set(1/w,1/h)};C.addPass(AA);window.__AA=AA}
-  window.__GP=GP;window.__BL=BL;window.__BL0=BL.enabled;window.__lowq=()=>{BL.enabled=false;GP.uniforms.aoOn.value=0};const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
+  window.__GP=GP;window.__BL=BL;window.__BL0=BL.enabled;window.__lowq=()=>{BL.enabled=false;GP.uniforms.aoOn.value=.6};const sv=new THREE.Vector3(),cd=new THREE.Vector3(),sdir=new THREE.Vector3();
   comp={render(){GP.uniforms.t.value=performance.now()/1000%100;if(ILLU>1)GP.uniforms.mex.value=typeof LUX!=='undefined'&&LUX.ex||1;R.toneMapping=THREE.NoToneMapping;GP.uniforms.tDepth.value=C.readBuffer.depthTexture;
     sdir.copy(moonPos).normalize();camera.getWorldDirection(cd);const facing=cd.dot(sdir);sv.copy(camera.position).addScaledVector(sdir,400).project(camera);
     GP.uniforms.sunUV.value.set(sv.x*0.5+0.5,sv.y*0.5+0.5);GP.uniforms.sunVis.value=Math.max(0,facing-0.2)/0.8*(sv.z<1?1:0);GP.uniforms.aspect.value=camera.aspect;C.render()},

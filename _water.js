@@ -37,8 +37,8 @@ void main(){vec3 V=normalize(cameraPosition-vW);float lum=dot(ti,vec3(.3,.59,.11
 }`});m.name="water_painted";m.userData.wat=1;return m}
 function watScan(){scene.updateMatrixWorld(true);const v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],bb=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;if(m.userData.wat||!(m===M.water||m.userData.isWater||/^water/.test(m.name)))return;
   bb.setFromObject(o);const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z,big=Math.max(w,d),flat=bb.max.y-bb.min.y<.3,f=new THREE.Vector3();let rd=null;
-  if(flat&&big>7){const n=fl=>f.set(w>d?1:0,w>d?0:1,fl);n(ERA.key==="konigsberg"?.55:.8)}else if(flat){rd=new THREE.Vector4((bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,big/2,1)}
-  o.material=watMat(m,f,rd);o.castShadow=false;WAT.m.push(o);
+  if(flat&&big>7){const n=fl=>f.set(w>d?1:0,w>d?0:1,fl);n(ERA.key==="konigsberg"?.55:.8);if(!LAND.on)rd=new THREE.Vector4(0,0,0,.25)}else if(flat){rd=new THREE.Vector4((bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,big/2,1)}
+  if(!flat&&(Math.min(w,d)<.9||bb.max.y-bb.min.y>big*1.05&&big<4))rd=new THREE.Vector4(0,0,0,-1);o.material=watMat(m,f,rd);o.castShadow=false;WAT.m.push(o);
   const P=o.geometry.attributes.position,I=o.geometry.index,N=(I?I.count:P.count)/3;if(o.isInstancedMesh||N>6000)return;for(let t=0;t<N;t++){for(let k=0;k<3;k++)v[k].fromBufferAttribute(P,I?I.getX(t*3+k):t*3+k).applyMatrix4(o.matrixWorld);const y=Math.max(v[0].y,v[1].y,v[2].y);if(y-Math.min(v[0].y,v[1].y,v[2].y)>.06)continue;
     WAT.tri.push([v[0].x,v[0].z,v[1].x,v[1].z,v[2].x,v[2].z,y,Math.min(v[0].x,v[1].x,v[2].x),Math.max(v[0].x,v[1].x,v[2].x),Math.min(v[0].z,v[1].z,v[2].z),Math.max(v[0].z,v[1].z,v[2].z)])}})}
 function watAt(x,z){let h=null;for(const t of WAT.tri){if(x<t[7]||x>t[8]||z<t[9]||z>t[10])continue;const s=(a,b,c,d)=>(x-c)*(b-d)-(a-c)*(z-d),d1=s(t[0],t[1],t[2],t[3]),d2=s(t[2],t[3],t[4],t[5]),d3=s(t[4],t[5],t[0],t[1]);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))&&(h===null||t[6]>h))h=t[6]}return h}

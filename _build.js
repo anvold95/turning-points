@@ -24,7 +24,7 @@ function bmatZ(){const c=document.createElement("canvas");c.width=c.height=256;c
   for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){star(i*64,j*64,32,C[(i+j)%2?1:3]);star(i*64,j*64,21,C[0]);star(i*64,j*64,14,C[(i%2)?2:4])}for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.save();g.translate(i*64+32,j*64+32);g.rotate(Math.PI/4);g.fillStyle=C[4];g.fillRect(-9,-9,18,18);g.fillStyle=C[2];g.fillRect(-5,-5,10,10);g.restore()}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
 function bmat(id,part){const k=id+part;if(_bma[k])return _bma[k];const d=(BMAT[id]||BMAT.marble)[part],m=mat(0xffffff,d[3]);m.userData.noPhoto=1;m.vertexColors=true;m.color.set(d[2]).convertSRGBToLinear();
-  if(d[0]==="*z")m.map=bmatZ();else if(d[0]==="*g"){m.transparent=true;m.opacity=.42;m.metalness=.3;m.side=THREE.DoubleSide}else if(d[0])photo(m,d[0],{rep:d[1],tint:m.color.clone()});return _bma[k]=m}
+  if(d[0]==="*z")m.map=bmatZ();else if(d[0]==="*g"){m.userData.glass=1;m.transparent=true;m.opacity=.42;m.metalness=.3;m.side=THREE.DoubleSide}else if(d[0])photo(m,d[0],{rep:d[1],tint:m.color.clone()});return _bma[k]=m}
 const _bf={};function bfix(src){const n=src.name;if(_bf[n])return _bf[n];const m=mat(0xffffff,src.roughness,{metalness:Math.min(.5,src.metalness)});m.color.copy(src.color);m.vertexColors=true;m.userData.noPhoto=1;
   if(n==="wood"||n==="bark"){m.color.set(n==="wood"?0xc99560:0x8a6a4c).convertSRGBToLinear();photo(m,n,{rep:.7,tint:m.color.clone()})}if(/^pleaf|^pcyp|^pblue$/.test(n))m.side=THREE.DoubleSide;if(/^plit/.test(n)){m.emissive=m.color.clone();m.emissiveIntensity=.85}if(n==="pwater")m.roughness=.12;return _bf[n]=m}
 // ---- the pieces ----

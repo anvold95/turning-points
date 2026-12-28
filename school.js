@@ -5,14 +5,14 @@ const F=k=>(load(k).followers||[]);const P=(()=>{try{return JSON.parse(localStor
 const ALL=[
  ["socrates","S","Socrates","socrates_chibi",0,()=>true],
  ["plato","P","Plato","euthyphro_chibi",205,()=>F("athens").includes("plato")],
- ["mengzi","MZ","Mengzi","cit_liang_m",-45,()=>F("liang").includes("mengzi")],
+ ["mengzi","MZ","Mengzi","c2_mengzi",0,()=>F("liang").includes("mengzi")],
  ["zhuangzi","Z","Zhuangzi","cit_liang_m",-110,()=>F("liang").includes("zhuangzi")],
- ["bai","RB","Minister Bai","cit_liang_m",150,()=>F("liang").includes("bai")],
+ ["bai","RB","Minister Bai","c2_bai",0,()=>F("liang").includes("bai")],
  ["marcus","M","Marcus Aurelius","c_marcus",0,()=>!!(P.done&&P.done.rome)],
- ["ibnrushd","I","Ibn Rushd","cit_cordoba_m",-60,()=>F("cordoba").includes("ibnrushd")],
- ["abubakr","B2","Abu Bakr","cit_cordoba_m",150,()=>F("cordoba").includes("abubakr")],
- ["kant","K","Immanuel Kant","cit_konig_m",255,()=>F("konigsberg").includes("kant")],
- ["hamann","A","Johann Georg Hamann","cit_konig_m",310,()=>F("konigsberg").includes("hamann")],
+ ["ibnrushd","I","Ibn Rushd","c2_ibnrushd",0,()=>F("cordoba").includes("ibnrushd")],
+ ["abubakr","B2","Abu Bakr","c2_abubakr",0,()=>F("cordoba").includes("abubakr")],
+ ["kant","K","Immanuel Kant","c2_kant",0,()=>F("konigsberg").includes("kant")],
+ ["hamann","A","Johann Georg Hamann","c2_hamann",0,()=>F("konigsberg").includes("hamann")],
  ["galen","G","Galen","c_galen",0,()=>F("rome").includes("galen")],
  ["gouges","O","Olympe de Gouges","gouges_chibi",0,()=>F("paris1791").includes("gouges")],
  ["condorcet","C","Condorcet","c_journalist",25,()=>F("paris1791").includes("condorcet")],
@@ -27,7 +27,7 @@ const ALL=[
 const V=(()=>{try{const v=JSON.parse(sessionStorage.getItem("tp-visit")||"null");return v&&Array.isArray(v.r)&&(sessionStorage.getItem("tp-room")||/[?&]room=/.test(location.search))?v:null}catch(e){return null}})();
 const here=ALL.filter(a=>V?a[0]==="socrates"||V.r.includes(a[0]):a[5]());
 const WHO={N:"",Y:"You"},NPCOF={},names={},custom={},npcs=[];
-here.forEach((a,i)=>{const [id,who,name,file,hue]=a;WHO[who]=name;NPCOF[who]=id;names[id]=name;custom[id]={file,rig:file.startsWith("cit_")||undefined,h:id==="socrates"||id==="buber"?1.42:1.45,who,hue:hue||undefined};
+here.forEach((a,i)=>{const [id,who,name,file,hue]=a;WHO[who]=name;NPCOF[who]=id;names[id]=name;custom[id]={file,rig:/^(cit|c2)_/.test(file)||undefined,h:id==="socrates"||id==="buber"?1.42:1.45,who,hue:hue||undefined};
   const ang=i/Math.max(1,here.length)*Math.PI*2+0.3,r=here.length>1?7+(i%2)*2.2:3;npcs.push({id,who,x:Math.cos(ang)*r,z:Math.sin(ang)*r-2,rot:Math.atan2(-Math.cos(ang),-Math.sin(ang))})});
 const N=(who,t,extra)=>Object.assign({who,t},extra||{});
 const NODES={

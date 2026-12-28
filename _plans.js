@@ -67,9 +67,9 @@ setInterval(()=>{const g=$("goal");if(g&&LAND.on&&PROFILE.fly1===1)g.classList.a
 // who are you: a face first, colours for those who want them
 setTimeout(()=>{const c=$("creator");if(!c)return;const f=()=>{if(c.classList.contains("hidden")||$("crMore"))return;const r=[...c.querySelectorAll(".crow,.lkr,.lrow")];const b=document.createElement("button");b.id="crMore";b.className="ghost";b.textContent="🎨 Change colours";b.onclick=()=>{c.classList.add("more");b.remove()};const g=c.querySelector("#cGo");g&&g.parentNode.insertBefore(b,g)};new MutationObserver(f).observe(c,{attributes:true,attributeFilter:["class"]});f()},0);
 
-// in every age: once you have the idea that answers its question, the way leads to the drawing before anything else
+// in every age: when the story is over, and before you travel on, the way can lead to the drawing (tlAfter in _tale.js)
 const PLNC={athens:"dilemma",liang:"profit",rome:"obstacle",cordoba:"truth",konigsberg:"universal",paris1791:"everyone",paris1943:"badfaith",jerusalem:"obedience",today:"actants"};
-function plnOn(s){s=s||st;const e=ERA.key,P=PROFILE.pln||{};if(!PLN[e]||!PLT.g||s.ended||P[e])return false;return e==="athens"?s.stage>=2&&!Object.values(P).includes(1):(s.cards||[]).includes(PLNC[e])&&(e!=="konigsberg"||s.stage>=2)}
+function plnOn(s){s=s||st;if(!s.plq)return false;const e=ERA.key,P=PROFILE.pln||{};if(!PLN[e]||!PLT.g||s.ended||P[e])return false;return true}
 {const t=plText,g=plGoal,on=()=>plnOn()&&!PLY.R.length&&!MS.cur;plText=function(){return on()?ERA.key==="athens"&&PROFILE.opn?"Get your wings back":"Find the hidden drawing":t()};plGoal=function(){return on()?[PLT.g.position.x,PLT.g.position.z,"plan"]:g()}}
 // what you understood stands ready for you at home, the first time you come back with it
 const PLNH={paris1791:["truck"],paris1943:["mini"],today:["sport"],rome:["cart",{ni:1}],jerusalem:["cart",{bk:"seat",bar:1}]};

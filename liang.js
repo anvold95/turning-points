@@ -32,7 +32,7 @@ const GOALS=["Talk to the court official","Find Mengzi under the willows","Debat
 return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 BC",chapter:"Chapter II · The Child at the Well",sub:"Daliang, state of Liang, about 320 BC",where:"Daliang, c. 320 BC",note:"About 12 minutes · Mengzi, Zhuangzi and the warring states",stepIn:"Step into Daliang",
  start:[0,20,0],walkBox:[-129,129,-105,121],plot:{x:-15,z:14},need:2,dustColor:0xfff0d8,hills:0x8a9a62,leaf:0x6a9a48,grassH:0.6,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
- custom:{wen:{file:"cit_liang_m",rig:true,scale:.97,who:"O",hue:110},mengzi:{file:"cit_liang_m",rig:true,who:"M",hue:-45},bai:{file:"cit_liang_m",rig:true,scale:1.05,who:"R",hue:150}},
+ custom:{wen:{file:"c2_wen",rig:true,scale:.95,who:"O"},mengzi:{file:"c2_mengzi",rig:true,who:"M"},bai:{file:"c2_bai",rig:true,scale:1.03,who:"R"}},
  names:{wen:"Wen",mengzi:"Mengzi",bai:"Minister Bai"},
  place:"Daliang",hook:"The granaries are full.<br>The villages are starving.<br>Change the court’s mind before dusk.",titleCam:[[1, 2.8, 12], [0, 8, -50]],
  throng:{"n": 80, "models": ["liang_m", "liang_w", "liang_m", "liang_w", "child"], "knots": [[4, 4], [-4, 6], [8, -3], [-7, 3], [10, 8], [-12, -6], [3, 16], [-4, 22], [0, -24], [7, -28], [-7, -28], [-26, -91], [-17, -92], [-8, -91], [1, -92], [10, -91], [19, -92], [0, 34], [5, 46], [-5, 56], [36, -6], [-38, -6], [60, -7]], "paths": [[[0, 116], [0, 60], [0, 22], [2, -6]], [[-120, -6], [-60, -6], [-20, -6], [20, -6], [70, -6], [120, -6]], [[2, -22], [0, -28], [-4, -27]], [[-34, -92], [36, -92]], [[-19, 24], [-19, 110]], [[19, 24], [19, 110]]]},

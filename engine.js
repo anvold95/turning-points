@@ -532,7 +532,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    // grey-out of drawn textures: the drawing stays as a breath, the stuff itself is even
    float nl=dot(N,mdS),sh=illuSh;vec3 am=mix(mdK*vec3(1.02,.84,.62)*.42,mdK,N.y*.5+.5)+mdC*vec3(1.,.80,.58)*.06*(1.-max(N.y,0.)*.7);vec4 gi=giAt(vIW,N,am);gi.rgb+=vec3(.030,.029,.027);am=mix(am,gi.rgb,gi.a);
    vec3 L=mdC*max(nl,0.)*sh+am;if(illuCh>.5)L=mdC*vec3(smoothstep(-.42,1.,nl),smoothstep(-.24,1.,nl),smoothstep(-.14,1.,nl))*mix(.10,1.,sh)+am;
-   vec3 R_=reflect(-V,N);float F=pow(1.-max(0.,dot(N,V)),5.),gl=illuCh>.5?.035:.012;vec3 sp=mix(mdK*.5,mdK*1.5,smoothstep(-.1,.5,R_.y))*mix(1.,clamp(dot(am,vec3(.5)),.15,1.),.8)*(gl+F*(illuCh>.5?.22:.10));if(illuCh>.5)sp+=mdC*sh*pow(max(0.,dot(R_,mdS)),34.)*.10;
+   vec3 R_=reflect(-V,N);float F=pow(1.-max(0.,dot(N,V)),5.),gl=illuCh>.5?.045:.012;vec3 sp=mix(mdK*.5,mdK*1.5,smoothstep(-.1,.5,R_.y))*mix(1.,clamp(dot(am,vec3(.5)),.15,1.),.8)*(gl+F*(illuCh>.5?.34:.10));if(illuCh>.5)sp+=mdC*sh*(pow(max(0.,dot(R_,mdS)),70.)*.30+pow(max(0.,dot(R_,mdS)),12.)*.05);
    outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;
    if(burnN>0){float bc=0.,bg=0.;for(int i=0;i<6;i++){vec3 q=vIW-burnC[i].xyz;float r=dot(q,q)/(burnC[i].w*burnC[i].w);if(r<2.2){float k=smoothstep(1.25,.45,sqrt(r)+(inz(p*4.+vIW.y)-.5)*.8);bc=max(bc,k*burnK[i].x);bg=max(bg,k*burnK[i].y);}}outgoingLight=mix(outgoingLight,vec3(.02),bc)+vec3(1.4,.3,.03)*bg*bc*smoothstep(.42,.72,inz(p*1.9+21.));}
  }else if(illuU>0.5){

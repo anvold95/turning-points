@@ -1,0 +1,26 @@
+// ======================= A PROPER HOLD =======================
+// A weapon at rest is held where a person would hold it: in front of the body, the muzzle low and away from the head, one hand at the grip and one under the barrel.
+// The place of the weapon comes first, from the shoulders; then the arms are bent so that the hands reach it.
+const GP_={v:Array.from({length:12},()=>new THREE.Vector3()),q:Array.from({length:4},()=>new THREE.Quaternion()),sv:[],w:0,k:null,up:new THREE.Vector3(0,1,0)};
+// where each lies at rest, in arm's lengths from between the shoulders: [right, ahead, down], which way it points [right, ahead, up], and how far along it the other hand sits
+const GPR={gun:{h:[.42,.62,.66],d:[-.60,.62,-.42],l:.30},pistol:{h:[.62,.66,.62],d:[.10,.88,-.30],l:0},xbow:{h:[.40,.62,.62],d:[-.52,.70,-.36],l:.26},net:{h:[.42,.60,.66],d:[-.52,.68,-.40],l:.24},spear:{h:[.98,.34,.52],d:[.16,.10,.98],l:0,off:.05},bow:{h:[.92,.34,.70],d:[.42,.62,.60],l:0,left:1},one:{h:[.74,.52,.78],d:[.30,.86,.30],l:0},tube:{h:[.80,.50,.46],d:[.22,.90,.16],l:.2},
+ aim:{h:[.62,.60,.20],d:[0,1,0],l:.28}};
+function gpAim(b,from,to){// turn a bone so that what hung at from hangs at to (both seen from the bone, in the world)
+ const Q=GP_.q;Q[0].setFromUnitVectors(from.normalize(),to.normalize());b.parent.getWorldQuaternion(Q[1]);Q[2].copy(Q[1]).invert();b.quaternion.premultiply(Q[1]).premultiply(Q[0]).premultiply(Q[2]);b.updateWorldMatrix(false,true)}
+function gpArm(c,s,T_,pole,w){const A=c.getObjectByName(s+"Arm"),F=c.getObjectByName(s+"ForeArm"),H=c.getObjectByName(s+"Hand");if(!A||!F||!H)return;for(const b of[A,F])GP_.sv.push([b,b.quaternion.clone()]);const v=GP_.v;A.updateWorldMatrix(true,true);const a=A.getWorldPosition(v[0]),f=F.getWorldPosition(v[1]),h=H.getWorldPosition(v[2]),l1=a.distanceTo(f),l2=f.distanceTo(h),t=v[3].copy(h).lerp(T_,w),d=v[4].copy(t).sub(a);let l=d.length();const mx=(l1+l2)*.985;if(l>mx){d.multiplyScalar(mx/l);l=mx;t.copy(a).add(d)}d.normalize();
+ const x=(l1*l1-l2*l2+l*l)/(2*l),y=Math.sqrt(Math.max(0,l1*l1-x*x)),p=v[5].copy(pole).addScaledVector(d,-pole.dot(d));if(p.lengthSq()<1e-5)p.set(0,-1,0);p.normalize();const e=v[6].copy(a).addScaledVector(d,x).addScaledVector(p,y);gpAim(A,v[7].copy(f).sub(a),v[8].copy(e).sub(a));F.getWorldPosition(f);H.getWorldPosition(h);gpAim(F,v[7].copy(h).sub(f),v[8].copy(t).sub(f))}
+function gpRest(o,c,W,k,w,mv,am){const L=c.getObjectByName("LeftArm"),R_=c.getObjectByName("RightArm"),F=c.getObjectByName("RightForeArm"),H=c.getObjectByName("RightHand");if(!L||!R_||!H||!F)return;const D=am?GPR.aim:GPR[k]||(k==="spear"||W.hold==="two"?GPR.spear:GPR[W.hold]);if(!D)return;c.updateWorldMatrix(true,true);const a=L.getWorldPosition(new THREE.Vector3()),b=R_.getWorldPosition(new THREE.Vector3()),r=b.clone().sub(a);r.y=0;r.normalize();const C=a.clone().add(b).multiplyScalar(.5),f=new THREE.Vector3().crossVectors(GP_.up,r),l=b.distanceTo(F.getWorldPosition(_gz))+_gz.distanceTo(H.getWorldPosition(_gx)),m=D.left?-1:1;
+ // walking it swings a little, breathing it lifts a little
+ const s=am?0:mv>.4?Math.sin(T*9.4)*.035*Math.min(1,mv/3):Math.sin(T*1.7)*.012,p=C.clone().addScaledVector(r,D.h[0]*l*m+s*.6).addScaledVector(f,D.h[1]*l).addScaledVector(GP_.up,-D.h[2]*l+Math.abs(s)*.8),d=new THREE.Vector3().addScaledVector(r,D.d[0]*m+s).addScaledVector(f,D.d[1]).addScaledVector(GP_.up,D.d[2]-s*.8).normalize();
+ if(am){d.set(Math.sin(facing)*Math.cos(am.p),Math.sin(am.p),Math.cos(facing)*Math.cos(am.p));p.addScaledVector(d,-am.r).addScaledVector(GP_.up,Math.sin(am.p)*l*.45)}
+ const pole=new THREE.Vector3().addScaledVector(r,.55*m).addScaledVector(f,-.5).addScaledVector(GP_.up,-.75),S=D.left?"Left":"Right";gpArm(c,S,p,pole,w);const hd=c.getObjectByName(S+"Hand").getWorldPosition(new THREE.Vector3());
+ // it lies in the palm, past the wrist
+ const q=c.getObjectByName(S+"ForeArm").getWorldPosition(_gz);hd.addScaledVector(_gx.copy(hd).sub(q).normalize(),.035);
+ const z=new THREE.Vector3(0,-1,0);if(Math.abs(d.y)>.9||D.left)z.copy(f).negate();z.addScaledVector(d,-z.dot(d)).normalize();const x=new THREE.Vector3().crossVectors(d,z).normalize();o.quaternion.setFromRotationMatrix(_gm.makeBasis(x,d,z));o.position.copy(hd);if(D.off)o.position.addScaledVector(d,D.off);
+ if(D.l){pole.copy(r).multiplyScalar(-.6).addScaledVector(f,-.2).addScaledVector(GP_.up,-.9);gpArm(c,"Left",hd.clone().addScaledVector(d,D.l*(l/.42)),pole,w)}}
+// give the bones back before the next move is worked out
+function gpBack(){for(let i=GP_.sv.length-1;i>=0;i--)GP_.sv[i][0].quaternion.copy(GP_.sv[i][1]);GP_.sv.length=0}
+{const o=svHold;svHold=function(){o();const k=wzT()&&wpCur(),W=k&&WP[k],m=k&&SV.m.get(k);if(!m||!m.visible||!player||!player.c||player.c._rag){GP_.w=GP_.a=0;return}
+ // the shot: the stock at the shoulder, below the cheek, and the kick
+ if(W.hold==="gun"&&(SV.a||AM.on)){GP_.w=0;GP_.a=Math.min(1,(GP_.a||0)+.16);const a=SV.a,u=a?a.t-a.W.hit:-1;gpRest(m,player.c,W,k,GP_.a*GP_.a*(3-2*GP_.a),0,{p:AM.on?AM.p:a.p||0,r:u>0?.10*Math.exp(-u*9):0});return}GP_.a=0;
+ if(SV.a||AM.on||W.hold==="nun"||AONE.some(a=>a.r===aniRig(player.c)&&(!a.rest||W.hold==="tube"))){GP_.w=0;return}if(GP_.k!==k){GP_.k=k;GP_.w=0}GP_.w=Math.min(1,GP_.w+.12);gpRest(m,player.c,W,k,GP_.w*GP_.w*(3-2*GP_.w),plMove)}}

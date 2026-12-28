@@ -450,7 +450,7 @@ function frame(now){
     const A=player&&player.act[run?"run":"walk"],ph=A?Math.floor(A.time/A.getClip().duration*2):Math.floor(T*3);if(ph!==stepPhase){stepPhase=ph;SWI.on||Snd.step()}}
   else{plV=0;if((mode==="walk"||mode==="build")&&Math.hypot(PV.x,PV.z)>.08&&!US&&!IN.lv){const q=Math.max(0,1-dt*9*icy());PV.x*=q;PV.z*=q;const a=st.px,b=st.pz;[st.px,st.pz]=collide(a+PV.x*dt,b+PV.z*dt,.35)}else PV.x=PV.z=0;if(player)play(player,"idle",0.26)}
   const gy=floorAt(st.px,st.pz);
-  if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;player.mixer.update(dt)}
+  if(player){player.g.position.set(st.px,gy,st.pz);player.g.rotation.y=facing;gpBack();player.mixer.update(dt)}
   // --- camera ---
   if(mode==="creator"&&preview){preview.g.rotation.y=Math.sin(T*0.6)*0.6;preview.mixer.update(dt);const p=preview.g.position,por=innerWidth<innerHeight;if(ERA.pickAt){p.x=ERA.pickAt[0];p.z=ERA.pickAt[1]}p.y=floorAt(p.x,p.z);tmp.set(p.x,p.y+(por?-0.62:0.6),p.z);camPos.lerp(tmp2.set(p.x,p.y+1.15,p.z+(por?4.3:3.2)),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}
   else if(player&&document.body.classList.contains("looking")){const p=player.g.position,fx=Math.sin(facing),fz=Math.cos(facing);tmp.set(p.x,p.y-.5,p.z);camPos.lerp(tmp2.set(p.x+fx*4.1,p.y+1.0,p.z+fz*4.1),Math.min(1,dt*4));camLook.lerp(tmp,Math.min(1,dt*4))}

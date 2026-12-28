@@ -273,7 +273,7 @@ addEventListener("resize",resize);resize();
 // packed by tools/pack.mjs from blender/src
 const GL=THREE.GLTFLoader?new THREE.GLTFLoader():null;
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-async function loadModel(n){if(typeof MeshoptDecoder!=="undefined"&&!GL._mo){GL._mo=1;GL.setMeshoptDecoder(MeshoptDecoder)}const r=await fetch("m/"+n+".glb");if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.arrayBuffer();return new Promise((res,rej)=>GL.parse(b,"m/",res,rej))}
+async function loadModel(n){if(typeof MeshoptDecoder!=="undefined"&&!GL._mo){GL._mo=1;GL.setMeshoptDecoder(MeshoptDecoder)}const r=await fetch("m/"+n+".glb");if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.arrayBuffer();return new Promise((res,rej)=>GL.parse(b,typeof ILLU!=="undefined"&&ILLU>1?"m/toy/":"m/",res,rej))}
 function fitModel(o,h){o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){x.metalness=0;x.roughness=Math.max(0.55,x.roughness||0.6)}})}});
   const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),k=h/sz.y;o.scale.setScalar(k);o.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);const w=new THREE.Group();w.add(o);return w}
 function animStatic(a,w,dt){const u=w.userData;u.t=(u.t||Math.random()*9)+dt;const t=u.t;let sy=1+Math.sin(t*2.2)*0.012,y=0,rz=Math.sin(t*0.9)*0.02;

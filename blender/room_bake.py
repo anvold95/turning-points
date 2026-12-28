@@ -1,8 +1,8 @@
 # (runs inside room.py) every group becomes one mesh with one sheet of colour and one sheet of light
 import numpy as np, time
 OUT = sys.argv[2]; LS = int(sys.argv[3]); QK = float(sys.argv[4]) if len(sys.argv) > 4 else 1; ONLY = sys.argv[5].split(",") if len(sys.argv) > 5 else None; os.makedirs(OUT, exist_ok=True)
-GL = {"steel": .75, "brass": .62, "glassy": .55, "black": .16, "oxblood": .13, "bottle": .15, "ceramic": .26, "white": .12, "slip": .24, "lemon": .10, "oak": .10}
-RES = {"floor": (4096, 2048, 1), "walls": (4096, 2048, .7), "ceil": (4096, 1024, 1), "furn": (4096, 2048, .8), "small": (2048, 2048, 1), "cloth": (2048, 1024, 1.6), "fig": (2048, 1024, 1.2)}
+GL = {"steel": .75, "brass": .62, "glassy": .55, "black": .16, "oxblood": .13, "bottle": .15, "ceramic": .26, "white": .12, "slip": .24, "lemon": .10, "oak": .10, "oak_y": .10}
+RES = {"floor": (4096, 2048, 1), "walls": (4096, 2048, .7), "ceil": (4096, 2048, 2), "furn": (4096, 2048, 2), "small": (2048, 2048, 7), "cloth": (2048, 2048, 2), "fig": (2048, 1024, 1.2)}
 dg = C.evaluated_depsgraph_get(); J = {}
 for g, L in GRP.items():
     if g == "out": continue
@@ -23,7 +23,7 @@ for g, L in GRP.items():
         kill = []
         for f in bm.faces:
             c = f.calc_center_median()
-            if c.x < -T + .003 or c.x > X + .01 or c.y < -.01 or c.y > Y2 + .01 or (g == "walls" and (c.z > H + .205 or c.z < .001)) or (g != "ceil" and c.z < -.004) or (g == "ceil" and c.z > H + .205): kill.append(f)
+            if c.x < -T + .003 or c.x > X + .02 or c.y < -.02 or c.y > Y2 + .02 or (g == "walls" and (c.z > H + .205 or c.z < .001)) or (g != "ceil" and c.z < -.004) or (g == "ceil" and c.z > H + .205): kill.append(f)
         bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.normal_update(); me = bpy.data.meshes.new(g); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; o = bpy.data.objects.new("rm_" + g, me); S.collection.objects.link(o); J[g] = o
 for g, L in GRP.items(): [bpy.data.objects.remove(o) for o in L]
@@ -60,10 +60,17 @@ bpy.ops.export_scene.gltf(filepath=OUT + "/room.glb", use_selection=True, export
 # a figure is all curves: its light is kept in its points, where there are no seams, and evened out between neighbours
 def verts(o, smp):
     me = o.data; ca = me.color_attributes.new("lit", "FLOAT_COLOR", "POINT"); me.color_attributes.active_color = ca; only(o); S.cycles.samples = smp; S.render.bake.target = "VERTEX_COLORS"; bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}); S.render.bake.target = "IMAGE_TEXTURES"; n = len(me.vertices); a = np.empty(n * 4, np.float32); ca.data.foreach_get("color", a); a = a.reshape(n, 4)[:, :3]; e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
-    for _ in range(2): b = a.copy(); w = np.ones(n); np.add.at(b, e[:, 0], a[e[:, 1]]); np.add.at(b, e[:, 1], a[e[:, 0]]); np.add.at(w, e[:, 0], 1); np.add.at(w, e[:, 1], 1); a = b / w[:, None]
+    raw = a.copy()
+    def sm(a): b = a.copy(); w = np.ones(n); np.add.at(b, e[:, 0], a[e[:, 1]]); np.add.at(b, e[:, 1], a[e[:, 0]]); np.add.at(w, e[:, 0], 1); np.add.at(w, e[:, 1], 1); return b / w[:, None]
+    out = raw.copy(); q = raw
+    for it in range(1, 29):
+        q = sm(q)
+        for ch, m in ((2, 5), (1, 10), (0, 28)):
+            if it == m: out[:, ch] = q[:, ch]
+    a = out
     return a
 if "fig" in J:
-    a = verts(J["fig"], 400); me = J["fig"].data; q = np.sqrt(np.clip(a, 0, None) / (np.clip(a, 0, None) + 1)); L_ = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", L_); gl = me.color_attributes["gloss"]; b = np.ones((len(me.loops), 4), np.float32); b[:, :3] = q[L_]; gl.data.foreach_set("color", b.ravel()); me.color_attributes.remove(me.color_attributes["lit"]); print("FIG", len(me.vertices), float(np.median(a)), flush=True); [im.save(filepath=OUT + "/fig_src%d.png" % i) for i, im in enumerate(bpy.data.images) if im.size[0] >= 1024 and "socrates" in im.name]
+    a = verts(J["fig"], 700); me = J["fig"].data; q = np.sqrt(np.clip(a, 0, None) / (np.clip(a, 0, None) + 1)); L_ = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", L_); gl = me.color_attributes["gloss"]; b = np.ones((len(me.loops), 4), np.float32); b[:, :3] = q[L_]; gl.data.foreach_set("color", b.ravel()); me.color_attributes.remove(me.color_attributes["lit"]); print("FIG", len(me.vertices), float(np.median(a)), flush=True); [im.save(filepath=OUT + "/fig_src%d.png" % i) for i, im in enumerate(bpy.data.images) if im.size[0] >= 1024 and "socrates" in im.name]
 exec(EXPORT)
 for g, o in J.items():
     if g == "fig": continue

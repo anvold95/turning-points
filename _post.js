@@ -32,15 +32,15 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float dr=texture2D(tDepth,vUv).r;
      float zs=lin(texture2D(tDepth,vUv+o).r);float d=z0-zs;occ+=step(0.04,d)*(1.-smoothstep(0.6,2.2,d));}
    float ao=smoothstep(0.08,1.,occ/12.);c*=1.-ao*(mdl>.5?.50:.62)*(1.-smoothstep(40.,70.,z0));}}
  // pencil contour: where the depth jumps (silhouettes, the edge of a roof against the wall behind) a soft, broken coloured-pencil line
- if(illu>0.5&&dr<0.99999){float z0=lin(dr);float px=0.0013*(0.8+0.5*vnoise(vUv*vec2(40.,70.)));float mx=0.;
+ if((illu>0.5||mdl>.5)&&dr<0.99999){float z0=lin(dr);float px=0.0013*(0.8+0.5*vnoise(vUv*vec2(40.,70.)));float mx=0.;
    for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 o=vec2(cos(a)*px,sin(a)*px*aspect);float zs=lin(texture2D(tDepth,vUv+o).r);mx=max(mx,(zs-z0)/z0);}
-   float ln=smoothstep(0.05,0.16,mx)*(0.55+0.45*vnoise(vUv*vec2(160.,260.)))*(1.-smoothstep(30.,90.,z0));c=mix(c,c*vec3(.38,.4,.52),ln*0.75);}
+   float ln=smoothstep(0.05,0.16,mx)*(0.55+0.45*vnoise(vUv*vec2(160.,260.)))*(1.-smoothstep(30.,90.,z0));c=mix(c,c*vec3(.38,.4,.52),ln*(mdl>.5?.42:.75));}
  // distance blur (soft depth of field on the far background)
  float bl=illu>0.5||mdl>.5?0.:(dr>0.99999?0.6:smoothstep(40.,150.,lin(dr)));if(bl>0.02){vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*0.785+hash(vUv)*0.5;vec2 o=vec2(cos(a),sin(a)*aspect)*bl*0.0045;acc+=texture2D(tDiffuse,vUv+o).rgb;}c=acc/9.;}
  // sun rays: march toward the sun through sky pixels only, so buildings and trees cut the beams
  if(sunVis>0.01&&illu<0.5&&mdl<.5){vec2 dl=(vUv-sunUV)/28.;vec2 p=vUv;float il=1.;vec3 ray=vec3(0.);for(int i=0;i<28;i++){p-=dl;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)break;float sky=step(0.99999,texture2D(tDepth,p).r);ray+=min(texture2D(tDiffuse,p).rgb,vec3(4.))*sky*il;il*=0.95;}
    c+=ray/28.*0.55*sunVis*sunCol;}
- if(mdl>.5){c=agx(c*1.12*mex*vec3(1.05,1.,.92));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.010;}else if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}if(mdl<.5){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);}
+ if(mdl>.5&&dr>.99999&&uw<.5){c=c*1.05/(1.+.32*c);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.22);c=srgb(c);c=clamp((c-.5)*1.10+.5,0.,1.);c=mix(c,c*c*(3.-2.*c),.18);}else if(mdl>.5){c=agx(c*1.12*mex*vec3(1.05,1.,.92));c+=(hash(vUv*913.+fract(t)*37.)-.5)*.010;}else if(illu>0.5){c=c*1.05/(1.+0.32*c);}else{c*=warm;c=aces(c);}if(mdl<.5){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.18);c=srgb(c);c=clamp((c-0.5)*1.13+0.5,0.,1.);c=mix(c,c*c*(3.-2.*c),0.22);}
  if(illu>0.5){float L=dot(c,vec3(.299,.587,.114));c=mix(vec3(L),c,1.22);c=mix(c,c*vec3(.75,.9,1.2)+vec3(0.,.02,.05),(1.-smoothstep(.2,.6,L))*0.4);c+=vec3(.02,.03,-.01)*smoothstep(.55,.95,L);c=0.03+c*0.95;L=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(L),c,1.12),0.,1.);c=0.04+c*0.95;
    {vec3 h=rgb2hsv(c);float nh=1.-smoothstep(.012,.045,h.y);h.x=mix(h.x,mix(.5,.12,smoothstep(.3,.8,h.z)),nh);h.y=max(h.y,0.);if(h.y<.012)h.x=mix(.5,.12,smoothstep(.3,.8,h.z));
     float gm=smoothstep(.18,.22,h.x)*(1.-smoothstep(.4,.46,h.x))*smoothstep(.14,.32,h.y);h.x=mix(h.x,mix(.40,.235,smoothstep(.25,.85,h.z)),gm*0.5);h.y=mix(h.y,min(h.y*1.05+.03,.62),gm);h.z=mix(h.z,min(h.z*1.08,1.),gm);
@@ -85,7 +85,7 @@ void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothst
  float sh=fb(vec2(a*26.,y*9.5-.42),26.);vec3 cc=mix(vec3(.98,.97,.93),vec3(.68,.76,.90),smoothstep(.02,.26,sh-cl+.16));c=mix(c,cc*.97,m*.96);
  float th=smoothstep(.6,.78,fb(vec2(a*32.,y*3.+20.),32.))*smoothstep(.35,.6,y)*.35;c=mix(c,vec3(.9,.95,1.),th);
  float g=max(dot(d,sd),0.);c+=vec3(1.,.78,.42)*(pow(g,22.)*.16+pow(g,260.)*.55);
- if(mdl>.5){float q=smoothstep(.50,.76,fb(vec2(a*20.,y*6.5+3.),20.))*smoothstep(.03,.16,y)*(1.-smoothstep(.4,.7,y));vec3 k=mix(vec3(.62,.90,1.16),mix(vec3(.13,.46,1.12),vec3(.03,.18,.72),smoothstep(.2,.9,y)),smoothstep(0.,.34,y));k=mix(k,vec3(2.3,2.2,2.05),q*.85);k+=vec3(1.,.80,.5)*(pow(g,14.)*.16+pow(g,240.)*2.);c=k*.95;}
+
  gl_FragColor=vec4(min(c,vec3(mdl>.5?4.:1.25)),1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>

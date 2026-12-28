@@ -21,14 +21,21 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
       +sh.fragmentShader.replace("#include <map_fragment>",`#ifdef USE_MAP
  vec4 sampledDiffuseColor=texture2D(map,vUv);if(illuU>1.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuCh>.5?0.:illuAvg.y).rgb;else if(illuU>0.5)sampledDiffuseColor.rgb=texture2D(map,vUv,illuAvg.y).rgb;diffuseColor*=sampledDiffuseColor;
 #endif`).replace("#include <normal_fragment_maps>","if(illuU<0.5){\n#include <normal_fragment_maps>\n}").replace("#include <output_fragment>",`if(illuU>1.5){
-   // the model maker's look: plain stuff, one hard sun, a pale sky, and what the ground sends back up
-   vec3 a=clamp(diffuseColor.rgb,vec3(.015),vec3(.86)),N=inverseTransformDirection(normal,viewMatrix),V=normalize(cameraPosition-vIW);float ga=dot(a,vec3(.3,.59,.11));a=max(mix(vec3(ga),a,1.10),vec3(.008));if(illuAvg.z>.5)N=normalize(mix(N,vec3(0.,1.,0.),.88));{float up1=smoothstep(.6,.9,abs(vIN.y))*(1.-illuCh)*step(2.,illuAvg.y)*(1.-illuAvg.z),tg=mix(ga,.16+ga*.92,up1*(1.-smoothstep(.1,.45,ga)));a*=tg/max(ga,.02);a=mix(a,a*vec3(1.03,1.,.94),up1*.6);}
-   // green as in a meadow, never as in a toy shop: every green is drawn towards olive, and grass blades stand in the same green as the ground
-   if(illuCh<.5){float gg=dot(a,vec3(.3,.59,.11)),gk=clamp((a.g-max(a.r,a.b))/max(a.g,.02)*3.2,0.,1.);if(illuAvg.z>.5)gk=max(gk,.8);a=mix(a,mix(vec3(.045,.110,.024),vec3(.225,.335,.072),smoothstep(.03,.50,gg))*(1.+(inz(vIW.xz*.16)-.5)*.34),gk*.85);}
-   vec3 an=abs(vIN);vec2 p=an.y>max(an.x,an.z)?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float px=length(fwidth(p)),f1=1.-smoothstep(.003,.016,px),f2=1.-smoothstep(.0008,.004,px);
-   {float w1=inz(p*.42+inz(p*1.3)*.9)-.5,w2=inz(vec2(p.x*1.7+p.y*.4,p.y*4.6))-.5;a*=1.+w1*.13+w2*.07*f1;a+=ga*vec3(.035,0.,-.04)*w1;}a*=1.+(inz(p*46.)-.5)*.10*f1+(inz(p*150.)-.5)*.14*f1+(inz(p*430.)-.5)*.16*f2;
-   // grey-out of drawn textures: the drawing stays as a breath, the stuff itself is even
-   float nl=dot(N,mdS),sh=illuSh;vec3 am=mix(mdK*vec3(1.02,.84,.62)*.42,mdK,N.y*.5+.5)+mdC*vec3(1.,.80,.58)*.06*(1.-max(N.y,0.)*.7);vec4 gi=giAt(vIW,N,am);gi.rgb+=vec3(.055,.054,.052);am=mix(am,gi.rgb,gi.a);
+   // painted stuff in real light. The colour is laid on by hand, in dabs that have their own hue and lie a little thicker than the wall;
+   // sun, sky and what the ground sends back up are worked out as they are in the world
+   vec3 a=clamp(diffuseColor.rgb,vec3(.012),vec3(.88)),N=inverseTransformDirection(normal,viewMatrix),V=normalize(cameraPosition-vIW);float ga=dot(a,vec3(.3,.59,.11));if(illuAvg.z>.5)N=normalize(mix(N,vec3(0.,1.,0.),.88));
+   if(illuCh<.5){float up1=smoothstep(.6,.9,abs(vIN.y))*step(2.,illuAvg.y)*(1.-illuAvg.z),tg=mix(ga,.13+ga*.92,up1*(1.-smoothstep(.1,.42,ga)));a*=tg/max(ga,.02);
+    float gg=dot(a,vec3(.3,.59,.11)),gk=clamp((a.g-max(a.r,a.b))/max(a.g,.02)*3.2,0.,1.);if(illuAvg.z>.5)gk=max(gk,.8);a=mix(a,mix(vec3(.038,.120,.028),vec3(.235,.385,.078),smoothstep(.03,.50,gg)),gk*.85);}
+   vec3 an=abs(vIN);bool up=an.y>max(an.x,an.z);vec2 p=up?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float dv=length(vViewPosition),px=length(fwidth(p));
+   vec3 b1=up?dab(p,1.55,.44,.35,2.0):dab(p,.92,.40,.10,.75),b2=up?dab(p+7.7,.86,.46,1.1,2.6):dab(p+7.7,.52,.44,-.12,1.3);
+   float fade=(1.-smoothstep(18.,52.,dv))*(1.-smoothstep(.06,.22,px))*mix(.6,1.,smoothstep(1.5,6.,dv));if(illuCh>.5)fade=0.;
+   {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*.24;a+=ga*vec3(.07,0.,-.08)*mot;if(up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
+    float sat=max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)),hu=.45+.55*smoothstep(.04,.25,sat);
+    vec3 t1=b1.z<.34?vec3(1.15,1.03,.82):(b1.z<.67?vec3(.89,.98,1.16):vec3(1.07,.95,1.05)),t2=b2.z<.4?vec3(1.12,1.06,.88):(b2.z<.75?vec3(.88,1.0,1.14):vec3(1.12,.94,.97));
+    a*=mix(vec3(1.),t1*(.84+.32*b1.x),b1.y*fade*hu);a*=mix(vec3(1.),t2*(.86+.28*b2.x),b2.y*fade*hu*.9);a*=.97+.06*inz(p*2.);}
+   // the thickness of the paint: an edge of a dab catches the light
+   if(fade>.01){float ht=(b1.y*(.6+.5*b1.x)+b2.y*(.4+.4*b2.x))*.011*fade+inz(p*vec2(38.,90.))*.0016*(1.-smoothstep(.002,.012,px));vec3 dx=dFdx(vIW),dy=dFdy(vIW),r1=cross(dy,N),r2=cross(N,dx);float dt_=dot(dx,r1);float hx=dFdx(ht),hy=dFdy(ht);vec3 gr=sign(dt_)*(hx*r1+hy*r2)*(1.-smoothstep(.22,.55,(abs(hx)+abs(hy))/max(px,1e-5)));N=normalize(abs(dt_)*N-clamp(gr,-abs(dt_)*.45,abs(dt_)*.45));}
+   float nl=dot(N,mdS),sh=illuSh;sh=mix(sh,smoothstep(.15,.85,sh+(b1.x-.5)*.5*step(.03,sh)*step(sh,.97)),fade);vec3 am=mix(mdK*vec3(1.02,.84,.62)*.42,mdK,N.y*.5+.5)+mdC*vec3(1.,.80,.58)*.06*(1.-max(N.y,0.)*.7);vec4 gi=giAt(vIW,N,am);gi.rgb+=vec3(.055,.054,.052);am=mix(am,gi.rgb,gi.a);
    vec3 L=mdC*max(nl,0.)*sh+am;if(illuCh>.5)L=mdC*vec3(smoothstep(-.42,1.,nl),smoothstep(-.24,1.,nl),smoothstep(-.14,1.,nl))*mix(.10,1.,sh)+am;
    vec3 R_=reflect(-V,N);float F=pow(1.-max(0.,dot(N,V)),5.),gl=illuCh>.5?.045:.012;vec3 sp=mix(mdK*.5,mdK*1.5,smoothstep(-.1,.5,R_.y))*mix(1.,clamp(dot(am,vec3(.5)),.15,1.),.8)*(gl+F*(illuCh>.5?.34:.10));if(illuCh>.5)sp+=mdC*sh*(pow(max(0.,dot(R_,mdS)),70.)*.30+pow(max(0.,dot(R_,mdS)),12.)*.05);
    outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;

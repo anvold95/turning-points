@@ -400,13 +400,13 @@ s=s.replace('ERA.build({ARCH,curbRect,','ERA.build({ARCH,placeGLB,loadGLB,leafBl
 s=s.replace('ERA.build({ARCH,placeGLB,','ERA.build({LAMPS,instGLB,gradTex,meXZ:()=>[st.px,st.pz],ARCH,placeGLB,',1)
 # ---- the illustrated look: a switch in the top bar, remembered, and ?art=1 / ?art=0 in the address ----
 a='function plaster(col,opt){'
-s=s.replace(a,"""var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];let l=q;try{l=q||localStorage.getItem("tp-look")}catch(e){}return l==="painted"?1:2})();
+s=s.replace(a,"""var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];return q==="painted"?1:2})();
 """+a,1)
 a='$("snd").onclick=()=>{$("snd").textContent=Snd.toggle()?"Sound on":"Sound off"};'
 assert s.count(a)==1
 pass
 # ---- illustrated materials ----
-a='var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];let l=q;try{l=q||localStorage.getItem("tp-look")}catch(e){}return l==="painted"?1:2})();'
+a='var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];return q==="painted"?1:2})();'
 s=s.replace(a,open('_illu.js').read().replace('var ILLUU={value:ILLU};','')+a,1)
 s=s.replace('function plaster(col,opt){','var ILLUU={value:ILLU},BURNU={c:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-999,0,.001))},k:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector2())},n:{value:0}};function plaster(col,opt){',1)
 pass

@@ -11,7 +11,7 @@ function photoBase(f,srgb){const k=f+(srgb?"|s":"");if(!PHOTO_BASE[k])PHOTO_BASE
     try{t.anisotropy=Math.min(PHOTO_SMALL?4:8,R.capabilities.getMaxAnisotropy())}catch(e){}t.needsUpdate=true;return t}).catch(()=>null);return PHOTO_BASE[k]}
 function photoTexLin(f){return photoBase(f,false).then(b=>b?b.clone():null)}
 function photo(m,f,o){o=o||{};if(!m)return;/* the painted look needs the colour only: no relief or gloss maps are fetched */Promise.all([photoBase(f,true),o.disp?photoBase(f+"_h",false):null,null]).then(([bt,hb,nb])=>{if(!bt)return;
-  const t=bt.clone();const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);
+  const t=bt.clone();t.kind=f;const old=m.map;if(old){t.repeat.copy(old.repeat);t.offset.copy(old.offset);t.rotation=old.rotation;t.center.copy(old.center)}t.repeat.multiplyScalar(o.k||1);
   if(o.rep)Array.isArray(o.rep)?t.repeat.set(o.rep[0],o.rep[1]):t.repeat.set(o.rep,o.rep);
   // free the procedural canvas this photo replaces (a later render re-uploads it if another material still uses it)
   const oldN=m.normalMap;if(old&&old!==t&&!old.isPhoto)old.dispose();if(oldN&&!oldN.isPhoto)oldN.dispose();t.isPhoto=true;

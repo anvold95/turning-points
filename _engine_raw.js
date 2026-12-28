@@ -135,12 +135,9 @@ function house(x,z,w,d,h,rot){const g=new THREE.Group();g.position.set(x,0,z);g.
   colliders.circ.push([x,z,Math.max(w,d)*0.55])}
 // market stalls with striped awnings
 const stripe=(a,b)=>mat(0xffffff,0.9,{side:THREE.DoubleSide,map:tex(64,(g,S)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?a:b;g.fillRect(i*S/8,0,S/8,S)}})});
-function stall(x,z,rot,a,b){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
-  for(const [px,pz] of [[-1.2,-0.8],[1.2,-0.8],[-1.2,0.8],[1.2,0.8]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.2,8),M.wood);p.position.set(px,1.1,pz);p.castShadow=true;g.add(p)}
-  const cl=new THREE.Mesh(new THREE.PlaneGeometry(3,2.1),stripe(a,b));cl.rotation.x=-Math.PI/2+0.2;cl.position.y=2.25;cl.castShadow=true;g.add(cl);
-  const tb=new THREE.Mesh(rbox(2.5,0.14,1.3,0.05),M.wood);tb.position.y=0.85;tb.castShadow=tb.receiveShadow=true;g.add(tb);
-  for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),mat([0xf2c14e,0xe8826a,0x5fb548,0xc05a9e][i%4],0.6));f.position.set(-0.9+i*0.45,1.03,rnd(-0.3,0.3));g.add(f)}
-  colliders.circ.push([x,z,1.5])}
+function stall(x,z,rot,a,b){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);STQ.push({x,z,r:rot,a,b,g,k:0});colliders.circ.push([x,z,1.5])}
+// a parasol with a small table under it
+function stand(x,z,rot,a){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);STQ.push({x,z,r:rot,a,b:"#fff4dc",g,k:1})}
 // amphorae
 const ampProf=[[0,0],[.06,0],[.1,.05],[.19,.25],[.22,.45],[.18,.62],[.08,.72],[.07,.85],[.09,.88],[.001,.88]].map(p=>new THREE.Vector2(p[0],p[1]));
 const ampG=new THREE.LatheGeometry(ampProf,20);

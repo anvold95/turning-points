@@ -80,8 +80,7 @@ return {key:"paris1791",props:[],photoWalls:["plaster","ashlar","roof","slate","
   // the market women's low umbrellas, red and white, spread in loose rows over the whole square
   {const pole=mat(0x5a4a3a,0.8),uc=[0xb8432e,0xe8dcc0,0xc9563a,0xf0e6d4];let k=0;for(let x=-42;x<=42;x+=6)for(let z=-24;z<=24;z+=6){const px=x+rnd(-1.2,1.2),pz=z+rnd(-1.2,1.2);k++;
      if(Math.hypot(px,pz)<10.5||Math.hypot(px-9,pz-8)<3.2||Math.hypot(px+8,pz+8)<3.2||Math.hypot(px+9,pz+10.5)<3||Math.hypot(px-4,pz+12)<2.4||Math.hypot(px+14,pz-4)<2.4||Math.hypot(px+14,pz+2)<2.4||Math.hypot(px+16,pz-7)<3||Math.hypot(px,pz-20)<4||Math.hypot(px-26,pz-12)<3||Math.hypot(px+14,pz-16)<3||Math.random()<0.25)continue;
-     mesh(new THREE.CylinderGeometry(0.04,0.04,2.0,6),pole,px,1.0,pz);const u=new THREE.Mesh(new THREE.ConeGeometry(1.25,0.55,10,1,true),mat(uc[k%4],0.9,{side:THREE.DoubleSide}));u.position.set(px,2.1,pz);u.castShadow=true;scene.add(u);
-     mesh(rbox(1.1,0.08,0.7,0.03),M.wood,px,0.6,pz);for(let q=0;q<3;q++)mesh(new THREE.SphereGeometry(0.1,8,6),mat([0xd84a2a,0x8ab04a,0xe8b84a,0x9fb6c8][(k+q)%4],0.6),px+rnd(-0.4,0.4),0.7,pz+rnd(-0.2,0.2),false,false);
+     stand(px,pz,rnd(-.5,.5),["#b8432e","#e8dcc0","#c9563a","#f0e6d4"][k%4]);
      colliders.circ.push([px,pz,0.8])}}
   // tricolour bunting across the square
   const flagC=[0x2c4fa8,0xffffff,0xd33b3b];
@@ -92,8 +91,6 @@ return {key:"paris1791",props:[],photoWalls:["plaster","ashlar","roof","slate","
    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const r=mesh(new THREE.BoxGeometry(0.06,2.4,0.02),mat(flagC[i%3],0.8,{side:THREE.DoubleSide}),x+Math.cos(a)*0.32,1.0,z+Math.sin(a)*0.32,false,false);r.scale.y=0.6;r.rotation.z=Math.cos(a)*0.15;r.rotation.x=Math.sin(a)*0.15}colliders.circ.push([x,z,0.6])}
   // the market: fish stall and the printer's stall
   stall(9,10,-0.6,"#5d8fc4","#ffffff");stall(13,6,-1.0,"#d33b3b","#ffffff");stall(-9,-10.5,0.6,"#2c4fa8","#fff4dc");
-  for(let i=0;i<8;i++){const p=mesh(rbox(0.5,0.08,0.35,0.02),mat(0xfff8e6,0.9),-9+rnd(-0.9,0.9),0.95+i*0.03,-10.5+rnd(-0.3,0.3),false,false);p.rotation.y=rnd(0,3)}
-  for(let i=0;i<6;i++){const f=mesh(new THREE.SphereGeometry(0.16,10,8),mat(0x9fb6c8,0.4),9+rnd(-0.9,0.9),1.0,10+rnd(-0.3,0.3),false,false);f.scale.set(1.8,0.6,0.7)}
   // cafe tables
   for(const [x,z] of [[-16,6],[-18,9],[-13,9]]){mesh(new THREE.CylinderGeometry(0.5,0.5,0.06,16),M.marble,x,0.75,z);mesh(new THREE.CylinderGeometry(0.05,0.05,0.75,8),mat(0x2b2b30,0.5),x,0.37,z);colliders.circ.push([x,z,0.55])}
  }},

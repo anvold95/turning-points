@@ -13,7 +13,7 @@ for n in sorted(W):
     s = im.shape[0]; b = cv2.pyrMeanShiftFiltering(im, max(5, s // 90), 22, maxLevel=2); b = cv2.bilateralFilter(b, 9, 30, 6)
     lab = cv2.cvtColor(b.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); p = lab.reshape(-1, 3) * np.float32([.55, 1.25, 1.25]); cv2.setRNGSeed(5); _, l, c = cv2.kmeans(p[::max(1, len(p) // 60000)], 13, None, (3, 80, .05), 4, cv2.KMEANS_PP_CENTERS)
     d = ((p[:, None, :] - c[None]) ** 2).sum(2); w = np.exp(-(d - d.min(1, keepdims=True)) / 14); w /= w.sum(1, keepdims=True); q = (w @ c / np.float32([.55, 1.25, 1.25])).reshape(lab.shape).astype(np.float32)
-    o = lab.copy(); o[..., 0] = q[..., 0] * .80 + lab[..., 0] * .20; o[..., 1:] = q[..., 1:] * .85 + lab[..., 1:] * .15; o = cv2.cvtColor(o, cv2.COLOR_LAB2BGR); o = (np.clip(o, 0, 1) * 255 + .5).astype(np.uint8); o = cv2.medianBlur(o, 5)
+    o = lab.copy(); o[..., 0] = q[..., 0] * .72 + lab[..., 0] * .28; o[..., 1:] = q[..., 1:] * .45 + cv2.GaussianBlur(lab[..., 1:], (0, 0), s / 340) * .60; o = cv2.cvtColor(o, cv2.COLOR_LAB2BGR); o = (np.clip(o, 0, 1) * 255 + .5).astype(np.uint8); o = cv2.medianBlur(o, 5)
     if a is not None: o = np.dstack([o, a])
     cv2.imwrite("m/toy/" + n, o, [cv2.IMWRITE_WEBP_QUALITY, 90])
 print(len(W), "skins")

@@ -6,7 +6,7 @@ def R2(a,b):
 R2('t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t}','t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=8;t.userData.cv=c;return t}')
 i=s.index('function tree(x,z,s){');j=s.index('function cypress(');k=s.index('\n',j)
 s=s[:i]+'function tree(x,z,s){return organicTree(x,z,s)}\nfunction cypress(x,z,h){return organicCypress(x,z,h)}'+s[k:]
-W=open('_world.js').read()+'\n'+open('_car.js').read()
+W=open('_world.js').read()+'\n'+open('_hansa.js').read()+'\n'+open('_car.js').read()
 R2('ERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel});',
    W+'\nERA.build({scene,M,mat,tex,rnd,mesh,rbox,uvScale,stoa,house,stall,stripe,tree,cypress,fire,fires,ampG,colliders,addBox,floors,glowTex,softTex,floorAt,placeModel,bldg,B,bbox,bflush,lamp,bareTree,organicTree,leafBlobs,plaster,ashlar,shingles,brick,GLASS,GLASS_LIT,IRON,RAIL,prism,lathe,ctex,cvs,fbm,LAMPGLOW,CLAY,smat,carModel});\n'
    'bflush();if(ERA.hills!==false)hills(ERA.hills||0x8a9a62,ERA.hillsFrom);try{grassField()}catch(e){console.warn("grass",e)}try{leafPass()}catch(e){console.warn("leaf",e)}surfacePass();')

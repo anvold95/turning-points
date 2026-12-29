@@ -131,9 +131,9 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
    const yard=new THREE.Mesh(new THREE.PlaneGeometry(54,32),M.grass);yard.rotation.x=-Math.PI/2;yard.position.set(-27.5,0.015,-58);yard.receiveShadow=true;scene.add(yard);for(const [x,z] of [[-14,-42.5],[-26,-43],[-39,-42.5],[-12,-73.5],[-24,-73],[-46,-73.5]])tree(x,z,1.15);
    // the south bank (the Vordere Vorstadt) and the Lomse: timber warehouses by the water, then gardens and meadows with ditches
    for(let x=-92;x<=96;x+=7.2)if(Math.abs(x-31)>4&&Math.abs(x-9)>4&&Math.abs(x+75)>4){H(x,-102,0,6.6);H(x,-112,Math.PI,6.6)}
-   for(let x=-70.5;x>=-120;x-=7.4)if(Math.abs(x+75)>5){bldg({x,z:-33.6,rot:Math.PI,w:6.4,d:7,floors:3,style:"hansa",col:[0x7a5236,0x6e4a30,0x8a5a3a][Math.abs(Math.round(x))%3],sides:false});addBox(x-3.2,x+3.2,-37.2,-30)}
+   for(let x=-70.5;x>=-120;x-=7.4)if(Math.abs(x+75)>5){bldg({x,z:-33.6,rot:Math.PI,w:6.4,d:7,floors:3,style:"hansa",timber:1,sides:false});addBox(x-3.2,x+3.2,-37.2,-30)}
    const mead=new THREE.Mesh(new THREE.PlaneGeometry(96,46),M.grass);mead.rotation.x=-Math.PI/2;mead.position.set(-111,0.022,-62);mead.receiveShadow=true;scene.add(mead);
-   for(let x=-84;x>-156;x-=14){mesh(new THREE.BoxGeometry(0.5,0.05,44),mat(0x3c5a4a,0.3),x,0.03,-62,false,true);for(let z=-82;z<=-42;z+=4)mesh(new THREE.SphereGeometry(0.55,8,6),M.leaf2||M.grass,x-0.7,0.35,z,false,false)}
+   for(let x=-84;x>-156;x-=14){mesh(new THREE.BoxGeometry(0.5,0.05,44),mat(0x3c5a4a,0.3),x,0.03,-62,false,true);for(let z=-81;z<=-43;z+=9.5)tree(x-0.9,z+(x%28?0:4),0.62+((x*7+z*3)%5+5)%5*0.05)}
    // more of the Altstadt along the river, either side of the market
    for(const x of [40,46.6,53.2,59.8,66.4,73,79.6,-40,-46.6,-53.2,-59.8,-66.4,-83,-89.6]){H(x,-11.5,Math.PI,6.4);H(x,3,0,6.4);H(x,12.5,Math.PI,6.4)}}
   // Hanseatic brick gables around the square

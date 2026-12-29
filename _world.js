@@ -110,7 +110,7 @@ function wallPanel(w,h,TH,holes,m,sb,zf){const s=new THREE.Shape();s.moveTo(-w/2
 function pane(hl,m,z,sb,pad){const s=holeShape(hl,pad);const g=new THREE.ExtrudeGeometry(s,{depth:0.02,bevelEnabled:false,curveSegments:10});g.translate(0,0,z-0.01);B(g,m,0,0,0,0,0,0,1,1,1,sb)}
 // moulding run along x
 function mold(prof,len,m,x,y,z,sb){B(prism(prof,len),m,x,y,z,0,0,0,1,1,1,sb)}
-function bldg(o){const st=o.style||"paris",P=STY[st];const w=o.w,d=o.d||8,fl=o.floors||4,gh=P.gh,fh=P.fh,h=gh+(fl-1)*fh,TH=0.38;
+function bldg(o){if(o.style==="hansa"&&ERA.key==="konigsberg")return kbHouse(o);const st=o.style||"paris",P=STY[st];const w=o.w,d=o.d||8,fl=o.floors||4,gh=P.gh,fh=P.fh,h=gh+(fl-1)*fh,TH=0.38;
   const base=new THREE.Matrix4().compose(new THREE.Vector3(o.x,0,o.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o.rot||0,0)),new THREE.Vector3(1,1,1));
   const W=o.col?wallFor(st,o.col):smat(st,"wall"),T=smat(st,"trim"),BS=smat(st,"base");
   const sides=o.sides===false?[0]:[0,Math.PI];const lit=o.lit||0;

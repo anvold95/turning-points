@@ -34,7 +34,7 @@ def table(x0, x1, y0, y1, h, m=WO):
     bx(x0, x1, y0, y1, h - .07, h, m); [rod((x, y, 0), (x + .03 * (1 if x < (x0 + x1) / 2 else -1), y, h - .06), .05, WD, 7) for x in (x0 + .12, x1 - .12) for y in (y0 + .1, y1 - .1)]
 def stool(x, y, h=.42): bx(x - .21, x + .21, y - .17, y + .17, h - .05, h, WO); [rod((x + p * .19, y + q * .15, 0), (x + p * .14, y + q * .11, h - .05), .025, WD, 6) for p in (-1, 1) for q in (-1, 1)]
 def body(n, clip, i=0):       # a figure from the baked crowd, as numpy verts (x,y,z up) in metres*1.25 and faces: for statues
-    b = open(f"m/va_{n}.bin", "rb").read(); L = struct.unpack("<I", b[:4])[0]; h = json.loads(b[4:4 + L]); o = 4 + L + (-L % 4); V, F = h["v"], h["f"]; o += V * 4; I = np.frombuffer(b, "<u2", h["i"], o).reshape(-1, 3); o += h["i"] * 2 + (-h["i"] * 2 % 4); P = np.frombuffer(b, "<u2", F * V * 3, o).reshape(F, V, 3) / 65535 * h["s"] + np.array(h["lo"]); p = P[h["clips"][clip][0] + i]; return np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1) * 1.25, I
+    b = open(f"blender/src/va/va_{n}.bin", "rb").read(); L = struct.unpack("<I", b[:4])[0]; h = json.loads(b[4:4 + L]); o = 4 + L + (-L % 4); V, F = h["v"], h["f"]; o += V * 4; I = np.frombuffer(b, "<u2", h["i"], o).reshape(-1, 3); o += h["i"] * 2 + (-h["i"] * 2 % 4); P = np.frombuffer(b, "<u2", F * V * 3, o).reshape(F, V, 3) / 65535 * h["s"] + np.array(h["lo"]); p = P[h["clips"][clip][0] + i]; return np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1) * 1.25, I
 def statue(n, clip, i, m, at, sc=1, cut=None, rz=0):
     v, f = body(n, clip, i); bm = bmesh.new(); W = [bm.verts.new(q) for q in v * sc]
     for t in f:

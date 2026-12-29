@@ -23,7 +23,7 @@ def face_guard(me, dc):
     vg = me.vertex_groups.new(name="thin"); vg.add([int(i) for i in np.nonzero(~face)[0]], 1.0, "REPLACE"); vg.add([int(i) for i in np.nonzero(face)[0]], .04, "REPLACE"); dc.vertex_group = "thin"; dc.vertex_group_factor = 1.0; print("face", int(face.sum()), "of", len(P))
 bpy.context.view_layer.objects.active = me; me.select_set(True)
 w = me.modifiers.new("w", "WELD"); w.merge_threshold = .0008; bpy.ops.object.modifier_move_to_index(modifier="w", index=0)
-n = sum(len(p.vertices) - 2 for p in me.data.polygons); dc = me.modifiers.new("d", "DECIMATE"); dc.ratio = min(1, {"today_w": 2000, "child": 1500, "elder": 1450}.get(name, 1400) / n); face_guard(me, dc); bpy.ops.object.modifier_move_to_index(modifier="d", index=1)
+n = sum(len(p.vertices) - 2 for p in me.data.polygons); dc = me.modifiers.new("d", "DECIMATE"); dc.ratio = min(1, {"today_w": 3000}.get(name, 2600) / n); face_guard(me, dc); bpy.ops.object.modifier_move_to_index(modifier="d", index=1)
 # ---- what the clips do not have: sitting, hammering, sweeping, carrying. Limbs are aimed in world space (figure faces -Y, up Z) on top of standing or walking
 HD = {}; HDS = []
 def bone(n): return next((b for b in arm.pose.bones if b.name.split(":")[-1] == n), None)
@@ -89,6 +89,22 @@ def calm(a, k=.2):
             for t in range(n): C[i].keyframe_points[t].co[1] = V[t, q]; C[i].keyframe_points[t].interpolation = "LINEAR"
             C[i].update()
 if "idle" in acts: calm(acts["idle"])
+# ---- the full figure for those who stand near you: every face kept, moved by bones. One table of bone matrices, same rows as the crowd
+def full(kinds=("ARMATURE", "DECIMATE")):
+    off = [m for m in me.modifiers if m.type in kinds]; [setattr(m, "show_viewport", False) for m in off]; dg = bpy.context.evaluated_depsgraph_get(); ev = me.evaluated_get(dg); m = ev.to_mesh(); W = me.matrix_world; m.transform(W); m.calc_loop_triangles(); uv = m.uv_layers.active.data
+    bn = [b.name for b in arm.data.bones]; gi = {g.index: bn.index(g.name) for g in me.vertex_groups if g.name in bn}; k = {}; V = []; T = []
+    for t in m.loop_triangles:
+        for li in t.loops:
+            q = (m.loops[li].vertex_index, round(uv[li].uv[0], 4), round(uv[li].uv[1], 4))
+            if q not in k: k[q] = len(V); V.append(q)
+            T.append(k[q])
+    co = np.array([m.vertices[q[0]].co[:] for q in V]); no = np.array([m.vertices[q[0]].normal[:] for q in V]); J = np.zeros((len(V), 4), "u1"); Q = np.zeros((len(V), 4))
+    for i, q in enumerate(V):
+        for a, (w, b) in enumerate(sorted(((g.weight, gi[g.group]) for g in m.vertices[q[0]].groups if g.group in gi), reverse=True)[:4]): J[i, a] = b; Q[i, a] = w
+    Q /= np.maximum(Q.sum(1, keepdims=True), 1e-6); q8 = np.round(Q * 255).astype(int); q8[:, 0] += 255 - q8.sum(1); ev.to_mesh_clear(); [setattr(m, "show_viewport", True) for m in off]; return bn, co, no, np.array([q[1:] for q in V]), np.array(T, "<u2"), J, q8.astype("u1")
+AX = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.]]); FU = full(); LOW = full(("ARMATURE",)); BM_ = []
+def bones():
+    W = arm.matrix_world; Wi = W.inverted(); return [(AX @ np.array(W @ arm.pose.bones[n].matrix @ arm.data.bones[n].matrix_local.inverted() @ Wi) @ AX.T)[:3] for n in FU[0]]
 FP = bpy.context.scene.render.fps; key = None; P = []; NR = []; meta = {}; row = 0; dur = {}
 for nm, k, cut in CL:
     a = acts["walk"] if nm == "carry" else acts.get(nm) or acts["idle"]; f0, f1 = a.frame_range; L = (f1 - f0) if cut is None else min(f1 - f0, cut * FP); dur[nm] = L / FP
@@ -107,7 +123,7 @@ for nm, k, cut in CL:
             H = pose(nm, i / k)
             if i == 0: print("HANDS", nm, [[round(c, 3) for c in q] for q in H], HD.get("sit") if nm == "sit" else "")
         hw = arm.matrix_world; hs = sorted([hw @ bone(k + "Hand").head for k in ("Left", "Right")], key=lambda v: -v.x) if nm != "run" else hs; HDS.append([round(c, 3) for v in hs for c in (v.x, v.z, -v.y)])
-        dg = bpy.context.evaluated_depsgraph_get(); ev = me.evaluated_get(dg); m = ev.to_mesh(); m.transform(me.matrix_world); m.calc_loop_triangles(); uv = m.uv_layers.active.data
+        dg = bpy.context.evaluated_depsgraph_get(); ev = me.evaluated_get(dg); m = ev.to_mesh(); m.transform(me.matrix_world); m.calc_loop_triangles(); uv = m.uv_layers.active.data; BM_.append(bones())
         if key is None:
             key = {}; idx = []; vs = []; uvs = []
             for t in m.loop_triangles:
@@ -122,5 +138,12 @@ for nm, k, cut in CL:
 P = np.array(P); NR = np.array(NR); lo = P.min((0, 1)); hi = P.max((0, 1)); rng = (hi - lo).max(); Q = np.round((P - lo) / rng * 65535).astype("<u2"); U = np.clip(np.round(np.array(uvs) % 1.0001 * 65535), 0, 65535).astype("<u2")
 nz = np.linalg.norm(NR, axis=2, keepdims=True); N8 = np.round(NR / np.maximum(nz, 1e-6) * 127).astype("i1")
 h = json.dumps({"v": len(vs), "i": len(idx), "f": len(P), "lo": [round(float(x), 5) for x in lo], "s": round(float(rng), 5), "clips": meta, "hands": HDS}).encode()
-open(f"m/va_{name}.bin", "wb").write(struct.pack("<I", len(h)) + h + b" " * (-len(h) % 4) + U.tobytes() + np.array(idx, "<u2").tobytes() + b"\0" * ((-len(idx) * 2) % 4) + Q.tobytes() + b"\0" * ((-Q.nbytes) % 4) + N8.tobytes())
-os.replace(f"/tmp/vat/{name}.jpg", f"blender/src/img/va_{name}.jpg"); print("VAT", name, h.decode(), os.path.getsize(f"m/va_{name}.bin"))
+print("VAT", name, len(LOW[1]), len(LOW[4]) // 3)
+# m/hi_<name>.bin: header, positions u16, normals i8, uv u16, bone numbers u8, weights u8, index u16, bone table f32
+bn, co, no, uv, T, J, W8 = FU; co = co[:, [0, 2, 1]] * [1, 1, -1]; no = no[:, [0, 2, 1]] * [1, 1, -1]; B_ = np.array(BM_, "<f4"); lo = co.min(0); rg = (co.max(0) - lo).max()
+pad = lambda b: b + b"\0" * (-len(b) % 4)
+def part(co, no, uv, J, W8, T): return [pad(np.clip(np.round((co - lo) / rg * 65535), 0, 65535).astype("<u2").tobytes()), pad(np.round(no * 127).astype("i1").tobytes()), pad(np.clip(np.round(uv % 1.0001 * 65535), 0, 65535).astype("<u2").tobytes()), J.tobytes(), W8.tobytes(), pad(T.tobytes())]
+lb, lc, ln_, lu, lt, lj, lw = LOW; bod = part(co, no, uv, J, W8, T) + part(lc[:, [0, 2, 1]] * [1, 1, -1], ln_[:, [0, 2, 1]] * [1, 1, -1], lu, lj, lw, lt) + [B_.tobytes()]
+# check: the bones must put the figure where Blender puts it
+i = meta["talk"][0]; h4 = np.c_[co, np.ones(len(co))]; A = B_[i][J]; X = (np.einsum("nkij,nj->nki", A, h4) * (W8 / 255)[:, :, None]).sum(1); print("HI", name, len(co), len(T) // 3, "box", np.round(X.min(0) - P[i].min(0), 3), np.round(X.max(0) - P[i].max(0), 3))
+h = json.dumps({"v": len(co), "i": len(T), "f": len(B_), "b": len(bn), "lo": [round(float(x), 5) for x in lo], "s": round(float(rg), 5), "lv": len(lc), "li": len(lt), "clips": meta, "hands": HDS}).encode(); open(f"m/hi_{name}.bin", "wb").write(struct.pack("<I", len(h)) + h + b" " * (-len(h) % 4) + b"".join(bod)); print("HIB", os.path.getsize(f"m/hi_{name}.bin"))

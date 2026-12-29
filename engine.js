@@ -211,7 +211,7 @@ const canvas=$("gl");
 // running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
 var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
 // after an update the keeper of files (sw.js) may still be yesterday's and hand out yesterday's movements and models: ask which day it is, and if it is wrong go past it
-{const V="b9b11fc0b0",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
+{const V="6de4515035",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
 if(!NATIVE&&V[0]!=="@")window.fetch=function(u,o){const p=typeof u==="string"?u:u&&u.url||"",m=p.match(/(?:^|\/)([mt]\/[^?#]+)$/);if(!m||o&&o.method&&o.method!=="GET")return F.apply(this,arguments);if(!C)return F(m[1]+"?v="+V);const go=()=>st===2?F(m[1]+"?n="+V,{headers:{Range:"bytes=0-"}}).then(async r=>r.status===206?new Response(await r.arrayBuffer(),{status:200,headers:{"content-type":r.headers.get("content-type")||""}}):r):F(m[1]);return st?go():ask.then(go)}}
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
 const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
@@ -1903,7 +1903,7 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia
   const MD=ERA.key==='athens'?(T.models||['man','woman','elder']).concat(['child']):T.models;T.models=MD;Promise.all(T.models.map(n=>vatLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
     gl.forEach((v,gi)=>{const mt=vatPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);dyePatch(mt,v.g,{inst:1,reg:names[gi],hair:names[gi]==='konig_m'?0:1});mt.color.setScalar(names[gi]==='elder'?.72:.84);
       const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=vatPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);
-      im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);THR.m.push({im,f:v.f,c:v.h.clips})});
+      im.count=0;im.castShadow=true;im.frustumCulled=false;im.raycast=()=>{};im.setColorAt(0,THR.C.set(0xffffff));scene.add(im);THR.m.push({im,f:v.f,c:v.h.clips,H:v.h.hands})});
     const tint=[0xffffff,0xf4e2c8,0xdfe8f2,0xf0d6c4,0xe6efd6,0xf6ecd0],free=(x,z)=>!blocked(x,z),nk=T.knots||[],pt=T.paths||[],who=(p,q)=>Object.assign({m:0,h:1,c:0x4d2033,ph:Math.random(),ox:0,oz:0,v:0,clip:"idle",bl:1,row:0},p,q);
     for(let i=0;i<N;i++){const p=who({m:i%gl.length,h:names[i%gl.length]==='child'?rnd(.68,.82):names.includes('child')?rnd(.92,1.09):Math.random()<.09?rnd(.68,.8):rnd(.92,1.09),w:rnd(.93,1.13),c:dyHex(dySeed()),sp:rnd(.72,1.12)});
       if(pt.length&&i%5<3){p.path=pt[i%pt.length];p.i=Math.floor(Math.random()*(p.path.length-1));p.u=Math.random();p.d=Math.random()<.5?1:-1;p.off=rnd(.25,1.7);const a=p.path[p.i],b=p.path[p.i+1];p.x=a[0]+(b[0]-a[0])*p.u;p.z=a[1]+(b[1]-a[1])*p.u;p.r=Math.atan2((b[0]-a[0])*p.d,(b[1]-a[1])*p.d)}
@@ -1915,7 +1915,7 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia
 function vatRows(F,p,clip,dt){const C=F.c[clip]?clip:clip==="run"?"walk":"idle";if(C!==p.clip){p.from=p.row;p.bl=0;p.clip=C;if(C==="walk"||C==="run")p.ph=Math.random()<.5?0:.5}
   const [r0,k,dur,sp]=F.c[C];p.ph=(p.ph+(sp?p.v*dt/(sp*dur*p.h):dt/dur*(p.q||(p.q=rnd(.85,1.15)))))%1;const f=p.ph*k,i=f|0;let a=r0+i%k,b=r0+(i+1)%k,m=f-i;p.row=m<.5?a:b;
   if(p.bl<1){p.bl=Math.min(1,p.bl+dt/.22);const e=p.bl*p.bl*(3-2*p.bl);if(p.bl<1){a=p.from;b=p.row;m=e;if(e<.5)p.row=p.from}}return[a,b,m]}
-function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;const T=THR.t,cx=camera.position.x,cz=camera.position.z;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)F.n=0;
+function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;const T=THR.t,cx=camera.position.x,cz=camera.position.z;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m)F.n=0;if(!TRD.on)tdwSet();
   let ci=0;const G=THR.court,near=mode==="creator"?5:mode==="title"?3.4:1.7;THR.k=(THR.k||0)+1;
   for(let j=0;j<(THR.hide?0:THR.p.length);j++){const p=THR.p[j];let clip="idle";if(G&&(G.no||[]).includes(THR.names[p.m]))continue;if(p.air){p.v=p.av||0;p.ox=p.oz=0;p.x=p.air[0];p.z=p.air[2];if(p.hid)continue}
     if(G){const i=ci++,ring=i<18?0:i<44?1:i<78?2:3,n=[18,26,34,60][ring],q=i-[0,18,44,78][ring],a=G.a+(q/n-.5)*5.0+(ring%2)*.09,rr=(G.r0||3.1)+ring*1.25+((i*7)%5)*.11;if(p.sx===undefined){p.sx=p.x;p.sz=p.z;p.x=G.x+Math.sin(a)*rr;p.z=G.z+Math.cos(a)*rr;p.fy=null}p.ox=p.oz=0;if(G.r0&&(i>=G.n||solAt(p.x,p.z,.2)))continue;p.r=Math.atan2(G.x-p.x,G.z-p.z)+Math.sin(i*3.7)*.22;clip=(i*13+(T*.25|0))%9===0?"talk":"idle"}
@@ -1932,13 +1932,64 @@ function throngTick(dt){if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;con
         const A=P[p.i],B=P[p.i+1],l2=Math.hypot(B[0]-A[0],B[1]-A[1])||1,sx=(B[0]-A[0])/l2*p.d,sz=(B[1]-A[1])/l2*p.d,tx=A[0]+(B[0]-A[0])*p.u-sz*p.off,tz=A[1]+(B[1]-A[1])*p.u+sx*p.off,dx=tx-p.x,dz=tz-p.z,dd=Math.hypot(dx,dz),mx=Math.max(p.v*1.25,.02)*dt;   // never faster than the legs
         if(dd>4){p.x=tx;p.z=tz}else if(dd>1e-4){const f=Math.min(1,mx/dd);p.x+=dx*f;p.z+=dz*f}
         clip=p.v>.12?(p.run?"run":"walk"):"idle";p.wt=0}
-      else clip=((T+p.g*2.3)/5.5|0)%3===p.gi?"talk":"idle";
+      else clip=p.jb||(((T+p.g*2.3)/5.5|0)%3===p.gi?"talk":"idle");
+      if(p.ld!=null&&!p.air&&(clip==="walk"||clip==="idle"))clip="carry";
       // step aside for the player
       const dx=p.x+p.ox-st.px,dz=p.z+p.oz-st.pz,d=Math.hypot(dx,dz);if(d<1){const f=(1-d)*Math.min(1,dt*6);p.ox+=dx/(d||1)*f;p.oz+=dz/(d||1)*f}else{const f=1-Math.min(1,dt*.6);p.ox*=f;p.oz*=f}}
     const F=THR.m[p.m],R3=vatRows(F,p,clip,dt),x=p.x+p.ox,z=p.z+p.oz,vx=x-cx,vz=z-cz,vd=Math.hypot(vx,vz);if(THR.clr&&Math.hypot(x-THR.clr.x,z-THR.clr.z)<THR.clr.r)continue;if(mode==="walk"&&!p.air&&vd<9){const dx=st.px-cx,dz=st.pz-cz,L=Math.hypot(dx,dz)||1,u=(vx*dx+vz*dz)/L;if(u<L-.6&&u>-1&&vd<2.1||u>0&&u<L-.45&&Math.abs(vx*dz-vz*dx)/L<.36)continue}if(vd<near||vd>115||vd>7&&(vx*THR.fx+vz*THR.fz)/vd<THR.fc)continue;
     if(p.fy==null)p.fy=p.fl=floorAt(x,z);else if((j+THR.k)%6===0)p.fl=floorAt(x,z);p.fy+=(p.fl-p.fy)*Math.min(1,dt*10);
-    if(p.air){p.r=p.air[3];THR.Q.setFromEuler(new THREE.Euler(p.air[4],p.air[3],0,"YXZ"))}else THR.Q.setFromAxisAngle(THR.Y,p.r);THR.M.compose(THR.P.set(x,p.air?p.air[1]:p.fy,z),THR.Q,THR.S.set(p.h*(p.w||1),p.h,p.h*(p.w||1)));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++}
-  for(const F of THR.m){F.im.count=F.n;F.im.visible=F.n>0;if(F.n){F.im.instanceMatrix.needsUpdate=true;F.f.needsUpdate=true;if(F.im.instanceColor)F.im.instanceColor.needsUpdate=true}}}
+    if(p.air){p.r=p.air[3];THR.Q.setFromEuler(new THREE.Euler(p.air[4],p.air[3],0,"YXZ"))}else THR.Q.setFromAxisAngle(THR.Y,p.r);THR.M.compose(THR.P.set(x,p.air?p.air[1]:p.fy,z),THR.Q,THR.S.set(p.h*(p.w||1),p.h,p.h*(p.w||1)));F.im.setMatrixAt(F.n,THR.M);F.im.setColorAt(F.n,THR.C.setHex(p.c));F.f.setXYZ(F.n,R3[0],R3[1],R3[2]);F.n++;if((p.jb||p.ld!=null)&&!p.air&&p.bl>.5)tdwDraw(p,F,THR.M,R3,clip)}
+  for(const F of THR.m){F.im.count=F.n;F.im.visible=F.n>0;if(F.n){F.im.instanceMatrix.needsUpdate=true;F.f.needsUpdate=true;if(F.im.instanceColor)F.im.instanceColor.needsUpdate=true}}if(TRD.on>0)tdwEnd()}
+// ======================= WHAT PEOPLE ARE BUSY WITH =======================
+// The rest of the town is not only standing about: some carry things home, some sit round a board, one hammers while two look on, one sweeps.
+// The figures and their hands come from the baked tables (blender/vat.py); what they hold is put into the hands here, one mesh per kind of thing.
+const TRD={on:0,K:{},H:[]};
+const TRV={u:new THREE.Vector3(),l:new THREE.Vector3(),d:new THREE.Vector3(),y:new THREE.Vector3(0,1,0),q:new THREE.Quaternion(),m:new THREE.Matrix4(),m2:new THREE.Matrix4(),s:new THREE.Vector3(1,1,1)};
+function tdwGeo(L){const P=[],N=[],C=[],c=new THREE.Color();for(const[g0,col]of L){const g=g0.index?g0.toNonIndexed():g0;const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const q=.93+.14*Math.abs(Math.sin(i*12.9+p.getX(i)*40));c.set(col).convertSRGBToLinear();C.push(c.r*q,c.g*q,c.b*q)}}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));return g}
+const tdwB=(w,h,d,x,y,z,ry)=>{const g=new THREE.BoxGeometry(w,h,d);if(ry)g.rotateY(ry);return g.translate(x||0,y||0,z||0)},tdwC=(a,b,h,x,y,z,n)=>new THREE.CylinderGeometry(a,b,h,n||12).translate(x||0,y||0,z||0),tdwS=(r,x,y,z,sx,sy,sz)=>new THREE.IcosahedronGeometry(r,1).scale(sx||1,sy||1,sz||1).translate(x||0,y||0,z||0),tdwL=(p,x,y,z)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),14).translate(x||0,y||0,z||0);
+// things that are carried: the middle of the underside is at 0,0,0
+const TRM={
+ basket:()=>{const L=[[tdwL([[.0,0],[.12,0],[.165,.13],[.17,.15],[.15,.15],[.14,.10],[0,.10]]),0xb58a4e]];for(let i=0;i<3;i++)L.push([new THREE.TorusGeometry(.135+.013*i,.009,5,16).rotateX(Math.PI/2).translate(0,.03+.042*i,0),0x8f6632]);return L},
+ fruit:c=>{const L=TRM.basket();for(let i=0;i<9;i++)L.push([tdwS(.042,Math.cos(i*2.4)*.09*(i?1:0),.14+(i%3)*.018,Math.sin(i*2.4)*.09*(i?1:0)),(c||[0xc8432e,0xd9a02e,0x7e9a3c])[i%3]]);return L},
+ bread:()=>{const L=TRM.basket();for(let i=0;i<4;i++)L.push([tdwS(.062,Math.cos(i*1.6)*.075,.155,Math.sin(i*1.6)*.075,1,.62,1),i%2?0xc98f4a:0xb87a38]);return L},
+ fish:()=>{const L=TRM.basket();for(let i=0;i<5;i++)L.push([tdwS(.05,-.08+i*.04,.15+(i%2)*.02,(i%2)*.04-.02,.45,.4,2.1),i%2?0x9fb4bd:0x7f98a6]);return L},
+ jar:()=>[[tdwL([[0,0],[.05,0],[.115,.10],[.13,.18],[.09,.26],[.045,.29],[.045,.33],[.065,.35],[.05,.35],[0,.33]],0,-.06,0),0xbf6f42],[new THREE.TorusGeometry(.045,.011,5,10).translate(.09,.22,0),0xa85c34],[new THREE.TorusGeometry(.045,.011,5,10).translate(-.09,.22,0),0xa85c34]],
+ sack:()=>[[tdwS(.15,0,.11,0,1.1,.85,.85),0xcdb88c],[tdwC(.02,.05,.07,.13,.18,0,7).rotateZ(-.2),0xb8a274]],
+ crate:c=>{const L=[];for(const s of[-1,1]){for(let i=0;i<2;i++){L.push([tdwB(.36,.07,.015,0,.045+i*.09,s*.12),0xb58a56],[tdwB(.015,.07,.24,s*.18,.045+i*.09,0),0xa67c4a])}}L.push([tdwB(.36,.012,.24,0,.006,0),0x8f6a40]);for(let i=0;i<12;i++)L.push([tdwS(.042,-.13+(i%4)*.086,.135,-.075+(i/4|0)*.075),(c||[0xe8892b,0xf09a38])[i%(c||[1,2]).length]]);return L},
+ books:()=>[[tdwB(.24,.05,.17,0,.03,0),0x7a3428],[tdwB(.225,.04,.16,.006,.03,0),0xf0e4c6],[tdwB(.22,.05,.16,.01,.085,0,.12),0x2f4f46],[tdwB(.2,.045,.15,-.01,.135,0,-.1),0x9a7434]],
+ bundle:()=>{const L=[];for(let i=0;i<9;i++)L.push([tdwC(.02,.024,.52,0,0,0,6).rotateZ(Math.PI/2).translate(0,.03+(i%3)*.042,-.05+(i/3|0)*.045),i%2?0x8a6238:0x74502c]);for(const x of[-.14,.14])L.push([new THREE.TorusGeometry(.085,.009,5,12).rotateY(Math.PI/2).translate(x,.075,-.005),0xd6c08a]);return L},
+ cloth:()=>[[tdwB(.30,.055,.2,0,.03,0),0x355a86],[tdwB(.29,.05,.19,.01,.085,0),0xb23b34],[tdwB(.28,.05,.19,-.006,.135,0),0xe2b04a]],
+ box:()=>[[tdwB(.32,.22,.24,0,.11,0),0xc49a66],[tdwB(.055,.004,.242,0,.222,0),0xe2cfa4]],
+ paper:()=>[[tdwB(.19,.26,.13,0,.13,0),0xc9a06c],[tdwS(.055,-.04,.28,0),0x5f9a44],[tdwC(.022,.022,.2,.05,.30,.01,7),0xd9a860]],
+ papers:()=>[[tdwB(.28,.10,.2,0,.05,0),0xe9e4d6],[tdwB(.282,.012,.202,0,.055,0),0xb9b3a4],[tdwB(.02,.106,.206,0,.05,0),0x8a6a40]],
+ case_:()=>[[tdwB(.34,.22,.12,0,.11,0),0x7a4a2c],[tdwB(.345,.02,.125,0,.15,0),0x4f2f1c],[new THREE.TorusGeometry(.04,.01,5,10,Math.PI).translate(0,.22,0),0x3c2416]]};
+const TRE={athens:[["jar",.3],["fruit",.25],["fish",.2],["bread",.25]],liang:[["bundle",.3],["cloth",.35],["sack",.35]],rome:[["bread",.35],["jar",.3],["bundle",.35]],cordoba:[["books",.35],["fruit",.35],["jar",.3]],konigsberg:[["sack",.4],["crate",.3],["fish",.3]],paris1791:[["bread",.45],["bundle",.25],["fruit",.3]],paris1943:[["case_",.4],["bread",.2],["crate",.4]],jerusalem:[["crate",.4],["papers",.3],["bread",.3]],today:[["paper",.5],["box",.5]]};
+const TRW={ // what stands where they are busy. stool, board and bench: [geometry list]
+ stool:()=>[[tdwC(.13,.13,.035,0,.215,0,12),0x9a6c40],...[0,1,2].map(i=>[tdwC(.018,.022,.22,Math.cos(i*2.1)*.085,.105,Math.sin(i*2.1)*.085,6),0x7a5230])],
+ board:()=>{const L=[[tdwC(.24,.24,.035,0,.36,0,18),0x9a6c40],[tdwC(.035,.05,.34,0,.17,0,8),0x74502e],[tdwC(.15,.17,.03,0,.015,0,12),0x74502e],[tdwB(.26,.014,.26,0,.385,0),0xe4cfa0]];for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)L.push([tdwB(.028,.002,.028,-.11+i*.0315,.3935,-.11+j*.0315),0x7a5230]);for(let i=0;i<9;i++)L.push([tdwC(.011,.012,.013,-.11+((i*5)%8)*.0315,.40,-.11+((i*3+1)%8)*.0315,8),i%2?0xf6efe0:0x2e2622]);L.push([tdwL([[0,0],[.03,0],[.04,.05],[.033,.05],[.026,.012],[0,.012]],.19,.378,.06),0xb0623a]);return L},
+ bench:m=>[[tdwB(.62,.05,.34,0,.53,0),0x8a6038],...[[-.26,-.12],[.26,-.12],[-.26,.12],[.26,.12]].map(q=>[tdwB(.05,.51,.05,q[0],.255,q[1]),0x6c4828]),[tdwB(.13,.06,.10,-.12,.585,-.02),m||0x5c5a58],[tdwB(.24,.016,.12,.15,.563,.03),0xb58a4e],[tdwC(.012,.012,.18,.2,.575,-.09,6).rotateX(0),0x74502e]],
+ hammer:()=>[[tdwC(.012,.014,.24,0,.09,0,7),0x9a6c40],[tdwB(.045,.045,.11,0,.20,0),0x5c5a58]],
+ broom:()=>[[tdwC(.012,.012,.84,0,-.42,0,7),0xa9834f],[tdwC(.028,.075,.17,0,-.915,0,9),0xc9a45a],[tdwC(.03,.03,.02,0,-.83,0,9),0x7a5230]]};
+function tdwMesh(k,L,n){const m=mat(0xffffff,.92,{vertexColors:true}),q=new THREE.InstancedMesh(tdwGeo(L),m,n);q.count=0;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.raycast=()=>{};q.userData.noBatch=1;scene.add(q);return TRD.K[k]={q,n:0,cap:n}}
+function tdwSet(){TRD.on=1;const E=TRE[ERA.key];if(!E||!THR.m.every(m=>m.c.sit&&m.H)){TRD.on=-1;return}
+ let n=0;const c=E.map(()=>0),gr={};
+ for(const p of THR.p){if(p.run||p.air)continue;const kid=/child/.test(THR.names[p.m]);if(p.path){if(!kid&&n++%3===1){let r=((n*37)%100)/100,i=0;while(i<E.length-1&&r>E[i][1]){r-=E[i][1];i++}p.ld=i;c[i]++;p.sp=Math.min(p.sp,.95)}}else(gr[p.g]=gr[p.g]||[]).push(p)}
+ E.forEach((e,i)=>c[i]&&tdwMesh("l"+i,TRM[e[0]](),c[i]));
+ // groups: the same three people, but busy
+ let st_=0,bo=0,be=0,sw=0,k=0;for(const g in gr){const G=gr[g];if(G.length<2)continue;const c0=[G.reduce((s,p)=>s+p.x,0)/G.length,G.reduce((s,p)=>s+p.z,0)/G.length],kd=k++%5;
+  if(kd===1&&Math.hypot(c0[0],c0[1])>5){bo++;G[0].bd=1;G.forEach((p,i)=>{p.jb="sit";st_++;const a=(+g)*1.3+i/G.length*Math.PI*2;p.x=c0[0]+Math.sin(a)*.62;p.z=c0[1]+Math.cos(a)*.62;p.r=a+Math.PI});colliders.circ.push([c0[0],c0[1],.34]);G[0].bx=c0}
+  else if(kd===2){const p=G[0];p.jb="work";be++;for(const q of G.slice(1))q.r=Math.atan2(p.x-q.x,p.z-q.z)}
+  else if(kd===3){G[0].jb="talk";G.slice(1).forEach(q=>{q.jb="sitg";q.r=Math.atan2(G[0].x-q.x,G[0].z-q.z)})}
+  else if(kd===4){G[G.length-1].jb="sweep";sw++}}
+ if(st_)tdwMesh("stool",TRW.stool(),st_);if(bo)tdwMesh("board",TRW.board(),bo);if(be){tdwMesh("bench",TRW.bench(),be);tdwMesh("hammer",TRW.hammer(),be)}if(sw)tdwMesh("broom",TRW.broom(),sw)}
+function tdwPut(k,M,L){const q=TRD.K[k];if(!q||q.n>=q.cap)return;TRV.m2.multiplyMatrices(M,L);q.q.setMatrixAt(q.n++,TRV.m2)}
+// p is drawn at M (feet, turned and scaled); R3 is the pair of rows it shows
+function tdwDraw(p,F,M,R3,clip){const V=TRV;if(p.ld==null&&clip!==p.jb)return;const a=F.H[R3[0]]||F.H[0],b=F.H[R3[1]]||a,w=R3[2],h=i=>a[i]+(b[i]-a[i])*w;
+ if(clip==="carry"){V.m.compose(V.u.set((h(0)+h(3))/2,(h(1)+h(4))/2-.045,Math.max(h(2),h(5))+.075),V.q.identity(),V.s.set(1,1,1));tdwPut("l"+p.ld,M,V.m)}
+ else if(clip==="sit"){V.m.compose(V.u.set(0,.012,-.05),V.q.identity(),V.s.set(1,1,1));tdwPut("stool",M,V.m);if(p.bd){const q=TRD.K.board;if(q&&q.n<q.cap){V.m.compose(V.u.set(p.bx[0],p.fy||0,p.bx[1]),V.q.setFromAxisAngle(V.y,p.g),V.s.set(1,1,1));q.q.setMatrixAt(q.n++,V.m)}}}
+ else if(clip==="work"){V.m.compose(V.u.set(0,0,.47),V.q.identity(),V.s.set(1,1,1));tdwPut("bench",M,V.m);const g=Math.max(0,Math.min(1,(h(4)-.60)/.34)),A=.22+1.35*g;V.d.set(0,Math.sin(A),Math.cos(A));V.m.compose(V.u.set(h(3),h(4),h(5)+.02),V.q.setFromUnitVectors(V.y,V.d),V.s.set(1,1,1));tdwPut("hammer",M,V.m);if(p.lg>.6&&g<.25){const D=Math.hypot(p.x-st.px,p.z-st.pz);if(D<8&&mode==="walk"&&Snd.tick&&(TRD.ts||0)<THR.t){TRD.ts=THR.t+.3;Snd.tick()}}if(g>.6)p.lg=1;else if(g<.25)p.lg=0}
+ else if(clip==="sweep"){const L=h(1)<h(4),U=L?3:0,D=L?0:3;V.u.set(h(U),h(U+1)+.06,h(U+2));const tx=h(D)+(h(D)-h(U))*1.3,tz=h(D+2)+.30;V.d.set(tx-V.u.x,.03-V.u.y,tz-V.u.z);const l=V.d.length();V.d.divideScalar(-l);V.m.compose(V.u,V.q.setFromUnitVectors(V.y,V.d),V.s.set(1,l,1));tdwPut("broom",M,V.m)}}
+function tdwEnd(){for(const k in TRD.K){const q=TRD.K[k];q.q.count=q.n;q.q.visible=q.n>0;if(q.n)q.q.instanceMatrix.needsUpdate=true;q.n=0}}
 // ======================= DRAMA =======================
 // The arc of a chapter: a filmed opening with stakes, sights that become evidence, the trial as the climax, and an ending that follows YOUR verdict.
 // Era config (all optional): prologue:[{cam,look,to,lookTo,t,d}], sights:[{id,x,z,r,name,t,ev}], crisis.closing:{q,say:{cardId:line}}, crisis.shot:[cam,look,to]
@@ -8714,7 +8765,7 @@ const _lwm=new THREE.Matrix4(),_lwf=new THREE.Frustum(),_lws=new THREE.Sphere();
 // A small thing put into your hand by somebody you helped. And a filmed ending in every age, which shows what became of it.
 // In New York the bag is emptied: what you have carried all the way were other people's things.
 // ["pick",who,question,[[label,reply,key],..],o]  ["gift",who,thing,[lines],o]  ["film",[[who,line,sec],..],o]  ["bag",who]
-const TL={x:()=>({TLH,PLY,MS,SW,plBeat,msEnd,msStop,plNext,swayTrial,courtEnd,CITS,cineNext,PROFILE,PLAYS,tlBag,endGame,cine,NPC,T,GH,FO,blocked,solAt,floorAt,cam:camera,MISSIONS:MS.L,msBegin,LF,WAT,go:(x,z)=>{walkTo=x==null?null:{x,z,stuck:0}},wt:()=>walkTo,MKT,getModel,lookOn,scene,PLAYERS,LOOK:typeof LOOKS!=="undefined"?LOOKS:0}),by:m=>({by:m})},tlPick=k=>(PROFILE.picks||{})[k||ERA.key];
+const TL={x:()=>({TLH,THR,TRD,PLY,MS,SW,plBeat,msEnd,msStop,plNext,swayTrial,courtEnd,CITS,cineNext,PROFILE,PLAYS,tlBag,endGame,cine,NPC,T,GH,FO,blocked,solAt,floorAt,cam:camera,MISSIONS:MS.L,msBegin,LF,WAT,go:(x,z)=>{walkTo=x==null?null:{x,z,stuck:0}},wt:()=>walkTo,MKT,getModel,lookOn,scene,PLAYERS,LOOK:typeof LOOKS!=="undefined"?LOOKS:0}),by:m=>({by:m})},tlPick=k=>(PROFILE.picks||{})[k||ERA.key];
 // lines that depend on what you chose
 function tlLines(L){const A=[];L.forEach((l,i)=>{if(typeof l==="string")A[i]=l;else Object.defineProperty(A,i,{enumerable:true,get:()=>l.by[tlPick()]||l.by._||Object.values(l.by)[0]})});A.length=L.length;return A}
 const TALES={

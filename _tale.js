@@ -3,7 +3,7 @@
 // A small thing put into your hand by somebody you helped. And a filmed ending in every age, which shows what became of it.
 // In New York the bag is emptied: what you have carried all the way were other people's things.
 // ["pick",who,question,[[label,reply,key],..],o]  ["gift",who,thing,[lines],o]  ["film",[[who,line,sec],..],o]  ["bag",who]
-const TL={x:()=>({TLH,PLY,MS,SW,plBeat,msEnd,msStop,plNext,swayTrial,courtEnd,CITS,cineNext,PROFILE,PLAYS,tlBag,endGame,cine,NPC,T,GH,FO,blocked,solAt,floorAt,cam:camera,MISSIONS:MS.L,msBegin,LF,WAT,go:(x,z)=>{walkTo=x==null?null:{x,z,stuck:0}},wt:()=>walkTo,MKT,getModel,lookOn,scene,PLAYERS,LOOK:typeof LOOKS!=="undefined"?LOOKS:0}),by:m=>({by:m})},tlPick=k=>(PROFILE.picks||{})[k||ERA.key];
+const TL={x:()=>({TLH,THR,TRD,PLY,MS,SW,plBeat,msEnd,msStop,plNext,swayTrial,courtEnd,CITS,cineNext,PROFILE,PLAYS,tlBag,endGame,cine,NPC,T,GH,FO,blocked,solAt,floorAt,cam:camera,MISSIONS:MS.L,msBegin,LF,WAT,go:(x,z)=>{walkTo=x==null?null:{x,z,stuck:0}},wt:()=>walkTo,MKT,getModel,lookOn,scene,PLAYERS,LOOK:typeof LOOKS!=="undefined"?LOOKS:0}),by:m=>({by:m})},tlPick=k=>(PROFILE.picks||{})[k||ERA.key];
 // lines that depend on what you chose
 function tlLines(L){const A=[];L.forEach((l,i)=>{if(typeof l==="string")A[i]=l;else Object.defineProperty(A,i,{enumerable:true,get:()=>l.by[tlPick()]||l.by._||Object.values(l.by)[0]})});A.length=L.length;return A}
 const TALES={

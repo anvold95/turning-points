@@ -79,7 +79,7 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
    zh4:{who:"Z",t:"I once dreamed I was a butterfly. Or perhaps a butterfly is now dreaming it’s me. Either way, I’ll come to your school, if I don’t wander off.",act:"follow:zhuangzi",exit:true},zh9:{who:"Z",t:"The fish are still happy. I checked.",exit:true}}}],
  build(H){with(H){
   const earth=mat(0xffffff,0.95,{map:tex(256,(g2,S)=>{g2.fillStyle="#b8a07a";g2.fillRect(0,0,S,S);for(let i=0;i<900;i++){g2.fillStyle=["#a8906a","#c4ae88","#9c8662"][i%3];g2.globalAlpha=0.6;g2.beginPath();g2.ellipse(Math.random()*S,Math.random()*S,rnd(2,8),rnd(1,4),Math.random()*3,0,6.3);g2.fill()}g2.globalAlpha=1},[60,60])});
-  photo(earth,"earth",{rep:240,tint:0xd6cbb8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(900,900),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+  photo(earth,"earth",{rep:240,tint:0xbcc6cc});const gr=new THREE.Mesh(new THREE.PlaneGeometry(900,900),earth);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
   const flag=mat(0xffffff,0.9,{map:tex(256,(g2,S)=>{g2.fillStyle="#8c8478";g2.fillRect(0,0,S,S);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g2.fillStyle=`hsl(30,${rnd(4,10)}%,${rnd(44,56)}%)`;g2.fillRect(x*32+2,y*32+2,28,28)}},[12,12])});
   {const p=new THREE.Mesh(new THREE.PlaneGeometry(26,19),flag);p.rotation.x=-Math.PI/2;p.position.set(0,0.01,-0.5);p.receiveShadow=true;scene.add(p)}
   const red=mat(0x9a2a22,0.45);photo(red,"lacquer",{k:2,tint:0xffffff}),tileM=shingles(0x4a4e52,{rows:12,cols:10,round:1,tile:1.0,r:0.6}),wood=mat(0x6a4a2e,0.7),stoneM=ashlar(0x9a9488,{rows:3,cols:3}),plasterM=plaster(0xe8dcc2,{tile:3});
@@ -117,8 +117,17 @@ return {key:"liang",props:[],photoWalls:["ashlar","plaster"],short:"Liang, 320 B
   {
    // well
    {const w=mesh(new THREE.CylinderGeometry(0.9,1.0,0.8,20,1,true),stoneM,-8,0.4,8);w.material=stoneM;mesh(new THREE.CircleGeometry(0.85,20),M.water,-8,0.3,8).rotation.x=-Math.PI/2;for(const sx of[-0.9,0.9])mesh(new THREE.BoxGeometry(0.12,1.8,0.12),M.wood,-8+sx,0.9,8);mesh(new THREE.CylinderGeometry(0.08,0.08,2,8),M.wood,-8,1.7,8).rotation.z=Math.PI/2;colliders.circ.push([-8,8,1.2])}
-   // haystacks and grain jars
-   for(const [x,z] of [[-22,14],[-24,16],[22,14],[25,-12]]){const h=mesh(new THREE.ConeGeometry(1.2,1.8,14),mat(0xc9a85a,0.95),x,0.9,z);colliders.circ.push([x,z,1.2])}
+   // round granaries with straw caps, in twos and threes; silk hung up to dry after the dyeing and after the rinse in the river; carts; wood stacked for the winter
+   {const G=[],C=(x,z,r)=>colliders.circ.push([x,z,r]);for(const[x,z,r,q]of[[20.6,13.2,-.5,1],[24.4,14.6,-1.1,1.08],[21.9,17.4,-2.2,.94],[-23.2,17.2,.7,1.05],[-26.6,14.6,1.2,.95],[25.4,-11.6-9.6,0,1]]){G.push([x,0,z,r,KM*q,KM*q,KM*q]);C(x,z,1.55*q)}instGLB("m/w_granary.glb",G);
+    instGLB("m/w_rack.glb",[[15.6,0,21.2,.25],[-17.6,0,21.8,-.2],[-23.5,0,-20.6,.08],[-30.6,0,-20.9,-.06]].map(e=>{for(const q of[-2.9,-1,1,2.9])C(e[0]+Math.cos(e[3])*q*KM,e[2]-Math.sin(e[3])*q*KM,.42);return[...e,KM,KM,KM]}));
+    instGLB("m/w_cart.glb",[[-10.8,0,17.2,2.5],[17.4,0,-6.6,.12],[7.6,0,24.2,1.2],[-8,0,58.4,1.75]].map(e=>{C(e[0],e[2],.95);return[...e,KM,KM,KM]}));
+    instGLB("m/w_pile.glb",[[30.6,0,20.6,Math.PI],[-31,0,20.6,Math.PI],[40.5,0,20.6,Math.PI],[-24.2,0,20.6,Math.PI]].map(e=>{addBox(e[0]-1.7,e[0]+1.7,e[2]-.5,e[2]+.5);return[...e,KM,KM,KM]}));
+    // the street of the trades, from the square to the south gate: open sheds under straw, one craft each
+    const S=[[],[],[],[],[]];for(let k=0;k<6;k++)for(const q of[-1,1]){const v=(k*2+(q>0?1:0)+(k>2?1:0))%5,x=q*9.7,z=28.4+k*6.7;S[v].push([x,0,z,-q*Math.PI/2,KM,KM,KM]);addBox(q>0?x-1.2:x-1.2,x+1.2,z-2.7,z+2.7)}S.forEach((l,v)=>instGLB("m/w_shed"+v+".glb",l));
+    // weeds and grass where nobody walks: under the walls, on the river bank, round the granaries
+    const blob=(x,z,a,b,n)=>{const h=new THREE.Shape(),m=40,p=(x*7.3+z*3.1)%6;for(let i=0;i<=m;i++){const t=i/m*Math.PI*2,r=1+.13*Math.sin(t*3+p)+.09*Math.sin(t*5+p*2)+.05*Math.sin(t*9+p),X=Math.cos(t)*a*r,Z=Math.sin(t)*b*r;i?h.lineTo(X,Z):h.moveTo(X,Z)}const o=new THREE.Mesh(new THREE.ShapeGeometry(h),M.grass);o.rotation.x=-Math.PI/2;o.position.set(x,.024,z);o.receiveShadow=true;scene.add(o);
+      const w=.75,g=new THREE.PlaneGeometry(a*2.7+2,b*2.7+2,Math.min(60,Math.ceil(a*4)+8),Math.min(60,Math.ceil(b*4)+8));g.rotateX(-Math.PI/2);g.translate(x,.02,z);edgeAlpha(g,0,w,(px,py,pz)=>{const X=px-x,Z=pz-z,t=-Math.atan2(Z/b,X/a),r=1+.13*Math.sin(t*3+p)+.09*Math.sin(t*5+p*2)+.05*Math.sin(t*9+p),l=Math.hypot(X/a,Z/b);return(l-r)*Math.hypot(X,Z)/Math.max(l,.01)});{const Q=g.attributes.position,u=new Float32Array(Q.count*2);for(let i=0;i<Q.count;i++){u[i*2]=Q.getX(i)/4;u[i*2+1]=Q.getZ(i)/4}g.setAttribute("uv",new THREE.BufferAttribute(u,2))}const e=new THREE.Mesh(g,edgeMat("lawn"));e.receiveShadow=true;e.renderOrder=1;scene.add(e)};
+    for(const[x,z,a,b]of[[23,15.4,5.4,4.2],[-25,16.2,4.6,3.6],[-26,8.6,3.8,3],[27,7.4,4,3],[-13.6,24.6,3.2,2.6],[14.6,25.2,4.2,2.4],[16.6,38,3,8],[-16.8,42,2.9,9],[16.4,58,2.8,7],[-16.2,62,2.8,7],[-31,-9.2,14,1.15],[34,-9.2,17,1.15],[-24,-19.6,10,1.9],[31,-19.6,11,1.9],[-70,-9.3,20,1.1],[76,-9.3,20,1.1],[-34,18.8,6,1.3],[36,18.8,8,1.3]])blob(x,z,a,b)}
    for(let i=0;i<6;i++){const x=12+i*0.9,z=-6+(i%2)*0.8;const j=mesh(ampG,mat(0x6a4a32,0.7),x,0,z);j.scale.setScalar(1.6)}
   }
 // the ancestral temple of the house of Wei, east of the palace, in its own walled court
@@ -143,7 +152,7 @@ put("temple",62,-56,0);addBox(51.6,72.4,-62.8,-49.2);{const T0=62,A0=-62;const w
   const willow=(x,z)=>{const t=organicTree(x,z,1.15,{col:0x8ab04a});};for(const x of [-14,-8,10,16])willow(x,-9.6);
   for(const [x,z] of [[-12,10],[12,10],[-20,4],[20,4]])tree(x,z,1.0);
   // bamboo clumps, stone lanterns, banners
-  const bam=mat(0x7a9a42,0.6);for(const [bx,bz] of [[-26,10],[26,10],[-8,22],[8,22]])for(let k=0;k<14;k++){const h=rnd(4,7);B(new THREE.CylinderGeometry(0.05,0.06,h,6),bam,bx+rnd(-1,1),h/2,bz+rnd(-1,1),0,rnd(-0.08,0.08),rnd(-0.08,0.08),1,1,1)}
+  [[[-26.4,8.6,0],[13.8,25.4,1],[34,-20,2],[-38.6,-9.4,1.4]],[[27,7.6,0],[-13.4,24.8,2],[-19.6,-20.4,1],[37,-9.4,.6]]].forEach((l,v)=>instGLB("m/w_bamboo"+v+".glb",l.map(e=>{colliders.circ.push([e[0],e[1],.95]);return[e[0],0,e[1],e[2],KM,KM,KM]})));
   for(const [x,z] of [[-5,-8.5],[9,-8.5],[-6,6],[6,6]]){bbox(0.6,0.3,0.6,stoneM,x,0.15,z);B(new THREE.CylinderGeometry(0.12,0.15,0.9,8),stoneM,x,0.75,z,0,0,0,1,1,1);bbox(0.6,0.5,0.6,stoneM,x,1.45,z);B(new THREE.ConeGeometry(0.55,0.45,4),stoneM,x,1.95,z,Math.PI/4,0,0,1,1,1);B(new THREE.BoxGeometry(0.3,0.25,0.62),LAMPGLOW,x,1.45,z,0,0,0,1,1,1);colliders.circ.push([x,z,0.5])}
   stall(-8,13,0.4,"#9a2a22","#f2e6c8");stall(9,14,-0.3,"#2a6a5a","#f2e6c8");
   // the market behind the palace ("court in front, market behind", Kaogong ji): rows of stalls between the terrace and the north wall

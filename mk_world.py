@@ -395,7 +395,7 @@ function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.p
   return root}
 """+a,1)
 s=s.replace('ERA.build({ARCH,curbRect,','ERA.build({ARCH,placeGLB,loadGLB,leafBlobs,curbRect,',1)
-s=s.replace('ERA.build({ARCH,placeGLB,','ERA.build({LAMPS,instGLB,gradTex,meXZ:()=>[st.px,st.pz],ARCH,placeGLB,',1)
+s=s.replace('ERA.build({ARCH,placeGLB,','ERA.build({LAMPS,edgeAlpha,edgeMat,instGLB,gradTex,meXZ:()=>[st.px,st.pz],ARCH,placeGLB,',1)
 # ---- the illustrated look: a switch in the top bar, remembered, and ?art=1 / ?art=0 in the address ----
 a='function plaster(col,opt){'
 s=s.replace(a,"""var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];return q==="painted"?1:2})();

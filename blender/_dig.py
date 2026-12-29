@@ -2,6 +2,7 @@
 import os, sys, math, random, json, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _kit import *
+import _common; _common._nosoft.append(1)      # the small places round their own edges
 import numpy as np
 B = os.environ["B"]; OUT = f"m/_raw_d_{B}.glb"; random.seed(5); R = random.uniform; S, C = math.sin, math.cos
 WO = M("wood", (.50, .33, .19), .85); WD = M("wood_dark", (.32, .20, .12), .85); MA = M("marble", (.90, .88, .83), .8); MR = M("marble_rough", (.80, .77, .70), .95); CL = M("clay", (.72, .40, .25), .9); CD = M("clay_dark", (.46, .26, .18), .92); BG = M("black_glaze", (.05, .045, .05), .35); BZ = M("bronze", (.62, .43, .18), .4, .5); IR = M("iron", (.20, .20, .21), .6, .3); BO = M("bone", (.90, .84, .68), .7); LT = M("leather", (.55, .30, .16), .85); LD = M("leather_dark", (.33, .17, .10), .85); LC = M("leather_pale", (.78, .60, .40), .88); LE = M("lead", (.55, .53, .50), .7); MB = M("mud_brick", (.70, .55, .38), .95); DK_ = M('scratch', (.22, .15, .10), .9); RP = M("rope", (.66, .54, .34), .95); WX = M("wax", (.86, .66, .30), .6); PA = M("papyrus", (.90, .82, .60), .9); RD = M("red_paint", (.62, .14, .08), .8); WA = M("water_still", (.24, .42, .48), .15); FI = M("fire_glow", (1., .45, .10), .8); WL = [M("wool_white", (.92, .88, .80), .95), M("wool_red", (.62, .16, .14), .95), M("wool_blue", (.20, .32, .52), .95)]

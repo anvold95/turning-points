@@ -4,7 +4,7 @@ import bpy, bmesh, math, os
 from mathutils import Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S = bpy.context.scene
+S = bpy.context.scene; _nosoft = []
 
 
 def M(name, col, rough=0.8, metal=0.0):
@@ -88,7 +88,24 @@ def prism(name, pts, depth, mat, loc, rx=math.pi / 2, rz=0.0):
     return o
 
 
+def soften(limit=60000):
+    """Every edge a mason, a carpenter or a smith would have broken gets a small bevel; what is round gets a smooth shade.
+    Width follows the thinnest side of the part, so a plank gets a plank's edge and a wall a wall's. Parts that already have a bevel, sheets and very fine meshes are left alone."""
+    L = [o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons)]; n = sum(len(o.data.polygons) for o in L); TOP = float(os.environ.get("TOP", "1e9")); bpy.context.view_layer.update(); print("soften", len(L), "parts", n, "faces")
+    for o in L:
+        if any(m.type == "BEVEL" for m in o.modifiers) or len(o.data.polygons) > 900: continue
+        if min((o.matrix_world @ Vector(c)).z for c in o.bound_box) > TOP: continue      # nobody comes close to a cornice five floors up
+        me = o.data; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); open_ = any(len(e.link_faces) != 2 for e in bm.edges); sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > .62]
+        sc = o.scale; D = sorted(abs(d) for d in o.dimensions); lo = D[0]
+        if open_ or not sharp or lo < .02 or len(bm.faces) * 1.0 > 700: bm.free(); continue
+        w = min(float(os.environ.get("BEV", ".03")), lo * .16); big = len(L) > 900 and D[1] < .25      # hundreds of small things (tiles, bricks): one cut is enough
+        bmesh.ops.bevel(bm, geom=sharp, offset=w / max(1e-6, max(abs(sc.x), abs(sc.y), abs(sc.z))), offset_type="WIDTH", segments=1 if big or lo > .35 or n > limit * .3 else 2, profile=.6, affect="EDGES", clamp_overlap=True)
+        for f in bm.faces: f.smooth = True
+        bm.to_mesh(me); bm.free(); e = o.modifiers.new("wn", "WEIGHTED_NORMAL"); e.keep_sharp = False; e.weight = 80
+
+
 def finish(OUT, samples=24):
+    if os.environ.get("SOFT", "1") == "1" and not os.environ.get("LO") and not _nosoft: soften()
     for o in bpy.data.objects:
         if o.type != "MESH":
             continue

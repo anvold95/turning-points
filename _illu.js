@@ -37,6 +37,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
    {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*.24;a+=ga*vec3(.07,0.,-.08)*mot;if(up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
     float sat=max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)),hu=.62+.38*smoothstep(.04,.25,sat);
     vec3 t1=b1.z<.34?vec3(1.19,1.03,.76):(b1.z<.67?vec3(.86,.98,1.15):vec3(1.12,.93,1.0)),t2=b2.z<.4?vec3(1.15,1.06,.84):(b2.z<.75?vec3(.87,1.0,1.12):vec3(1.15,.92,.92));
+    float hs=mix(.48,.88,illuSh);t1=mix(vec3(1.),t1,hs);t2=mix(vec3(1.),t2,hs);
     a*=mix(vec3(1.),t1*(.74+.52*b1.x),b1.y*fade*hu);a*=mix(vec3(1.),t2*(.78+.44*b2.x),b2.y*fade*hu*.9);a*=.97+.06*inz(p*2.);
     // rain and hands and feet: a wall is darker and dirtier where it meets the ground, and streaked under what sticks out
     if(!up&&illuCh<.5&&`+(window.__land?"false":"true")+`){float gy=smoothstep(-.05,1.7+.9*inz(p*vec2(1.3,.2)),vIW.y);a*=mix(vec3(.66,.62,.60),vec3(1.),gy);a*=1.-.13*smoothstep(.45,.8,inz(vec2(p.x*5.,vIW.y*.35+7.)))*(1.-smoothstep(.02,.08,px));}}

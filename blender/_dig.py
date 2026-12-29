@@ -55,3 +55,8 @@ def scroll(x, y, z, l=.26, rz=0, open_=False):
 def sandal(x, y, z, a, m, s=1.):
     pts = [(.05, -.13), (.055, 0), (.04, .1), (0, .14), (-.045, .1), (-.045, 0), (-.04, -.13), (0, -.155)]; o = prism(nm("so"), [(p[0] * s, p[1] * s) for p in pts], .022, m, (x, y, z + .011), rx=0, rz=a); c, d = C(a), S(a)
     for t in (-.07, .01, .07): L = lambda u, v: (x + (u * c - v * d) * s, y + (u * d + v * c) * s); p, q = L(-.05, t), L(.05, t); mid = L(0, t + .02); rod((*p, z + .02), (*mid, z + .075 * s), .008, LD, 5); rod((*mid, z + .075 * s), (*q, z + .02), .008, LD, 5)
+def ring(x, y, z, r0, r1, h, m, seg=30):      # flat ring, open in the middle
+    bm = bmesh.new(); G = [[bm.verts.new((x + r * C(t / seg * math.tau), y + r * S(t / seg * math.tau), z + q)) for t in range(seg)] for r, q in ((r1, 0), (r1, h), (r0, h), (r0, 0))]
+    for a in range(4):
+        for i in range(seg): bm.faces.new((G[a][i], G[a][(i + 1) % seg], G[(a + 1) % 4][(i + 1) % seg], G[(a + 1) % 4][i]))
+    return mesh_from_bm(nm("ring"), bm, m)

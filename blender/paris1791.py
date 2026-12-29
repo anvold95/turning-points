@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _kit import *
 from lion import lion
 LION = None
-B = os.environ["B"]; V = int(os.environ.get("V", "0")); OUT = f"m/_raw_p_{B}{V if B == 'house' else ''}.glb"
+B = os.environ["B"]; V = int(os.environ.get("V", "0")); OUT = f"m/_raw_p_{B}{V if B in ('house', 'alt') else ''}.glb"
 ST = M("stone_light", (.80, .74, .62), .85); ST2 = M("stone", (.68, .62, .52), .9); PL = M("plaster", [(.86, .80, .68), (.82, .74, .62), (.88, .84, .76)][V % 3], .9)
 TI = M("tiles", (.56, .33, .24), .85); SL = M("slate", (.36, .40, .46), .7); WO = M("wood", (.33, .22, .14), .8); GL = M("glass", (.2, .24, .27), .2); LE = M("lead", (.40, .47, .52), .5, .2)
 SH = M("shutter", [(.42, .50, .50), (.46, .40, .32), (.38, .46, .36)][V % 3], .7); SF = M("shopfront", [(.22, .30, .26), (.40, .16, .12), (.20, .24, .34)][V % 3], .7); DK = M("inside_dark", (.10, .09, .08), .95); IR = M("iron", (.10, .10, .11), .5, .5); RE = M("marble", (.90, .86, .78), .7); WA = M("water_sheet", (.55, .75, .82), .1)
@@ -49,6 +49,68 @@ if B == "house":
     for x, y in ((-W / 2 + .5, D * .42), (W / 2 - .5, D * .6)):
         bx(x - .35, x + .35, y - 1.1, y + 1.1, H + 1, H + 5.9, PL); bx(x - .42, x + .42, y - 1.17, y + 1.17, H + 5.75, H + 5.95, ST)
         for i in range(4): lathe(nm("pot"), [(.13, 0), (.1, .55), (0, .55)], TI, (x, y - .8 + i * .53, H + 5.95), seg=7)
+elif B == "alt":   # three more kinds that stood in the same streets. V0 an old gable to the street, V1 brick and stone (the type of 1605), V2 a stone front of about 1750 with a mezzanine and a long iron balcony
+    BR = M("brick_red", (1., .80, .68), .9); D = 11
+    def key(x, z, w=.34): plate([(x - w * .32, z - .26), (x + w * .32, z - .26), (x + w * .5, z + .26), (x - w * .5, z + .26)], [], .2, ST, (0, -.08, 0))
+    def awin(x, z, w, h, y=0., sh=False, kind="seg"):
+        plate(arch_pts(x, z - .1, w + .34, h + .3, kind), [arch_pts(x, z, w, h, kind)], .12, ST, (0, y - .04, 0)); plate(arch_pts(x, z, w, h, kind), [], .03, GL, (0, y - .035, 0))
+        bx(x - .03, x + .03, y - .09, y - .05, z, z + h - .03, RE); [bx(x - w / 2, x + w / 2, y - .09, y - .05, z + h * q - .02, z + h * q + .02, RE) for q in (.28, .56, .82)]; bx(x - w / 2 - .2, x + w / 2 + .2, y - .2, y, z - .2, z - .09, ST)
+    def rail(x0, x1, y, z, h=.86, bow=0.):
+        bx(x0, x1, y - .025, y + .025, z + h, z + h + .05, IR); bx(x0, x1, y - .015, y + .015, z + .08, z + .11, IR); n = max(4, int((x1 - x0) / .2))
+        for i in range(n + 1): u = x0 + (x1 - x0) * i / n; bx(u - .012, u + .012, y - .012, y + .012, z, z + h, IR)
+        for i in range(int((x1 - x0) / .9) if x1 - x0 > 3 else 0):   # scrolls
+            c = x0 + .45 + i * .9
+            for r0 in (.2, .11):
+                P = [(c + r0 * math.cos(t * math.pi / 4), z + h * .52 + r0 * math.sin(t * math.pi / 4)) for t in range(8)]; plate([(c + (r0 + .025) * math.cos(t * math.pi / 4), z + h * .52 + (r0 + .025) * math.sin(t * math.pi / 4)) for t in range(8)], [P], .02, IR, (0, y, 0))
+    if V == 0:
+        W = 5.6; hs = [3.3, 2.7, 2.5, 2.4]; H = sum(hs); bx(-W / 2, W / 2, .35, D, 0, hs[0], PL)
+        z = hs[0]; o = 0.
+        for f in (1, 2, 3):
+            o -= [0, .28, .12, 0][f]; bx(-W / 2, W / 2, o, D, z, z + hs[f], PL)
+            if f < 3: bx(-W / 2, W / 2, o - .06, o + .3, z - .2, z + .02, WO); [bx(x - .09, x + .09, o + .02, o + .42, z - .42, z - .2, WO) for x in frange(-W / 2 + .12, W / 2 - .12, 6)]
+            for k in range(3 if f == 1 else 2): win([(-1.75, 0, 1.75), (-1.25, 1.25), (-1.25, 1.25)][f - 1][k], z + .7, .85, hs[f] * .55, o, f > 1)
+            z += hs[f]
+        plate([(-W / 2, H), (W / 2, H), (0, H + 4.3)], [], .3, PL, (0, o + .15, 0)); win(0, H + .75, .8, 1.15, o, False); bx(-.32, .32, o - .08, o, H + 2.5, H + 3.1, DK)
+        gable_roof(-W / 2, W / 2, o - .35, D, H + .02, H + 4.45, TI, "y", .22, TI)
+        for q in (-1, 1): a = math.atan2(4.43, W / 2 + .22); L = math.hypot(W / 2 + .22, 4.43); b = box(nm("bg"), L, .07, .24, (q * (W / 4 + .11), o - .36, H + 2.2), WO); b.rotation_euler = (0, q * a, 0)
+        bx(-W / 2, W / 2, -.05, .4, hs[0] - .6, hs[0] - .2, WO); [bx(x - .14, x + .14, -.02, .4, 0, hs[0] - .55, WO) for x in (-W / 2 + .15, -.9, W / 2 - .15)]
+        bx(-W / 2 + .3, -1.05, .3, .36, 0, 2.5, WO); bx(-.75, W / 2 - .3, .22, .3, .8, hs[0] - .62, GL); bx(-.76, W / 2 - .29, .1, .34, 0, .8, SF); [bx(q - .03, q + .03, .17, .24, .8, hs[0] - .62, SF) for q in frange(-.7, W / 2 - .32, 6)]
+        bx(W / 2 - 1.1, W / 2 - .4, 4, 6, H + 1, H + 5.6, PL); [lathe(nm("pot"), [(.13, 0), (.1, .55), (0, .55)], TI, (W / 2 - .75, 4.4 + i * .55, H + 5.6), seg=7) for i in range(3)]
+    elif V == 1:
+        W = 8.1; hs = [3.9, 3.5, 3.1, 2.6]; H = sum(hs); bx(-W / 2, W / 2, 0, D, hs[0], H, BR); bx(-W / 2, W / 2, 1.2, D, 0, hs[0], PL); X = (-2.65, 0, 2.65)
+        plate([(-W / 2, 0), (W / 2, 0), (W / 2, hs[0]), (-W / 2, hs[0])], [arch_pts(x, 0, 2.0, 3.25, "round") for x in X], .5, ST, (0, .25, 0)); [key(x, 3.4) for x in X]
+        bx(X[0] - .7, X[0] + .7, 1.1, 1.2, 0, 2.6, WO); [(bx(x - .95, x + .95, 1.1, 1.18, .8, 3.0, GL), bx(x - .95, x + .95, 1.0, 1.2, 0, .8, SF), [bx(x + q - .03, x + q + .03, 1.03, 1.1, .8, 3.0, SF) for q in (-.6, -.2, .2, .6)]) for x in X[1:]]
+        z = hs[0]; bx(-W / 2, W / 2, -.14, .05, z - .12, z + .12, ST)
+        for f in (1, 2, 3):
+            for x in X: awin(x, z + .62, 1.1, hs[f] * [0, .72, .66, .56][f], 0, False, "seg"); [bx(x - .85, x + .85, -.045, 0, q, q + .3, ST) for q in frange(z + .75, z + hs[f] * .8, 3)]
+            z += hs[f]; bx(-W / 2, W / 2, -.12, .02, z - .13, z + .05, ST)
+        for q in (-1, 1):
+            for i in range(int((H - hs[0]) / .45)): w = .62 if i % 2 else .42; x0 = q * W / 2; bx(min(x0, x0 - q * w), max(x0, x0 - q * w), -.06, 0, hs[0] + .16 + i * .45, hs[0] + .56 + i * .45, ST)
+        bx(-W / 2 - .02, W / 2 + .02, -.38, .1, H - .1, H + .2, ST); gable_roof(-W / 2, W / 2, 0, D, H + .15, H + 5.6, SL, "x", .3, LE)
+        for q in (-1, 1): plate([(0, H), (D, H), (D / 2, H + 5.4)], [], .3, PL, (q * (W / 2 - .15), 0, 0), math.pi / 2); bx(q * (W / 2 - .5) - .4, q * (W / 2 - .5) + .4, D * .4, D * .62, H + 2, H + 6.9, BR); bx(q * (W / 2 - .5) - .48, q * (W / 2 - .5) + .48, D * .4 - .08, D * .62 + .08, H + 6.7, H + 6.95, ST)
+        for x in X: bx(x - .75, x + .75, .15, 2.4, H + .2, H + 2.1, ST); awin(x, H + .55, .9, 1.35, .15, False, "round"); plate([(x - .95, H + 2.1), (x + .95, H + 2.1), (x, H + 2.75)], [], .5, ST, (0, .3, 0)); [setattr(box(nm("dr"), 1.05, 2.3, .08, (x + q * .45, 1.5, H + 2.5), SL), "rotation_euler", (0, q * .6, 0)) for q in (-1, 1)]
+    else:
+        W = 10.6; hs = [3.4, 2.1, 3.9, 3.1, 2.5]; H = sum(hs); X = [-3.9, -1.3, 1.3, 3.9]; G = hs[0] + hs[1]; bx(-W / 2, W / 2, .8, D, 0, G, PL); bx(-W / 2, W / 2, 0, D, G, H, ST)
+        plate([(-W / 2, 0), (W / 2, 0), (W / 2, G), (-W / 2, G)], [arch_pts(x, 0, 1.95, 4.75, "round") for x in X], .5, ST, (0, .25, 0)); [key(x, 4.95, .42) for x in X]
+        for i in range(1, 8): [bx(a, b, -.025, .01, i * .62 - .02, i * .62 + .02, ST2) for a, b in ((-W / 2, X[0] - 1.02), (X[0] + 1.02, X[1] - 1.02), (X[1] + 1.02, X[2] - 1.02), (X[2] + 1.02, X[3] - 1.02), (X[3] + 1.02, W / 2))]
+        for i, x in enumerate(X):
+            bx(x - .97, x + .97, .5, .56, 3.2, 4.8, GL); bx(x - .97, x + .97, .4, .6, 3.0, 3.24, SF); [bx(x + q - .025, x + q + .025, .45, .52, 3.24, 4.7, RE) for q in (-.5, 0, .5)]
+            if i == 1: [bx(x + q * .48 - .46, x + q * .48 + .46, .46, .56, 0, 3.0, WO) for q in (-1, 1)]; [bx(x + q * .48 - .3, x + q * .48 + .3, .42, .47, a, a + .95, SF) for q in (-1, 1) for a in (.3, 1.6)]
+            else: bx(x - .97, x + .97, .5, .56, .8, 3.0, GL); bx(x - .97, x + .97, .38, .6, 0, .8, SF); [bx(x + q - .03, x + q + .03, .44, .52, .8, 3.0, SF) for q in (-.6, -.2, .2, .6)]
+        z = G; bx(-W / 2, W / 2, -.9, .05, z - .02, z + .16, ST); bx(-W / 2, W / 2, -.98, -.84, z + .02, z + .12, ST)
+        for x in (-5.0, -2.6, 0, 2.6, 5.0): o = prism(nm("co"), [(0, 0), (.8, 0), (.74, -.2), (.3, -.38), (.16, -.8), (0, -.85)], .26, ST, (x, 0, z), rx=math.pi / 2, rz=-math.pi / 2)
+        rail(-W / 2 + .05, W / 2 - .05, -.86, z + .16)
+        for f in (2, 3, 4):
+            for x in X:
+                h = [0, 0, 2.75, 2.0, 1.45][f]; b = [0, 0, .3, .55, .55][f]; awin(x, z + b, 1.2, h, 0, False, "seg"); key(x, z + b + h + .12, .36)
+                if f == 3: rail(x - .75, x + .75, -.2, z + b - .08, .6)
+            z += hs[f]
+            if f < 4: bx(-W / 2, W / 2, -.12, .02, z - .1, z + .08, ST)
+        for x in (-W / 2 + .28, W / 2 - .28): bx(x - .28, x + .28, -.08, .0, G + .16, H - .3, ST)
+        bx(-W / 2, W / 2, -.5, .1, H - .06, H + .2, ST); bx(-W / 2, W / 2, -.32, .1, H - .3, H - .06, ST); [bx(u - .06, u + .06, -.42, 0, H - .2, H - .06, ST) for u in frange(-W / 2 + .2, W / 2 - .2, 26)]
+        o = box(nm("ms"), W, .14, 3.6, (0, .78, H + 1.75), SL); o.rotation_euler = (-.36, 0, 0); gable_roof(-W / 2, W / 2, 1.4, D - 1.4, H + 3.35, H + 5, SL, "x", .1, LE); bx(-W / 2, W / 2, 1.5, D, H, H + 3.35, PL)
+        for q in (-1, 1): plate([(0.1, H), (D, H), (D - 1.4, H + 3.4), (D / 2, H + 5), (1.4, H + 3.4)], [], .28, PL, (q * (W / 2 - .14), 0, 0), math.pi / 2); bx(q * (W / 2 - .45) - .42, q * (W / 2 - .45) + .42, D * .36, D * .62, H + 2, H + 6.8, PL); bx(q * (W / 2 - .45) - .5, q * (W / 2 - .45) + .5, D * .36 - .08, D * .62 + .08, H + 6.6, H + 6.85, ST); [lathe(nm("pot"), [(.13, 0), (.1, .55), (0, .55)], TI, (q * (W / 2 - .45), D * .4 + i * .6, H + 6.85), seg=7) for i in range(4)]
+        for x in X: bx(x - .72, x + .72, .1, 2.0, H + .2, H + 1.6, ST); plate(arch_pts(x, H + .2, 1.5, 2.35, "round"), [], .5, ST, (0, .3, 0)); awin(x, H + .5, .95, 1.6, .05, False, "round")
 elif B == "ferron":
     W = 9.0; D = 10; H = 14.2; plate([(-W / 2, 0), (W / 2, 0), (W / 2, 5.4), (-W / 2, 5.4)], [arch_pts(x, 0 if i == 0 else 0, 2.1, 4.4, "round") for i, x in enumerate((-3, 0, 3))], .7, ST, (0, .35, 0))
     bx(-W / 2, W / 2, 2.2, D, 0, 5.4, PL); bx(-W / 2, W / 2, .7, 2.2, 5.0, 5.4, PL)

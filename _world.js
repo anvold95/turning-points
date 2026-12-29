@@ -47,7 +47,9 @@ const RAIL=railMat();RAIL.userData.keepUV=true;
 
 // ---- geometry batching: hundreds of details, a handful of draw calls ----
 const BATCH=new Map();const _bm=new THREE.Matrix4(),_bq=new THREE.Quaternion(),_be=new THREE.Euler(),_bv=new THREE.Vector3(),_bs=new THREE.Vector3();
-function B(geo,m,x,y,z,ry,rx,rz,sx,sy,sz,base){let g=geo.index?geo.toNonIndexed():geo.clone();
+// the rounded edge is for what you can walk up to: high up, or beyond where you can go, the plain shape does
+let _bN=0;const bNear=(x,y,z)=>{const W=ERA.walkBox;return y<6.5&&(W?x>W[0]-6&&x<W[1]+6&&z>W[2]-6&&z<W[3]+6:Math.hypot(x,z)<70)};
+function B(geo,m,x,y,z,ry,rx,rz,sx,sy,sz,base){if(geo.userData.plain&&(_bN>4500||!bNear(x||0,y||0,z||0)))geo=geo.userData.plain();else if(geo.userData.plain)_bN++;let g=geo.index?geo.toNonIndexed():geo.clone();
   _be.set(rx||0,ry||0,rz||0,"YXZ");_bq.setFromEuler(_be);_bm.compose(_bv.set(x,y,z),_bq,_bs.set(sx||1,sy||sx||1,sz||sx||1));if(base)_bm.premultiply(base);g.applyMatrix4(_bm);
   if(!BATCH.has(m))BATCH.set(m,{list:[],cast:true});BATCH.get(m).list.push(g);return g}
 function bbox(w,h,d,m,x,y,z,ry,base){return B(new THREE.BoxGeometry(w,h,d),m,x,y,z,ry,0,0,1,1,1,base)}

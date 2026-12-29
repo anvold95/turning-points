@@ -17,7 +17,7 @@ liang:[["say","wen",["You are late! The king wants numbers tonight.","War number
  ["walk","wen",[-5,2],["Bai counts soldiers.","Mengzi counts hearts.","The king can only listen to one of them."],{st:1,g:"Walk with the official"}],
  ["ms","child","mengzi","Quick! The child, by the well!",{g:"Run to the well!"}],
  ["feet","mengzi","You ran. Why?",[["To be praised",0,"Nobody was looking."],["I just ran",1,"Yes! That is the sprout. Everybody has it."],["For her parents",0,"You have never met them."]],{card:"sprouts",st:2}],
- ["ms","ox","mengzi","They are leading that ox to be killed, and it knows. Bring it to the meadow. Slowly.",{g:"Lead the ox to the meadow"}],
+ ["ms","ox","mengzi","They are leading that ox to be killed, and it knows. Take the rope and bring it to the meadow.",{g:"Lead the ox to the meadow"}],
  ["say","bai",["Very touching. A kind king loses wars.","Promise them profit, and they will march."],{g:"Minister Bai has something to say"}],
  ["feet","bai","What should a king ask first?",[["What do I gain?",0,"Then every minister asks it. And every son."],["What is right?",1,"…And they would follow him for THAT? Hm."]],{card:"profit",act:"follow:bai",st:3}],
  ["say","mengzi",["They call him a king. Is he one?","A thing must earn its name.","The court is listening now. Go to them!"],{card:"names",act:"follow:mengzi",g:"Back to Mengzi"}],["crowd"]],

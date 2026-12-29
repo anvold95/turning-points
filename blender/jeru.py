@@ -7,6 +7,7 @@ N = ARG; random.seed(N)
 ST = [M("ashlar_a", (.93, .82, .62)), M("ashlar_b", (.97, .88, .71)), M("ashlar_c", (.88, .76, .56))]; TR = M("jstone_trim", (.98, .91, .77)); STEEL = P("shutter_blue", (.16, .36, .5), .5); STG = P("shutter_green", (.17, .36, .28), .5); CONC = M("jconc", (.84, .79, .7)); FR = P("steel_frame", (.2, .24, .27), .4, .3); WARM = P("inside_warm", (.95, .72, .4))
 def courses(x0, x1, y, z0, z1, m, hole=lambda x, z: False):
     """the rough-dressed face of Jerusalem stone: every third block stands a little proud"""
+    if os.environ.get("LO"): return      # the version for far away has flat walls
     z = z0; r = 0
     while z < z1 - .3:
         x = x0 + (.35 if r % 2 else 0)
@@ -40,9 +41,36 @@ def laundry(x0, x1, y, z):
     rod((x0, y, z), (x1, y, z), .008, IRON, 4); u = x0 + .1; C = [P("cl_w", (.95, .94, .9)), P("cl_b", (.35, .5, .72)), P("cl_r", (.8, .3, .25)), P("cl_y", (.93, .78, .4))]
     while u < x1 - .4: w = random.uniform(.3, .6); h = random.uniform(.45, .9); bx(u, u + w, y - .01, y + .01, z - h, z, random.choice(C)); u += w + .08
 def roofkit(w, d, h):
-    bx(-w / 2, w / 2, 0, d, h - .1, h, CONC); [bx(a, b, c, e, h, h + .75, TR) for a, b, c, e in ((-w / 2, w / 2, 0, .25), (-w / 2, w / 2, d - .25, d), (-w / 2, -w / 2 + .25, 0, d), (w / 2 - .25, w / 2, 0, d))]
+    bx(-w / 2, w / 2, 0, d, h - .1, h, CONC); [bx(a, b, c, e, h, h + .75, TR) for a, b, c, e in ((-w / 2, w / 2, 0, .25), (-w / 2, w / 2, d - .25, d), (-w / 2, -w / 2 + .25, .25, d - .25), (w / 2 - .25, w / 2, .25, d - .25))]
     WH = P("tank_w", (.93, .93, .9)); o = cyl(0, 0, 0, 1.5, .42, .42, WH, 18); o.rotation_euler = (0, math.pi / 2, 0); o.location = (-w / 4 - .7, d * .6, h + 1.4); [bx(-w / 4 + a - .04, -w / 4 + a + .04, d * .6 + b - .04, d * .6 + b + .04, h, h + 1.0, IRON) for a in (-.6, .6) for b in (-.3, .3)]
     x, y = w / 4, d * .4; rod((x, y, h), (x, y, h + 2.8), .025, IRON); rod((x - .6, y, h + 2.7), (x + .6, y, h + 2.7), .015, IRON); [rod((x - .5 + k * .25, y - .35, h + 2.7), (x - .5 + k * .25, y + .35, h + 2.7), .01, IRON, 4) for k in range(5)]
+def sidewall(L, h, fl, st, sh, back=False):
+    """the walls that do not face the street: rough courses, a few small windows, the pipes, whatever was bricked up"""
+    import random as r_; R = r_.uniform; HO = []; PIPE = P("drain", (.42, .46, .44), .6); PL = M("jplaster", (.90, .82, .68), .95)
+    for f in range(fl):
+        for i in range(max(1, int(L // 3.4))):
+            if R(0, 1) < (.86 if back else .62): HO.append((-L / 2 + (i + .5) * L / max(1, int(L // 3.4)) + R(-.35, .35), f * 3.6 + (1.5 if f else 1.9), R(.62, .95), R(.85, 1.35), f))
+    if R(0, 1) < .6 and not back: x = R(-L * .2, L * .2); HO = [q for q in HO if q[4] or abs(q[0] - x) > 1.5]; HO.append((x, .1, 1.7, 2.5, -1))
+    hh = lambda x, z: any(abs(x - q[0]) < q[2] / 2 + .7 and q[1] - .5 < z < q[1] + q[3] + .5 for q in HO)
+    keep = random.random; random.random = lambda: keep() * 1.7
+    try: courses(-L / 2 + .4, L / 2 - .4, 0, .4, h - .5, st, hh)
+    finally: random.random = keep
+    for z in [k * .46 for k in range(int((h - .6) / .46))]:      # long and short stones at the corners
+        for q in (-1, 1): a = .62 if (int(z / .46) + (q > 0)) % 2 else .34; bx(min(q * L / 2, q * (L / 2 - a)), max(q * L / 2, q * (L / 2 - a)), -.045, .05, z + .02, z + .44, st)
+    for x, z, w, hg, f in HO:
+        if f < 0:      # a doorway that was walled up long ago
+            [prism(nm('vo'), [(x + math.cos(a) * r1, z + hg - w * .5 + math.sin(a) * r1) for a, r1 in ((math.pi * k / 9 + .012, w * .42), (math.pi * k / 9 + .012, w * .42 + (.34 if k == 4 else .27)), (math.pi * (k + 1) / 9 - .012, w * .42 + (.34 if k == 4 else .27)), (math.pi * (k + 1) / 9 - .012, w * .42))], .12, TR, (0, 0, 0)) for k in range(9)]; [bx(x + q * w * .5 - .13, x + q * w * .5 + .13, -.055, .05, z + k * .4, z + k * .4 + .38, TR) for q in (-1, 1) for k in range(4)]; bx(x - w * .42, x + w * .42, -.012, .05, z, z + hg - w * .42, PL); continue
+        bx(x - w / 2, x + w / 2, -.012, .03, z, z + hg, GLASS_); [bx(x + q * w / 2 - .035, x + q * w / 2 + .035, -.035, .04, z, z + hg, FR) for q in (-1, 0, 1)]; [bx(x - w / 2, x + w / 2, -.035, .04, z + hg * k - .03, z + hg * k + .03, FR) for k in (0, .62, 1)]
+        bx(x - w / 2 - .14, x + w / 2 + .14, -.13, .05, z - .15, z, TR); bx(x - w / 2 - .16, x + w / 2 + .16, -.06, .05, z + hg + .02, z + hg + .30, TR); [bx(x + q * (w / 2 + .10) - .07, x + q * (w / 2 + .10) + .07, -.045, .05, z, z + hg + .02, TR) for q in (-1, 1)]
+        if R(0, 1) < .3: [bx(x + k * w / 4 - .012, x + k * w / 4 + .012, -.10, -.075, z + .02, z + hg - .02, IRON) for k in (-1.6, -.8, 0, .8, 1.6)]; [bx(x - w / 2, x + w / 2, -.11, -.07, z + hg * k - .015, z + hg * k + .015, IRON) for k in (.15, .85)]
+        elif R(0, 1) < .55: a = x + (w * .75 + .12); bx(a - w * .25, a + w * .25, -.08, -.045, z, z + hg, sh); [bx(a - w * .21, a + w * .21, -.10, -.075, z + .08 + k * .12, z + .13 + k * .12, sh) for k in range(int(hg / .12) - 1)]; a = x - (w * .75 + .12); bx(a - w * .25, a + w * .25, -.08, -.045, z, z + hg, sh); [bx(a - w * .21, a + w * .21, -.10, -.075, z + .08 + k * .12, z + .13 + k * .12, sh) for k in range(int(hg / .12) - 1)]
+    x = L / 2 - .75; rod((x, -.10, .25), (x, -.10, h - .5), .05, PIPE, 10); rod((x, -.10, .25), (x, -.32, .10), .05, PIPE, 10); [bx(x - .08, x + .08, -.12, .02, z, z + .05, PIPE) for z in (1.2, 3.6, 6.2, 8.8) if z < h - .6]; bx(x - .14, x + .14, -.22, .02, h - .62, h - .42, PIPE)
+    x = -L / 2 + .8; bx(x - .2, x + .2, -.16, .02, 1.35, 1.95, P("meter", (.55, .57, .52), .6)); rod((x, -.05, 1.95), (x, -.05, h - .4), .012, IRON, 5); rod((x, -.05, 3.3), (L / 2 - .4, -.05, 3.36), .010, IRON, 5)
+def turned(fn, rz, at):
+    from mathutils import Matrix
+    b = set(bpy.data.objects); fn(); bpy.context.view_layer.update(); W = Matrix.Translation(at) @ Matrix.Rotation(rz, 4, "Z")
+    for o in list(bpy.data.objects):
+        if o not in b: o.matrix_world = W @ o.matrix_world
 def house(w, d, fl, st, sh, arch=False, bal=((0, 1),), shop=None, stair=False):
     t = .4; fh = 3.6; h = fl * fh + .4; n = 3 if w > 7.5 else 2; bay = w / n; W1 = []
     for f in range(fl):
@@ -67,6 +95,7 @@ def house(w, d, fl, st, sh, arch=False, bal=((0, 1),), shop=None, stair=False):
         for k in range(12): bx(-w / 2 - 1.4, -w / 2, .3 + k * .3, .6 + k * .3, 0, .3 * (k + 1), st)
         bx(-w / 2 - 1.4, -w / 2, 3.9, 5.2, 0, 3.6, st); rod((-w / 2 - 1.36, .3, 1.1), (-w / 2 - 1.36, 3.9, 4.6), .03, IRON); [rod((-w / 2 - 1.36, .45 + k * .3, .3 * (k + 1)), (-w / 2 - 1.36, .45 + k * .3, .3 * (k + 1) + .85), .012, IRON, 5) for k in range(12)]
     bx(-w / 2, w / 2, t, d, 0, h - .1, st); bx(-w / 2 - .1, w / 2 + .1, -.16, .12, h - .35, h - .05, TR); roofkit(w, d, h)
+    turned(lambda: sidewall(d, h, fl, st, sh), math.pi / 2, (w / 2, d / 2, 0)); stair or turned(lambda: sidewall(d, h, fl, st, sh), -math.pi / 2, (-w / 2, d / 2, 0)); turned(lambda: sidewall(w, h, fl, st, sh, True), math.pi, (0, d, 0))
 def hall():
     """Beit Ha'am, finished in haste for the trial: four storeys of pale stone over a glass hall, a deep canopy, a barred and lit window on the fourth floor"""
     w, d, h = 34, 18, 15.4; t = .5; S1 = ST[1]; up = []

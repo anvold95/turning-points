@@ -17,7 +17,9 @@ CAST={
  'ibnrushd':('cit_cordoba_m',None,1.0,[dict(pick='hue',h=(150,215),smin=.2,to=225,ks=.9,kv=.8)],[dict(pick='hair',to=(.80,.79,.77))],None),
  'abubakr':('cit_cordoba_g',None,1.05,[dict(pick='hue',h=(90,190),smin=.2,to=350,ks=.9,kv=1.1)],[dict(pick='hair',to=(.42,.40,.39)),dict(pick='white',to=(.60,.20,.18))],None),
  'marie':('cit_p1791_w',None,1.0,[dict(pick='hue',h=(340,360),smin=.45,to=212,ks=.75,kv=.95),dict(pick='hue',h=(0,14),smin=.55,to=212,ks=.75,kv=.95)],[dict(pick='hair',to=(.50,.22,.09))],None),
+ 'envoy':('rg_guard',None,1.0,[dict(pick='hue',h=(195,260),smin=.30,to=85,ks=.34,kv=.62),dict(pick='hue',h=(335,360),smin=.52,to=24,ks=.50,kv=.62),dict(pick='hue',h=(0,14),smin=.62,to=24,ks=.50,kv=.62)],[],'knot'),
  'hamann':('cit_konig_m','cit_man',.98,[dict(pick='hue',h=(80,190),smin=.16,to=290,ks=.9,kv=1.6)],[],None)}
+KZ,KR,KH=.36,1.02,.17
 def load(f):
     b=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=B+f+'.glb');n=[o for o in bpy.data.objects if o not in b];A=[o for o in n if o.type=='ARMATURE'][0]
     m=[o for o in n if o.type=='MESH' and len(o.data.vertices)>200][0]
@@ -77,7 +79,7 @@ def solid(name,col,mk,bone,A,body):
 def make(n):
     body,head,ks,rb,rh,ex=CAST[n];bpy.ops.wm.read_factory_settings(use_empty=True);A,m=load(body);hb=lambda A,q:A.matrix_world@A.data.bones[q].head_local
     D=dom(m);ish=lambda m,D:(lambda p:sum(D[v] in HB for v in p.vertices)>=2)
-    dye(m,rb,(lambda f:(lambda p:not f(p)))(ish(m,D)));mats=[m]
+    dye(m,rb,(lambda p:True) if ex=='knot' else (lambda f:(lambda p:not f(p)))(ish(m,D)));mats=[m]
     if head:
         A2,h=load(head);D2=dom(h);dye(h,rh,ish(h,D2),hb(A2,'Head'));p0=hb(A2,'Head');p1=hb(A,'Head');zc=hb(A2,'neck').z-.02
         cut(m,lambda g,z:sum(x in HB for x in g)<2 or z<.035,hb(A,'neck').z);cut(h,lambda g,z:sum(x in HB or x=='neck' for x in g)>=2 and z>-.035,hb(A2,'neck').z)
@@ -111,6 +113,41 @@ def make(n):
                 for g in m.data.vertices[i].groups:
                     nm=m.vertex_groups[g.group].name;(o.vertex_groups.get(nm) or o.vertex_groups.new(name=nm)).add([v.index],g.weight,'REPLACE')
             o.data.transform(m.matrix_world.inverted());o.matrix_world=m.matrix_world.copy();o.data.uv_layers.new(name=m.data.uv_layers[0].name);mats.append(o)
+        if ex=='knot':
+            # a man from beyond the Danube: no cap, the hair combed over to the right temple and tied there in a knot, as on Trajan's column and on the head from Osterby
+            import bmesh
+            zb=H.z+KZ;bm=bmesh.new();bm.from_mesh(m.data);bm.verts.ensure_lookup_table();W=m.matrix_world;hd=lambda f:all(D[v.index] in HB for v in f.verts)
+            hat=[f for f in bm.faces if hd(f) and (W@f.calc_center_median()).z>zb and abs((W@f.calc_center_median()).x)<.34];hv=[W@v.co for f in hat for v in f.verts];lo=[q for q in hv if q.z<zb+.05]
+            x0,x1=min(q.x for q in lo),max(q.x for q in lo);y0,y1=min(q.y for q in lo),max(q.y for q in lo);bmesh.ops.delete(bm,geom=hat,context='FACES');bm.to_mesh(m.data)
+            cx,cy=(x0+x1)/2,(y0+y1)/2;rx,ry=(x1-x0)/2*KR,(y1-y0)/2*KR;kn=Vector((-rx*.93,cy-ry*.18,zb+.055));nu,nv=150,60
+            def hair(o,c=(.20,.145,.10)):
+                o.data.transform(W.inverted());o.matrix_world=W.copy();t=bpy.data.materials.get('envhair') or bpy.data.materials.new('envhair');t.use_nodes=True;b=t.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.8;o.data.materials.clear();o.data.materials.append(t)
+                for q in o.data.polygons:q.use_smooth=True
+                g=o.vertex_groups.new(name='Head');g.add(range(len(o.data.vertices)),1.,'REPLACE');o.data.uv_layers.new(name=m.data.uv_layers[0].name) if not o.data.uv_layers else 0;mats.append(o)
+            P=[];F=[]
+            for j in range(nv+1):
+                ph=-.62+j/nv*(math.pi*.5+.62)
+                for i in range(nu):
+                    a=i/nu*math.tau;q=Vector((math.cos(a)*math.cos(ph),math.sin(a)*math.cos(ph),math.sin(ph)))
+                    # strands run in great arcs from the left ear to the knot on the right: their number is the angle round that axis
+                    ax=Vector((-.95,-.17,.22)).normalized();u=Vector((0,1,0));u=(u-ax*u.dot(ax)).normalized();w=ax.cross(u);d=q-ax*q.dot(ax);th=math.atan2(d.dot(w),d.dot(u));gr=min(1,d.length*1.6)
+                    r=1+gr*(.058*abs(math.sin(th*8+math.sin(q.x*3)*.5))**.6+.020*math.sin(th*29+q.x*2))
+                    low=(1-j/nv)**2*(-.02*max(0,math.sin(a))+.095*max(0,-math.sin(a)))
+                    P.append((cx+q.x*rx*r,cy+q.y*ry*r,zb+low+q.z*KH*r))
+            for j in range(nv):
+                for i in range(nu):F.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
+            me=bpy.data.meshes.new('cap');me.from_pydata(P,[],F);o=bpy.data.objects.new('cap',me);bpy.context.scene.collection.objects.link(o);hair(o)
+            # the knot itself: three strands twisted into a rope that goes round once and is pulled through
+            def rope(path,R,n=140,tw=7.):
+                P=[];F=[];K=22;pts=[path(i/n) for i in range(n+1)]
+                for i,c in enumerate(pts):
+                    t=(pts[min(n,i+1)]-pts[max(0,i-1)]).normalized();u=t.cross(Vector((.3,.9,.2))).normalized();v=t.cross(u);k=i/n;rr=R*(1 if k<.8 else 1-.75*((k-.8)/.2)**1.5)
+                    for j in range(K):b=j/K*math.tau;q=rr*(.80+.24*abs(math.cos((b+k*tw*2)*1.5)));P.append(c+u*(math.cos(b)*q)+v*(math.sin(b)*q))
+                for i in range(n):
+                    for j in range(K):F.append((i*K+j,i*K+(j+1)%K,(i+1)*K+(j+1)%K,(i+1)*K+j))
+                me=bpy.data.meshes.new('rope');me.from_pydata([tuple(q) for q in P],[],F);o=bpy.data.objects.new('rope',me);bpy.context.scene.collection.objects.link(o);hair(o)
+            rope(lambda k:kn+Vector((-.012-.030*math.sin(k*math.pi),math.cos(k*math.tau*1.25+1.2)*.052,math.sin(k*math.tau*1.25+1.2)*.052)),.030)
+            rope(lambda k:kn+Vector((-.045-.018*math.sin(k*3),.01+.03*math.sin(k*2.2),.045-.17*k)),.026,80,5.)
         if ex=='bun':
             top=max(q.z for q in [(mats[1].matrix_world@v.co) for v in mats[1].data.vertices]);o=solid('bun',(.012,.010,.012),lambda:bpy.ops.mesh.primitive_uv_sphere_add(radius=.09,segments=20,ring_count=12,location=(0,0,0)),'Head',A,m);o.data.transform(m.matrix_world.inverted()@Matrix.Translation((H.x,H.y+.02,top-.045)));o.matrix_world=m.matrix_world.copy();mats.append(o)
         if ex=='beard':

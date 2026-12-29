@@ -6,9 +6,11 @@
 const THR={m:[],p:[],t:0,hr:matchMedia("(pointer:coarse)").matches?8.5:14,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
 // Two bodies share one table of bone matrices (blender/vat.py): the full figure as drawn for those who stand near you, a lighter one for the rest of the square.
 // Same rows, so a person can change from one to the other in the middle of a step.
+const HIF={value:.05};   // light that comes back from the ground and the walls onto a face; more when you talk with somebody
 function hiPatch(m,u,normals){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
   sh.vertexShader="uniform highp sampler2D hiT;attribute vec4 hJ;attribute vec4 hW;attribute vec3 iF;\nmat4 hiB(float j,int r){int x=int(j+.5)*3;vec4 a=texelFetch(hiT,ivec2(x,r),0),b=texelFetch(hiT,ivec2(x+1,r),0),c=texelFetch(hiT,ivec2(x+2,r),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}\nmat4 hiS(int r){return hiB(hJ.x,r)*hW.x+hiB(hJ.y,r)*hW.y+hiB(hJ.z,r)*hW.z+hiB(hJ.w,r)*hW.w;}\nmat4 hiM;void hiGet(){mat4 a=hiS(int(iF.x+.5)),b=hiS(int(iF.y+.5));hiM=a*(1.-iF.z)+b*iF.z;}\n"
-   +sh.vertexShader.replace("#include <beginnormal_vertex>","hiGet();vec3 objectNormal=normalize(mat3(hiM)*normal+vec3(0.,1e-5,0.));").replace("#include <begin_vertex>",(normals?"":"hiGet();")+"vec3 transformed=(hiM*vec4(position,1.)).xyz;")};
+   +sh.vertexShader.replace("#include <beginnormal_vertex>","hiGet();vec3 objectNormal=normalize(mat3(hiM)*normal+vec3(0.,1e-5,0.));").replace("#include <begin_vertex>",(normals?"":"hiGet();")+"vec3 transformed=(hiM*vec4(position,1.)).xyz;");
+  if(normals){sh.uniforms.hiF=HIF;sh.fragmentShader="uniform float hiF;\n"+sh.fragmentShader.replace("#include <output_fragment>","outgoingLight+=diffuseColor.rgb*hiF*(.3+.7*clamp(dot(normal,normalize(vViewPosition)),0.,1.));\n#include <output_fragment>")}};
   m.customProgramCacheKey=()=>"hi"+(normals?1:0);return m}
 async function hiLoad(n){const r=await fetch("m/hi_"+n+".bin");if(!r.ok)throw new Error("hi_"+n);const b=await r.arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L+(-L&3);const pd=n=>n+(-n&3);
   const part=(V,C)=>{const P=new Uint16Array(b,o,V*3);o+=pd(V*6);const N=new Int8Array(b,o,V*3);o+=pd(V*3);const U=new Uint16Array(b,o,V*2);o+=V*4;const J=new Uint8Array(b,o,V*4);o+=V*4;const W=new Uint8Array(b,o,V*4);o+=V*4;const I=new Uint16Array(b,o,C);o+=pd(C*2);

@@ -1,0 +1,54 @@
+"""Small places in Daliang, capital of Wei, about 320 BC. B = scribe | smith | silk | bells | gauge. The chronicle of this court was found in a king's tomb in the third century AD; spade money of the city carries its name; bells after Zeng (1978), silk after Mashan (1982)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _dig import *
+BB = M("bamboo_dry", (.78, .64, .36), .85); LR = M("lacquer", (.48, .08, .05), .45); LK = M("lacquer_black", (.06, .045, .045), .4); INK = M("ink", (.05, .05, .06), .6); TH = M("thatch", (.66, .52, .28), .97); MT = M("reed_mat", (.76, .66, .40), .95); EW = M("earth_wall", (.74, .60, .42), .95); GN = M("mulberry", (.30, .50, .20), .9); SILK = [M("silk_white", (.94, .90, .80), .6), M("silk_red", (.66, .14, .10), .6), M("silk_gold", (.86, .62, .20), .6)]
+_f = glob.glob("/usr/share/fonts/**/*CJK*.ttc", recursive=True) + glob.glob("/usr/share/fonts/**/*wqy*", recursive=True) + glob.glob("/usr/share/fonts/**/*Droid*Fallback*", recursive=True); HAN = bpy.data.fonts.load(_f[0]) if _f else None
+def han(t, x, y, z, h, m, rx=math.pi / 2, rz=0, d=.003):
+    if not HAN: return None
+    import _dig; o = _dig.FONT; _dig.FONT = HAN; q = word(t, x, y, z, h, m, rx, rz, d); _dig.FONT = o; return q
+def low(x0, x1, y0, y1, h, m): bx(x0, x1, y0, y1, h - .04, h, m); [bx(x, x + .05, y0 + .03, y1 - .03, 0, h - .04, m) for x in (x0 + .08, x1 - .13)]
+def roof(x0, x1, y0, y1, ze, zr):
+    for x in (x0 + .2, x1 - .2):
+        for y in (y0 + .3, y1 - .3): rod((x, y, 0), (x, y, ze + .1), .075, WD, 9)
+        rod((x, y0 + .3, ze), (x, y1 - .3, ze), .05, WD)
+    ym = (y0 + y1) / 2; [sheet((lambda q: lambda u, v: (x0 + (x1 - x0) * u, ym + q * (y1 - y0) / 2 * v * 1.04, zr - (zr - ze) * v ** .9 - .07 * S(u * math.pi) + .025 * S(u * 40) * v))(q), 24, 6, TH) for q in (-1, 1)]; rod((x0, ym, zr + .02), (x1, ym, zr + .02), .11, TH, 9)
+if B == "scribe":
+    roof(-2.4, 2.4, -1.5, 1.6, 2.25, 3.2); bx(-2.0, 2.0, -.9, 1.2, 0, .05, WO); sheet(lambda u, v: (-1.7 + 3.4 * u, -.75 + 1.7 * v, .062), 6, 4, MT); low(-.75, .75, -.45, .0, .36, LK); T = .36
+    for k in range(15): x = -.45 + k * .042; bx(x, x + .036, -.43, -.04, T + .003, T + .011, BB); [bx(x + .012, x + .024, -.40 + q * .034, -.385 + q * .034, T + .011, T + .013, INK) for q in range(10) if k < 9 and (k * 3 + q) % 7]
+    [rod((-.46, y, T + .014), (.2, y, T + .014), .003, LR, 4) for y in (-.36, -.11)]
+    lathe(nm("in"), [(.05, 0), (.06, .02), (.05, .024), (.04, .012), (0, .012)], INK, (.42, -.12, T), seg=14); rod((.32, -.32, T + .015), (.55, -.24, T + .012), .007, BB, 7); rod((.32, -.32, T + .015), (.285, -.333, T + .014), .009, INK, 7, .001)
+    prism(nm("kn"), [(0, -.012), (.16, -.010), (.19, .004), (.16, .012), (0, .012)], .006, BZ, (.36, -.40, T + .006), rx=0); lathe(nm("rg"), [(.014, -.004), (.02, 0), (.014, .004)], BZ, (.335, -.40, T + .006), seg=12)      # the knife that rubs out
+    for i in range(12):
+        x, y, z = 1.25 + (i % 3) * .20, .55 + ((i // 3) % 2) * .2, .06 + (i // 6) * .19; [rod((x + .07 * C(k / 9 * math.tau) - .0, y - .19, z + .08 + .07 * S(k / 9 * math.tau)), (x + .07 * C(k / 9 * math.tau), y + .19, z + .08 + .07 * S(k / 9 * math.tau)), .024, BB, 5) for k in range(9)] if i % 2 == 0 else rod((x, y - .19, z + .08), (x, y + .19, z + .08), .088, BB, 12); [rod((x, y + q, z + .08), (x, y + q + .012, z + .08), .097, LR, 12) for q in (-.1, .1)]
+    low(-1.75, -1.05, .55, .95, .30, LR); lathe(nm("la"), [(.05, 0), (.02, .03), (.018, .14), (.07, .16), (.08, .18), (.06, .18), (0, .17)], BZ, (-1.4, .75, .30), seg=16); lathe(nm("fl"), [(0, 0), (.014, .012), (0, .055)], FI, (-1.36, .75, .48), seg=8)
+elif B == "smith":
+    lathe(nm("fu"), [(.62, 0), (.66, .5), (.55, 1.1), (.40, 1.5), (.30, 1.5), (.28, 1.3), (0, 1.25)], EW, (1.2, .85, 0), seg=22); lathe(nm("fg"), [(.27, 0), (0, .03)], FI, (1.2, .85, 1.34), seg=14); plate([(1.2 + .16 * C(t * math.pi / 8), .10 + .22 * S(t * math.pi / 8)) for t in range(9)], [], .05, FI, (0, .20, 0)); bx(1.95, 2.75, .6, 1.1, 0, .55, WO); rod((2.75, .85, .3), (3.1, .85, .3), .04, WD); rod((3.1, .7, .3), (3.1, 1.0, .3), .03, WD)
+    roof(-2.7, .3, -1.0, 1.7, 2.2, 3.0); table(-2.1, -.3, -.55, .05, .62); T = .62
+    pr = [(-.05, .14), (-.035, .24), (.035, .24), (.05, .14), (.09, .12), (.085, -.02), (.04, .0), (.03, .045), (-.03, .045), (-.04, .0), (-.085, -.02), (-.09, .12)]
+    for i in range(7): x, y = -1.95 + (i % 4) * .22, -.42 + (i // 4) * .24; prism(nm("sp"), [(a * .8, b * .8) for a, b in pr], .010, BZ, (x, y - .08, T + .008), rx=0, rz=R(-.25, .25)); 
+    prism(nm("sb"), [(a * 1.5, b * 1.5) for a, b in pr], .014, BZ, (-.85, -.46, T + .008), rx=0); han("梁", -.85, -.36, T + .016, .10, DK_, 0)      # the city's name on its money
+    bx(-.62, -.36, -.46, -.10, T, T + .06, CL); prism(nm("mo"), [(a * .9, b * .9) for a, b in pr], .006, CD, (-.49, -.33, T + .060), rx=0); rod((-.49, -.13, T + .062), (-.49, -.09, T + .062), .012, CD, 6)
+    for i, x in enumerate((-2.3, -1.95, -1.6)): prism(nm("pl"), [(-.12, 0), (.12, 0), (.14, .18), (0, .34), (-.14, .18)], .03, IR, (x, 1.25, .12), rx=math.pi / 2 - .25)      # ploughshares of cast iron
+    for i, x in enumerate((-1.2, -.95, -.7)): rod((x, 1.2, 0), (x, 1.42, 1.5), .02, WO); bx(x - .09, x + .09, 1.12, 1.16, .0, .16, IR)
+    cyl(-.1, .75, 0, .22, .5, WD, 12); bx(-.24, .04, .65, .85, .5, .62, IR); [lathe(nm("co"), [(.05, 0), (.06, .04), (.0, .07)], WD, (2.0 + R(-.3, .3), -.1 + R(-.25, .25), R(0, .1)), seg=6) for i in range(16)]
+elif B == "silk":
+    roof(-2.7, 2.7, -1.2, 1.7, 2.2, 3.1); [rod((x, y, 0), (x, y, 1.9), .035, BB) for x in (.7, 2.2) for y in (.6, 1.25)]
+    for k in range(4):
+        z = .35 + k * .45; lathe(nm("tr"), [(.62, 0), (.66, .02), (.66, .06), (.62, .06), (.62, .02), (0, .02)], BB, (1.45, .92, z), seg=24); [sheet((lambda x, y, a: lambda u, v: (x + (u - .5) * .17 * C(a) - (v - .5) * .11 * S(a) * S(u * 3.14), y + (u - .5) * .17 * S(a) + (v - .5) * .11 * C(a) * S(u * 3.14), z + .035 + .02 * S(u * 3.1)))(1.45 + R(-.42, .42), .92 + R(-.38, .38), R(0, 6)), 3, 2, GN) for _ in range(12)]; [rod((x, y, z + .06), (x + .06 * C(a), y + .06 * S(a), z + .064), .012, SILK[0], 6) for x, y, a in ((1.45 + R(-.45, .45), .92 + R(-.4, .4), R(0, 6)) for _ in range(13))]     # silkworms at dinner
+    low(-.35, .45, -.55, -.15, .34, WO); lathe(nm("bo"), [(.13, 0), (.2, .1), (.19, .11), (.12, .03), (0, .03)], CL, (-.1, -.35, .34), seg=18); pool(.17, -.1, -.35, .42); [lathe(nm("cc"), [(0, 0), (.02, .012), (.02, .035), (0, .048)], SILK[0], (-.1 + R(-.1, .1), -.35 + R(-.1, .1), .425), seg=10) for _ in range(9)]; [rod((-.1 + R(-.05, .05), -.35, .46), (-.95, .1, .95), .0015, SILK[0], 3) for _ in range(4)]
+    a0 = (-.95, .1, .95); [rod(a0, (a0[0], a0[1] + .30 * C(t), a0[2] + .30 * S(t)), .012, WO, 5) for t in [k / 6 * math.tau for k in range(6)]]; [rod((-1.03, .1 + .30 * C(k / 6 * math.tau), .95 + .30 * S(k / 6 * math.tau)), (-.87, .1 + .30 * C(k / 6 * math.tau), .95 + .30 * S(k / 6 * math.tau)), .014, WO, 6) for k in range(6)]; [rod((-.95 + q, .1 + .31 * C(k / 6 * math.tau), .95 + .31 * S(k / 6 * math.tau)), (-.95 + q, .1 + .31 * C((k + 1) / 6 * math.tau), .95 + .31 * S((k + 1) / 6 * math.tau)), .010, SILK[0], 5) for k in range(6) for q in (-.03, 0, .03)]; [rod((-.95 + q * .18, .1 + p * .16, 0), (-.95 + q * .1, .1, .97), .03, WO) for q in (-1, 1) for p in (-1, 1)]
+    rod((-2.4, 1.1, 1.75), (-1.0, 1.1, 1.75), .03, BB); [rod((x, 1.1, 0), (x, 1.1, 1.8), .035, BB) for x in (-2.4, -1.0)]; [sheet((lambda x, m, w: lambda u, v: (x + (u - .5) * w, 1.08 - .04 * S(u * 9), 1.76 - 1.35 * v))(x, m, w), 9, 6, m) for x, m, w in ((-2.12, SILK[1], .4), (-1.68, SILK[2], .36), (-1.25, SILK[0], .36))]; [rod((-1.86 + (k % 2) * .09, 1.03, .55 + k * .11), (-1.77 + (k % 2) * .09, 1.03, .6 + k * .11), .004, SILK[1], 4) for k in range(9)]
+elif B == "bells":
+    for x in (-1.75, 1.75): lathe(nm("ft"), [(.22, 0), (.24, .08), (.10, .14), (.08, .3), (0, .3)], BZ, (x, .2, 0), seg=18); rod((x, .2, .25), (x, .2, 1.75), .05, LR, 10)
+    for z in (1.02, 1.75): bx(-1.95, 1.95, .13, .27, z - .06, z + .06, LK); [bx(x - .05, x + .05, .125, .275, z - .035, z + .035, LR) for x in frange(-1.7, 1.7, 9)]; [lathe(nm("en"), [(.0, 0), (.11, .02), (.11, .12), (0, .14)], BZ, (q * 1.98 - (.07 if q > 0 else -.07), .2, z - .07), seg=12) for q in (-1, 1)]
+    for row, (z, n, s0, s1) in enumerate(((1.69, 9, .16, .27), (.96, 6, .32, .48))):
+        for i in range(n):
+            s = s0 + (s1 - s0) * i / (n - 1); x = -1.55 + 3.1 * i / (n - 1); o = lathe(nm("be"), [(.34 * s, 0), (.36 * s, .04 * s), (.27 * s, .78 * s), (.24 * s, .82 * s), (0, .82 * s)], BZ, (x, .2, z - s * 1.02), seg=18); o.scale = (1.15, .78, 1); rod((x, .2, z - .2 * s), (x, .2, z + .02), .03 * s + .006, BZ, 7); [lathe(nm("st"), [(.0, 0), (.035 * s, .0), (.02 * s, .05 * s)], BZ, (x + a * s, .2 - .25 * s, z - s * 1.02 + b * s), seg=6).__setattr__("rotation_euler", (math.pi / 2, 0, 0)) for a in (-.2, -.1, .1, .2) for b in (.45, .58)]
+    low(1.15, 1.75, -.85, -.5, .3, LK); rod((1.2, -.72, .33), (1.7, -.68, .33), .013, WO); rod((1.62, -.75, .335), (1.62, -.62, .335), .035, WO, 9); rod((1.22, -.60, .33), (1.62, -.57, .33), .010, WO)
+    sheet(lambda u, v: (-.6 + 1.2 * u, -1.1 + .8 * v, .012), 3, 3, MT); sheet(lambda u, v: (-1.7 + .8 * u, -1.0 + .6 * v, .012), 3, 3, MT); prism(nm("zi"), [(-.42, -.10), (.42, -.12), (.42, .12), (-.42, .10)], .07, LK, (-1.3, -.7, .13), rx=0); [rod((-1.70, -.79 + k * .03, .172), (-.90, -.79 + k * .03, .172), .0025, SILK[0], 4) for k in range(7)]
+elif B == "gauge":
+    rod((.0, .2, 0), (.0, .2, 2.5), .11, WD, 10); [bx(-.13, .13, .30, .33, .25 + k * .25, .275 + k * .25, M("chalk", (.90, .88, .82), .9)) for k in range(9)]; [han(t, 0, .335, .37 + k * .5, .12, M("chalk", (.90, .88, .82), .9), rz=math.pi) for k, t in enumerate("一二三四")]; bx(-.45, .45, .28, .36, 1.80, 1.88, M("red_paint", (.62, .14, .08), .8))
+    prof = lambda v: (.12 + .30 * S(min(1, v * 1.15) * math.pi)); sheet(lambda u, v: (-1.2 + 3.6 * v - 1.5, -.55 + (u - .5) * 2 * prof(v), .08 + .30 * (abs(u - .5) * 2) ** 2.2 + .22 * (abs(v - .5) * 2) ** 4), 10, 16, WO); [bx(x, x + .16, -.85, -.25, .27, .31, WD) for x in (-1.9, -.6)]; rod((-2.4, -.4, .4), (.5, -.9, .55), .022, BB)
+    sheet(lambda u, v: (.75 + 1.0 * u + .1 * S(v * 9), 1.25 + .8 * v, .05 + .02 * S(u * 15) * S(v * 13)), 10, 8, M("net", (.55, .46, .30), .97)); basket(1.75, 1.55, 0, .24, .28); [lathe(nm("fi"), [(0, 0), (.035, .05), (.03, .16), (.008, .22), (.03, .27), (0, .27)], M("fish", (.60, .66, .68), .5), (1.75 + R(-.08, .08), 1.55 + R(-.08, .08), .15), seg=9).__setattr__("rotation_euler", (R(-.5, .5), R(-.5, .5), 0)) for _ in range(5)]; stool(-.75, 1.5, .34); bx(-.6, .6, .75, 1.35, .02, .10, WO); [rod((x, y, -.6), (x, y, .35), .05, WD) for x in (-.55, .55) for y in (.80, .30)]; bx(-.6, .6, .30, .75, .02, .10, WO)
+finish(OUT, int(os.environ.get("SAMP", "24")))

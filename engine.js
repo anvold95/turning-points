@@ -623,9 +623,9 @@ function shingles(col,opt){opt=opt||{};const c=new THREE.Color(col);
   const cv=cvs(256,(g,S)=>{g.fillStyle="#"+c.clone().multiplyScalar(0.55).getHexString();g.fillRect(0,0,S,S);const rows=opt.rows||10,cols=opt.cols||8,rh=S/rows,cw=S/cols;
     for(let r=0;r<rows;r++)for(let k=-1;k<=cols;k++){const ox=(r%2)*cw/2;const cc=c.clone().offsetHSL(0,0,rnd(-0.06,0.05));const gr=g.createLinearGradient(0,r*rh,0,r*rh+rh);gr.addColorStop(0,"#"+cc.clone().multiplyScalar(0.8).getHexString());gr.addColorStop(1,"#"+cc.getHexString());g.fillStyle=gr;
       if(opt.round){g.beginPath();g.ellipse(k*cw+ox+cw/2,r*rh+rh*0.55,cw/2-1,rh*0.6,0,0,6.3);g.fill()}else g.fillRect(k*cw+ox+1,r*rh+1,cw-2,rh-2)}});
-  const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;return photoWall("roof",m,col)}
+  const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;m.name=c.r>c.b*1.25?"roof_tile":"slate";return photoWall("roof",m,col)}
 function brick(col){const c=new THREE.Color(col);const cv=cvs(256,(g,S)=>{g.fillStyle="#cfc4b4";g.fillRect(0,0,S,S);const rh=S/12,cw=S/4;for(let r=0;r<12;r++)for(let k=-1;k<=4;k++){g.fillStyle="#"+c.clone().offsetHSL(rnd(-.02,.02),0,rnd(-.08,.06)).getHexString();g.fillRect(k*cw+(r%2)*cw/2+2,r*rh+2,cw-4,rh-4)}});
-  const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;return photoWall("brick",m,col)}
+  const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;m.name="brick";return photoWall("brick",m,col)}
 const GLASS=new THREE.MeshPhysicalMaterial({color:0x131c26,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3,roughness:0.03,metalness:0.0,clearcoat:1,clearcoatRoughness:0.02,reflectivity:0.9,envMapIntensity:1.25});
 const GLASS_LIT=new THREE.MeshStandardMaterial({color:0xffd590,roughness:0.3,metalness:0,emissive:0xffb24a,emissiveIntensity:1.3});
 const IRON=mat(0x26282c,0.45,{metalness:0.6});GLASS.userData.noCast=GLASS.userData.noReceive=true;GLASS_LIT.userData.noCast=GLASS_LIT.userData.noReceive=true;

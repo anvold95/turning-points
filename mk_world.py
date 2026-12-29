@@ -299,12 +299,12 @@ s=s.replace(a,'m.normalScale=new THREE.Vector2(0.5,0.5);m.userData.tile=opt.tile
 a='m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return m}'
 assert s.count(a)==1
 s=s.replace(a,'m.normalScale=new THREE.Vector2(1,1);m.userData.tile=opt.tile||3.2;return photoWall("ashlar",m,col)}')
-a='const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;return m}'
+a='const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;m.name="brick";return m}'
 assert s.count(a)==1
-s=s.replace(a,'const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;return photoWall("brick",m,col)}')
-a='const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;return m}'
+s=s.replace(a,'const m=mat(0xffffff,0.9,{map:ctex(cv)});m.userData.tile=1.2;m.name="brick";return photoWall("brick",m,col)}')
+a='const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;m.name=c.r>c.b*1.25?"roof_tile":"slate";return m}'
 assert s.count(a)==1
-s=s.replace(a,'const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;return photoWall("roof",m,col)}')
+s=s.replace(a,'const m=mat(0xffffff,opt.r||0.75,{map:ctex(cv)});m.normalScale=new THREE.Vector2(1.2,1.2);m.userData.tile=opt.tile||2.4;m.name=c.r>c.b*1.25?"roof_tile":"slate";return photoWall("roof",m,col)}')
 a='const m=mat(0xffffff,0.42,{map:ctex(cv),metalness:0.35});m.userData.tile=2;return m}'
 assert s.count(a)==1
 s=s.replace(a,'const m=mat(0xffffff,0.42,{map:ctex(cv),metalness:0.35});m.userData.tile=2;return photoWall("zinc",m,0xffffff)}')

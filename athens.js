@@ -413,9 +413,7 @@ inst(new THREE.DodecahedronGeometry(.14,0),mat(0xc9bfa8,.95),230,(i,o)=>{let x,z
 inst((()=>{const g=new THREE.ConeGeometry(.04,.34,3);g.translate(0,.17,0);return g})(),mat(0x7d9a52,.9),4200,(i,o)=>{const c=Math.floor(i/9),r=q=>{const v=Math.sin(c*q)*43758.5453;return v-Math.floor(v)},j=Math.floor(r(3.1)*OPEN.length),a=OPEN[j],b=OPEN[(j+1)%OPEN.length],t=r(12.9898);o.position.set(a[0]+(b[0]-a[0])*t+(r(7.7)-.5)*3+rnd(-.3,.3),0,a[1]+(b[1]-a[1])*t+(r(5.3)-.5)*3+rnd(-.3,.3));o.rotation.set(rnd(-.35,.35),rnd(0,6),rnd(-.35,.35));o.scale.setScalar(rnd(.6,1.4))});
 for(let i=0;i<70;i++){const a=rnd(0,6.28),x=Math.cos(a)*rnd(205,250),z=61+Math.sin(a)*rnd(210,250);if(Math.hypot((x-150)/110,(z-330)/85)<1.1)continue;const v=1+i%3;placeGLB("m/tree_olive"+v+".glb",x,0,z,rnd(0,6),rnd(1.1,1.7))}
 fire(-23.2,-25.4,0,"torch");fire(-20.6,-15.2,0,"torch");fire(4,-35.5,0,"torch");fire(20,-39.5,0,"torch");fire(-27,30,0,"torch");
-// Lykabettos to the north-east
-{const g=new THREE.Group();g.position.set(240,0,-190);scene.add(g);const rock=new THREE.IcosahedronGeometry(1,3);const p=rock.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);if(v.y>0.55)v.y=0.55+(v.y-0.55)*0.6;p.setXYZ(i,v.x,v.y,v.z)}rock.computeVertexNormals();
- const r=quiet(new THREE.Mesh(rock,mat(0x26402f,1)));r.scale.set(70,62,48);r.position.y=-4;g.add(r)}
+// Lykabettos to the north-east is painted on the horizon
   // ---- the Acropolis on its rock to the south-east, the Parthenon on top: the view every Athenian in the Agora had ----
   {const rockM=mat(0xb0a48c,0.95);photo(rockM,"rock",{k:1,tint:0xd8ccb4});const marb=M.marble,X=150,Z=330,TOP=38;
    // the rock: a lumpy mesa with steep cliffs, made from a displaced cylinder

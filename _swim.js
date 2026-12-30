@@ -12,7 +12,7 @@ function sprTick(dt){const m=Math.hypot(input.mx,input.mz),K=input.keys,kb=K.shi
   const run=on&&!SWI.on&&plMove>4.7&&JMP.y<.05&&player;if(run){if(!SPR.a||!AONE.includes(SPR.a)){if(!AONE.some(a=>a.r===aniRig(player.c)&&!a.rest))SPR.a=aniOnce(player.c,"sprint",{loop:1,fi:.16})}if(SPR.a)SPR.a.sp=Math.max(.8,plMove/6.4)}else if(SPR.a){swFade(SPR.a);SPR.a=null}
   SPR.w=(SPR.w||0)+((on&&plMove>4.7&&!SWI.on?1:0)-(SPR.w||0))*Math.min(1,dt*5)}
 // how fast you may go: read by the walking itself
-const goTop=t=>SWI.on?(swUnder()?(SPR.on?3.7:2.7)*Math.max(.35,Math.cos(SWI.vp||0)):(SPR.on?3.3:2.2)):(SPR.on?6.9:t)*(FW.sl||1);
+const goTop=t=>SWI.on?(swUnder()?(SPR.on?3.7:2.7)*Math.max(.35,Math.cos(SWI.vp||0)):(SPR.on?3.3:2.2)):(SPR.on?6.9:t)*(FW.sl||1)*(BRN.on?BRN.k:1);
 // a looping move that fades out instead of stopping dead
 function swFade(a){if(!a)return;const i=AONE.indexOf(a);if(i<0)return;AONE.splice(i,1);aniRest(a.r)}
 function swClip(H,c,name,sp){const r=aniRig(c);if(!r)return;if(H.n!==name||!AONE.includes(H.a)){const L=[];for(let i=AONE.length-1;i>=0;i--)if(AONE[i].r===r){if(AONE[i].sw&&name)L.unshift(AONE[i]);AONE.splice(i,1)}aniRest(r);H.n=name;H.a=null;if(!name)return;for(const a of L.slice(-1)){a.dy=.34;AONE.push(a)}AONE.push(H.a={r,name,t:0,sp:1,fi:.34,fo:.2,loop:1,sw:1})}for(let i=AONE.length-1;i>=0;i--){const a=AONE[i];if(a.r===r&&a.dy&&(a.dy-=1/60)<=0)AONE.splice(i,1)}H.a.sp=sp}

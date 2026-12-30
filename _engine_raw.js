@@ -59,6 +59,8 @@ if(LITE){// every picture is made smaller before it reaches the graphics chip, a
 const R=new THREE.WebGLRenderer({canvas,antialias:!LITE&&!window.WebGL2RenderingContext,powerPreference:"high-performance"});
 let DPR=LITE?Math.min(devicePixelRatio||1,Math.sqrt(1280*720/(innerWidth*innerHeight))):Math.min(devicePixelRatio||1,1.75);
 // a big screen does not need every one of its points drawn: in a browser about as many as a full HD picture, as a program of its own twice that
+// the version you download has a whole machine to itself: light in the air, mist, more people in full, finer shadows. ?pro=1 shows it in a browser
+var PRO=NATIVE==="pc"||/[?&]pro=1/.test(location.search)?1:0;
 const pxMax=()=>NATIVE==="pc"?4.2e6:1.9e6,pxFit=d=>Math.min(d,Math.sqrt(pxMax()/Math.max(1,innerWidth*innerHeight)));if(!LITE)DPR=pxFit(DPR);
 R.setPixelRatio(DPR);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -107,7 +109,7 @@ const moonPos=new THREE.Vector3(0.55,0.5,0.66).normalize().multiplyScalar(500); 
 
 // ---------- light ----------
 scene.add(new THREE.HemisphereLight(0xdcefff,0xa89270,0.62));
-const moonL=new THREE.DirectionalLight(0xfff2dc,0.95);moonL.castShadow=true;moonL.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);
+const moonL=new THREE.DirectionalLight(0xfff2dc,0.95);moonL.castShadow=true;moonL.shadow.mapSize.set(LITE?1024:PRO?4096:2048,LITE?1024:PRO?4096:2048);
 Object.assign(moonL.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:10,far:140});moonL.shadow.bias=-0.0006;moonL.shadow.normalBias=0.04;moonL.shadow.radius=4;scene.add(moonL);scene.add(moonL.target);
 
 // ---------- ground: grass, a stone plaza and sandy paths ----------
@@ -505,7 +507,7 @@ function frame(now){
   requestAnimationFrame(frameS);
 }
 // sixty pictures a second and no more: a fast screen would otherwise have the machine draw 144 or 240 of them, and boil. Fewer still when you are looking at something else
-let frNext=0;function frameS(now){const hz=document.hasFocus&&!document.hasFocus()&&!(typeof MP!=="undefined"&&MP.peer)&&!navigator.webdriver?12:NATIVE==="pc"?(gqP==="f"?120:75):60,g=1000/hz;if(now<frNext-2.5){requestAnimationFrame(frameS);return}frNext=Math.max(frNext+g,now-g);frameDo(now)}
+let frNext=0;function frameS(now){const hz=document.hasFocus&&!document.hasFocus()&&!(typeof MP!=="undefined"&&MP.peer)&&!navigator.webdriver?12:NATIVE==="pc"?(gqP==="s"?60:120):60,g=1000/hz;if(now<frNext-2.5){requestAnimationFrame(frameS);return}frNext=Math.max(frNext+g,now-g);frameDo(now)}
 let frameErr=0;function frameDo(now){try{frame(now)}catch(e){if(frameErr++<5)console.error("frame",e);requestAnimationFrame(frameS)}}   // one bad thing may not stop the game
 requestAnimationFrame(frameS);
 

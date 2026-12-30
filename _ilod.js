@@ -1,7 +1,7 @@
 // ======================= LIGHT =======================
 // The same town for less work. Every placed model has a full and a light body: each house, lamp and bench picks its own by how far off it stands,
 // what is behind you is not drawn at all, and shadows are cast by one plain body per model instead of one for each of its materials.
-const IL={L:[],on:0,hold:0,D:NATIVE==="pc"?75:matchMedia("(pointer:coarse)").matches?19:28,SD:NATIVE==="pc"?46:matchMedia("(pointer:coarse)").matches?18:25,f:new THREE.Frustum(),m:new THREE.Matrix4(),v:new THREE.Vector3(),s:new THREE.Sphere(),SW:[]};
+const IL={L:[],on:0,hold:0,D:PRO?75:matchMedia("(pointer:coarse)").matches?19:28,SD:PRO?46:matchMedia("(pointer:coarse)").matches?18:25,f:new THREE.Frustum(),m:new THREE.Matrix4(),v:new THREE.Vector3(),s:new THREE.Sphere(),SW:[]};
 const ILM=new THREE.MeshBasicMaterial();ILM.visible=false;
 {const o=R.shadowMap.render;R.shadowMap.render=function(l,s,c){ILM.visible=true;for(const q of IL.SW){q[2]=q[0].geometry;q[0].geometry=q[1]}try{o.call(R.shadowMap,l,s,c)}finally{ILM.visible=false;for(const q of IL.SW)q[0].geometry=q[2]}}}
 function ilReg(url,ims){for(const[q]of ims)q.userData.noSplit=1;IL.L.push({url,ims})}

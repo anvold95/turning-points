@@ -3,7 +3,7 @@
 // citizens (blender/vat.py): walk, idle, talk, run. The vertex shader blends two rows of it, so they move smoothly at any frame rate,
 // and the walk is driven by the ground covered, so a foot that is down stays put.
 // Era config (optional): throng:{n, models:["man","woman"], knots:[[x,z],...], paths:[[[x,z],...],...], runs:[{path,n}]}
-const THR={m:[],p:[],t:0,hr:matchMedia("(pointer:coarse)").matches?8.5:14,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
+const THR={m:[],p:[],t:0,hr:matchMedia("(pointer:coarse)").matches?8.5:PRO?30:14,M:new THREE.Matrix4(),Q:new THREE.Quaternion(),P:new THREE.Vector3(),S:new THREE.Vector3(),Y:new THREE.Vector3(0,1,0),C:new THREE.Color()};
 // Two bodies share one table of bone matrices (blender/vat.py): the full figure as drawn for those who stand near you, a lighter one for the rest of the square.
 // Same rows, so a person can change from one to the other in the middle of a step.
 // nobody pops in or out: whoever stands between you and the camera thins out in a fine grid, and comes back
@@ -21,8 +21,8 @@ async function hiLoad(n){const r=await fetch("m/hi_"+n+".bin");if(!r.ok)throw ne
   const full=part(h.v,h.i),g=part(h.lv,h.li),B=new Float32Array(b.slice(o,o+h.f*h.b*48));
   const t=new THREE.DataTexture(B,h.b*3,h.f,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
   const map=await new Promise((ok,no)=>new THREE.TextureLoader().load("m/cit_"+n+"_0.webp",ok,null,no));map.encoding=THREE.sRGBEncoding;map.anisotropy=4;return{g,full,map,h,u:{hiT:{value:t}}}}
-const HIN=12;   // how many full figures at most, of each kind
-function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(LITE?.55:mob?0.8:1));
+const HIN=PRO?30:12;   // how many full figures at most, of each kind
+function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia("(pointer:coarse)").matches,N=Math.round(T.n*(LITE?.55:mob?0.8:PRO?1.35:1));
   const MD=ERA.key==='athens'?(T.models||['man','woman','elder']).concat(['child']):T.models;T.models=MD;Promise.all(T.models.map(n=>hiLoad(n).catch(e=>(console.warn(e),null)))).then(gl=>{const names=T.models.filter((_,i)=>gl[i]);gl=gl.filter(Boolean);if(!gl.length)return;const cap=N+20;THR.names=names;
     gl.forEach((v,gi)=>{const mt=hiPatch(new THREE.MeshStandardMaterial({map:v.map,metalness:0,roughness:.85}),v.u,true);dyePatch(mt,v.g,{inst:1,reg:names[gi],hair:names[gi]==='konig_m'?0:1});mt.color.setScalar(names[gi]==='elder'?.72:.84);
       const im=new THREE.InstancedMesh(v.g,mt,cap);im.customDepthMaterial=hiPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),v.u,false);v.f=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);v.f.setUsage(THREE.DynamicDrawUsage);v.g.setAttribute("iF",v.f);
@@ -39,7 +39,7 @@ function spawnThrong(){const T=ERA.throng;if(!T)return;const T0=0,mob=matchMedia
 // which two rows to blend, and how much
 function vatRows(F,p,clip,dt){const C=F.c[clip]?clip:clip==="run"?"walk":"idle";if(C!==p.clip){p.from=p.row;p.bl=0;p.clip=C;if(C==="walk"||C==="run")p.ph=Math.random()<.5?0:.5}
   const [r0,k,dur,sp]=F.c[C];p.ph=(p.ph+(sp?p.v*dt/(sp*dur*p.h):dt/dur*(p.q||(p.q=rnd(.85,1.15)))))%1;const f=p.ph*k,i=f|0;let a=r0+i%k,b=r0+(i+1)%k,m=f-i;p.row=m<.5?a:b;
-  if(p.bl<1){p.bl=Math.min(1,p.bl+dt/.22);const e=p.bl*p.bl*(3-2*p.bl);if(p.bl<1){a=p.from;b=p.row;m=e;if(e<.5)p.row=p.from}}return[a,b,m]}
+  if(p.bl<1){p.bl=Math.min(1,p.bl+dt/.34);const e=p.bl*p.bl*(3-2*p.bl);if(p.bl<1){a=p.from;b=p.row;m=e;if(e<.5)p.row=p.from}}return[a,b,m]}
 function throngTick(dt){window.CAMP=camera.position;if(!THR.p.length)return;dt=Math.min(dt,.1);THR.t+=dt;const T=THR.t,cx=camera.position.x,cz=camera.position.z;{const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1;THR.fx=-e[8]/l;THR.fz=-e[10]/l;THR.fc=l<.6?-1:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.42))}for(const F of THR.m){F.n=0;if(F.hi)F.hi.n=0}if(!TRD.on)tdwSet();
   let ci=0;const G=THR.court,near=mode==="creator"?5:mode==="title"?3.4:1.7;THR.k=(THR.k||0)+1;
   for(let j=0;j<(THR.hide?0:THR.p.length);j++){const p=THR.p[j];let clip="idle";if(G&&(p.dig||(G.no||[]).includes(THR.names[p.m])))continue;if(p.air){p.v=p.av||0;p.ox=p.oz=0;p.x=p.air[0];p.z=p.air[2];if(p.hid)continue}

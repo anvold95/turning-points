@@ -57,12 +57,12 @@ function worldUV(g,tile){const p=g.attributes.position,n=g.attributes.normal;con
   for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;
     if(ay>=ax&&ay>=az){u=p.getX(i);v=p.getZ(i)}else if(ax>=az){u=p.getZ(i)*Math.sign(n.getX(i));v=p.getY(i)}else{u=-p.getX(i)*Math.sign(n.getZ(i));v=p.getY(i)}uv[i*2]=u/tile;uv[i*2+1]=v/tile}
   g.setAttribute("uv",new THREE.BufferAttribute(uv,2))}
-function bflush(){for(const [m,b] of BATCH){const list=b.list;if(!list.length)continue;let n=0;for(const g of list)n+=g.attributes.position.count;
+function bflush(){for(const [m,b] of BATCH){if(!b.list.length)continue;/* in plots, so that what is behind you or far off need not be drawn */const PL=new Map();for(const g of b.list){const a=g.attributes.position,c=b.list.length<4?0:Math.floor(a.getX(0)/38)+"_"+Math.floor(a.getZ(0)/38);let q=PL.get(c);if(!q)PL.set(c,q=[]);q.push(g)}for(const list of PL.values()){let n=0;for(const g of list)n+=g.attributes.position.count;
     const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
     for(const g of list){if(!m.userData.keepUV)worldUV(g,m.userData.tile||2);else if(!g.attributes.uv)g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
       P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose()}
     const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(P,3));G.setAttribute("normal",new THREE.BufferAttribute(N,3));G.setAttribute("uv",new THREE.BufferAttribute(U,2));G.computeBoundingSphere();
-    const me=new THREE.Mesh(G,m);me.castShadow=!m.userData.noCast;me.receiveShadow=!m.userData.noReceive;scene.add(me)}BATCH.clear()}
+    const me=new THREE.Mesh(G,m);me.castShadow=!m.userData.noCast;me.receiveShadow=!m.userData.noReceive;scene.add(me)}}BATCH.clear()}
 // lathe helper (profile [[r,y],...])
 function lathe(pts,seg){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||16)}
 // prism along x from a (z,y) profile, used for roofs and cornices

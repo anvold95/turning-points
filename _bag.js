@@ -26,7 +26,7 @@ function bagHold(H,yaw,show){const e=H.hand;if(!e||!e.h)return;e.o.visible=show;
   _bgd.set(f*.55-c*.22,-.82,c*.55+f*.22).normalize();plAim(e.arm,e.fore,_bgd.clone(),1);_bgd.set(f*.9+c*.12,up,c*.9-f*.12).normalize();plAim(e.fore,e.h,_bgd.clone(),1);e.h.updateWorldMatrix(true,false);e.h.getWorldPosition(_bgv);e.o.position.set(_bgv.x+f*.05,_bgv.y,_bgv.z+c*.05);e.o.rotation.y=yaw}
 function bagShow(){if(!player||!player.rig)return;const W=skOn()?{head:SK.helm?"phelm":null,body:SK.vest?"pvest":null,tm:0}:wear();bagDress(BGO,player.c,W);if(MP.on)mpHello()}
 function bagTick(){if(!player||!player.rig){return}if(BGO.rig!==player.c){bagUndress(BGO);BGO.rig=player.c;bagShow();bagHud()}
-  const busy=!!LF.h||!!US||!!PA||!!MS.cur&&MS.cur.hands||mode==="build"||mode==="sway"||mode==="talk"||JMP.y>.05;bagHold(BGO,facing,player.g.visible&&!busy&&(mode==="walk"));if(BGO.head&&BGO.head.o)BGO.head.o.visible=!(st.cloak&&st.hood);
+  const busy=!!LF.h||!!US||!!PA||!!MS.cur&&MS.cur.hands||mode==="build"||mode==="sway"||mode==="talk"||rfAir()>.05;bagHold(BGO,facing,player.g.visible&&!busy&&(mode==="walk"));if(BGO.head&&BGO.head.o)BGO.head.o.visible=!(st.cloak&&st.hood);
   for(const id in MP.all){const a=MP.all[id];if(a.act&&a.act.rig&&a.w){a.bg=a.bg||{};if(a.bg.rig!==a.act.c||a.bg.s!==a.w.join()){if(a.bg.rig!==a.act.c)bagUndress(a.bg);a.bg.rig=a.act.c;a.bg.s=a.w.join();bagDress(a.bg,a.act.c,{head:a.w[0],hand:a.w[1],body:a.w[2]})}bagHold(a.bg,a.r,a.g.visible)}}}
 // ---- the wheel ----
 const WH={p:0,s:0,L:[]};

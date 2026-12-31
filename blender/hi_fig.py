@@ -16,7 +16,7 @@ F={
 'c2_bai':dict(zone=[(30,270,0,225)],e=[(109,173,20),(184,173,20)],hair=[(150,70),(140,210),(100,135)],up=.62,lo=.62,bag=.07,**DB),
 'c2_envoy':dict(zone=[(52,248,120,280)],e=[(112,93,17),(198,92,17)],hair=[(150,200),(110,170)],smooth=[(100,250)],up=.55,lo=.62,bag=.13,long=1.3,**BL),
 'c2_hamann':dict(zone=[(20,280,0,224)],e=[(103,140,18),(184,137,18)],hair=[(150,40),(150,205),(100,105)],curl=1,up=.72,lo=.7,bag=.10,**BR),
-'c2_ibnrushd':dict(zone=[(40,270,60,222)],e=[(109.4,142.5,17.6),(186,134.5,17.6)],hair=[(80,190),(150,75),(100,115)],metal=[],iris=.66,up=.60,lo=.66,bag=.125,long=1.1,special='ibn',**AM),
+'c2_ibnrushd':dict(zone=[(40,270,60,222)],e=[(109.4,142.5,17.6),(186,134.5,17.6)],hair=[(80,190),(150,75),(100,115)],metal=[],iris=.62,up=.60,lo=.66,bag=.125,long=1.1,special='ibn',**AM),
 'c2_johann':dict(nomus=1,zone=[(10,290,0,212)],e=[(110,148,17),(180,134,16)],hair=[(130,40),(200,60),(110,115)],up=.78,lo=.74,**GR),
 'c2_kant':dict(nomus=1,zone=[(20,280,100,216)],e=[(112,152,16),(183,152,16)],hair=[(50,150),(100,120),(250,150)],smooth=[(150,60)],up=.62,lo=.66,bag=.11,**BL),
 'c2_lampe':dict(zone=[(10,290,40,250)],e=[(107,113,16),(185,110,16)],hair=[(130,190),(90,75),(40,110)],up=.58,lo=.62,bag=.14,long=1.2,**GY),
@@ -30,14 +30,14 @@ F={
 'rg_gouges':dict(nomus=1,lash=1,zone=[(0,300,0,280)],e=[(106,184,20),(192,184,20)],hair=[(130,60),(60,100),(250,220)],up=.66,lo=.66,bag=.06,**AM),
 'rg_guard':dict(zone=[(60,245,136,292)],e=[(118,179,15),(188,178,15)],hair=[(150,250),(110,150)],smooth=[(150,90),(130,60),(20,230)],up=.46,lo=.55,bag=.13,long=1.3,**GY),
 'rg_journalist':dict(zone=[(20,280,0,124),(20,72,0,150),(232,280,0,150)],e=[(108,153,18),(186,153,18)],hair=[(150,60),(110,115)],curl=.8,up=.7,lo=.7,deep=.25,**BR),
-'rg_lucius':dict(nomus=1,zone=[(60,240,95,178)],e=[(110,153,16),(181,153,15)],hair=[(130,120)],metal=[(150,50),(60,250),(220,120)],up=.66,lo=.7,bag=.12,**BL),
+'rg_lucius':dict(nomus=1,zone=[(60,240,95,178)],e=[(110,153,16),(181,153,15)],hair=[(130,120)],metal=[(150,50),(60,250),(220,120),(100,55),(205,70),(110,85),(190,90),(150,28)],up=.66,lo=.7,bag=.12,**BL),
 'rg_marcus':dict(zone=[(20,280,0,228),(122,238,225,262)],e=[(111,134,15),(181,133,15)],hair=[(150,60),(150,215),(105,108),(90,40)],metal=[(92,250)],curl=.9,up=.50,lo=.6,bag=.16,long=1.2,**DB),
 'rg_waiter':dict(zone=[(20,280,0,160),(105,190,172,198)],e=[(106,148,20),(190,147,20)],hair=[(150,40),(105,108),(130,186)],up=.6,lo=.64,bag=.09,**BR),
 'rg_woman':dict(nomus=1,zone=[(55,240,15,190)],e=[(101,139,17),(190,139,17)],hair=[(150,45)],metal=[(57,185)],lash=1,up=.68,lo=.7,bag=.08,**BR),
 }
 
 # the people of the towns: their hair and skin are dyed in the game, so here they are only light and dark (dy=1)
-def C_(hair,zone,**k):return dict(dict(hair=hair,zone=zone,n=7000,dy=1,**BR),**k)
+def C_(hair,zone,**k):return dict(dict(hair=hair,zone=zone,n=12000,dy=1,**BR),**k)
 W_=dict(nomus=1,lash=1,up=.78,lo=.72,bag=.06);M_=dict(nomus=1,up=.70,lo=.70,bag=.09)
 F.update({
 'cit_child':C_([(120,60),(100,95)],[(10,290,0,212)],nomus=1,up=.82,lo=.76,bag=.06),
@@ -73,7 +73,7 @@ for k_,v_ in F.items():
     if 'e' not in v_:b_=BOX[k_];v_['e']=[((x-b_['x0'])/b_['S']*300,300-(z-b_['z0'])/b_['S']*300,min(20.5,r/b_['S']*300*1.04)) for x,z,r in b_['eyes']]
 R=np.random.default_rng(2);lin=lambda c:np.where(c<=.04045,c/12.92,((np.maximum(c,0)+.055)/1.055)**2.4)
 def run(FN):
-    cfg=dict(iris=.68,up=.74,lo=.72,bag=.085,curl=0,long=1.,metal=[],smooth=[],deep=0.,special=None,lash=0,tone=None,nomus=0,n=15000,dy=0);cfg.update(F[FN]);EYE=cfg;IS=cfg['iris'];HN=cfg['n']
+    cfg=dict(iris=.63,up=.74,lo=.72,bag=.085,curl=0,long=1.,metal=[],smooth=[],deep=0.,special=None,lash=0,tone=None,nomus=0,n=26000,dy=0);cfg.update(F[FN]);EYE=cfg;IS=cfg['iris'];HN=cfg['n']
     bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath='/tmp/fig/'+FN+'.glb')
     for a in bpy.data.objects:
         if a.type=='ARMATURE':a.data.pose_position='REST'
@@ -129,7 +129,7 @@ def run(FN):
     VN=np.zeros_like(V);np.add.at(VN,tv.ravel(),np.repeat(np.cross(B-A,C-A),3,0));VN/=np.linalg.norm(VN,axis=1,keepdims=True)+1e-12
     # ---------- hair by hair ----------
     head=(V[tv][:,:,2].mean(1)>HZ+S_*.02);pr_=ar*head;i=R.choice(len(tv),420000,p=pr_/pr_.sum());q=R.random((len(i),2));q[q.sum(1)>1]=1-q[q.sum(1)>1];w=np.c_[1-q.sum(1),q];p=A[i]*w[:,:1]+B[i]*w[:,1:2]+C[i]*w[:,2:];n=(VN[tv[i]]*w[:,:,None]).sum(1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;uv=(U[i]*w[:,:,None]).sum(1);y,x=(uv[:,1]*(hh-1)).astype(int),(uv[:,0]*(ww-1)).astype(int)
-    k=hair[y,x];ez0=(EY[0][1]+EY[1][1])/2;er0=(EY[0][2]+EY[1][2])/2;cx=(EY[0][0]+EY[1][0])/2;fy=V[V[:,2]>HZ][:,1].min()
+    hs=nd.binary_erosion(hair,iterations=3);qz=np.min([np.where(abs(p[:,0]-ex)<er*1.9,abs((p[:,2]-ez)/er-1.9),9) for ex,ez,er in EY],0);k=hs[y,x]|(nd.binary_erosion(hair)[y,x]&(qz<1.0));ez0=(EY[0][1]+EY[1][1])/2;er0=(EY[0][2]+EY[1][2])/2;cx=(EY[0][0]+EY[1][0])/2;fy=min(b0.ray_cast(Vector((ex,-9,ez)),Vector((0,1,0)))[0].y for ex,ez,_ in EY)-S_*.03
     for ex,ez,er in EY:k&=~((np.hypot(p[:,0]-ex,p[:,2]-ez)<er*1.4)&(p[:,1]<np.median(V[:,1])))
     qx,qy=(p[:,0]-b['x0'])/S_*300,300-(p[:,2]-b['z0'])/S_*300;zo=np.zeros(len(p),bool)
     for u0,u1,v0_,v1_ in cfg['zone']:zo|=(qx>u0)&(qx<u1)&(qy>v0_)&(qy<v1_)
@@ -143,8 +143,8 @@ def run(FN):
         up_=np.array([(lambda q_:q_[2] is not None)(bv.ray_cast(Vector(v_),Vector((0,0,1)))) for v_ in p[brow][:1]])
     D=np.tile([0,-.12,-1.],(N,1));D[:,0]=X/S_*1.6;top=Z>2.2;D[top&~brow]+=np.c_[X/S_*2.5,-.55*np.where(front,1,-1),0*X][top&~brow]
     D[brow]=np.c_[sd,0*sd,.25-np.clip(dx-.2,0,2)*.35][brow];mus=front&(Z<-1.6)&(Z>-3.0)&(abs(X)<er0*1.9);D[mus]=np.c_[sd*1.2,0*sd-.1,-.35-abs(X)/er0*.35][mus]
-    Ln=np.where(brow,.018,np.where(mus,.024,np.where(Z<-1.2,.036,.034)))*cfg['long']*k0*R.uniform(.6,1.15,N);sp=p/k0;cl=np.stack([np.sin(sp@np.array([95,70,60.])),np.sin(sp@np.array([60,95,80.])+2),0*X],1)*.16
-    D=D-n*(D*n).sum(1,keepdims=True)*.92;D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9;D+=n*np.where(brow,.16,.24)[:,None]+cl*(~brow)[:,None]+R.normal(size=(N,3))*.09;K=5;P=np.empty((N,K,3));P[:,0]=p-n*.001*k0;cu=R.normal(size=(N,3))*.13;cz=cfg['curl']*(~brow)*(~mus);ph0=(sp@np.array([55.,40,70]))+R.normal(size=N)*.35;t1=np.cross(n,D);t1/=np.linalg.norm(t1,axis=1,keepdims=True)+1e-9
+    Ln=np.where(brow,.0135,np.where(mus,.019,np.where(Z<-1.2,.036,.034)))*cfg['long']*k0*R.uniform(.6,1.15,N);sp=p/k0;cl=np.stack([np.sin(sp@np.array([95,70,60.])),np.sin(sp@np.array([60,95,80.])+2),0*X],1)*.16
+    D=D-n*(D*n).sum(1,keepdims=True)*.92;D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9;D+=n*np.where(brow,.07,np.where(mus,.10,.15))[:,None]+cl*(~brow)[:,None]*.8+R.normal(size=(N,3))*np.where(brow,.05,.055)[:,None];K=4;P=np.empty((N,K,3));P[:,0]=p-n*.001*k0;cu=R.normal(size=(N,3))*.13;cz=cfg['curl']*(~brow)*(~mus);ph0=(sp@np.array([55.,40,70]))+R.normal(size=N)*.35;t1=np.cross(n,D);t1/=np.linalg.norm(t1,axis=1,keepdims=True)+1e-9
     for j in range(1,K):
         a_=ph0+j*1.9;P[:,j]=P[:,j-1]+(D+np.array([0,0,-.10])*j*(~brow)[:,None]+cu*np.sin(j*1.1)+cz[:,None]*(t1*np.sin(a_)[:,None]*1.1+n*np.cos(a_)[:,None]*.45))*(Ln/(K-1))[:,None]
     # ---------- out of Blender: everything in the space of the figure's own points, hung on its own bones ----------
@@ -171,18 +171,27 @@ def run(FN):
                 if w_>0:ac[j_]=ac.get(j_,0)+w_*f_
         T4=sorted(ac.items(),key=lambda q:-q[1])[:4];s_=sum(w_ for _,w_ in T4)
         for q,(j_,w_) in enumerate(T4):J[i,q]=j_;Wt[i,q]=w_/s_
-    parts=[('body',BP,BN,BU,None,J[vi],Wt[vi],iv.reshape(-1,3))]
+    q=R.normal(size=(56,3));q/=np.linalg.norm(q,axis=1,keepdims=True);ao=np.zeros(len(V));tp=np.vstack([V[VN[:,2]<9]]);md=.16*k0
+    for i,(v_,m_) in enumerate(zip(V,VN)):
+        d_=q+m_*1.02;d_/=np.linalg.norm(d_,axis=1,keepdims=True)+1e-9;g_=Vector(v_+m_*.0016*k0);a_=0.
+        for w_ in d_[:34]:
+            h_=bv.ray_cast(g_,Vector(w_),md)
+            a_+=1. if h_[3] is None else (h_[3]/md)**1.5*.8
+        ao[i]=a_/34
+    ed_=tv[:,[0,1,1,2,2,0]].reshape(-1,2);sm_=ao.copy();ct=np.ones(len(V))
+    np.add.at(sm_,ed_[:,0],ao[ed_[:,1]]);np.add.at(ct,ed_[:,0],1);ao=sm_/ct;BC=np.repeat(ao[vi][:,None],3,1)**2
+    parts=[('body',BP,BN,BU,BC,J[vi],Wt[vi],iv.reshape(-1,3))]
     # hair: flat ribbons that lie along the skin, dark at the root, warmer at the tip
-    N,K=P.shape[:2];tg=np.gradient(P,axis=1);sd_=np.cross(tg,n[:,None,:]);sd_/=np.linalg.norm(sd_,axis=2,keepdims=True)+1e-9;wd_=np.array([1.,.95,.8,.5,.06])*(.00115 if HN>9000 else .0017)*k0*R.uniform(.7,1.25,(N,1));L2=np.stack([P-sd_*wd_[...,None],P+sd_*wd_[...,None]],2).reshape(-1,3)
-    HNm=np.repeat((n[:,None,:]*.8+np.array([0,-.15,.3])+R.normal(size=(N,1,3))*.18)*np.ones((1,K,1)),2,1).reshape(-1,3);HNm/=np.linalg.norm(HNm,axis=1,keepdims=True)
-    tn=R.uniform(.65,1.5,(N,1,1));
+    N,K=P.shape[:2];tg=np.gradient(P,axis=1);sd_=np.cross(tg,n[:,None,:]);sd_/=np.linalg.norm(sd_,axis=2,keepdims=True)+1e-9;wd_=np.array([1.,.95,.7,.05])*np.where(brow,.62,1.)[:,None]*(.00062 if HN>13000 else .00090)*k0*R.uniform(.7,1.25,(N,1));L2=np.stack([P-sd_*wd_[...,None],P+sd_*wd_[...,None]],2).reshape(-1,3)
+    HNm=np.repeat((n[:,None,:]+np.array([0,-.05,.1])+R.normal(size=(N,1,3))*.07)*np.ones((1,K,1)),2,1).reshape(-1,3);HNm/=np.linalg.norm(HNm,axis=1,keepdims=True)
+    tn=R.uniform(.78,1.25,(N,1,1));
     if cfg['dy'] and cfg.get('hdy',1):g_=hc.mean(1);hc=np.repeat((np.clip(g_/(np.median(g_)+1e-4),.55,1.5)*.30)[:,None],3,1)
-    HC=(hc[:,None,:]*np.linspace(.55,1.55,K)[None,:,None]*tn);HC=np.repeat(HC,2,1).reshape(-1,3)
+    HC=(hc[:,None,:]*np.linspace(.42,1.25,K)[None,:,None]*tn);HC=np.repeat(HC,2,1).reshape(-1,3)
     b_=np.arange(N)[:,None]*K*2+np.arange(K-1)[None]*2;b_=b_.reshape(-1);HF=np.concatenate([np.c_[b_,b_+1,b_+2],np.c_[b_+1,b_+3,b_+2]])
     one=lambda n_:(np.tile([hb_,0,0,0],(n_,1)),np.tile([1.,0,0,0],(n_,1)))
     parts.append(('hair',L2,HNm,None,HC,*one(len(L2)),HF))
     # eyes, lids, lashes
-    EP,EN,EU,EF,LP,LN_,LF,SP,SF=[],[],[],[],[],[],[],[],[];ne=nl_=ns=0
+    LS=[];EP,EN,EU,EF,LP,LN_,LF,SP,SF=[],[],[],[],[],[],[],[],[];ne=nl_=ns=0
     for ex,ez,er in EY:
         hit=bv.ray_cast(Vector((ex,-2,ez)),Vector((0,1,0)))[0].y;er*=1.10;c0=np.array([ex,hit+er*(.66+cfg['deep']),ez]);a1,b1=np.meshgrid(np.linspace(0,1.65,22),np.linspace(0,2*math.pi,40),indexing='ij');d=np.stack([np.sin(a1)*np.cos(b1),-np.cos(a1),np.sin(a1)*np.sin(b1)],-1).reshape(-1,3);EP.append(c0+d*er);EN.append(d);EU.append(np.c_[d[:,0]*.5*er/(er/1.0)+.5,d[:,2]*.5*er/(er/1.0)+.5]);q=np.array([[i*40+j,i*40+(j+1)%40,(i+1)*40+(j+1)%40,(i+1)*40+j] for i in range(21) for j in range(39)]);q=np.concatenate([q[:,[0,2,1]],q[:,[0,3,2]]]);EF.append(q+ne);ne+=len(d)
         for up in(1,-1):
@@ -191,16 +200,19 @@ def run(FN):
                 op=(EYE['up'] if up>0 else EYE['lo'])*math.cos(th_*1.12)**.8 if abs(th_*1.12)<1.57 else 0
                 for j in range(8):
                     ph=op+(1.42-op)*max(0,j-1)/6;rd=er*(1.012 if j==0 else 1.05+EYE['bag']*math.sin(min(1,(j-1)/2.4)*1.57)-.10*max(0,(j-4)/3));VV_.append(c0+rd*np.array([math.sin(th_)*math.cos(ph),-math.cos(th_)*math.cos(ph),up*math.sin(ph)]))
+                for j in range(3,8):
+                    q=VV_[len(VV_)-8+j];h2=bv.ray_cast(Vector((q[0],-9,q[2])),Vector((0,1,0)))[0]
+                    if h2 is not None:t_=min(1,(j-2)/4.);t_=t_*t_*(3-2*t_);q[1]+=(min(h2.y+.0012*k0,c0[1]+er*.3)-q[1])*t_
                 ed.append((c0+er*1.07*np.array([math.sin(th_)*math.cos(op),-math.cos(th_)*math.cos(op),up*math.sin(op)]),th_))
-            VV_=np.array(VV_).reshape(29,8,3);nm=np.cross(np.gradient(VV_,axis=0),np.gradient(VV_,axis=1));nm/=np.linalg.norm(nm,axis=2,keepdims=True)+1e-9;s_=np.sign((nm*(VV_-c0)).sum(-1,keepdims=True));nm*=np.where(s_==0,1,s_);LP.append(VV_.reshape(-1,3));LN_.append(nm.reshape(-1,3));q=np.array([[i*8+j,i*8+j+1,(i+1)*8+j+1,(i+1)*8+j] for i in range(28) for j in range(7)]);q=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]);z_=VV_.reshape(-1,3)[q];g_=np.cross(z_[:,1]-z_[:,0],z_[:,2]-z_[:,0]);w_=(g_*nm.reshape(-1,3)[q[:,0]]).sum(1)<0;q[w_]=q[w_][:,[0,2,1]];LF.append(q+nl_);nl_+=232
-            for i in range(70 if up>0 else (22 if cfg['lash'] else 0)):
+            VV_=np.array(VV_).reshape(29,8,3);nm=np.cross(np.gradient(VV_,axis=0),np.gradient(VV_,axis=1));nm/=np.linalg.norm(nm,axis=2,keepdims=True)+1e-9;s_=np.sign((nm*(VV_-c0)).sum(-1,keepdims=True));nm*=np.where(s_==0,1,s_);LP.append(VV_.reshape(-1,3));LS.append(np.tile(np.array([.35,.62,.9,1.,.97,.93,.96,1.]),29));LN_.append(nm.reshape(-1,3));q=np.array([[i*8+j,i*8+j+1,(i+1)*8+j+1,(i+1)*8+j] for i in range(28) for j in range(7)]);q=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]);z_=VV_.reshape(-1,3)[q];g_=np.cross(z_[:,1]-z_[:,0],z_[:,2]-z_[:,0]);w_=(g_*nm.reshape(-1,3)[q[:,0]]).sum(1)<0;q[w_]=q[w_][:,[0,2,1]];LF.append(q+nl_);nl_+=232
+            for i in range((64 if cfg['lash'] else 40) if up>0 else (22 if cfg['lash'] else 0)):
                 z0=R.uniform(1,27);i0=int(z0);u=z0-i0;p0=ed[i0][0]*(1-u)+ed[i0+1][0]*u;th_=ed[i0][1];l=(.013 if up>0 else .005)*k0*R.uniform(.7,1.1);d=np.array([math.sin(th_)*.9+R.normal()*.08,-1.,up*.1]);C5=[p0+d*l*t_+np.array([0,0,up*l*.75*t_**2]) for t_ in(0,.4,.75,1)]
-                for t_,q in enumerate(C5):w_=.0007*k0*(1-t_*.3);SP+=[q-[w_,0,0],q+[w_,0,0]]
+                for t_,q in enumerate(C5):w_=.0005*k0*(1-t_*.3);SP+=[q-[w_,0,0],q+[w_,0,0]]
                 for t_ in range(3):z=ns+t_*2;SF+=[[z,z+1,z+2],[z+1,z+3,z+2]]
                 ns+=8
     EP,EN,EU,EF,LP,LN_,LF,SP=[np.concatenate(q) for q in(EP,EN,EU,EF,LP,LN_,LF)]+[np.array(SP)];parts.append(('eye',EP,EN,EU,None,*one(len(EP)),EF))
     lc=np.clip(lin(np.clip((sc_.mean()+(sc_-sc_.mean())*.9)*np.array([.97,.86,.84]),0,1)),0,1)
-    parts.append(('lid',LP,LN_,None,np.tile([1.,1,1] if cfg['dy'] else lc,(len(LP),1)),*one(len(LP)),LF));parts.append(('lash',SP,np.tile([0,-1.,0],(len(SP),1)),None,np.tile([.012,.008,.007],(len(SP),1)),*one(len(SP)),np.array(SF)))
+    parts.append(('lid',LP,LN_,None,np.tile([1.,1,1] if cfg['dy'] else lc,(len(LP),1))*np.concatenate(LS)[:,None],*one(len(LP)),LF));parts.append(('lash',SP,np.tile([0,-1.,0],(len(SP),1)),None,np.tile([.012,.008,.007],(len(SP),1)),*one(len(SP)),np.array(SF)))
     lo=O.min(0);hi=O.max(0);out=[];H_=[];rng=(hi-lo).max();ln=[0]
     def put(A_):
         r_=[ln[0],A_.size];q=A_.tobytes();q+=b'\0'*(-len(q)%4);out.append(q);ln[0]+=len(q);return r_
@@ -215,8 +227,8 @@ def run(FN):
         H_.append(h_)
     os.makedirs('m/hi',exist_ok=True);h_=json.dumps(dict(v=2,dy=cfg['dy'],hdy=cfg.get('hdy',1),lo=lo.tolist(),hi=hi.tolist(),rng=rng,joints=jn,parts=H_,m=float(1.4/H/np.linalg.norm(AF[0])))).encode();h_+=b' '*(-len(h_)%4);open('m/hi/'+FN+'.bin','wb').write(struct.pack('<I',len(h_))+h_+b''.join(out))
     im2=np.ones((512,512,4),'f');yy,xx=np.mgrid[-1:1:512j,-1:1:512j];rr=np.hypot(xx,yy);an=np.arctan2(yy,xx);fb=nd.gaussian_filter1d(R.random(1440),1.2,mode='wrap');fb=(fb-fb.min())/np.ptp(fb);q=fb[((an+math.pi)/(2*math.pi)*1439).astype(int)]
-    ir=np.array(EYE['a'])*(.45+1.5*q)[...,None]*(np.clip((IS-rr)*3.2+.35,.3,1.25))[...,None];ir+=np.array(EYE['b'])*(np.exp(-((rr-IS*.56)/.05)**2)*q)[...,None];ir*=(1.25-.6*yy)[...,None];sc=np.array([.80,.74,.69])-np.clip(rr-IS,0,1)[...,None]*np.array([.10,.32,.32]);q2=1/(1+np.exp((rr-IS+.02)*45));A2=sc*(1-q2[...,None])+ir*q2[...,None];A2*=(1/(1+np.exp((IS*.45-rr)*70)))[...,None];A2*=(1-.45*np.clip((yy-.35)*1.6,0,1))[...,None]
-    gl_=np.exp(-(((xx+.30)/.15)**2+((yy-.36)/.17)**2)**3)+.35*np.exp(-(((xx-.26)/.09)**2+((yy+.34)/.08)**2));A2=A2*(1-np.clip(gl_,0,1)[...,None])+np.clip(gl_,0,1)[...,None]*.95
+    ir=np.array(EYE['a'])*(.45+1.5*q)[...,None]*(np.clip((IS-rr)*3.2+.35,.3,1.25))[...,None];ir+=np.array(EYE['b'])*(np.exp(-((rr-IS*.56)/.05)**2)*q)[...,None];ir*=(1.25-.6*yy)[...,None];sc=np.array([.62,.565,.525])-np.clip(rr-IS,0,1)[...,None]*np.array([.10,.32,.32]);q2=1/(1+np.exp((rr-IS+.02)*28));A2=sc*(1-q2[...,None])+ir*q2[...,None];A2*=(1/(1+np.exp((IS*.45-rr)*70)))[...,None];A2*=(1-.45*np.clip((yy-.35)*1.6,0,1))[...,None]
+    gl_=np.exp(-(((xx+.30)/.15)**2+((yy-.36)/.17)**2)**3)+.35*np.exp(-(((xx-.26)/.09)**2+((yy+.34)/.08)**2));A2=A2*(1-np.clip(gl_,0,1)[...,None])+np.clip(gl_,0,1)[...,None]*.80
     f=lambda m:nd.gaussian_filter(m.astype('f'),1.);sv=lambda A_,f_,q:Image.fromarray((np.clip(A_,0,1)[::-1]*255).astype('u1')).save('m/hi/'+FN+f_,quality=q,method=6)
     sv(c,'.webp',90);sv(np.stack([f(skin|hair),f(smooth),f(metal)],-1),'_m.webp',88);sv(np.clip(A2,0,1)**(1/2.2),'_e.webp',88)
     print('  ',FN,sum(len(q[7]) for q in parts),'triangles',(os.path.getsize('m/hi/'+FN+'.bin')+sum(os.path.getsize('m/hi/'+FN+q) for q in('.webp','_m.webp','_e.webp')))//1000,'k',flush=True)

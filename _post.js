@@ -103,14 +103,29 @@ if(hi-lo<max(.035,hi*.09)){gl_FragColor=vec4(m,1.);return;}vec2 g=vec2(-((la+lb)
   if(!C.renderTarget2.depthTexture){C.renderTarget2.depthTexture=new THREE.DepthTexture(4,4);C.renderTarget2.depthTexture.type=THREE.UnsignedIntType}}}catch(e){console.warn("post",e)}
 
 // ---- the painted sky: a real dome in the world (clouds stay put when you turn), blue in every direction, a small warm glow at the sun ----
-const PSKY=new THREE.Mesh(new THREE.SphereGeometry(640,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:{sd:{value:new THREE.Vector3(...LP.dir).normalize()},t:{value:0},mdl:{value:ILLU>1?1:0},top:{value:new THREE.Color().setRGB(...(ERA.skyTop||[.035,.21,.76]))},mid:{value:new THREE.Color().setRGB(...(ERA.skyMid||[.2,.5,.93]))},hor:{value:new THREE.Color().setRGB(...(ERA.skyHor||[.62,.8,.95]))}},
+// In the PC version the clouds are real ones: light walked through a volume beforehand (tools/clouds.c). R = sun, G = how solid, B = light from the sky.
+const SKR={T:{value:null},on:{value:0},az:{value:0}},SKG=`uniform sampler2D skT;uniform float skO,skZ;
+vec4 skrT(vec3 d,float lod){float u=atan(d.x,-d.z)*.15915494-skZ+.5,v=pow(clamp(asin(clamp(d.y,0.,1.))*.63661977,0.,1.),.74074);vec2 gx=vec2(dFdx(u),dFdx(v)),gy=vec2(dFdy(u),dFdy(v));gx.x-=floor(gx.x+.5);gy.x-=floor(gy.x+.5);return textureGrad(skT,vec2(fract(u),v),gx*lod,gy*lod);}
+vec3 skrC(vec3 d,vec3 sd,vec3 ho,vec3 mi,vec3 to,float lod){vec3 L=vec3(.3,.59,.11);ho=mix(vec3(dot(ho,L)),ho,.80);mi=mix(vec3(dot(mi,L)),mi,.84)*.80;to=mix(vec3(dot(to,L)),to,.86)*.62;float y=max(d.y,0.);
+ vec3 c=mix(ho,mi,pow(smoothstep(0.,.36,y),.62));c=mix(c,to,smoothstep(.18,1.,y));float g=max(dot(d,sd),0.);c+=vec3(1.,.80,.52)*(pow(g,9.)*.10+pow(g,70.)*.20+pow(g,900.)*1.4)*smoothstep(-.05,.06,sd.y);
+ vec4 k=skrT(d,lod);vec3 su=mix(vec3(1.,.42,.16),vec3(1.,.955,.88),smoothstep(-.02,.40,sd.y))*clamp(dot(ho,L)*1.42,0.,1.12);vec3 cc=su*k.r*k.r*2.4*(.86+.5*pow(g,12.))+mix(mi,ho,.62)*k.b*.60;float hz=exp(-y*9.);cc=mix(cc,ho,hz*.72);return mix(c,cc,k.g);}
+`;
+if(PRO){const q=LITE?"m/sky_pc_s.webp":"m/sky_pc.webp";new THREE.TextureLoader().load(q,t=>{t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;SKR.T.value=t;SKR.on.value=1})}
+const PSKY=new THREE.Mesh(new THREE.SphereGeometry(640,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,defines:PRO?{SKRX:1}:{},depthWrite:false,depthTest:true,fog:false,uniforms:{skT:SKR.T,skO:SKR.on,skZ:SKR.az,sd:{value:new THREE.Vector3(...LP.dir).normalize()},t:{value:0},mdl:{value:ILLU>1?1:0},top:{value:new THREE.Color().setRGB(...(ERA.skyTop||[.035,.21,.76]))},mid:{value:new THREE.Color().setRGB(...(ERA.skyMid||[.2,.5,.93]))},hor:{value:new THREE.Color().setRGB(...(ERA.skyHor||[.62,.8,.95]))}},
  vertexShader:"varying vec3 vP;void main(){vP=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",
- fragmentShader:`uniform vec3 sd,top,mid,hor;uniform float t,mdl;varying vec3 vP;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+ fragmentShader:(PRO?SKG:'uniform float skO;')+`uniform vec3 sd,top,mid,hor;uniform float t,mdl;varying vec3 vP;float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float vp(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=floor(mod(i.x+.5,w)),b=floor(mod(i.x+1.5,w));return mix(mix(h2(vec2(a,i.y)),h2(vec2(b,i.y)),f.x),mix(h2(vec2(a,i.y+1.)),h2(vec2(b,i.y+1.)),f.x),f.y);}
 // wraps round the horizon: w cells make one full turn
 float fb(vec2 p,float w){return vp(p,w)*.5+vp(p*2.+vec2(0.,7.),w*2.)*.27+vp(p*4.+vec2(0.,3.),w*4.)*.14+vp(p*8.+vec2(0.,5.),w*8.)*.09;}
 #define TU .15915494
-void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.75,y));
+void main(){vec3 d=normalize(vP);if(skO>.5){
+#ifdef SKRX
+ gl_FragColor=vec4(min(skrC(d,sd,hor,mid,top,1.),vec3(mdl>.5?4.:1.25)),1.);
+ #include <tonemapping_fragment>
+ #include <encodings_fragment>
+ return;
+#endif
+}float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.75,y));
  // broad washes in the blue, like water left on paper
  float az=atan(d.x,d.z)*TU;c*=.93+.14*fb(vec2(az*22.,y*8.+2.),22.);
  // big heaped clouds low in the sky, thin ones above; flat bases, lit tops
@@ -123,4 +138,4 @@ void main(){vec3 d=normalize(vP);float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothst
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`}));PSKY.frustumCulled=false;PSKY.renderOrder=-10;PSKY.raycast=()=>{};PSKY.onBeforeRender=()=>{PSKY.material.uniforms.t.value=performance.now()/1000};scene.add(PSKY);
-function pskyTick(){PSKY.visible=!!ILLU;PSKY.position.copy(camera.position);if(typeof SKY!=="undefined"&&SKY)SKY.visible=!ILLU}
+function pskyTick(){if(PRO){const d=PSKY.material.uniforms.sd.value;SKR.az.value=Math.atan2(d.x,-d.z)*.15915494+performance.now()*1.1e-7}PSKY.visible=!!ILLU;PSKY.position.copy(camera.position);if(typeof SKY!=="undefined"&&SKY)SKY.visible=!ILLU}

@@ -31,7 +31,7 @@ function spawnCitizens(){const C=ERA.citizens;if(!C||!THREE.SkeletonUtils)return
       const holder=new THREE.Group();o.scale.multiplyScalar((C.scale||1)*rnd(0.9,1.1));holder.add(o);scene.add(holder);contact(holder,0.8);
       const mixer=new THREE.AnimationMixer(o),acts={};g.animations.forEach(k=>acts[k.name]=mixer.clipAction(k));
       const s=C.spots[i%C.spots.length];let a=Math.random()*6.28,r=rnd(0.5,2.2);for(let k=0;k<10&&(blocked(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r)||citNpc(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r,1.3));k++){a=Math.random()*6.28;r=rnd(1.3,2.4)}
-      const c={i,g:holder,o,mixer,acts,cur:null,x:s[0]+Math.cos(a)*r,z:s[1]+Math.sin(a)*r,spot:s,tx:0,tz:0,state:"stand",wait:rnd(0.5,6),spd:rnd(0.85,1.25),op:rnd(-1,1),mate:null,chatT:0,greetT:0,bub:null,bubT:0,stuck:0,head:o.getObjectByName("Head")};
+      const c={i,g:holder,o,mixer,acts,cur:null,x:s[0]+Math.cos(a)*r,z:s[1]+Math.sin(a)*r,spot:s,tx:0,tz:0,state:"stand",wait:rnd(0.5,6),spd:rnd(0.85,1.25),op:rnd(-1,1),mate:null,chatT:0,greetT:0,bub:null,bubT:0,stuck:0,fin:"cit_"+g.dyn,head:o.getObjectByName("Head")};
       if(acts.walk)acts.walk.timeScale=c.spd;holder.position.set(c.x,floorAt(c.x,c.z),c.z);holder.rotation.y=Math.random()*6.28;citAct(c,"idle",0);mixer.update(Math.random()*3);CITS.push(c)}
   }).catch(e=>console.warn("citizens",e))}
 function citFace(c,x,z,dt,rate){const want=Math.atan2(x-c.x,z-c.z);let d=want-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));const lim=c.moved?4.2:3.4,w=Math.max(-lim,Math.min(lim,d*(rate||5)));c.av=(c.av||0)+(w-(c.av||0))*Math.min(1,dt*10);c.g.rotation.y+=Math.abs(d)<.02?0:c.av*dt;c.faced=true;return d}

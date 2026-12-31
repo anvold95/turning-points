@@ -29,7 +29,7 @@ const NODES={
  b30:{who:"I",t:"In Latin they will call me ‘the Commentator’. I quite like that.",exit:true}};
 const GOALS=["Talk to the scribe","Find Ibn Rushd in the orange courtyard","Answer Abu Bakr by the fountain","Return to Ibn Rushd"];
 return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Córdoba 1180",chapter:"Chapter IV · Truth Does Not Contradict Truth",sub:"Córdoba, al-Andalus, 1180",where:"Córdoba, 1180",note:"About 12 minutes · Ibn Rushd and the defence of philosophy",stepIn:"Step into Córdoba",
- start:[0,0.5,0],plot:{x:20,z:-19},walkBox:[-61,57,-57,94],need:2,dustColor:0xfff2d8,hills:0xa8a464,hillsFrom:140,leaf:0x4f7f3a,
+ start:[0,0.5,0],plot:{x:20,z:-19},walkBox:[-67,57,-57,94],need:2,dustColor:0xfff2d8,hills:0xa8a464,hillsFrom:140,leaf:0x4f7f3a,
  cards:CARDS,who:WHO,npcof:NPCOF,nodes:NODES,goals:GOALS,looks:{},
  custom:{yusuf:{file:"c2_yusuf",rig:true,scale:.94,who:"Y"},ibnrushd:{file:"c2_ibnrushd",rig:true,who:"I"},abubakr:{file:"c2_abubakr",rig:true,scale:1.03,who:"Q"}},
  names:{yusuf:"Yusuf",ibnrushd:"Ibn Rushd",abubakr:"Abu Bakr"},
@@ -99,7 +99,10 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   {const bm=T(46,-0.3,-Math.PI/2);gallery(bm,11,3.57,17.8);for(let i=0;i<11;i++)colliders.circ.push([46,-0.3-i*3.57,0.3])}addBox(50,51.2,-46,-20);addBox(50,51.2,-16.4,2.5);
   instGLB("m/cgal.glb",galL);
   {const AW=5.44,X0=-51.7,X1=51.7,NB=32,SP=2.32,Z0=2,Z1=Z0+NB*SP+1.4,H=7.4,MX=X0+AW*5.5;  // 19 aisles after Almanzor; the mihrab stays on the axis of the first 11
-   for(const x of [X0,X1]){bbox(1.2,H+0.6,Z1-Z0,wallM,x,(H+0.6)/2,(Z0+Z1)/2,0);for(let z=Z0+2;z<Z1;z+=7)bbox(1.6,H,1.8,stoneM,x+(x<0?-1.2:1.2),H/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
+   for(const x of [X0,X1]){bbox(1.2,x<0?6.9:H+0.6,Z1-Z0,wallM,x,(x<0?6.9:H+0.6)/2,(Z0+Z1)/2,0);for(let z=Z0+2;z<Z1;z+=7)if(x>0)bbox(1.6,H,1.8,stoneM,x+1.2,H/2,z,0);addBox(x-0.7,x+0.7,Z0,Z1)}
+   // the west front along the street, laid stone by stone (blender/west.py): ten bays between buttresses, a gate in every other one
+   {const W=X0-1.05,g=[],p=[];for(let i=0;i<10;i++)(i%2?g:p).push([W,0,Z0+5.5+i*7,-Math.PI/2,1,1,1]);instGLB("m/cw_gate.glb",g);instGLB("m/cw_plain.glb",p);for(let z=Z0+2;z<Z1;z+=7)addBox(W-.85,W+.4,z-.72,z+.72);addBox(W-.02,W+.4,Z0,Z1);for(const[z,d]of[[Z0+1.62,.76],[Z1-.95,1.4]])bbox(1.2,7.3,d,stoneM,W-.2,3.65,z,0);
+    instGLB("m/cw_pave.glb",Array.from({length:12},(_,i)=>[-64.95,.012,-3.5+(i+1)*7,0,1,1,1]))}
    {const a=X0-.6,b=X1+.6,m=MX;bbox(m-1.15-a,H+.6,1.2,wallM,(a+m-1.15)/2,(H+.6)/2,Z1,0);bbox(b-m-1.15,H+.6,1.2,wallM,(b+m+1.15)/2,(H+.6)/2,Z1,0);bbox(2.3,H+.6-3.7,1.2,wallM,m,(H+.6+3.7)/2,Z1,0);bbox(3.4,4.4,.4,wallM,m,2.2,Z1+1.7,0);for(const q of[-1,1])bbox(.4,4.4,1.3,wallM,m+q*1.5,2.2,Z1+1.1,0);bbox(3.6,.3,2,roofA,m,4.45,Z1+1.1,0)}
    for(let x=X0+3;x<X1;x+=7)if(Math.abs(x-MX)>3)bbox(1.8,H,1.6,stoneM,x,H/2,Z1+1.2,0);addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the forest of columns: 18 arcades of 32 bays (blender/cordoba_bay.py), drawn as instances in cells of eight bays so what is behind you is not drawn
@@ -136,8 +139,8 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
     const ring=new THREE.Mesh(new THREE.RingGeometry(0.4,0.9,16),stoneM);ring.rotation.x=-Math.PI/2;ring.position.set(x,0.03,z);scene.add(ring)}
   {mesh(new THREE.CylinderGeometry(1.6,1.8,0.6,8),stoneM,0,0.3,-22);const w=mesh(new THREE.CircleGeometry(1.45,8),M.water,0,0.61,-22,false,true);w.rotation.x=-Math.PI/2;mesh(new THREE.CylinderGeometry(0.2,0.3,1.0,8),stoneM,0,0.8,-22);colliders.circ.push([0,-22,1.9])}
   // the Alcázar walls to the west, across the street: crenellated rammed-earth walls with square towers, a garden of palms inside
-  {const aw=plaster(0xd8c09a,{tile:3});const wl=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);bbox(1.4,7,L,aw,(x0+x1)/2,3.5,(z0+z1)/2,a);for(let t=0.8;t<L;t+=1.6)bbox(1.5,0.8,0.7,aw,x0+(x1-x0)*t/L,7.4,z0+(z1-z0)*t/L,a);addBox(Math.min(x0,x1)-0.7,Math.max(x0,x1)+0.7,Math.min(z0,z1)-0.7,Math.max(z0,z1)+0.7)};
-   wl(-66,-10,-66,80);wl(-66,-10,-104,-10);for(const z of[-10,5,20,35,50,65,80])bbox(3.8,10,3.8,aw,-66,5,z,0);for(const x of[-79,-92,-104])bbox(3.8,10,3.8,aw,x,5,-10,0);
+  {const aw=plaster(0xd8c09a,{tile:3});const wl=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);bbox(1.4,7,L,aw,(x0+x1)/2,3.5,(z0+z1)/2,a);if(x0===x1){instGLB("m/cw_alc.glb",Array.from({length:13},(_,i)=>[-64.98,0,-10+3.5+i*7,Math.PI/2,1,1,1]))}else for(let t=0.8;t<L;t+=1.6)bbox(1.5,0.8,0.7,aw,x0+(x1-x0)*t/L,7.4,z0+(z1-z0)*t/L,a);addBox(Math.min(x0,x1)-0.7,Math.max(x0,x1)+0.7,Math.min(z0,z1)-0.7,Math.max(z0,z1)+0.7)};
+   wl(-66,-10,-66,80);wl(-66,-10,-104,-10);instGLB("m/cw_tower.glb",[-10,5,20,35,50,65,80].map(z=>[-66,0,z,0,1,1,1]));for(const x of[-79,-92,-104])bbox(3.8,10,3.8,aw,x,5,-10,0);
    for(const [x,z] of [[-76,6],[-82,14],[-74,24],[-86,30],[-78,48],[-90,60]])cypress(x,z,6.5)}
   // whitewashed houses in blocks along narrow lanes: north of the mosque and east of it
   for(let x=-100;x<=84;x+=8.6)bldg({x:x+rnd(-0.6,0.6),z:-61,rot:0,w:rnd(6.8,8),d:8,floors:Math.random()<0.5?1:2,style:"andalus",col:[0xf6f1e8,0xf3ead8,0xf8f4ec,0xefe4cc][Math.abs(Math.round(x))%4],sides:false});

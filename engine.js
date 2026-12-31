@@ -211,7 +211,7 @@ const canvas=$("gl");
 // running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
 var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
 // after an update the keeper of files (sw.js) may still be yesterday's and hand out yesterday's movements and models: ask which day it is, and if it is wrong go past it
-{const V="fac47e4e50",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
+{const V="54d6c1f16a",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
 if(!NATIVE&&V[0]!=="@")window.fetch=function(u,o){const p=typeof u==="string"?u:u&&u.url||"",m=p.match(/(?:^|\/)([mt]\/[^?#]+)$/);if(!m||o&&o.method&&o.method!=="GET")return F.apply(this,arguments);if(!C)return F(m[1]+"?v="+V);const go=()=>st===2?F(m[1]+"?n="+V,{headers:{Range:"bytes=0-"}}).then(async r=>r.status===206?new Response(await r.arrayBuffer(),{status:200,headers:{"content-type":r.headers.get("content-type")||""}}):r):F(m[1]);return st?go():ask.then(go)}}
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
 const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
@@ -514,7 +514,7 @@ const MATC={};function canonMat(mt){if(mt.name==="glass"&&!mt.polygonOffset){mt.
 // place a Blender-built asset: position, rotation, scale (number or [sx,sy,sz]); photo textures by material name; "plant" meshes become leaves
 function instGLB(url,list,lod){if(!list.length)return;   // list of [x,y,z,ry,sx,sy,sz]: one draw call per mesh of the asset
   loadGLB(url).then(src=>{const g=src.clone(true);g.updateMatrixWorld(true);const T=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),ims=[];
-    g.traverse(m=>{if(!m.isMesh)return;if(m.geometry.attributes.color)m.material.vertexColors=true;const mt=m.material=canonMat(m.material),P2=mt._ph?null:GLB_PHOTO[mt.name];mt._ph=1;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
+    g.traverse(m=>{if(!m.isMesh)return;if(m.geometry.attributes.color)m.material.vertexColors=true;const mt=m.material=canonMat(m.material),P2=mt._ph?null:GLB_PHOTO[mt.name];if(/^r_/.test(mt.name))relMat(mt);mt._ph=1;if(mt.name==="snow")mt.color.set(0xc9d9ec);if(P2)photo(mt,P2[0],{rep:P2[1],tint:P2[2]==null?undefined:P2[2]});
       const im=new THREE.InstancedMesh(m.geometry,mt,list.length);im.receiveShadow=true;im.castShadow=!/_lo\.glb$/.test(url);im.userData.cs0=im.castShadow&&!mt.userData.noCast;ims.push([im,m.matrixWorld.clone()]);
       list.forEach((e,i)=>{T.compose(P.set(e[0],e[1],e[2]),Q.setFromAxisAngle(Y,e[3]),S.set(e[4],e[5],e[6]));T.multiply(m.matrixWorld);im.setMatrixAt(i,T)});
       if(list[0][7]&&list[0][7][mt.name]){const c=new THREE.Color();list.forEach((e,i)=>im.setColorAt(i,c.setRGB(...e[7][mt.name])))}
@@ -1886,7 +1886,7 @@ function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*d
     if(c.fall){let d=c.fd-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.x=c.g.rotation.z=0;c.g.rotation.y+=d*Math.min(1,dt*12);continue}
     if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
       const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
-const LOF=new Set(["m/c_barrack.glb", "m/c_taberna.glb", "m/ghouse_a.glb", "m/ghouse_b.glb", "m/ghouse_c.glb", "m/je_h1.glb", "m/je_h2.glb", "m/je_h3.glb", "m/je_h4.glb", "m/je_h5.glb", "m/je_lane.glb", "m/je_stand.glb", "m/je_tables.glb", "m/je_van.glb", "m/l_house.glb", "m/ny_basket.glb", "m/ny_bench.glb", "m/ny_bikes.glb", "m/ny_cab.glb", "m/ny_car.glb", "m/ny_chess.glb", "m/ny_hydrant.glb", "m/ny_judson.glb", "m/ny_lamp.glb", "m/ny_loft.glb", "m/ny_mail.glb", "m/ny_news.glb", "m/ny_row1.glb", "m/ny_row2.glb", "m/ny_signal.glb", "m/ny_subway.glb", "m/ny_ten1.glb", "m/ny_ten2.glb", "m/ny_ten3.glb", "m/ny_ten4.glb", "m/p_alt0.glb", "m/p_alt1.glb", "m/p_alt2.glb", "m/p_ferron.glb", "m/p_house0.glb", "m/p_house1.glb", "m/p_house2.glb", "m/w_cart.glb", "m/w_granary.glb", "m/w_pile.glb", "m/w_rack.glb", "m/w_shed0.glb", "m/w_shed1.glb", "m/w_shed2.glb", "m/w_shed3.glb", "m/w_shed4.glb"]);
+const LOF=new Set(["m/c_barrack.glb", "m/c_taberna.glb", "m/cw_alc.glb", "m/cw_gate.glb", "m/cw_pave.glb", "m/cw_plain.glb", "m/cw_tower.glb", "m/ghouse_a.glb", "m/ghouse_b.glb", "m/ghouse_c.glb", "m/je_h1.glb", "m/je_h2.glb", "m/je_h3.glb", "m/je_h4.glb", "m/je_h5.glb", "m/je_lane.glb", "m/je_stand.glb", "m/je_tables.glb", "m/je_van.glb", "m/l_house.glb", "m/ny_basket.glb", "m/ny_bench.glb", "m/ny_bikes.glb", "m/ny_cab.glb", "m/ny_car.glb", "m/ny_chess.glb", "m/ny_hydrant.glb", "m/ny_judson.glb", "m/ny_lamp.glb", "m/ny_loft.glb", "m/ny_mail.glb", "m/ny_news.glb", "m/ny_row1.glb", "m/ny_row2.glb", "m/ny_signal.glb", "m/ny_subway.glb", "m/ny_ten1.glb", "m/ny_ten2.glb", "m/ny_ten3.glb", "m/ny_ten4.glb", "m/p_alt0.glb", "m/p_alt1.glb", "m/p_alt2.glb", "m/p_ferron.glb", "m/p_house0.glb", "m/p_house1.glb", "m/p_house2.glb", "m/w_cart.glb", "m/w_granary.glb", "m/w_pile.glb", "m/w_rack.glb", "m/w_shed0.glb", "m/w_shed1.glb", "m/w_shed2.glb", "m/w_shed3.glb", "m/w_shed4.glb"]);
 // ======================= LIGHT =======================
 // The same town for less work. Every placed model has a full and a light body: each house, lamp and bench picks its own by how far off it stands,
 // what is behind you is not drawn at all, and shadows are cast by one plain body per model instead of one for each of its materials.
@@ -1937,6 +1937,35 @@ function cullTick(){ilTick();airTick(Math.min(.1,Math.max(0,(performance.now()-(
   if(cullN--<=0){cullN=14;CULL.length=0;CSK.length=0;scene.traverse(o=>{if(o.isSkinnedMesh){if(o.userData.cs===undefined)o.userData.cs=o.castShadow;if(o.userData.cs)CSK.push(o)}if(o.isSkinnedMesh&&o.material&&o.material.color&&o.material.userData.dim!==o.material.uuid){o.material.userData.dim=o.material.uuid;o.material.color.multiplyScalar(CHDIM);charPatch(o.material)}if(!o.isMesh||o.userData.bt||o.isSkinnedMesh||!o.geometry||(o.isInstancedMesh&&!o.frustumCulled)||o.renderOrder)return;const m=o.material;if(m&&m.depthTest===false)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.userData.cs===undefined)o.userData.cs=o.castShadow;CULL.push(o)})}
   const cp=camera.position;for(const o of CULL){const s=o.geometry.boundingSphere;if(!s)continue;const r=s.radius*o.matrixWorld.getMaxScaleOnAxis(),d=CULLV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(cp);
     const rm=o.userData.mr||r,dd=o.userData.mr?Math.max(1,d-r):d;const LD=o.userData.lod;if(LD){const nr=Math.hypot(LD[1]-cp.x,LD[2]-cp.z)-LD[3]<LD[4];o.visible=nr===(LD[0]==="hi")}if(rm<dd*CULLK&&!(d>150&&r>1.5))o.layers.disable(0);else if(!o.userData.cfh)o.layers.enable(0);if(o.userData.cs)o.castShadow=d-r<34&&rm>dd*0.012}}
+// ======================= STONE =======================
+// Walls and floors laid stone by stone in Blender (blender/west.py) carry their colour and their shade in the points. What is finer than a stone is drawn here by the
+// pixel, in metres of the world, so that no two stones are alike: grain, pits, rain streaks, damp at the foot. It fades out before it can flicker.
+const RELP={// grain, pits, streaks, damp, roughness, metal
+  r_stone:[1,1,1,1,.93,0],r_carve:[.55,.5,.8,.5,.86,0],r_brick:[.7,.35,.5,.3,.92,0],r_mortar:[1,.2,.6,.6,.98,0],r_earth:[1.25,.7,1.2,1.2,.98,0],r_pave:[.6,.6,0,0,.74,0],r_dust:[1.2,0,0,0,1,0],r_wood:[.25,0,.5,.8,.66,0],r_iron:[.25,.1,.3,0,.52,.75],r_lime:[.8,.25,1.1,1.6,.94,0],r_tile:[.5,.3,.8,0,.84,0],r_leaf:[0,0,0,0,.5,0]};
+function relMat(m){if(m._rel)return m;m._rel=1;const p=RELP[m.name]||RELP.r_stone,wood=m.name==="r_wood"?1:0;m.vertexColors=true;m.roughness=p[4];m.metalness=p[5];m.envMapIntensity=p[5]?.7:.35;m.userData.noPhoto=1;if(LITE)return m;
+  const o=m.onBeforeCompile,k0=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>"";
+  m.onBeforeCompile=(s,r)=>{if(o)o.call(m,s,r);s.uniforms.relA={value:new THREE.Vector4(p[0],p[1],p[2],p[3])};s.uniforms.relW={value:wood};
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 relP;").replace("#include <begin_vertex>","#include <begin_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nrelP=(modelMatrix*q).xyz;}");
+    s.fragmentShader=(PRO?"#define RELHI\n":"")+s.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 relP;uniform vec4 relA;uniform float relW;float relH;
+float relN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 b=fract(sin(a)*43758.5453),c=fract(sin(a+113.)*43758.5453);vec4 d=mix(b,c,f.z);return mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);}`)
+     .replace("#include <color_fragment>",`#include <color_fragment>
+{vec3 P=relP*(relW>.5?vec3(3.,.35,3.):vec3(1.));float px=length(fwidth(relP));float f1=1.-smoothstep(.02,.09,px),f2=1.-smoothstep(.006,.024,px),f3=1.-smoothstep(.0022,.008,px);
+float a=relN(P*1.1+3.),b=relN(P*4.7);float c=relN(P*17.),d=0.,e=0.;
+#ifdef RELHI
+d=relN(P*46.);e=relN(P*118.);
+#endif
+c=mix(.5,c,f1);d=mix(.5,d,f2);e=mix(.5,e,f3);
+float up=abs(normalize(cross(dFdx(relP),dFdy(relP))).y);float wall_=1.-smoothstep(.35,.8,up);
+float pit=relA.y*f1*(1.-smoothstep(.16,.27,relN(P*11.+9.)))*smoothstep(.42,.62,b);
+float st=relN(vec3(relP.x*2.6,relP.y*.22,relP.z*2.6))*.65+relN(vec3(relP.x*7.,relP.y*.5,relP.z*7.))*.35;st=smoothstep(.50,.78,st)*relA.z*wall_;
+float dm=relA.w*wall_*(1.-smoothstep(.0,1.25+.9*a,relP.y));
+float k=(.70+.34*a+.26*b)*(.84+.32*c)*(1.+relA.x*((d-.5)*.34+(e-.5)*.30));k*=1.-pit*.42;k*=1.-st*.30;
+diffuseColor.rgb*=k;diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.62,.54),clamp(dm,0.,1.)*.75);float gl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(gl)*vec3(1.02,1.,.95),st*.35+.18*smoothstep(.55,.8,b)*relA.x*(1.-relW));
+relH=relA.x*(b*.016+c*.0085*f1+d*.0034*f2+e*.0014*f3)-pit*.013;}`)
+     .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=normalize(abs(d)*normal-gr*.9);}`)};
+  m.customProgramCacheKey=()=>k0()+"rel1"+(PRO?1:0)+wood;return m}
 const HIX=new Set(["c2_abubakr", "c2_bai", "c2_envoy", "c2_hamann", "c2_ibnrushd", "c2_johann", "c2_kant", "c2_lampe", "c2_marie", "c2_mengzi", "c2_wen", "c2_yusuf", "cit_child", "cit_cordoba_g", "cit_cordoba_m", "cit_cordoba_w", "cit_elder", "cit_jeru_g", "cit_jeru_m", "cit_jeru_w", "cit_konig_g", "cit_konig_m", "cit_konig_w", "cit_liang_g", "cit_liang_m", "cit_liang_w", "cit_man", "cit_p1791_g", "cit_p1791_m", "cit_p1791_w", "cit_p1943_g", "cit_p1943_m", "cit_p1943_w", "cit_rome_m", "cit_rome_w", "cit_today_g", "cit_today_m", "cit_today_w", "cit_woman", "rg_courier", "rg_euthyphro", "rg_galen", "rg_gouges", "rg_guard", "rg_journalist", "rg_lucius", "rg_marcus", "rg_waiter", "rg_woman"]);
 // ======================= CLOSE UP =======================
 // Only where the machine can carry it (the PC version). The town is a grid; what stands in the cells round you is fetched in its finest form, one thing at a time,
@@ -2641,7 +2670,7 @@ function holdouts(){return CITS.filter(c=>c.op<.25&&c.claim&&c.name).sort((a,b)=
 const PROPSETS={athens:[["p_house_greek",5,3,2.6,"edge"],["p_house_greek",8.5,7,2.6,"far"],["p_olive",4.2,4,0.7,"any"],["p_cypress",6.5,3,0.6,"edge"],["p_cart",1.7,1,1.3,"any"]],
  liang:[["p_house_liang",8.84,9,2.8,"far"],["p_pine_cn",5.5,4,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
  rome:[["p_tent_roman",3.2,4,2.2,"edge"],["p_cypress",6.5,2,0.6,"edge"],["p_oak",5.5,2,0.8,"edge"],["p_cart",1.7,2,1.3,"any"]],
- cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_palm",6.5,4,0.5,"any"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
+ cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
  konigsberg:[["p_house_konig",11.049999999999999,9,2.7,"far"],["p_oak",5.5,4,0.8,"any"],["p_carriage",2.4,1,1.6,"any"]],
  paris1791:[["p_house_paris",12.75,9,2.4,"far"],["p_oak",5.5,3,0.8,"any"],["p_carriage",2.4,2,1.6,"any"],["p_cart",1.7,1,1.3,"any"]],
  paris1943:[],

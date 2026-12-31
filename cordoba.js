@@ -114,7 +114,7 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
     instGLB("m/cw_gate.glb",g);instGLB("m/cw_plain.glb",p);instGLB("m/cw_gateo.glb",o);
     // the ground: slabs in every street, on the bank and in the court
     const s=[],X=11.52,tl=(x,z)=>s.push([x,.012,z,0,1,1,1]);for(let i=0;i<20;i++)tl(-64.95,-52.5+i*7);for(let i=1;i<11;i++)for(const z of[-52.5,-45.5,87.5,94.5])tl(-64.95+X*i,z);for(let i=2;i<19;i++)tl(-64.95+X*10,-52.5+i*7);for(let i=0;i<8;i++)for(let k=0;k<6;k++)tl(-46.08+X*i,-33.5+k*7);instGLB("m/cw_pave.glb",s)}
-   {const a=X0-.6,b=X1+.6,m=MX;bbox(m-1.15-a,6.9,1.2,wallM,(a+m-1.15)/2,3.45,Z1,0);bbox(b-m-1.15,6.9,1.2,wallM,(b+m+1.15)/2,3.45,Z1,0);bbox(2.3,3.2,1.2,wallM,m,5.3,Z1,0);bbox(3.4,4.4,.4,stoneM,m,2.2,Z1+1.7,0);for(const q of[-1,1])bbox(.4,4.4,1.3,stoneM,m+q*1.5,2.2,Z1+1.1,0);bbox(3.6,.3,2,roofA,m,4.45,Z1+1.1,0)}
+   {const a=X0-.6,b=X1+.6,m=MX;bbox(m-1.15-a,6.9,1.2,wallM,(a+m-1.15)/2,3.45,Z1,0);bbox(b-m-1.15,6.9,1.2,wallM,(b+m+1.15)/2,3.45,Z1,0);bbox(2.3,3.2,1.2,wallM,m,5.3,Z1,0);instGLB("m/cw_niche.glb",[[m,0,Z1+1.75,0,1,1,1]])}
    addBox(X0,X1,Z1-0.7,Z1+0.7);
    // the forest of columns: 18 arcades of 32 bays (blender/cordoba_bay.py), drawn as instances in cells of eight bays so what is behind you is not drawn
    {const cells={};for(let k=0;k<18;k++)for(let i=0;i<NB;i++){if(k>2&&k<7&&i>29)continue;const x=X0+AW*(k+1),z=Z0+i*SP,v=(k*5+i*3)%7<3?0:(k*3+i)%2+1,c=v+"_"+Math.floor(k/6)+"_"+Math.floor(i/8);(cells[c]=cells[c]||[]).push([x,0,z,0,0.8,0.8,0.8]);colliders.circ.push([x,z,0.17])}
@@ -130,9 +130,9 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
    for(const q of[-1,1]){const l=new THREE.PointLight(0xffdca0,.7,8,1.5);l.position.set(MX+q*1.2,4.6,Z1-3);scene.add(l)}
    for(const[a,b]of[[MZ,Z1]])for(const q of[-1,1])bbox(.5,1.3,b-a,wallM,MX+q*AW*1.5,8.2,(a+b)/2,0);bbox(AW*3+.5,1.3,.5,wallM,MX,8.2,MZ,0);
    // a gabled tile roof over every aisle, painted beams under it; gutters of lead between the roofs, a row of ridge tiles on each
-   const RF_=[];
+   const RF_=[],gut=mat(0x4b4644,.85);
    for(let k=0;k<19;k++){const w=AW,cx=X0+AW*(k+0.5),rh=1.5,Ze=inM(k)?MZ-.2:Z1+.5,Zs=Z0-.5,Lz=Ze-Zs,Zc=(Ze+Zs)/2,L=Math.hypot(w/2+0.15,rh),ang=Math.atan2(rh,w/2+0.15);
-     {const m=Math.round(Lz/7.25),q=Lz/m;for(let i=0;i<m;i++)RF_.push([cx,H+.06,Ze-i*q,0,1,1,q/7.25])}
+     {const m=Math.round(Lz/7.25),q=Lz/m;for(let i=0;i<m;i++)RF_.push([cx,H+.06,Ze-i*q,0,1,1,q/7.25])}bbox(1.5,.34,Lz,gut,cx+AW/2,H+.19,Zc,0);if(!k)bbox(1.5,.34,Lz,gut,cx-AW/2,H+.19,Zc,0);
      bbox(w-0.6,0.1,Ze-Z0,mat(0x8a5a3a,0.9),cx,H-0.35,(Z0+Ze)/2,0)}
    instGLB("m/cw_roof.glb",RF_);
    {const bm2=mat(0x5a3420,0.9);const n=Math.floor((Z1-Z0)/1.6),im=new THREE.InstancedMesh(new THREE.BoxGeometry(X1-X0,0.22,0.2),bm2,n+9),m4=new THREE.Matrix4();let c=0;const S1=new THREE.Matrix4();for(let i=0;i<n;i++){const z=Z0+0.8+i*1.6;if(z<MZ-.2)im.setMatrixAt(c++,m4.makeTranslation(0,H-0.5,z));else for(const[a,b]of[[X0,MX-AW*1.5],[MX+AW*1.5,X1]])im.setMatrixAt(c++,m4.makeTranslation((a+b)/2,H-0.5,z).multiply(S1.makeScale((b-a)/(X1-X0),1,1)))}im.count=c;im.raycast=()=>{};scene.add(im)}
@@ -156,9 +156,14 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
   {const H=[[],[],[],[],[]],ord=[1,0,3,4,2,0,1,3,2,4,0,3,1,2];let n=0,last=-1;const put=(x,z,r)=>{let v=ord[n++%ord.length];if(v===last)v=(v+2)%5;last=v;H[v].push([x,0,z,r,1,.95+.02*((n*7)%6),1]);const a=Math.abs(Math.sin(r))>.5?[3.98,4.3]:[4.3,3.98];addBox(x-a[0],x+a[0],z-a[1],z+a[1])};
    for(let i=0;i<22;i++)put(-100+i*8.6,-61,0);for(let i=0;i<22;i++)put(-98+i*8.6,-70.4,Math.PI);for(let i=0;i<22;i++)put(-101+i*8.6,-86,Math.PI);
    for(let i=0;i<16;i++)put(63,-48.4+i*8.6,-Math.PI/2);for(let i=0;i<16;i++)put(72.2,-49+i*8.6,Math.PI/2);for(let i=0;i<16;i++)put(88,-47+i*8.6,-Math.PI/2);
-   H.forEach((L,v)=>instGLB("m/ch_"+v+".glb",L))}
+   put(104,-53.5,-Math.PI/2);put(-108,-53.5,Math.PI/2);H.forEach((L,v)=>instGLB("m/ch_"+v+".glb",L))}
   stall(-10,-53.5,0.05,"#2f5a7a","#f4ecd8");stall(16,-53.5,-0.05,"#b8402e","#f4ecd8");
-  const potM=mat(0xb8603a,0.8),flM=mat(0xd0283a,0.6);for(const [x,z] of [[-20,-55.5],[-6,-55.5],[4,-55.5],[24,-55.5],[58.2,-12],[58.2,0],[58.2,12],[58.2,24]]){mesh(new THREE.CylinderGeometry(0.22,0.16,0.35,10),potM,x,0.18,z);for(let k=0;k<5;k++)mesh(new THREE.SphereGeometry(0.08,8,6),flM,x+rnd(-0.15,0.15),0.42+rnd(0,0.1),z+rnd(-0.15,0.15))}
+// what stands along the walls: grain, fruit, oil jars, rugs, a cart, firewood, a trough, an oven (blender/clutter.py)
+  {const L=Array.from({length:8},()=>[]),W=52.9,PI=Math.PI,HW=[1.3,1.4,1.6,1.7,1.8,1.5,1.6,1.5],DP=[1.1,1.2,1.1,1.0,1.4,.9,.9,1.8],put=(k,x,z,r)=>{L[k].push([x,0,z,r,1,1,1]);const c=Math.cos(r),q=Math.sin(r),w=HW[k],d=DP[k],a=Math.abs(c)*w+Math.abs(q)*d/2,b=Math.abs(q)*w+Math.abs(c)*d/2,X=x+q*d/2,Z=z+c*d/2;addBox(X-a,X+a,Z-b,Z+b)};
+   [[0,7.5],[2,21.5],[4,35.5],[3,49.5],[5,63.5],[1,-12.5],[7,-34]].forEach(([k,z])=>put(k,-W,z,-PI/2));[[1,7.5],[6,21.5],[0,35.5],[5,49.5],[2,63.5],[3,-12.5],[4,-34]].forEach(([k,z])=>put(k,W,z,PI/2));
+   [[2,1],[0,3],[6,5],[5,7]].forEach(([k,i])=>put(k,-13.5+7.361*(i+.5),-46.95,PI));put(7,-38,-46.95,PI);put(4,-31,-46.95,PI);
+   [[5,1],[0,3],[2,8],[6,10],[1,12]].forEach(([k,i])=>put(k,-49.25+(i+.5)*7.036,78.9,0));
+   [[4,2],[1,14],[7,29],[3,44],[0,58]].forEach(([k,z])=>put(k,-64.2,z,PI/2));L.forEach((l,k)=>instGLB("m/cl_"+k+".glb",l))}
  ;
   // ---- beyond the roofs to the south: the Guadalquivir, the Roman bridge, the Calahorra tower and the great Albolafia water wheel ----
   {const water=M.water.clone();water.userData.isWater=1;water.color.set(0x4a5a3c);water.opacity=1;water.transparent=false;water.envMapIntensity=0.4;water.roughness=0.15;

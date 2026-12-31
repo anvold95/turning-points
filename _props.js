@@ -4,7 +4,7 @@
 const PROPSETS={athens:[["p_house_greek",5,3,2.6,"edge"],["p_house_greek",8.5,7,2.6,"far"],["p_olive",4.2,4,0.7,"any"],["p_cypress",6.5,3,0.6,"edge"],["p_cart",1.7,1,1.3,"any"]],
  liang:[["p_house_liang",8.84,9,2.8,"far"],["p_pine_cn",5.5,4,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
  rome:[["p_tent_roman",3.2,4,2.2,"edge"],["p_cypress",6.5,2,0.6,"edge"],["p_oak",5.5,2,0.8,"edge"],["p_cart",1.7,2,1.3,"any"]],
- cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_olive",4,2,0.7,"any"],["p_cart",1.7,1,1.3,"any"]],
+ cordoba:[["p_house_cordoba",9.35,9,2.7,"far"],["p_olive",4,2,0.7,"any"]],
  konigsberg:[["p_house_konig",11.049999999999999,9,2.7,"far"],["p_oak",5.5,4,0.8,"any"],["p_carriage",2.4,1,1.6,"any"]],
  paris1791:[["p_house_paris",12.75,9,2.4,"far"],["p_oak",5.5,3,0.8,"any"],["p_carriage",2.4,2,1.6,"any"],["p_cart",1.7,1,1.3,"any"]],
  paris1943:[],

@@ -6,7 +6,7 @@ ashlar laid one stretcher, two or three headers. The sizes are fitted to the bay
 import bpy,math,random,os,sys,numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-K=os.environ.get('KIND','gate');LO=os.environ.get('LO')=='1';random.seed({'gate':7,'plain':11,'alc':5,'tower':9,'gateo':13,'minaret':17,'palm':19,'roof':23,'orange':29,'bridge':31,'calah':37,'mill':41,'wheel':43,'fount':47,'pier':53,'ramp':59,'pave':3}[K]);R=np.random.default_rng(7);U=random.uniform
+K=os.environ.get('KIND','gate');LO=os.environ.get('LO')=='1';random.seed({'gate':7,'plain':11,'alc':5,'tower':9,'gateo':13,'minaret':17,'palm':19,'roof':23,'orange':29,'bridge':31,'calah':37,'mill':41,'wheel':43,'fount':47,'pier':53,'ramp':59,'niche':61,'pave':3}[K]);R=np.random.default_rng(7);U=random.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;HB=4.375;BW=.88;BP=1.0;W=HB-BW;C=.41;H=9.02
 RAMP={'r_lime':[(.74,.70,.62),(.82,.79,.72),(.87,.85,.79)],'r_tile':[(.27,.105,.055),(.42,.185,.10),(.55,.30,.18),(.60,.40,.27)],'r_orange':[(.72,.20,.015),(.86,.33,.03)],'r_gold':[(.62,.40,.10),(.80,.56,.18)],'r_leaf':[(.07,.105,.025),(.115,.16,.04),(.19,.235,.075)],'r_stone':[(.30,.215,.135),(.43,.325,.215),(.54,.43,.30),(.64,.545,.41)],'r_carve':[(.50,.41,.29),(.61,.52,.39),(.70,.62,.49)],'r_brick':[(.33,.105,.058),(.45,.155,.085),(.53,.225,.13)],'r_wood':[(.085,.045,.022),(.14,.078,.040),(.21,.125,.068)],'r_iron':[(.03,.028,.026),(.07,.06,.05)],'r_mortar':[(.30,.235,.155),(.40,.32,.22)],'r_pave':[(.15,.115,.08),(.25,.20,.145),(.36,.30,.215)],'r_earth':[(.43,.30,.185),(.53,.385,.25),(.61,.465,.32)],'r_dust':[(.20,.15,.10),(.28,.22,.15)]}
 G={}
@@ -402,6 +402,15 @@ if K=='ramp':
             while z<h-.03:e=min(h,z+C);e=h if h-e<.12 else e;o=(i*7+int(z/C)*3)%2;box('r_stone',x0+.004,x0+D_-.004,*sorted((s*(B_-.36),s*(B_+.0))),z+.004,e-.004);z=e
             box('r_carve',x0-.02,x0+D_+.02,*sorted((s*(B_-.41),s*(B_+.05))),h,h+.15)
     for s in(-1,1):box('r_carve',-n*D_-.5,-n*D_-.02,*sorted((s*(B_-.45),s*(B_+.1))),0,1.45,None,.004,.03);box('r_carve',-n*D_-.56,-n*D_+.04,*sorted((s*(B_-.51),s*(B_+.16))),1.45,1.62,None,.004,.03)
+if K=='niche':
+    # the back of the prayer niche: it stands out of the south wall, under a small roof of its own
+    def f():wall(-2.2,2.2,-1.35,0,5.4,[],d=.32);[box('r_carve',-2.32+i*1.16,-1.17+i*1.16,-1.50,-1.05,5.4,5.58) for i in range(4)]
+    def e():wall(-1.35,1.35,-2.2,0,5.4,[],d=.32);[box('r_carve',-1.5+i*1.5,-.01+i*1.5,-2.32,-1.9,5.4,5.58) for i in range(2)]
+    rot(0,f);rot(1,e);rot(3,e);box('r_mortar',-2.0,2.0,-1.15,1.3,0,5.56,.5,0,0)
+    for r_ in range(6):
+        y0=-1.62+r_*.5;z0=5.60+r_*.17
+        for i in range(17 if not LO else 6):
+            w_=4.76/(17 if not LO else 6);x=-2.38+w_*(i+.5);q=6 if not LO else 2;P=[(x+w_*.52*math.cos(math.pi*j/q),y0+dy,z0+dz+w_*.42*math.sin(math.pi*j/q)+U(-.006,.006)) for dy,dz in((0,.035),(.56,.19)) for j in range(q+1)];add('r_tile',P,[[j+1,j,q+1+j,q+2+j] for j in range(q)]+[list(range(q+1))],random.random())
 if K=='pier':
     # the wall beside the wheel that carries its axle, with an arch the water runs through
     def f():wall(-5.6,5.6,-.88,0,11.2,[(-1.6,1.6,0,4.4)],d=.40);horseshoe(0,3.0,1.25,1.95,17,-.88,.42,.3,False);merl(-5.6,5.6,-.88,.4,11.2)
@@ -502,5 +511,7 @@ if K in('gate','plain') and not LO:
             if h[0] is None:bad.append((round(x,2),round(z,2)))
             elif h[1].y>.2:nn['flip']=nn.get('flip',0)+1;bad.append((round(x,2),round(z,2)))
     print('holes',len(bad),bad[:12],nn)
+for n,me,v in E:# round things round, edges sharp
+    m2=bpy.data.objects[n].data;m2.polygons.foreach_set('use_smooth',[n not in('r_leaf','r_flower')]*len(m2.polygons));m2.set_sharp_from_angle(angle=.66)
 print(K,LO,'triangles',tot);bpy.ops.object.select_all(action='SELECT');bpy.context.view_layer.objects.active=obs[0];bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
 OUT=os.path.abspath('m/_raw_west_%s%s.glb'%(K,'_lo' if LO else ''));bpy.ops.export_scene.gltf(filepath=OUT,export_format='GLB',export_texcoords=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_yup=True);sys.stdout.flush();os._exit(0)

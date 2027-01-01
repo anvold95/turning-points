@@ -33,8 +33,8 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     float gg=dot(a,vec3(.3,.59,.11)),gk=clamp((a.g-max(a.r,a.b))/max(a.g,.02)*3.2,0.,1.);if(illuAvg.z>.5)gk=max(gk,.8);a=mix(a,mix(vec3(.038,.120,.028),vec3(.235,.385,.078),smoothstep(.03,.50,gg)),gk*.85);}
    vec3 an=abs(vIN);bool up=an.y>max(an.x,an.z);vec2 p=up?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float dv=length(vViewPosition),px=length(fwidth(p));
    vec3 b1=up?dab(p,1.55,.44,.35,2.0):dab(p,.92,.40,.10,.75),b2=up?dab(p+7.7,.86,.46,1.1,2.6):dab(p+7.7,.52,.44,-.12,1.3);
-   float fade=(1.-smoothstep(18.,52.,dv))*(1.-smoothstep(.06,.22,px))*mix(.6,1.,smoothstep(1.5,6.,dv));if(illuCh>.5)fade=0.;
-   {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*.24;a+=ga*vec3(.07,0.,-.08)*mot;if(up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
+   float fade=(1.-smoothstep(18.,52.,dv))*(1.-smoothstep(.06,.22,px))*mix(.6,1.,smoothstep(1.5,6.,dv));if(illuCh>.5)fade=0.;`+(PRO?'fade=0.;':'')+`
+   {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*`+(PRO?'.10':'.24')+`;a+=ga*vec3(.07,0.,-.08)*mot*`+(PRO?'.2':'1.')+`;if(`+(PRO?'false&&':'')+`up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
     float sat=max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)),hu=.62+.38*smoothstep(.04,.25,sat);
     vec3 t1=b1.z<.34?vec3(1.19,1.03,.76):(b1.z<.67?vec3(.86,.98,1.15):vec3(1.12,.93,1.0)),t2=b2.z<.4?vec3(1.15,1.06,.84):(b2.z<.75?vec3(.87,1.0,1.12):vec3(1.15,.92,.92));
     float hs=mix(.48,.88,illuSh);t1=mix(vec3(1.),t1,hs);t2=mix(vec3(1.),t2,hs);
@@ -43,7 +43,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     if(!up&&illuCh<.5&&`+(window.__land?"false":"true")+`){float gy=smoothstep(-.05,1.7+.9*inz(p*vec2(1.3,.2)),vIW.y);a*=mix(vec3(.66,.62,.60),vec3(1.),gy);a*=1.-.13*smoothstep(.45,.8,inz(vec2(p.x*5.,vIW.y*.35+7.)))*(1.-smoothstep(.02,.08,px));}}
 #ifdef USE_MAP
    // people are painted too: touches of the brush that follow the cloth and the hair, and no varnish
-   if(illuCh>.5){vec2 c_=vUv*34.;vec3 h1=dab(c_,1.,.36,.5,2.4),h2_=dab(c_*2.1+5.,1.,.30,1.2,2.8);float cf=1.-smoothstep(.10,.45,length(fwidth(c_)));float sk=smoothstep(.10,.22,a.r-a.b)*smoothstep(.16,.34,a.r);float am_=mix(1.,.30,sk)*cf;a*=mix(1.,.76+.48*h1.x,h1.y*am_);a*=mix(1.,.82+.36*h2_.x,h2_.y*am_);a*=mix(vec3(1.),h1.z<.5?vec3(1.07,1.,.90):vec3(.93,.98,1.10),h1.y*am_);}
+   if(illuCh>.5){vec2 c_=vUv*34.;vec3 h1=dab(c_,1.,.36,.5,2.4),h2_=dab(c_*2.1+5.,1.,.30,1.2,2.8);float cf=`+(PRO?'0.':'1.-smoothstep(.10,.45,length(fwidth(c_)))')+`;float sk=smoothstep(.10,.22,a.r-a.b)*smoothstep(.16,.34,a.r);float am_=mix(1.,.30,sk)*cf;a*=mix(1.,.76+.48*h1.x,h1.y*am_);a*=mix(1.,.82+.36*h2_.x,h2_.y*am_);a*=mix(vec3(1.),h1.z<.5?vec3(1.07,1.,.90):vec3(.93,.98,1.10),h1.y*am_);}
 #endif
    // what it is built of
    if(illuK>.5&&illuCh<.5){vec3 M=normalize(vIN);float ay=abs(M.y);bool fl=ay>.93;vec3 U=fl?vec3(1.,0.,0.):normalize(vec3(M.z,0.,-M.x)),B=fl?vec3(0.,0.,1.):normalize(cross(M,U));vec2 q=vec2(dot(vIW,U),dot(vIW,B));float pa=length(dFdx(q)),pb=length(dFdy(q)),pq=max(min(pa,pb),max(pa,pb)*(fl?.42:1.)),tw=length(fwidth(U)),K=illuK;vec2 gr=vec2(0.);float gp=0.,id=.5,vr=.2,sz=.2;vec3 gc=a*.38;vec4 b;float ok=1.;
@@ -63,11 +63,13 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     if(k>.01){float hu=ih(vec2(id*91.,3.));a*=mix(1.,1.-vr*.5+vr*id,k);a*=mix(vec3(1.),hu<.34?vec3(1.06,1.0,.92):(hu<.67?vec3(.95,1.,1.05):vec3(1.04,.97,1.)),k*min(1.,vr*3.));a=mix(a,gc,gp*k*.85);N=normalize(N+(U*gr.x+B*gr.y)*k);}}
    // the thickness of the paint: an edge of a dab catches the light
    if(fade>.01){float ht=(b1.y*(.6+.5*b1.x)+b2.y*(.4+.4*b2.x))*.011*fade+inz(p*vec2(38.,90.))*.0016*(1.-smoothstep(.002,.012,px));vec3 dx=dFdx(vIW),dy=dFdy(vIW),r1=cross(dy,N),r2=cross(N,dx);float dt_=dot(dx,r1);float hx=dFdx(ht),hy=dFdy(ht);vec3 gr=sign(dt_)*(hx*r1+hy*r2)*(1.-smoothstep(.12,.34,(abs(hx)+abs(hy))/max(px,1e-5)))*(1.-smoothstep(.006,.016,px));N=normalize(abs(dt_)*N-clamp(gr,-abs(dt_)*.45,abs(dt_)*.45));}
-   {float l_=dot(a,vec3(.3,.59,.11));a=max(mix(vec3(l_),a,illuCh>.5?1.10:1.18),vec3(.008));}
+   {float l_=dot(a,vec3(.3,.59,.11));a=max(mix(vec3(l_),a,illuCh>.5?1.10:`+(PRO?'1.02':'1.18')+`),vec3(.008));}
    float nl=dot(N,mdS),sh=illuSh;sh=mix(sh,smoothstep(.15,.85,sh+(b1.x-.5)*.5*step(.03,sh)*step(sh,.97)),fade);vec3 am=mix(mdK*vec3(1.02,.84,.62)*.42,mdK,N.y*.5+.5)+mdC*vec3(1.,.80,.58)*.06*(1.-max(N.y,0.)*.7);vec4 gi=giAt(vIW,N,am);gi.rgb+=vec3(.036,.036,.038);am=mix(am,gi.rgb,gi.a)*vec3(.80,.80,.83);if(illuCh>.5){float al=dot(am,vec3(.3,.59,.11));am=mix(vec3(al),am,.62)*mix(.62,1.22,smoothstep(-.9,.6,N.y));}
    vec3 L=mdC*1.06*max(nl,0.)*sh+am;if(illuCh>.5)L=mdC*1.04*vec3(smoothstep(-.26,.92,nl),smoothstep(-.13,.95,nl),smoothstep(-.06,.97,nl))*mix(.14,1.,sh)+am;
    vec3 R_=reflect(-V,N);float F=pow(1.-max(0.,dot(N,V)),5.),gl=illuCh>.5?.006:.010;vec3 sp=mix(mdK*.5,mdK*1.5,smoothstep(-.1,.5,R_.y))*mix(1.,clamp(dot(am,vec3(.5)),.15,1.),.8)*(gl+F*(illuCh>.5?.10:.08));if(illuCh>.5)sp+=mdC*sh*pow(max(0.,dot(R_,mdS)),5.)*.035*a;
-   outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;
+   `+(PRO?`if(illuCh<.5){// how rough it is decides how the sun and the sky lie on it
+ float ro=clamp(roughnessFactor,.25,1.),al=ro*ro,a2=al*al;vec3 H=normalize(V+mdS);float nh=max(dot(N,H),0.),nv=max(dot(N,V),.05),nL=max(nl,0.),dn=nh*nh*(a2-1.)+1.,D=a2/(3.14159*dn*dn),k_=(ro+1.)*(ro+1.)/8.,G=1./((nv*(1.-k_)+k_)*(nL*(1.-k_)+k_)*4.),Fh=.04+.96*pow(1.-max(dot(V,H),0.),5.);float Fe=.04+(max(1.-ro,.04)-.04)*pow(1.-nv,5.);
+ sp=mdC*nL*sh*min(D*G*Fh,4.)*.9+mix(mdK*.35,mdK*1.3,smoothstep(-.1,.5,R_.y))*clamp(dot(am,vec3(.5)),.08,1.)*Fe*(1.-ro*.55);}`:'')+`outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;
    if(burnN>0){float bc=0.,bg=0.;for(int i=0;i<6;i++){vec3 q=vIW-burnC[i].xyz;float r=dot(q,q)/(burnC[i].w*burnC[i].w);if(r<2.2){float k=smoothstep(1.25,.45,sqrt(r)+(inz(p*4.+vIW.y)-.5)*.8);bc=max(bc,k*burnK[i].x);bg=max(bg,k*burnK[i].y);}}outgoingLight=mix(outgoingLight,vec3(.02),bc)+vec3(1.4,.3,.03)*bg*bc*smoothstep(.42,.72,inz(p*1.9+21.));}
  }else if(illuU>0.5){
    vec3 alb=diffuseColor.rgb;

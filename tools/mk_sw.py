@@ -2,7 +2,7 @@
 import hashlib, json, os, glob
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
 h = lambda f: hashlib.md5(open(f, "rb").read()).hexdigest()[:8]
-A = sorted(f for d in ("m", "t", "vendor") for f in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(f) and not f.endswith((".txt", ".md")) and not f.startswith("m/hi/"))
+A = sorted(f for d in ("m", "t", "vendor") for f in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(f) and not f.endswith((".txt", ".md")) and not f.startswith(("m/hi/", "m/scan/")))
 P = sorted(glob.glob("*.html")) + ["engine.js"] + [f[:-5] + ".js" for f in sorted(glob.glob("*.html")) if os.path.exists(f[:-5] + ".js")] + ["athens.js", "press/icon-180.png", "press/icon-192.png", "press/icon-512.png", "manifest.webmanifest"]
 P = [p for p in dict.fromkeys(P) if os.path.exists(p)]
 M = {f: h(f) for f in A}; mb = sum(os.path.getsize(f) for f in A + P) / 1e6

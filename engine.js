@@ -211,7 +211,7 @@ const canvas=$("gl");
 // running as a program of its own: "pc" (native/pc) or "xbox" (native/xbox)
 var NATIVE=window.__NATIVE||(/Electron\//.test(navigator.userAgent)?"pc":null);
 // after an update the keeper of files (sw.js) may still be yesterday's and hand out yesterday's movements and models: ask which day it is, and if it is wrong go past it
-{const V="2daca16382",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
+{const V="97b4641e10",F=window.fetch,C=!NATIVE&&navigator.serviceWorker&&navigator.serviceWorker.controller;let st=0;const ask=C?new Promise(r=>{const c=new MessageChannel(),t=setTimeout(()=>r(0),700);c.port1.onmessage=e=>{clearTimeout(t);r(e.data===V)};try{C.postMessage("v",[c.port2])}catch(e){clearTimeout(t);r(0)}}).then(ok=>{st=ok?1:2;return ok}):null;
 if(!NATIVE&&V[0]!=="@")window.fetch=function(u,o){const p=typeof u==="string"?u:u&&u.url||"",m=p.match(/(?:^|\/)([mt]\/[^?#]+)$/);if(!m||o&&o.method&&o.method!=="GET")return F.apply(this,arguments);if(!C)return F(m[1]+"?v="+V);const go=()=>st===2?F(m[1]+"?n="+V,{headers:{Range:"bytes=0-"}}).then(async r=>r.status===206?new Response(await r.arrayBuffer(),{status:200,headers:{"content-type":r.headers.get("content-type")||""}}):r):F(m[1]);return st?go():ask.then(go)}}
 // ---- the light version: for a console browser (a web page on an Xbox gets very little memory), an old phone, or a device where the game went down last time ----
 const LITE=(()=>{let L=/xbox/i.test(navigator.userAgent)||NATIVE==="xbox",k=null;try{const q=new URLSearchParams(location.search).get("lite");if(q!=null)localStorage.setItem("tp-lite",q==="0"?"0":"1");k=localStorage.getItem("tp-lite");if(k!=null&&k!=="")L=k==="1";
@@ -565,8 +565,8 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     float gg=dot(a,vec3(.3,.59,.11)),gk=clamp((a.g-max(a.r,a.b))/max(a.g,.02)*3.2,0.,1.);if(illuAvg.z>.5)gk=max(gk,.8);a=mix(a,mix(vec3(.038,.120,.028),vec3(.235,.385,.078),smoothstep(.03,.50,gg)),gk*.85);}
    vec3 an=abs(vIN);bool up=an.y>max(an.x,an.z);vec2 p=up?vIW.xz:(an.x>an.z?vIW.zy:vIW.xy);float dv=length(vViewPosition),px=length(fwidth(p));
    vec3 b1=up?dab(p,1.55,.44,.35,2.0):dab(p,.92,.40,.10,.75),b2=up?dab(p+7.7,.86,.46,1.1,2.6):dab(p+7.7,.52,.44,-.12,1.3);
-   float fade=(1.-smoothstep(18.,52.,dv))*(1.-smoothstep(.06,.22,px))*mix(.6,1.,smoothstep(1.5,6.,dv));if(illuCh>.5)fade=0.;
-   {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*.24;a+=ga*vec3(.07,0.,-.08)*mot;if(up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
+   float fade=(1.-smoothstep(18.,52.,dv))*(1.-smoothstep(.06,.22,px))*mix(.6,1.,smoothstep(1.5,6.,dv));if(illuCh>.5)fade=0.;`+(PRO?'fade=0.;':'')+`
+   {float mot=inz(p*.32+inz(p*1.1)*.8)-.5;a*=1.+mot*`+(PRO?'.10':'.24')+`;a+=ga*vec3(.07,0.,-.08)*mot*`+(PRO?'.2':'1.')+`;if(`+(PRO?'false&&':'')+`up&&illuAvg.z<.5){float g1=inz(p*.055),g2=inz(p*.11+40.);a*=mix(vec3(1.),mix(vec3(1.13,.98,.86),vec3(1.04,.93,.98),smoothstep(.35,.65,g2)),smoothstep(.3,.7,g1)*.75);a*=1.+.16*(g2-.5);}
     float sat=max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)),hu=.62+.38*smoothstep(.04,.25,sat);
     vec3 t1=b1.z<.34?vec3(1.19,1.03,.76):(b1.z<.67?vec3(.86,.98,1.15):vec3(1.12,.93,1.0)),t2=b2.z<.4?vec3(1.15,1.06,.84):(b2.z<.75?vec3(.87,1.0,1.12):vec3(1.15,.92,.92));
     float hs=mix(.48,.88,illuSh);t1=mix(vec3(1.),t1,hs);t2=mix(vec3(1.),t2,hs);
@@ -575,7 +575,7 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     if(!up&&illuCh<.5&&`+(window.__land?"false":"true")+`){float gy=smoothstep(-.05,1.7+.9*inz(p*vec2(1.3,.2)),vIW.y);a*=mix(vec3(.66,.62,.60),vec3(1.),gy);a*=1.-.13*smoothstep(.45,.8,inz(vec2(p.x*5.,vIW.y*.35+7.)))*(1.-smoothstep(.02,.08,px));}}
 #ifdef USE_MAP
    // people are painted too: touches of the brush that follow the cloth and the hair, and no varnish
-   if(illuCh>.5){vec2 c_=vUv*34.;vec3 h1=dab(c_,1.,.36,.5,2.4),h2_=dab(c_*2.1+5.,1.,.30,1.2,2.8);float cf=1.-smoothstep(.10,.45,length(fwidth(c_)));float sk=smoothstep(.10,.22,a.r-a.b)*smoothstep(.16,.34,a.r);float am_=mix(1.,.30,sk)*cf;a*=mix(1.,.76+.48*h1.x,h1.y*am_);a*=mix(1.,.82+.36*h2_.x,h2_.y*am_);a*=mix(vec3(1.),h1.z<.5?vec3(1.07,1.,.90):vec3(.93,.98,1.10),h1.y*am_);}
+   if(illuCh>.5){vec2 c_=vUv*34.;vec3 h1=dab(c_,1.,.36,.5,2.4),h2_=dab(c_*2.1+5.,1.,.30,1.2,2.8);float cf=`+(PRO?'0.':'1.-smoothstep(.10,.45,length(fwidth(c_)))')+`;float sk=smoothstep(.10,.22,a.r-a.b)*smoothstep(.16,.34,a.r);float am_=mix(1.,.30,sk)*cf;a*=mix(1.,.76+.48*h1.x,h1.y*am_);a*=mix(1.,.82+.36*h2_.x,h2_.y*am_);a*=mix(vec3(1.),h1.z<.5?vec3(1.07,1.,.90):vec3(.93,.98,1.10),h1.y*am_);}
 #endif
    // what it is built of
    if(illuK>.5&&illuCh<.5){vec3 M=normalize(vIN);float ay=abs(M.y);bool fl=ay>.93;vec3 U=fl?vec3(1.,0.,0.):normalize(vec3(M.z,0.,-M.x)),B=fl?vec3(0.,0.,1.):normalize(cross(M,U));vec2 q=vec2(dot(vIW,U),dot(vIW,B));float pa=length(dFdx(q)),pb=length(dFdy(q)),pq=max(min(pa,pb),max(pa,pb)*(fl?.42:1.)),tw=length(fwidth(U)),K=illuK;vec2 gr=vec2(0.);float gp=0.,id=.5,vr=.2,sz=.2;vec3 gc=a*.38;vec4 b;float ok=1.;
@@ -595,11 +595,13 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
     if(k>.01){float hu=ih(vec2(id*91.,3.));a*=mix(1.,1.-vr*.5+vr*id,k);a*=mix(vec3(1.),hu<.34?vec3(1.06,1.0,.92):(hu<.67?vec3(.95,1.,1.05):vec3(1.04,.97,1.)),k*min(1.,vr*3.));a=mix(a,gc,gp*k*.85);N=normalize(N+(U*gr.x+B*gr.y)*k);}}
    // the thickness of the paint: an edge of a dab catches the light
    if(fade>.01){float ht=(b1.y*(.6+.5*b1.x)+b2.y*(.4+.4*b2.x))*.011*fade+inz(p*vec2(38.,90.))*.0016*(1.-smoothstep(.002,.012,px));vec3 dx=dFdx(vIW),dy=dFdy(vIW),r1=cross(dy,N),r2=cross(N,dx);float dt_=dot(dx,r1);float hx=dFdx(ht),hy=dFdy(ht);vec3 gr=sign(dt_)*(hx*r1+hy*r2)*(1.-smoothstep(.12,.34,(abs(hx)+abs(hy))/max(px,1e-5)))*(1.-smoothstep(.006,.016,px));N=normalize(abs(dt_)*N-clamp(gr,-abs(dt_)*.45,abs(dt_)*.45));}
-   {float l_=dot(a,vec3(.3,.59,.11));a=max(mix(vec3(l_),a,illuCh>.5?1.10:1.18),vec3(.008));}
+   {float l_=dot(a,vec3(.3,.59,.11));a=max(mix(vec3(l_),a,illuCh>.5?1.10:`+(PRO?'1.02':'1.18')+`),vec3(.008));}
    float nl=dot(N,mdS),sh=illuSh;sh=mix(sh,smoothstep(.15,.85,sh+(b1.x-.5)*.5*step(.03,sh)*step(sh,.97)),fade);vec3 am=mix(mdK*vec3(1.02,.84,.62)*.42,mdK,N.y*.5+.5)+mdC*vec3(1.,.80,.58)*.06*(1.-max(N.y,0.)*.7);vec4 gi=giAt(vIW,N,am);gi.rgb+=vec3(.036,.036,.038);am=mix(am,gi.rgb,gi.a)*vec3(.80,.80,.83);if(illuCh>.5){float al=dot(am,vec3(.3,.59,.11));am=mix(vec3(al),am,.62)*mix(.62,1.22,smoothstep(-.9,.6,N.y));}
    vec3 L=mdC*1.06*max(nl,0.)*sh+am;if(illuCh>.5)L=mdC*1.04*vec3(smoothstep(-.26,.92,nl),smoothstep(-.13,.95,nl),smoothstep(-.06,.97,nl))*mix(.14,1.,sh)+am;
    vec3 R_=reflect(-V,N);float F=pow(1.-max(0.,dot(N,V)),5.),gl=illuCh>.5?.006:.010;vec3 sp=mix(mdK*.5,mdK*1.5,smoothstep(-.1,.5,R_.y))*mix(1.,clamp(dot(am,vec3(.5)),.15,1.),.8)*(gl+F*(illuCh>.5?.10:.08));if(illuCh>.5)sp+=mdC*sh*pow(max(0.,dot(R_,mdS)),5.)*.035*a;
-   outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;
+   `+(PRO?`if(illuCh<.5){// how rough it is decides how the sun and the sky lie on it
+ float ro=clamp(roughnessFactor,.25,1.),al=ro*ro,a2=al*al;vec3 H=normalize(V+mdS);float nh=max(dot(N,H),0.),nv=max(dot(N,V),.05),nL=max(nl,0.),dn=nh*nh*(a2-1.)+1.,D=a2/(3.14159*dn*dn),k_=(ro+1.)*(ro+1.)/8.,G=1./((nv*(1.-k_)+k_)*(nL*(1.-k_)+k_)*4.),Fh=.04+.96*pow(1.-max(dot(V,H),0.),5.);float Fe=.04+(max(1.-ro,.04)-.04)*pow(1.-nv,5.);
+ sp=mdC*nL*sh*min(D*G*Fh,4.)*.9+mix(mdK*.35,mdK*1.3,smoothstep(-.1,.5,R_.y))*clamp(dot(am,vec3(.5)),.08,1.)*Fe*(1.-ro*.55);}`:'')+`outgoingLight=a*L+sp+totalEmissiveRadiance*1.6;
    if(burnN>0){float bc=0.,bg=0.;for(int i=0;i<6;i++){vec3 q=vIW-burnC[i].xyz;float r=dot(q,q)/(burnC[i].w*burnC[i].w);if(r<2.2){float k=smoothstep(1.25,.45,sqrt(r)+(inz(p*4.+vIW.y)-.5)*.8);bc=max(bc,k*burnK[i].x);bg=max(bg,k*burnK[i].y);}}outgoingLight=mix(outgoingLight,vec3(.02),bc)+vec3(1.4,.3,.03)*bg*bc*smoothstep(.42,.72,inz(p*1.9+21.));}
  }else if(illuU>0.5){
    vec3 alb=diffuseColor.rgb;
@@ -1901,7 +1903,7 @@ function citBodyTick(dt){for(const c of CITS){if(c.kx||c.kz){const nx=c.x+c.kx*d
     if(c.fall){let d=c.fd-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.x=c.g.rotation.z=0;c.g.rotation.y+=d*Math.min(1,dt*12);continue}
     if(c.tilt||c.tiltV||c.down){const target=c.down>0?1.45:0;if(c.down>0){c.down-=dt;c.tilt+=(target-c.tilt)*Math.min(1,dt*9);if(c.down<=0){c.state="stand";c.wait=0.4;c.tiltV=0}}else{c.tiltV+=(-c.tilt*60-c.tiltV*9)*dt;c.tilt+=c.tiltV*dt;if(Math.abs(c.tilt)<0.004&&Math.abs(c.tiltV)<0.05){c.tilt=0;c.tiltV=0}}
       const rel=(c.kA||0)-c.g.rotation.y;c.g.rotation.x=Math.cos(rel)*c.tilt;c.g.rotation.z=-Math.sin(rel)*c.tilt;if(c.down>0)c.g.position.y=floorAt(c.x,c.z)+0.12*Math.min(1,c.tilt)}}}
-const LOF=new Set(["m/c_barrack.glb", "m/c_taberna.glb", "m/ch_0.glb", "m/ch_1.glb", "m/ch_2.glb", "m/ch_3.glb", "m/ch_4.glb", "m/cl_0.glb", "m/cl_1.glb", "m/cl_2.glb", "m/cl_3.glb", "m/cl_4.glb", "m/cl_5.glb", "m/cl_6.glb", "m/cl_7.glb", "m/cw_alc.glb", "m/cw_bridge.glb", "m/cw_calah.glb", "m/cw_fount.glb", "m/cw_gate.glb", "m/cw_gateo.glb", "m/cw_mill.glb", "m/cw_minaret.glb", "m/cw_niche.glb", "m/cw_orange.glb", "m/cw_palm.glb", "m/cw_pave.glb", "m/cw_pier.glb", "m/cw_plain.glb", "m/cw_ramp.glb", "m/cw_roof.glb", "m/cw_tower.glb", "m/cw_wheel.glb", "m/ghouse_a.glb", "m/ghouse_b.glb", "m/ghouse_c.glb", "m/je_h1.glb", "m/je_h2.glb", "m/je_h3.glb", "m/je_h4.glb", "m/je_h5.glb", "m/je_lane.glb", "m/je_stand.glb", "m/je_tables.glb", "m/je_van.glb", "m/l_house.glb", "m/ny_basket.glb", "m/ny_bench.glb", "m/ny_bikes.glb", "m/ny_cab.glb", "m/ny_car.glb", "m/ny_chess.glb", "m/ny_hydrant.glb", "m/ny_judson.glb", "m/ny_lamp.glb", "m/ny_loft.glb", "m/ny_mail.glb", "m/ny_news.glb", "m/ny_row1.glb", "m/ny_row2.glb", "m/ny_signal.glb", "m/ny_subway.glb", "m/ny_ten1.glb", "m/ny_ten2.glb", "m/ny_ten3.glb", "m/ny_ten4.glb", "m/p_alt0.glb", "m/p_alt1.glb", "m/p_alt2.glb", "m/p_ferron.glb", "m/p_house0.glb", "m/p_house1.glb", "m/p_house2.glb", "m/w_cart.glb", "m/w_granary.glb", "m/w_pile.glb", "m/w_rack.glb", "m/w_shed0.glb", "m/w_shed1.glb", "m/w_shed2.glb", "m/w_shed3.glb", "m/w_shed4.glb"]);
+const LOF=new Set(["m/c_barrack.glb", "m/c_taberna.glb", "m/ch_0.glb", "m/ch_1.glb", "m/ch_2.glb", "m/ch_3.glb", "m/ch_4.glb", "m/cl_0.glb", "m/cl_1.glb", "m/cl_2.glb", "m/cl_3.glb", "m/cl_4.glb", "m/cl_5.glb", "m/cl_6.glb", "m/cl_7.glb", "m/cl_8.glb", "m/cl_9.glb", "m/cw_alc.glb", "m/cw_bridge.glb", "m/cw_calah.glb", "m/cw_fount.glb", "m/cw_gate.glb", "m/cw_gateo.glb", "m/cw_mill.glb", "m/cw_minaret.glb", "m/cw_niche.glb", "m/cw_orange.glb", "m/cw_palm.glb", "m/cw_pave.glb", "m/cw_pier.glb", "m/cw_plain.glb", "m/cw_ramp.glb", "m/cw_roof.glb", "m/cw_tower.glb", "m/cw_wheel.glb", "m/ghouse_a.glb", "m/ghouse_b.glb", "m/ghouse_c.glb", "m/je_h1.glb", "m/je_h2.glb", "m/je_h3.glb", "m/je_h4.glb", "m/je_h5.glb", "m/je_lane.glb", "m/je_stand.glb", "m/je_tables.glb", "m/je_van.glb", "m/l_house.glb", "m/ny_basket.glb", "m/ny_bench.glb", "m/ny_bikes.glb", "m/ny_cab.glb", "m/ny_car.glb", "m/ny_chess.glb", "m/ny_hydrant.glb", "m/ny_judson.glb", "m/ny_lamp.glb", "m/ny_loft.glb", "m/ny_mail.glb", "m/ny_news.glb", "m/ny_row1.glb", "m/ny_row2.glb", "m/ny_signal.glb", "m/ny_subway.glb", "m/ny_ten1.glb", "m/ny_ten2.glb", "m/ny_ten3.glb", "m/ny_ten4.glb", "m/p_alt0.glb", "m/p_alt1.glb", "m/p_alt2.glb", "m/p_ferron.glb", "m/p_house0.glb", "m/p_house1.glb", "m/p_house2.glb", "m/w_cart.glb", "m/w_granary.glb", "m/w_pile.glb", "m/w_rack.glb", "m/w_shed0.glb", "m/w_shed1.glb", "m/w_shed2.glb", "m/w_shed3.glb", "m/w_shed4.glb"]);
 // ======================= LIGHT =======================
 // The same town for less work. Every placed model has a full and a light body: each house, lamp and bench picks its own by how far off it stands,
 // what is behind you is not drawn at all, and shadows are cast by one plain body per model instead of one for each of its materials.
@@ -1972,12 +1974,29 @@ function cullTick(){ilTick();airTick(Math.min(.1,Math.max(0,(performance.now()-(
 // pixel, in metres of the world, so that no two stones are alike: grain, pits, rain streaks, damp at the foot. It fades out before it can flicker.
 const RELP={// grain, pits, streaks, damp, roughness, metal
   r_stone:[1,1,1,1,.93,0],r_carve:[.55,.5,.8,.5,.86,0],r_brick:[.7,.35,.5,.3,.92,0],r_mortar:[1,.2,.6,.6,.98,0],r_earth:[1.25,.7,1.2,1.2,.98,0],r_pave:[.6,.6,0,0,.74,0],r_dust:[1.2,0,0,0,1,0],r_wood:[.25,0,.5,.8,.66,0],r_iron:[.25,.1,.3,0,.52,.75],r_lime:[.8,.25,1.1,1.6,.94,0],r_tile:[.5,.3,.8,0,.84,0],r_leaf:[0,0,0,0,.62,0],r_flower:[0,0,0,0,.6,0],r_red:[.6,.2,.8,1,.9,0],r_cloth:[.3,0,.3,0,.95,0],r_gold:[.2,0,.2,0,.3,1],r_orange:[.15,0,0,0,.5,0],r_sack:[1.1,0,.3,.3,.97,0],r_wick:[.6,0,.2,.2,.9,0],r_grain:[1.4,.3,0,0,.95,0],r_olive:[.1,0,0,0,.35,0],r_soot:[.6,0,0,0,1,0],r_water:[0,0,0,0,.06,0]};
+// PC: the finest layer is no longer drawn but scanned: real stone, plaster, clay and wood (tools/scans.py), in two stacks of pictures. layer, size in the world, colour, relief, second layer for the broad stains
+const SCN_={stone:[0,1.5,1,1,1],carve:[8,.8,.9,.7,1],brick:[7,.7,1,1,9],mortar:[9,1.1,1,1,2],earth:[9,1.7,.9,1,5],pave:[2,1.9,.8,.75,1],dust:[9,1.5,1,1,9],wood:[6,.9,.9,1,6],iron:[7,.5,.6,.5,9],lime:[3,2.6,.55,.8,4],tile:[7,.55,1,.9,1],sack:[5,.3,.5,1,9],marble:[4,2.2,.35,.15,1]},
+ SCNK=(n,m)=>{n=(n||"").replace(/^r_/,"");if(SCN_[n])return SCN_[n];if(/leaf|flower|orange|olive|grain|water|gold|cloth|red|wick|soot/.test(n))return null;if(/marble/.test(n))return SCN_.marble;if(/wood/.test(n))return SCN_.wood;if(/plaster/.test(n))return SCN_.lime;if(/brick/.test(n))return SCN_.brick;if(/tile|clay|terra|roof/.test(n))return SCN_.tile;if(/earth|mud/.test(n))return SCN_.earth;return SCN_.stone},
+ SCNU={a:{value:null},n:{value:null},on:{value:0}};
+if(PRO&&!LITE)(async()=>{const N=10,S=1024,A=new Uint8Array(S*S*4*N),B=new Uint8Array(S*S*4*N),c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d",{willReadFrequently:true});
+ const im=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});try{for(let k=0;k<N;k++)for(const[q,D]of[["",A],["_n",B]]){x.drawImage(await im("m/scan/"+k+q+".webp"),0,0);D.set(x.getImageData(0,0,S,S).data,S*S*4*k)}
+ const mk=D=>{const t=new THREE.DataArrayTexture(D,S,S,N);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.onUpdate=()=>{t.image={data:null,width:S,height:S,depth:N}};t.needsUpdate=true;return t};SCNU.a.value=mk(A);SCNU.n.value=mk(B);SCNU.on.value=1}catch(e){console.warn("scans",e)}})();
+const SCNG=`uniform highp sampler2DArray scA,scB;uniform float scOn;uniform vec4 scK;uniform float scL;vec3 scD=vec3(1.),scG=vec3(0.);float scR=-1.;
+void scan(vec3 P,vec3 n){vec3 a=abs(n);vec2 u;vec3 t,b;if(a.y>a.x&&a.y>a.z){u=P.xz;t=vec3(1.,0.,0.);b=vec3(0.,0.,1.);}else if(a.x>a.z){u=P.zy;t=vec3(0.,0.,1.);b=vec3(0.,1.,0.);}else{u=P.xy;t=vec3(1.,0.,0.);b=vec3(0.,1.,0.);}
+ vec2 dx=dFdx(P.xz+P.yy*vec2(.3,.7)),dy=dFdy(P.xz+P.yy*vec2(.3,.7));dx=vec2(length(dFdx(P))*.8,0.);dy=vec2(0.,length(dFdy(P))*.8);
+ vec2 q=u/scK.y+vec2(dot(floor(n*1.9+.5),vec3(.37,.11,.73)));vec2 g1=dx/scK.y,g2=dy/scK.y;vec3 c=textureGrad(scA,vec3(q,scK.x),g1,g2).rgb,m=textureGrad(scB,vec3(q,scK.x),g1,g2).rgb;c=c*c*4.;
+ vec2 w=vec2(u.x*.83-u.y*.56,u.x*.56+u.y*.83)/(scK.y*3.7)+.31;vec3 e=textureGrad(scA,vec3(w,scL),g1*.27,g2*.27).rgb;e=e*e*4.;
+ scD=mix(vec3(1.),c,scK.z)*mix(vec3(1.),e,.42);vec2 s=(m.xy-.5)*2.*scK.w;scG=t*s.x+b*s.y;scR=m.z;}
+`;
 function relMat(m,q){if(m._rel)return m;m._rel=1;const p=q||RELP[m.name]||RELP.r_stone,wood=m.name==="r_wood"||p[6]?1:0;if(!q){m.vertexColors=true;m.roughness=p[4];m.metalness=p[5];m.envMapIntensity=p[5]?.7:.35;m.userData.noPhoto=1}if(LITE)return m;
   const o=m.onBeforeCompile,k0=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>"";
-  m.onBeforeCompile=(s,r)=>{if(o)o.call(m,s,r);s.uniforms.relA={value:new THREE.Vector4(p[0],p[1],p[2],p[3])};s.uniforms.relW={value:wood};
+  m.onBeforeCompile=(s,r)=>{if(o)o.call(m,s,r);s.uniforms.relA={value:new THREE.Vector4(p[0],p[1],p[2],p[3])};s.uniforms.relW={value:wood};const K=PRO&&SCNK(m.name,m);if(K){Object.assign(s.uniforms,{scA:SCNU.a,scB:SCNU.n,scOn:SCNU.on,scK:{value:new THREE.Vector4(K[0],K[1],K[2],K[3])},scL:{value:K[4]}})}const HK=K?'#define SCAN\n':'';
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 relP;").replace("#include <begin_vertex>","#include <begin_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nrelP=(modelMatrix*q).xyz;}");
-    s.fragmentShader=(PRO?"#define RELHI\n":"")+s.fragmentShader.replace("#include <common>",`#include <common>
+    s.fragmentShader=HK+(PRO?"#define RELHI\n":"")+s.fragmentShader.replace("#include <common>",`#include <common>
 varying vec3 relP;uniform vec4 relA;uniform float relW;float relH;
+#ifdef SCAN
+${SCNG}
+#endif
 float relN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 b=fract(sin(a)*43758.5453),c=fract(sin(a+113.)*43758.5453);vec4 d=mix(b,c,f.z);return mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);}`)
      .replace("#include <color_fragment>",`#include <color_fragment>
 {vec3 P=relP*(relW>.5?vec3(3.,.35,3.):vec3(1.));float px=length(fwidth(relP));float f1=1.-smoothstep(.02,.09,px),f2=1.-smoothstep(.006,.024,px),f3=1.-smoothstep(.0022,.008,px);
@@ -1992,10 +2011,20 @@ float st=relN(vec3(relP.x*2.6,relP.y*.22,relP.z*2.6))*.65+relN(vec3(relP.x*7.,re
 float dm=relA.w*wall_*(1.-smoothstep(.0,1.25+.9*a,relP.y));
 float k=(.70+.34*a+.26*b)*(.84+.32*c)*(1.+relA.x*((d-.5)*.34+(e-.5)*.30));k*=1.-pit*.42;k*=1.-st*.30;
 diffuseColor.rgb*=k;diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.62,.54),clamp(dm,0.,1.)*.75);float gl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(gl)*vec3(1.02,1.,.95),st*.35+.18*smoothstep(.55,.8,b)*relA.x*(1.-relW));
-relH=relA.x*(b*.016+c*.0085*f1+d*.0034*f2+e*.0014*f3)-pit*.013;}`)
+relH=relA.x*(b*.016+c*.0085*f1+d*.0034*f2+e*.0014*f3)-pit*.013;
+#ifdef SCAN
+if(scOn>.5){vec3 gn=normalize(cross(dFdx(relP),dFdy(relP)));diffuseColor.rgb=diffuseColor.rgb/max(k,.2)*(.80+.24*a+.10*b)*(1.-st*.28);scan(relP,gn);diffuseColor.rgb*=scD;relH=relA.x*b*.010;}
+#endif
+}`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+#ifdef SCAN
+if(scR>=0.)roughnessFactor=clamp(mix(roughnessFactor,scR,.65),.28,1.);
+#endif`)
      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=normalize(abs(d)*normal-gr*.9);}`)};
-  m.customProgramCacheKey=()=>k0()+"rel1"+(PRO?1:0)+wood;return m}
+{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=normalize(abs(d)*normal-gr*.9);}
+#ifdef SCAN
+{float fa=1.-smoothstep(.02,.10,length(fwidth(relP)));normal=normalize(normal+(viewMatrix*vec4(scG,0.)).xyz*fa);}
+#endif`)};
+  m.customProgramCacheKey=()=>k0()+"rel2"+(PRO&&SCNK(m.name,m)?"s":"")+(PRO?1:0)+wood;return m}
 // in the PC version the older walls, columns and roofs get the same grain, rain and wear over their own colour
 const RELO={stone:[.8,.6,.7,.8],stone_light:[.7,.5,.7,.6],limestone:[.8,.6,.7,.8],brick_red:[.7,.4,.5,.4],brick:[.7,.4,.5,.4],marble:[.28,.12,.25,.5],marble_pink:[.28,.12,.25,.5],marble_grey:[.28,.12,.25,.5],plaster:[.8,.2,.9,1.1],tiles:[.6,.3,.7,0],wood:[.25,0,.4,.5,0,0,1],wood_dark:[.25,0,.4,.5,0,0,1],wood_light:[.25,0,.4,.5,0,0,1],clay:[.5,.3,.6,.5],terracotta:[.5,.3,.6,.5],earth_wall:[1.1,.6,1.1,1.1]};
 if(PRO){{const o=canonMat;canonMat=function(m){const r=o(m),p=RELO[r.name];if(p&&!r.transparent)relMat(r,p);return r}}{const o=plaster;plaster=function(c,q){return relMat(o(c,q),RELO.plaster)}}{const o=ashlar;ashlar=function(c,q){return relMat(o(c,q),RELO.stone)}}}

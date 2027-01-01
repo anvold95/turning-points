@@ -129,6 +129,47 @@ if C_==7:
     box('r_wood',.85,1.75,-1.35,-.65,.62,.67);[box('r_wood',x-.03,x+.03,y-.03,y+.03,0,.62) for x in(.92,1.68) for y in(-1.28,-.72)]
     for i in range(16 if not LO else 5):x=1.08+.22*(i%3)+U(-.03,.03);y=-1.18+.18*(i//3%3);z=.67+.045*(i//9);lathe('r_grain',x,y,[(0,z),(.10,z),(.115,z+.02),(.095,z+.045),(.05,z+.04),(0,z+.045)],12 if not LO else 6,U(.1,.9))
     bar((.62,-.12,.05),(.66,-.06,1.75),.018);box('r_wood',.50,.78,-.12,-.09,1.62,2.0,.7,0,.006)
+if C_ in(8,9):# a market stall: crooked poles, sailcloth that sags between them, a table of planks with goods in baskets and jars
+    PX=1.55;h0,h1=2.15,2.62;P4=[(-PX,-1.55,h0),(PX,-1.55,h0+.07),(PX,-.10,h1),(-PX,-.10,h1-.05)]
+    for x,y,z in P4:bar((x+U(-.05,.05),y+U(-.04,.04),0),(x,y,z+.10),.036,k=9)
+    bar(P4[0],P4[1],.027,k=8);bar(P4[3],P4[2],.027,k=8);bar(P4[0],P4[3],.024,k=8);bar(P4[1],P4[2],.024,k=8)
+    for x,y,z in P4:
+        for q in range(4):lathe('r_wick',x,y,[(.03,z-.05+q*.028),(.047,z-.04+q*.028),(.03,z-.024+q*.028)],9 if not LO else 5,.6)
+    nx,ny=(30,18) if not LO else (8,5);n='r_cloth';V=[]
+    for j in range(ny+1):
+        for i in range(nx+1):
+            s_,t=i/nx,j/ny;a_=[P4[0][k]*(1-s_)+P4[1][k]*s_ for k in range(3)];b_=[P4[3][k]*(1-s_)+P4[2][k]*s_ for k in range(3)];q=[a_[k]*(1-t)+b_[k]*t for k in range(3)]
+            z=q[2]+.045-.20*sn(pi*s_)*sn(pi*t)**.8+.014*sn(s_*31+t*4)*sn(pi*t)+.010*sn(t*23+s_*7);V.append((q[0]*1.06,q[1]-(.10 if j==0 else 0),z))
+    for j in range(ny):
+        for i in range(nx):
+            A0=j*(nx+1)+i;k=int((i+.5)/nx*9);t=(.95 if k%2 else .12) if C_==8 else (.9 if k%3 else .70);m='r_cloth' if C_==8 or k%3 else 'r_red';f=[V[A0],V[A0+1],V[A0+nx+2],V[A0+nx+1]];add(m,f,[[0,1,2,3],[3,2,1,0]],min(1,max(0,t+U(-.03,.03))))
+    for i in range(nx):# the front hangs over, frayed
+        a_,b_=V[i],V[i+1];k=int((i+.5)/nx*9);t=(.95 if k%2 else .12) if C_==8 else (.9 if k%3 else .70);m='r_cloth' if C_==8 or k%3 else 'r_red';d1,d2=[.27+.03*sn(q*1.9)+.015*sn(q*5.3) for q in(i,i+1)];w1,w2=[.03*sn(q*1.3) for q in(i,i+1)];add(m,[a_,b_,(b_[0],b_[1]-.02+w2,b_[2]-d2),(a_[0],a_[1]-.02+w1,a_[2]-d1)],[[0,1,2,3],[3,2,1,0]],t)
+    for q in range(5):box('r_wood',-1.42,1.42,-1.42+q*.176+.004,-1.42+(q+1)*.176-.004,.80+U(-.004,.004),.845,None,.004,.006)
+    for x in(-1.25,1.25):
+        for y in(-1.36,-.60):bar((x*1.06,y,0),(x,y,.80),.036,k=8)
+        bar((x*1.03,-1.36,.32),(x*1.03,-.60,.32),.022)
+    nx=34 if not LO else 8
+    for i in range(nx if C_==8 else 0):# a cloth over the front of the table, in folds
+        x0,x1=-1.44+2.88*i/nx,-1.44+2.88*(i+1)/nx;f=lambda x,z:(x,-1.445-.030*(1+sn(x*13))*(1-z/.85)-.012*sn(x*29)*(1-z/.85),z);L=[.852,.6,.35,.13]
+        for a_,b_ in zip(L,L[1:]):add('r_cloth',[f(x0,a_),f(x1,a_),f(x1,b_),f(x0,b_)],[[0,1,2,3],[3,2,1,0]],.22 if b_>.2 else .3)
+        add('r_cloth',[(x0,-1.445,.853),(x1,-1.445,.853),(x1,-1.05,.853),(x0,-1.05,.853)],[[0,1,2,3]],.24)
+    at=lambda fn,x,y,z=.855:tf(fn,0,x,y,z)
+    def bk_(n,r,m,R_=.21,h=.14):return lambda:(basket(0,0,R_,h),heap(n,0,0,h*.8,R_*.84,r,h*.5,m))
+    if C_==8:
+        for i,(n,r,m) in enumerate((('r_orange',.048,30),('r_grain',.016,90),('r_leaf',.045,26),('r_flower',.040,34),('r_olive',.018,100))):at(bk_(n,r,m),-1.18+i*.47,-1.20)
+        for i,(n,r,m) in enumerate((('r_olive',.020,80),('r_orange',.048,30),('r_grain',.016,90))):at(bk_(n,r,m),-.98+i*.50,-.78)
+        at(lambda:jar(0,0,.34,'r_tile',.6),.62,-.76);at(lambda:jar(0,0,.27,'r_carve',.8),.90,-.72);at(lambda:jar(0,0,.30,'r_tile',.9),1.17,-.80)
+        bar((-.9,-.14,2.34),(.9,-.14,2.38),.018)
+        for i in range(7):
+            x=-.8+i*.26
+            for q in range(7 if not LO else 2):ball('r_flower' if i%2 else 'r_grain',x+.025*cs(q*2.4),-.16+.025*sn(q*2.4),2.28-q*.045,.026,U(.2,.9))
+    else:
+        for i in range(5):roll(-.85+i*.02,-1.28+.16*(i%4),.92+(.13 if i>3 else 0),.85,.066,0,i)
+        for i in range(6):# folded cloth, one on the other
+            for q in range(4):n,t=[('r_cloth',.1),('r_cloth',.9),('r_red',.5),('r_gold',.4),('r_cloth',.3)][(i*2+q)%5];x=.02+.40*(i%3);y=-1.22+.42*(i//3);box(n,x-.17+U(-.01,.01),x+.17+U(-.01,.01),y-.13,y+.13,.855+q*.05,.855+q*.05+.046,t,.002,.018)
+        rug((-.75,-.17,2.48),(1,0,0),(0,-.03,-1),.62,1.1);rug((.05,-.17,2.48),(1,0,0),(0,-.03,-1),.62,1.25,0,2);at(lambda:jar(0,0,.30,'r_tile',.5),1.22,-.78);at(lambda:jar(0,0,.24,'r_carve',.8),1.26,-1.18)
+    basket(1.95,-.9,.27,.30);heap('r_orange',1.95,-.9,.24,.23,.05,.10,36);sack(-1.98,-.85,.62,.24)
 bk=src[b:].replace("K!='tower' and f.normal.y>.9","False and f.normal.y>.9").replace("_raw_west_%s%s.glb'%(K","_raw_%s%s.glb'%(K").replace("(K!='pave' and f.normal.z<-.99 and f.calc_center_median().z<.02)","(f.normal.z<-.99 and f.calc_center_median().z<.03)")
 for q in('r_sack','r_wick','r_grain','r_olive','r_soot','r_water'):RAMP.setdefault(q,[(.05,.08,.075),(.06,.10,.09)])
 exec(bk)

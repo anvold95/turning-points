@@ -157,7 +157,7 @@ return {key:"cordoba",props:[],photoWalls:["plaster","roof","ashlar"],short:"Có
    for(let i=0;i<22;i++)put(-100+i*8.6,-61,0);for(let i=0;i<22;i++)put(-98+i*8.6,-70.4,Math.PI);for(let i=0;i<22;i++)put(-101+i*8.6,-86,Math.PI);
    for(let i=0;i<16;i++)put(63,-48.4+i*8.6,-Math.PI/2);for(let i=0;i<16;i++)put(72.2,-49+i*8.6,Math.PI/2);for(let i=0;i<16;i++)put(88,-47+i*8.6,-Math.PI/2);
    put(104,-53.5,-Math.PI/2);put(-108,-53.5,Math.PI/2);H.forEach((L,v)=>instGLB("m/ch_"+v+".glb",L))}
-  stall(-10,-53.5,0.05,"#2f5a7a","#f4ecd8");stall(16,-53.5,-0.05,"#b8402e","#f4ecd8");
+  for(const[k,x]of[[8,-10],[9,16]]){instGLB("m/cl_"+k+".glb",[[x,0,-54.35,k===8?.05:-.05,1,1,1]]);addBox(x-1.3,x+1.3,-54.1,-53)}
 // what stands along the walls: grain, fruit, oil jars, rugs, a cart, firewood, a trough, an oven (blender/clutter.py)
   {const L=Array.from({length:8},()=>[]),W=52.9,PI=Math.PI,HW=[1.3,1.4,1.6,1.7,1.8,1.5,1.6,1.5],DP=[1.1,1.2,1.1,1.0,1.4,.9,.9,1.8],put=(k,x,z,r)=>{L[k].push([x,0,z,r,1,1,1]);const c=Math.cos(r),q=Math.sin(r),w=HW[k],d=DP[k],a=Math.abs(c)*w+Math.abs(q)*d/2,b=Math.abs(q)*w+Math.abs(c)*d/2,X=x+q*d/2,Z=z+c*d/2;addBox(X-a,X+a,Z-b,Z+b)};
    [[0,7.5],[2,21.5],[4,35.5],[3,49.5],[5,63.5],[1,-12.5],[7,-34]].forEach(([k,z])=>put(k,-W,z,-PI/2));[[1,7.5],[6,21.5],[0,35.5],[5,49.5],[2,63.5],[3,-12.5],[4,-34]].forEach(([k,z])=>put(k,W,z,PI/2));

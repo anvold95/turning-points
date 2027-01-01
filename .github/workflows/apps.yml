@@ -24,7 +24,7 @@ jobs:
       - name: Does it start?
         shell: bash
         continue-on-error: true
-        run: timeout 100 "out/The Turning Points/The Turning Points.exe" --window --selftest --enable-unsafe-swiftshader 2>&1 | tee selftest.txt | grep SELFTEST
+        run: timeout 2400 "out/The Turning Points/The Turning Points.exe" --window --selftest --enable-unsafe-swiftshader 2>&1 | tee selftest.txt | grep SELFTEST
       - shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

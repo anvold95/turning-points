@@ -36,6 +36,8 @@ if(!matchMedia("(pointer:coarse)").matches){let t=0;addEventListener("resize",()
 function gqTick(now){const d=now-GQ.last;GQ.last=now;if(!GQ.on){if(mode==="walk"&&T>3){GQ.on=1;if(GQ.q)gqSet(GQ.q)}return}if(mode!=="walk"||document.hidden||d>400||BT.q.length){GQ.F.length=0;return}if(GQ.wait>0){GQ.wait-=d/1000;return}FM.n++;FM.ms+=d;if(d>70){FM.h++;FM.w=Math.max(FM.w,d)}GQ.F.push(d);if(GQ.F.length<75)return;const s=GQ.F.slice().sort((a,b)=>a-b),m=s[48];GQ.F.length=0;GQ.ms=m;
   // A phone that saves its battery shows 30 pictures a second whatever we draw. Those come evenly; that is not a slow phone, so the picture may be as fine as it still keeps the beat
   const p9=s[Math.floor(s.length*.9)],beat=m>30&&m<36&&p9<41;GQ.beat=beat;if(GQ.lock>0){GQ.lock--;return}
+  // full graphics that stay heavy even at their simplest: next time without them, unless they were asked for by hand
+  if(PRO&&GQ.q===GQL.length-1&&(m>34||GPU.ms>17)){if((GQ.hv=(GQ.hv||0)+1)===8)try{if(localStorage.getItem("tp-pro")!=="1")localStorage.setItem("tp-pro","0")}catch(e){}}else GQ.hv=0;
   // the chip works more than two thirds of the time: draw a little less, long before it stutters
   const hot=GPU.ms>(NATIVE==="pc"?12.5:10.5);if(hot&&gqP!=="f"&&GQ.q<GQL.length-1){GQ.good=0;GQ.up=null;gqSet(GQ.q+1);GQ.lock=6;return}
   if(beat){if(GQ.q>0){if(++GQ.good>1){GQ.good=0;GQ.up=GQ.q;gqSet(GQ.q-1)}}return}

@@ -28,7 +28,7 @@ const TRW={ // what stands where they are busy. stool, board and bench: [geometr
  bench:m=>[[tdwB(.62,.05,.34,0,.53,0),0x8a6038],...[[-.26,-.12],[.26,-.12],[-.26,.12],[.26,.12]].map(q=>[tdwB(.05,.51,.05,q[0],.255,q[1]),0x6c4828]),[tdwB(.13,.06,.10,-.12,.585,-.02),m||0x5c5a58],[tdwB(.24,.016,.12,.15,.563,.03),0xb58a4e],[tdwC(.012,.012,.18,.2,.575,-.09,6).rotateX(0),0x74502e]],
  hammer:()=>[[tdwC(.012,.014,.24,0,.09,0,7),0x9a6c40],[tdwB(.045,.045,.11,0,.20,0),0x5c5a58]],
  broom:()=>[[tdwC(.012,.012,.84,0,-.42,0,7),0xa9834f],[tdwC(.028,.075,.17,0,-.915,0,9),0xc9a45a],[tdwC(.03,.03,.02,0,-.83,0,9),0x7a5230]]};
-function tdwMesh(k,L,n){const m=mat(0xffffff,.92,{vertexColors:true}),q=new THREE.InstancedMesh(tdwGeo(L),m,n);q.count=0;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.raycast=()=>{};q.userData.noBatch=1;scene.add(q);return TRD.K[k]={q,n:0,cap:n}}
+function tdwMesh(k,L,n){const m=mat(0xffffff,.92,{vertexColors:true}),q=new THREE.InstancedMesh(tdwGeo(L),m,n);q.userData.noSplit=1;q.count=0;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.raycast=()=>{};q.userData.noBatch=1;scene.add(q);return TRD.K[k]={q,n:0,cap:n}}
 function tdwSet(){TRD.on=1;const E=TRE[ERA.key];if(!E||!THR.m.every(m=>m.c.sit&&m.H)){TRD.on=-1;return}
  let n=0;const c=E.map(()=>0),gr={};
  for(const p of THR.p){if(p.run||p.air)continue;const kid=/child/.test(THR.names[p.m]);if(p.path){if(!kid&&n++%3===1){let r=((n*37)%100)/100,i=0;while(i<E.length-1&&r>E[i][1]){r-=E[i][1];i++}p.ld=i;c[i]++;p.sp=Math.min(p.sp,.95)}}else(gr[p.g]=gr[p.g]||[]).push(p)}

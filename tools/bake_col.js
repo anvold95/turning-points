@@ -1,5 +1,6 @@
 // marks every 0.2-unit cell that has something solid between knee (.34) and chest (1.15) above the walking surface
 async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<200&&!(window.__dbg&&__dbg.pl());i++){const b=[...document.querySelectorAll('button')].find(b=>/Begin|Step into/.test(b.textContent)&&b.offsetParent);if(b)b.click();for(const q of ['begin','cGo']){const e=document.getElementById(q);if(e&&e.offsetParent&&!e.disabled)e.click()}await w(300)}await w(WAIT);if(!__dbg.pl()||Object.values(__dbg.NPC).some(q=>!q))console.log("state",!!__dbg.pl(),Object.keys(__dbg.NPC).filter(k=>!__dbg.NPC[k]));
+try{__dbg.ilAll&&__dbg.ilAll()}catch(e){console.log("state ilAll",e.message)}
 const D=__dbg,E=D.ERA,B=E.walkBox||[-33.5,33.5,-33.5,33.5],s=.2,X=B[0]-1,Z=B[2]-1,n=Math.ceil((B[1]-B[0]+2)/s),m=Math.ceil((B[3]-B[2]+2)/s),g=new Uint8Array(n*m),gh=new Uint8Array(n*m),lo=new Float32Array(n*m),who={},V=D.pl().g.position.constructor;
 const skip=new Set();D.CITS.forEach(c=>skip.add(c.g));for(const k in D.NPC)if(D.NPC[k])skip.add(D.NPC[k].g);skip.add(D.pl().g);D.THR.m.forEach(t=>skip.add(t.im));D.placed.forEach(p=>skip.add(p.o));
 const fl=new Float32Array(n*m).fill(NaN),F=(i,j)=>{const k=j*n+i;if(isNaN(fl[k]))fl[k]=D.floorAt(X+(i+.5)*s,Z+(j+.5)*s);return fl[k]};

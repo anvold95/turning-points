@@ -15,8 +15,8 @@ async def main():
         for pg in A:
             c = await b.new_context(viewport=dict(width=200, height=200)); q = await c.new_page(); q.set_default_timeout(600000)
             await q.add_init_script("window.__nocol=1;window.__REG="+os.environ.get("REG","null")); q.on("console",lambda m: "state" in m.text and print("  ",m.text)); q.on("pageerror", lambda e: print("  ERR", str(e)[:200]))
-            await q.goto(f"http://127.0.0.1:{srv.server_port}/{pg}"); j = json.loads(await q.evaluate(JS)); await c.close()
-            json.dump(j["col"], open(f"{R}/m/col_{j['key']}.json", "w"), separators=(",", ":"))
+            await q.goto(f"http://127.0.0.1:{srv.server_port}/{pg}" + ("?pro=1" if os.environ.get("PRO") else "")); j = json.loads(await q.evaluate(JS)); await c.close()
+            json.dump(j["col"], open(f"{R}/m/col_{j['key']}{'_pro' if os.environ.get('PRO') else ''}.json", "w"), separators=(",", ":"))
             print(f"\n== {j['key']}: solid cells {j['solid']}, could be walked through before {j['ghost']} ({100*j['ghost']/max(1,j['solid']):.0f} %), reachable {j['area'][0]} -> {j['area'][1]}, file {len(j['col']['d'])//1024} kB")
             print("  no longer reachable:", j["lost"]); print("  crowd paths through solids:", j["paths"]); print("  from:", j["who"]); j["reg"] and print("  region:", j["reg"]); print("  soft:", j["skipped"], flush=True)
             if png:

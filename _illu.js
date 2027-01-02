@@ -7,11 +7,11 @@ var ILLUU={value:ILLU};
 var MDLU={s:{value:new THREE.Vector3(0,1,0)},c:{value:new THREE.Vector3(3,2.6,2)},k:{value:new THREE.Vector3(.6,.75,1)}};
 const ILLK={cobble:1,paving:2,roof:3,slate:4,brick:5,ashlar:6,plaster:7},ILLN={tiles:3,roof_tile:3,tiles_grey:4,slate:4,brick_red:5,brick_dark:5,brick_buff:5,brick:5,stone:6,stone_light:6,limestone:6,limestone_ny:6,marble_ny:6,ashlar_a:6,ashlar_b:6,plaster:7,paving:2},illuKind=m=>m.userData.noPhoto?0:ILLN[m.name]||m.map&&m.map.isPhoto&&ILLK[m.map.kind]||0;
 // ---- what people are made of: skin that light goes into, woven cloth, hair, wet eyes with depth. Shape and face are left as they are ----
-function chrUni(m,sh){const n=m.userData.fig,e=EYT[n];let U=m.userData.figU;if(!U){U=m.userData.figU={eyA:{value:new THREE.Vector4(.7,0,.7,0)},eyE:{value:[new THREE.Vector4(0,-9,0,.01),new THREE.Vector4(0,-9,0,.01)]},eyC:{value:new THREE.Vector3()}};
+function chrUni(m,sh){const n=m.userData.fig,e=EYT[n];let U=m.userData.figU;if(!U){U=m.userData.figU={eyA:{value:new THREE.Vector4(.7,0,.7,0)},eyE:{value:[new THREE.Vector4(0,-9,0,.01),new THREE.Vector4(0,-9,0,.01)]},eyC:{value:new THREE.Vector3()},fcA:{value:new THREE.Vector4()},fcB:{value:new THREE.Vector4()},fcM:{value:new THREE.Vector4(1.2,.8,.5,.35)}};if(EYM[n])U.fcM.value.fromArray(EYM[n]);
   if(e){U.eyA.value.fromArray(e[1]);U.eyE.value[0].fromArray(e[2]);U.eyE.value[1].fromArray(e[2],4);let c=EYL[e[0]];const d=m.userData.dy&&m.userData.dy.dyK&&m.userData.dy.dyK.value;if(d&&/^cit_/.test(n)){const h=Math.abs(Math.sin(d.x*91.7+d.y*37.3+d.z*53.9))*43758.5%1,L=d.x<.38&&h>.55?[EYL.BL,EYL.GR,EYL.GY]:[EYL.DB,EYL.BR,EYL.BR,EYL.AM];c=L[Math.floor(h*97)%L.length]}U.eyC.value.fromArray(c)}}
   Object.assign(sh.uniforms,U)}
 const CHRGL=`#define CHR
-varying vec3 vEP;varying vec3 vEN;uniform vec4 eyE[2];uniform vec3 eyC;
+varying vec3 vEP;varying vec3 vEN;uniform vec4 eyE[2];uniform vec3 eyC;uniform vec4 fcA,fcB,fcM;/* fcA: lids, inner brow, outer brow, smile; fcB: mouth open, gaze x, gaze y, squint; fcM: how far down the mouth is, skin */
 float cn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 b=fract(sin(a)*43758.5453),c=fract(sin(a+113.)*43758.5453);vec4 d=mix(b,c,f.z);return mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);}
 float cGG(vec3 n,vec3 v,vec3 l,float ro,float f0){vec3 h=normalize(v+l);float a=ro*ro,a2=a*a,nh=max(dot(n,h),0.),nv=max(dot(n,v),.06),nl=max(dot(n,l),0.),d=nh*nh*(a2-1.)+1.,k=a*.5;return nl*a2/(3.14159*d*d)/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*(f0+(1.-f0)*pow(1.-clamp(dot(v,h),0.,1.),5.));}
 `;
@@ -32,11 +32,23 @@ const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,leng
      float ins=1.-smoothstep(.94,1.02,r);float sc=max(w,ins*(1.-cSk));if(sc<.01)continue;
      vec3 wh=mix(vec3(.62,.585,.55),vec3(.56,.40,.36),smoothstep(1.15,2.0,abs(q.x))*.75);wh*=(1.-.45*smoothstep(.35,1.25,q.y))*(1.-.22*smoothstep(1.,2.,r));
      wh*=1.-.05*cn3(vec3(q*5.,2.));
-     vec2 vd=vec2(dot(V,Tx),dot(V,Ty)),q2=q-vd*.20*(1.-min(r*r,1.));float r2_=length(q2);vec2 an2=q2/max(r2_,1e-3);
+     vec2 qg=q-fcB.yz*vec2(.44,.30);float rg_=length(qg);ins=1.-smoothstep(.94,1.02,rg_);vec2 vd=vec2(dot(V,Tx),dot(V,Ty)),q2=qg-vd*.20*(1.-min(rg_*rg_,1.));float r2_=length(q2);vec2 an2=q2/max(r2_,1e-3);
      float fb=cn3(vec3(an2*9.,r2_*1.6))*.55+cn3(vec3(an2*21.,r2_*2.6+4.))*.45,co=.47+.05*(cn3(vec3(an2*5.,9.))-.5);
      vec3 ir=eyC*(.45+1.25*fb*fb*1.5);ir=mix(ir,eyC*vec3(1.7,1.25,.75)*(.6+.8*fb),(1.-smoothstep(co,co+.20,r2_))*.5);
      ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.70*smoothstep(.72,1.,r2_);ir=mix(vec3(.006),ir,smoothstep(.42,.48,r2_));ir*=1.-.48*smoothstep(.15,.95,q.y);
-     a=mix(a,mix(wh,ir,ins),sc);cSc=max(cSc,sc);cIr=max(cIr,ins*(1.-cSk));cNe=normalize(N+(Tx*q.x+Ty*q.y)*mix(.16,.42,ins));cSk*=1.-sc;cHa*=1.-sc;}
+     a=mix(a,mix(wh,ir,ins),sc);
+     // lids: the upper one comes down in a curve with its lashes, the lower one comes up a little to meet it
+     float bl=clamp(fcA.x+fcB.w*.30,0.,1.),lu=mix(1.55,-.80,bl)-.16*q.x*q.x,ll=mix(-1.9,-.98,clamp(fcA.x*.9+fcB.w*.55,0.,1.))+.10*q.x*q.x,ld=bl<.01?0.:max(smoothstep(lu-.07,lu+.07,q.y),1.-smoothstep(ll-.07,ll+.07,q.y))*sc;
+     #if defined(DYS) && !defined(USE_INSTANCING)
+     vec3 lc=pow(dySkin(dyK.x),vec3(2.2));
+     #else
+     vec3 lc=fcM.yzw;
+     #endif
+     lc*=.86-.10*smoothstep(lu+.5,lu,q.y);float la=exp(-(q.y-lu)*(q.y-lu)/.012)*smoothstep(.02,.12,bl)*sc;a=mix(a,lc,ld);a=mix(a,vec3(.035,.022,.018),la*.85);
+     cSc=max(cSc,sc*(1.-ld));cIr=max(cIr,ins*(1.-cSk)*(1.-ld));cNe=normalize(N+(Tx*q.x+Ty*q.y)*mix(.16,.42,ins*(1.-ld)));cSk=max(cSk*(1.-sc),ld);cHa*=1.-sc;}
+    // an open mouth: dark, the upper teeth, the tongue
+    if(fcB.x>.03&&vEN.z>0.){vec2 M_=(eyE[0].xy+eyE[1].xy)*.5,x_=eyE[1].xy-eyE[0].xy;float D_=length(x_)*.5;x_/=max(D_*2.,1e-4);vec2 q=vec2(dot(vEP.xy-M_,x_),dot(vEP.xy-M_,vec2(-x_.y,x_.x)))/max(D_,1e-4);float o=fcB.x,h=.05+.15*o,w=.30+.06*fcA.w-.07*o,y=q.y+fcM.x+h*.22-.10*fcA.w*q.x*q.x/(w*w);float e=q.x*q.x/(w*w)+y*y/(h*h),k=1.-smoothstep(.82,1.12,e);
+     if(k>.0){vec3 c=vec3(.055,.014,.013);c=mix(c,vec3(.52,.49,.43),smoothstep(h*.30,h*.48,y)*smoothstep(.15,.4,o));c=mix(c,vec3(.30,.075,.068),(1.-smoothstep(-h*.55,-h*.25,y))*.9);a=mix(a,c,k);a=mix(a,vec3(.30,.10,.085),(smoothstep(.72,1.,e)-smoothstep(1.05,1.45,e))*.0);cSk*=1.-k*.6;cHa*=1.-k;}}
     if(!(dot(a,vec3(1.))<1e3&&dot(cNe,cNe)<4.)){a=a0_;cNe=N;cSc=cIr=0.;}
     cHa*=1.-cSk;}
    float cCl=(1.-cSk)*(1.-cHa)*(1.-cSc);
@@ -63,7 +75,15 @@ function illuPatch(m){if(m&&m.userData.illu&&m.userData.illuOwn!==m.uuid){m.user
   const prev=m.onBeforeCompile&&m.onBeforeCompile.il?m.onBeforeCompile.il[0]:m.onBeforeCompile,pk=m.customProgramCacheKey&&m.customProgramCacheKey.il?m.customProgramCacheKey.il[0]:m.customProgramCacheKey;
   m.userData.illuK={value:illuKind(m)};m.userData.illuAvg=m.userData.illuAvg||{value:new THREE.Vector3(-1,0,0)};m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.illuU=ILLUU;if(PRO&&!LITE)Object.assign(sh.uniforms,FSH.u);sh.uniforms.mdS=MDLU.s;sh.uniforms.mdC=MDLU.c;sh.uniforms.mdK=MDLU.k;if(ILLU>1){sh.uniforms.giT=LUXU.t;sh.uniforms.giO=LUXU.o;sh.uniforms.giN=LUXU.n;sh.uniforms.giC=LUXU.c;sh.uniforms.giW=LUXU.w;sh.uniforms.giA=LUXU.a}sh.uniforms.burnC=BURNU.c;sh.uniforms.burnK=BURNU.k;sh.uniforms.burnN=BURNU.n;sh.uniforms.illuCh={value:m.userData.dy||m.userData.cp?1:0};sh.uniforms.illuAvg=m.userData.illuAvg;if(m.userData.fig)chrUni(m,sh);sh.uniforms.illuK=m.userData.illuK=m.userData.illuK||{value:0};
     if(sh.fragmentShader.indexOf("uniform float illuU")>=0)return;
-    const CH=m.userData.fig;sh.vertexShader=(CH?"#define CHR\nvarying vec3 vEP;varying vec3 vEN;uniform vec4 eyA;\n":"")+"varying vec3 vIW;varying vec3 vIN;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
+    const CH=m.userData.fig;sh.vertexShader=(CH?"#define CHR\nvarying vec3 vEP;varying vec3 vEN;uniform vec4 eyA,eyE[2],fcA,fcB,fcM;\n":"")+"varying vec3 vIW;varying vec3 vIN;\n"+sh.vertexShader.replace("#include <begin_vertex>",CH?`#include <begin_vertex>
+{// the face moves: brows, cheeks, the corners of the mouth, the jaw. Everything is measured from the eyes, so it fits every face
+ vec3 p_=position*eyA.x+eyA.yzw;vec2 M_=(eyE[0].xy+eyE[1].xy)*.5,x_=eyE[1].xy-eyE[0].xy;float D_=length(x_)*.5;if(D_>.02&&D_<.4){x_/=D_*2.;vec2 y_=vec2(-x_.y,x_.x),q=vec2(dot(p_.xy-M_,x_),dot(p_.xy-M_,y_))/D_;
+  if(abs(q.x)<2.2&&q.y>-3.2&&q.y<1.8&&normal.z>0.){float f_=smoothstep(.05,.35,normal.z),a_=abs(q.x),s_=sign(q.x),m_=fcM.x;vec3 v_=vec3(0.);
+   float b=smoothstep(.34,.70,q.y)*(1.-smoothstep(1.25,1.8,q.y)),i=exp(-(a_-.55)*(a_-.55)/.14),o=exp(-(a_-1.35)*(a_-1.35)/.18);v_.y+=b*(i*fcA.y+o*fcA.z)*.20;v_.x-=s_*b*i*max(0.,-fcA.y)*.09;
+   float c=exp(-(a_-.46)*(a_-.46)/.055-(q.y+m_)*(q.y+m_)/.045);v_.y+=fcA.w*.13*c;v_.x+=s_*fcA.w*.055*c;
+   float k=exp(-(a_-.90)*(a_-.90)/.12-(q.y+.66)*(q.y+.66)/.055)*max(0.,max(fcA.w,fcB.w*.6));v_.y+=.075*k;v_.z+=.05*k;
+   float j=smoothstep(-m_+.03,-m_-.30,q.y)*(1.-smoothstep(.85,1.55,a_))*(1.-smoothstep(-m_-1.0,-m_-1.7,q.y));v_.y-=fcB.x*.24*j;
+   transformed+=(vec3(x_,0.)*v_.x+vec3(y_,0.)*v_.y+vec3(0.,0.,v_.z))*D_/eyA.x*f_;}}}`:"#include <begin_vertex>").replace("#include <project_vertex>",`#include <project_vertex>
  {vec4 iw=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  iw=instanceMatrix*iw;

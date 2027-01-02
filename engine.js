@@ -532,7 +532,9 @@ function placeGLB(url,x,y,z,ry,sc,o){o=o||{};const root=new THREE.Group();root.p
     if(blobs.length)leafBlobs(blobs);if(o.done)o.done(root)});
   return root}
 // Where the painted iris sits in each face: [colour, the figure's own points -> metres, x y z r of both eyes]. Found by test pictures of every face from the front.
-const EYT={c2_abubakr:["DB",[0.7,0,0.7,0],[-0.0864,1.0328,0.1889,0.0273,0.0687,1.0481,0.1876,0.0284]],
+const EYT={pl_boy:["GY",[.65,0,.65,0],[-.0802,.9739,-.0029,.0246,.0761,.9758,-.0063,.0246]],
+pl_girl:["BR",[.65,0,.65,0],[-.0795,.9253,.1898,.0277,.0775,.9262,.1841,.0277]],
+c2_abubakr:["DB",[0.7,0,0.7,0],[-0.0864,1.0328,0.1889,0.0273,0.0687,1.0481,0.1876,0.0284]],
 c2_bai:["DB",[0.69851,0,0.69851,0.00069],[-0.0903,0.9653,-0.0768,0.03,0.0825,0.9653,-0.0623,0.03]],
 c2_envoy:["BL",[0.68437,0.014377,0.098989,-0.039003],[-0.0859,0.5509,0.1661,0.0282,0.1132,0.5509,0.1661,0.0282]],
 c2_hamann:["BR",[0.67831,-0,0.67831,-0.063354],[-0.1149,1.0222,0.0654,0.0149,0.0892,1.0329,0.04,0.0149]],

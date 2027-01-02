@@ -98,8 +98,10 @@ function plRingTick(dt){for(const r of PLY.R.slice()){r.s=Math.min(1,r.s+dt*3);c
     for(let n=0;n<4;n++){const q=PLY.R.find(q=>q!==r&&q.bx&&!q.no&&PLY.R.indexOf(q)<PLY.R.indexOf(r)&&Math.abs(q.bx[0]-X)<q.bx[2]+w&&Y>q.bx[1]-q.bx[3]-3&&Y-h<q.bx[1]+3);if(!q)break;Y=q.bx[1]-q.bx[3]-6}
     r.bx=[X,Y,w,h];r.el.style.transform=`translate(${X.toFixed(0)}px,${Y.toFixed(0)}px) translate(-50%,-100%)`}else r.bx=null;if(r.f>=1&&!r.dn){r.dn=1;r.cb(r)}}}
 // the answers lie in front of you, fanned out round the one who asks
+// and never inside a wall or behind one: if the way there is shut, the nearest open place round you is taken
+function plSpot(x,z,j){const free=(x,z)=>{for(let k=1;k<=6;k++)if(blocked(st.px+(x-st.px)*k/6,st.pz+(z-st.pz)*k/6))return false;return PLY.R.every(r=>Math.hypot(r.x-x,r.z-z)>1.45)};if(blocked(st.px,st.pz)||free(x,z))return[x,z];const a0=Math.atan2(x-st.px,z-st.pz);for(const R of[1.7,1.35,2.2,2.8])for(let k=1;k<=12;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.5,X=st.px+Math.sin(a)*R,Z=st.pz+Math.cos(a)*R;if(free(X,Z))return[X,Z]}return[x,z]}
 function plFan(x,z,L,cb){plClear();const dx=x-st.px,dz=z-st.pz,l=Math.hypot(dx,dz)||1,f=[dx/l,dz/l],n=L.length,S=n>2?[[-1.5,1.05],[0,1.9],[1.5,1.05]]:n>1?[[-1.2,1.3],[1.2,1.3]]:[[0,1.6]];PLY.face=[x,z,2.4];
-  L.map((l,i)=>[l,i]).sort((a,b)=>hSeed(hday()+a[0][0]+st.sc)-hSeed(hday()+b[0][0]+st.sc)).forEach(([l,i],j)=>{const [a,b]=S[j]||S[0];plRing(st.px+f[0]*b-f[1]*a,st.pz+f[1]*b+f[0]*a,l[0],{l,i,cb})});PLY.lock=.5}
+  L.map((l,i)=>[l,i]).sort((a,b)=>hSeed(hday()+a[0][0]+st.sc)-hSeed(hday()+b[0][0]+st.sc)).forEach(([l,i],j)=>{const [a,b]=S[j]||S[0];const q=plSpot(st.px+f[0]*b-f[1]*a,st.pz+f[1]*b+f[0]*a,j);plRing(q[0],q[1],l[0],{l,i,cb})});PLY.lock=.5}
 // the picture turns to whoever is speaking, as long as you are not turning it yourself
 function plFace(dt){const F=PLY.face;if(!F)return;if((F[2]-=dt)<=0||look&&look.id!=null){PLY.face=null;return}if(!input.mx&&!input.mz&&!walkTo){const e=Math.atan2(F[0]-st.px,F[1]-st.pz)-facing;facing+=Math.atan2(Math.sin(e),Math.cos(e))*Math.min(1,dt*8)}const w=Math.atan2(-(F[0]-st.px),-(F[1]-st.pz))-st.yaw+.2;st.yaw+=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*4)}
 // ---- an idea, as a card that turns up and goes into your head ----

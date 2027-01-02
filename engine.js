@@ -2097,6 +2097,8 @@ function cullTick(){ilTick();airTick(Math.min(.1,Math.max(0,(performance.now()-(
 // ======================= STONE =======================
 // Walls and floors laid stone by stone in Blender (blender/west.py) carry their colour and their shade in the points. What is finer than a stone is drawn here by the
 // pixel, in metres of the world, so that no two stones are alike: grain, pits, rain streaks, damp at the foot. It fades out before it can flicker.
+// one sum that cannot be done (a wall seen exactly edge on, a normal without length) must not become a black hole that the blur then spreads
+{const C=THREE.ShaderChunk;C.output_fragment="if(!(dot(outgoingLight,vec3(1.))<1e5))outgoingLight=dot(diffuseColor.rgb,vec3(1.))<1e3?diffuseColor.rgb*.45:vec3(.2);outgoingLight=max(outgoingLight,vec3(0.));\n"+C.output_fragment;C.normal_fragment_begin+="\nif(!(dot(normal,normal)>.5))normal=geometryNormal=vec3(0.,0.,1.);\n"}
 const RELP={// grain, pits, streaks, damp, roughness, metal
   r_stone:[1,1,1,1,.93,0],r_carve:[.55,.5,.8,.5,.86,0],r_brick:[.7,.35,.5,.3,.92,0],r_mortar:[1,.2,.6,.6,.98,0],r_earth:[1.25,.7,1.2,1.2,.98,0],r_pave:[.6,.6,0,0,.74,0],r_dust:[1.2,0,0,0,1,0],r_wood:[.25,0,.5,.8,.66,0],r_iron:[.25,.1,.3,0,.52,.75],r_lime:[.8,.25,1.1,1.6,.94,0],r_tile:[.5,.3,.8,0,.84,0],r_leaf:[0,0,0,0,.62,0],r_flower:[0,0,0,0,.6,0],r_glass:[0,0,0,0,.10,0],r_red:[.6,.2,.8,1,.9,0],r_cloth:[.3,0,.3,0,.95,0],r_gold:[.2,0,.2,0,.3,1],r_orange:[.15,0,0,0,.5,0],r_sack:[1.1,0,.3,.3,.97,0],r_wick:[.6,0,.2,.2,.9,0],r_grain:[1.4,.3,0,0,.95,0],r_olive:[.1,0,0,0,.35,0],r_soot:[.6,0,0,0,1,0],r_water:[0,0,0,0,.06,0]};
 // PC: the finest layer is no longer drawn but scanned: real stone, plaster, clay and wood (tools/scans.py), in two stacks of pictures. layer, size in the world, colour, relief, second layer for the broad stains
@@ -2130,7 +2132,7 @@ float a=relN(P*1.1+3.),b=relN(P*4.7);float c=relN(P*17.),d=0.,e=0.;
 d=relN(P*46.);e=relN(P*118.);
 #endif
 c=mix(.5,c,f1);d=mix(.5,d,f2);e=mix(.5,e,f3);
-float up=abs(normalize(cross(dFdx(relP),dFdy(relP))).y);float wall_=1.-smoothstep(.35,.8,up);
+float up=abs((cross(dFdx(relP),dFdy(relP))/max(length(cross(dFdx(relP),dFdy(relP))),1e-10)).y);float wall_=1.-smoothstep(.35,.8,up);
 float pit=relA.y*f1*(1.-smoothstep(.16,.27,relN(P*11.+9.)))*smoothstep(.42,.62,b);
 float st=relN(vec3(relP.x*2.6,relP.y*.22,relP.z*2.6))*.65+relN(vec3(relP.x*7.,relP.y*.5,relP.z*7.))*.35;st=smoothstep(.50,.78,st)*relA.z*wall_;
 float dm=relA.w*wall_*(1.-smoothstep(.0,1.25+.9*a,relP.y));
@@ -2138,14 +2140,14 @@ float k=(.70+.34*a+.26*b)*(.84+.32*c)*(1.+relA.x*((d-.5)*.34+(e-.5)*.30));k*=1.-
 diffuseColor.rgb*=k;diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.62,.54),clamp(dm,0.,1.)*.75);float gl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(gl)*vec3(1.02,1.,.95),st*.35+.18*smoothstep(.55,.8,b)*relA.x*(1.-relW));
 relH=relA.x*(b*.016+c*.0085*f1+d*.0034*f2+e*.0014*f3)-pit*.013;
 #ifdef SCAN
-if(scOn>.5){vec3 gn=normalize(cross(dFdx(relP),dFdy(relP)));diffuseColor.rgb=diffuseColor.rgb/max(k,.2)*(.80+.24*a+.10*b)*(1.-st*.28);scan(relP,gn);diffuseColor.rgb*=scD;relH=relA.x*b*.010;}
+if(scOn>.5){vec3 gn=cross(dFdx(relP),dFdy(relP));gn=dot(gn,gn)>1e-20?normalize(gn):vec3(0.,1.,0.);diffuseColor.rgb=diffuseColor.rgb/max(k,.2)*(.80+.24*a+.10*b)*(1.-st*.28);scan(relP,gn);diffuseColor.rgb*=scD;relH=relA.x*b*.010;}
 #endif
 }`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
 #ifdef SCAN
 if(scR>=0.)roughnessFactor=clamp(mix(roughnessFactor,scR,.65),.28,1.);
 #endif`)
      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=normalize(abs(d)*normal-gr*.9);}
+{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=(abs(d)>1e-16?normalize(abs(d)*normal-gr*.9):normal);}
 #ifdef SCAN
 {float fa=1.-smoothstep(.02,.10,length(fwidth(relP)));normal=normalize(normal+(viewMatrix*vec4(scG,0.)).xyz*fa);}
 #endif`)};
@@ -6187,7 +6189,7 @@ function farGo(){const F=FAR[ERA.key];if(PRO&&FARN[ERA.key]){F.n=950;F.r=[4,235]
   for(const[x,z]of C){if(k>=F.n)break;const st=sp<20&&(Math.round(x/sp)%5===0||Math.round(z/sp)%6===0);if(st)continue;if(!free(x,z,4))continue;const y=hy(x,z);if(y>26)continue;const n=names[rn()*names.length|0],face=Math.abs(x)>Math.abs(z)?(x>0?-1:1)*Math.PI/2:z>0?Math.PI:0;if(NR&&out(x,z)<NR.r&&y<.6){const m=NR.h[k%NR.h.length];(NL[m]=NL[m]||[]).push([x,y-.05,z,face+(rn()<.3?Math.PI/2:0),1,1,1]);mark(x-4,x+4,z-4,z+4);k++;continue}(L[n]=L[n]||[]).push([x,y-.5,z,face+(rn()-.5)*(sp>20?1.5:.08)+(rn()<.25?Math.PI/2:0),K*(.9+rn()*.25)]);mark(x-4,x+4,z-4,z+4);k++}
   if(F.tr)for(let i=0,TQ=NR?900:260,TW=NR?235:150;i<TQ;i++){const x=B[0]-TW+rn()*(B[1]-B[0]+TW*2),z=B[2]-TW+rn()*(B[3]-B[2]+TW*2),e=out(x,z);if(e<34||!free(x,z,0))continue;const y=hy(x,z);if(y>34)continue;if(NR&&NT.length<NR.tn&&y<.6)NT.push([x,y,z,rn()*6.28,NR.ts*(.8+.5*rn()),NR.ts*(.85+.5*rn()),NR.ts*(.8+.5*rn())]);else T.push([x,y,z,.8+rn()*1.1])}for(const n in NL)instGLB(n,NL[n]);if(NT.length)instGLB(NR.t,NT);if(NR)IL.late=1;
   for(const n in L)loadGLB("m/far_"+n+".glb").then(s=>{s.updateMatrixWorld(true);s.traverse(m=>{if(!m.isMesh)return;const I=new THREE.InstancedMesh(m.geometry,farMat(m.material),L[n].length),A=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),c=new THREE.Color();L[n].forEach((e,i)=>{A.compose(new THREE.Vector3(e[0],e[1],e[2]),q.setFromAxisAngle(Y,e[3]),new THREE.Vector3(e[4],e[4],e[4])).multiply(m.matrixWorld);I.setMatrixAt(i,A);const v=.88+((i*7919)%23)/95;I.setColorAt(i,c.setRGB(v,v*(1-((i*31)%7)/90),v*(1-((i*17)%9)/60)))});I.receiveShadow=false;I.castShadow=false;I.frustumCulled=false;I.raycast=()=>{};I.userData.noBatch=1;scene.add(I)})});
-  if(T.length){const g=new THREE.IcosahedronGeometry(2.1,1),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),v=1+Math.sin(x*3.1+y*2.3)*.12+Math.sin(z*4.2)*.1;P.setXYZ(i,x*v,y*v+3.1,z*v)}g.computeVertexNormals();const m=mat(NR?0x263619:0x5f9a3e,.9),I=new THREE.InstancedMesh(g,m,T.length),A=new THREE.Matrix4(),c=new THREE.Color();T.forEach((e,i)=>{A.makeScale(e[3],e[3]*(.9+(i%5)*.09),e[3]);A.setPosition(e[0],e[1],e[2]);I.setMatrixAt(i,A);I.setColorAt(i,NR&&ERA.key!=='cordoba'?c.setHSL(.2+(i%7)*.008,.3,.34+(i%5)*.03):c.setHSL(.24+(i%7)*.008,.5,.75+(i%5)*.05))});I.frustumCulled=false;I.raycast=()=>{};I.userData.noBatch=1;scene.add(I)}}
+  if(T.length){const g=new THREE.IcosahedronGeometry(2.1,1),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),v=1+Math.sin(x*3.1+y*2.3)*.12+Math.sin(z*4.2)*.1;P.setXYZ(i,x*v,y*v+3.1,z*v)}g.computeVertexNormals();const m=mat(NR?0x263619:0x5f9a3e,.9),I=new THREE.InstancedMesh(g,m,T.length),A=new THREE.Matrix4(),c=new THREE.Color();T.forEach((e,i)=>{A.makeScale(e[3],e[3]*(.9+(i%5)*.09),e[3]);A.setPosition(e[0],e[1],e[2]);I.setMatrixAt(i,A);I.setColorAt(i,PRO&&ERA.key!=='cordoba'?c.setHSL(.2+(i%7)*.008,.3,.34+(i%5)*.03):c.setHSL(.24+(i%7)*.008,.5,.75+(i%5)*.05))});I.frustumCulled=false;I.raycast=()=>{};I.userData.noBatch=1;scene.add(I)}}
 const _fm={};function farMat(s){if(_fm[s.name])return _fm[s.name];const m=mat(0xffffff,s.roughness);m.color.copy(s.color);if(PRO&&FARN[ERA.key]&&/tile|roof/.test(s.name))m.color.setRGB(...(FARN[ERA.key].roof||[.21,.12,.08]));m.side=THREE.DoubleSide;m.vertexColors=true;m.userData.noPhoto=1;m.polygonOffset=s.name==="f_glass"||s.name==="f_wood";m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2;return _fm[s.name]=m}
 // a painted panorama all the way round, where there is one (m/pano_<age>.webp, eight times as wide as high, the horizon half way up). It lies outside everything that can be walked to
 // for the PC version: the land worked out from its own shape (tools/land.c), north in the middle

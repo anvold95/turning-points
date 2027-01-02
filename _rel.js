@@ -1,6 +1,8 @@
 // ======================= STONE =======================
 // Walls and floors laid stone by stone in Blender (blender/west.py) carry their colour and their shade in the points. What is finer than a stone is drawn here by the
 // pixel, in metres of the world, so that no two stones are alike: grain, pits, rain streaks, damp at the foot. It fades out before it can flicker.
+// one sum that cannot be done (a wall seen exactly edge on, a normal without length) must not become a black hole that the blur then spreads
+{const C=THREE.ShaderChunk;C.output_fragment="if(!(dot(outgoingLight,vec3(1.))<1e5))outgoingLight=dot(diffuseColor.rgb,vec3(1.))<1e3?diffuseColor.rgb*.45:vec3(.2);outgoingLight=max(outgoingLight,vec3(0.));\n"+C.output_fragment;C.normal_fragment_begin+="\nif(!(dot(normal,normal)>.5))normal=geometryNormal=vec3(0.,0.,1.);\n"}
 const RELP={// grain, pits, streaks, damp, roughness, metal
   r_stone:[1,1,1,1,.93,0],r_carve:[.55,.5,.8,.5,.86,0],r_brick:[.7,.35,.5,.3,.92,0],r_mortar:[1,.2,.6,.6,.98,0],r_earth:[1.25,.7,1.2,1.2,.98,0],r_pave:[.6,.6,0,0,.74,0],r_dust:[1.2,0,0,0,1,0],r_wood:[.25,0,.5,.8,.66,0],r_iron:[.25,.1,.3,0,.52,.75],r_lime:[.8,.25,1.1,1.6,.94,0],r_tile:[.5,.3,.8,0,.84,0],r_leaf:[0,0,0,0,.62,0],r_flower:[0,0,0,0,.6,0],r_glass:[0,0,0,0,.10,0],r_red:[.6,.2,.8,1,.9,0],r_cloth:[.3,0,.3,0,.95,0],r_gold:[.2,0,.2,0,.3,1],r_orange:[.15,0,0,0,.5,0],r_sack:[1.1,0,.3,.3,.97,0],r_wick:[.6,0,.2,.2,.9,0],r_grain:[1.4,.3,0,0,.95,0],r_olive:[.1,0,0,0,.35,0],r_soot:[.6,0,0,0,1,0],r_water:[0,0,0,0,.06,0]};
 // PC: the finest layer is no longer drawn but scanned: real stone, plaster, clay and wood (tools/scans.py), in two stacks of pictures. layer, size in the world, colour, relief, second layer for the broad stains
@@ -34,7 +36,7 @@ float a=relN(P*1.1+3.),b=relN(P*4.7);float c=relN(P*17.),d=0.,e=0.;
 d=relN(P*46.);e=relN(P*118.);
 #endif
 c=mix(.5,c,f1);d=mix(.5,d,f2);e=mix(.5,e,f3);
-float up=abs(normalize(cross(dFdx(relP),dFdy(relP))).y);float wall_=1.-smoothstep(.35,.8,up);
+float up=abs((cross(dFdx(relP),dFdy(relP))/max(length(cross(dFdx(relP),dFdy(relP))),1e-10)).y);float wall_=1.-smoothstep(.35,.8,up);
 float pit=relA.y*f1*(1.-smoothstep(.16,.27,relN(P*11.+9.)))*smoothstep(.42,.62,b);
 float st=relN(vec3(relP.x*2.6,relP.y*.22,relP.z*2.6))*.65+relN(vec3(relP.x*7.,relP.y*.5,relP.z*7.))*.35;st=smoothstep(.50,.78,st)*relA.z*wall_;
 float dm=relA.w*wall_*(1.-smoothstep(.0,1.25+.9*a,relP.y));
@@ -42,14 +44,14 @@ float k=(.70+.34*a+.26*b)*(.84+.32*c)*(1.+relA.x*((d-.5)*.34+(e-.5)*.30));k*=1.-
 diffuseColor.rgb*=k;diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.62,.54),clamp(dm,0.,1.)*.75);float gl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(gl)*vec3(1.02,1.,.95),st*.35+.18*smoothstep(.55,.8,b)*relA.x*(1.-relW));
 relH=relA.x*(b*.016+c*.0085*f1+d*.0034*f2+e*.0014*f3)-pit*.013;
 #ifdef SCAN
-if(scOn>.5){vec3 gn=normalize(cross(dFdx(relP),dFdy(relP)));diffuseColor.rgb=diffuseColor.rgb/max(k,.2)*(.80+.24*a+.10*b)*(1.-st*.28);scan(relP,gn);diffuseColor.rgb*=scD;relH=relA.x*b*.010;}
+if(scOn>.5){vec3 gn=cross(dFdx(relP),dFdy(relP));gn=dot(gn,gn)>1e-20?normalize(gn):vec3(0.,1.,0.);diffuseColor.rgb=diffuseColor.rgb/max(k,.2)*(.80+.24*a+.10*b)*(1.-st*.28);scan(relP,gn);diffuseColor.rgb*=scD;relH=relA.x*b*.010;}
 #endif
 }`).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
 #ifdef SCAN
 if(scR>=0.)roughnessFactor=clamp(mix(roughnessFactor,scR,.65),.28,1.);
 #endif`)
      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=normalize(abs(d)*normal-gr*.9);}
+{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 gr=sign(d)*(dFdx(relH)*r1+dFdy(relH)*r2);normal=(abs(d)>1e-16?normalize(abs(d)*normal-gr*.9):normal);}
 #ifdef SCAN
 {float fa=1.-smoothstep(.02,.10,length(fwidth(relP)));normal=normalize(normal+(viewMatrix*vec4(scG,0.)).xyz*fa);}
 #endif`)};

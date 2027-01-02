@@ -134,7 +134,7 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
   // the Kneiphof as Merian drew it (1652): a long island packed with gabled merchants' houses on both sides of the Langgasse, a cross street, the cathedral at the east end
   {const hc=[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a];let k=0;const H=(x,z,rot,w)=>{k++;bldg({x,z,rot,w:w||5.9,d:7.4,floors:k%3?4:3,style:"hansa",col:hc[k%5],sides:false});const a=Math.abs(Math.sin(rot))>.5;addBox(x-(a?3.7:3),x+(a?3.7:3),z-(a?3:3.7),z+(a?3:3.7))};
    // the Langgasse runs north-south from the Kraemer to the Gruene bridge, the Schmiedegasse from the Schmiede to the Koettel bridge; two more lanes west of them
-   for(const z of [-33,-39.2,-45.4,-51.6,-63.4,-69.6,-75.8,-82])for(const [x,r] of [[37,-1],[25,1],[15.6,-1],[55,1],[67,-1],[79,1],[91,-1],[43.9,1]])H(x,z,r*Math.PI/2);
+   for(const z of [-33,-39.2,-45.4,-51.6,-63.4,-69.6,-75.8,-82])for(const [x,r] of [[37,-1],[25,1],[15.6,-1],[55,1],[67,-1],[79,1],[91,-1],[44.7,1]])H(x,z,r*Math.PI/2);
    for(const z of [-32.7,-39,-77,-83])H(2.4,z,Math.PI/2);for(const x of [-6,-12.4,-18.8,-25.2,-31.6,-38,-44.4,-50.4]){H(x,-33.2,Math.PI);H(x,-82.4,0)}
    const lane=(x0,x1,z0,z1)=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M.path);g.rotation.x=-Math.PI/2;g.position.set((x0+x1)/2,0.02,(z0+z1)/2);g.receiveShadow=true;scene.add(g)};lane(29.2,32.8,-85.6,-29.4);lane(7.2,10.8,-85.6,-29.4);lane(-54,98,-59.4,-55.6);lane(-12,46,-14,-9);
    for(const [x,z] of [[29.6,-48],[32.4,-70],[7.6,-46],[10.4,-74],[5,-66],[-20,-40.5],[-40,-76]])lamp(x,z);
@@ -148,7 +148,9 @@ return {key:"konigsberg",props:[],photoWalls:["brick","plaster","roof","slate"],
    for(const x of [40,46.6,53.2,59.8,66.4,73,79.6,-40,-46.6,-53.2,-59.8,-66.4,-83,-89.6]){H(x,-11.5,Math.PI,6.4);H(x,3,0,6.4);H(x,12.5,Math.PI,6.4)}}
   // Hanseatic brick gables around the square
   const cols=[0xb4603e,0xa65236,0xc0704a,0x9a4e34,0xc8805a];
-  for(let i=0;i<11;i++){const a=Math.PI*0.08+i/10*Math.PI*0.84;const x=Math.cos(a)*30,z=Math.sin(a)*24+2;if(z<-10)continue;bldg({x,z,rot:-a-Math.PI/2,w:rnd(6.2,7.4),d:9,floors:Math.random()<0.5?3:4,style:"hansa",col:cols[i%5],sides:false})}
+  {// round the south of the square, wall to wall: the fronts stand corner to corner on one curve, so that no house runs into the next
+   const A0=Math.PI*.065,A1=Math.PI*.935,F=a=>[Math.cos(a)*25.6,Math.sin(a)*19.6+2],nx=(a,w)=>{const p=F(a);let lo=a,hi=a+.8;for(let k=0;k<30;k++){const m=(lo+hi)/2,q=F(m);Math.hypot(q[0]-p[0],q[1]-p[1])<w?lo=m:hi=m}return lo},N=9;let lo=4,hi=10;for(let k=0;k<30;k++){const m=(lo+hi)/2;let a=A0;for(let i=0;i<N;i++)a=nx(a,m);a<A1?lo=m:hi=m}
+   let a=A0;for(let i=0;i<N;i++){const b=nx(a,lo),p=F(a),q=F(b),dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz),ox=dz/l,oz=-dx/l,D=9;/* outward */bldg({x:(p[0]+q[0])/2+ox*D/2,z:(p[1]+q[1])/2+oz*D/2,rot:Math.atan2(-ox,-oz),w:l-.06,d:D,floors:i%2?3:4,style:"hansa",col:cols[i%5],sides:false});a=b}}
   for(const sx of[-1,1])for(let k=0;k<3;k++){const x=sx*(32+k*0.2),z=-4-k*7;bldg({x,z,rot:sx>0?-Math.PI/2:Math.PI/2,w:6.8,d:9,floors:3,style:"hansa",col:cols[(k+2)%5],sides:false})}
   // the cathedral on the Kneiphof island across the river
   // (blender/kdom.py) 88.5 m long at 0.6: the west front faces the Schmiedegasse, the choir points east toward the Honey Bridge

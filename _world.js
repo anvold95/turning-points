@@ -286,11 +286,23 @@ function bareTree(x,z,s){const bm=barkMat();const base=new THREE.Matrix4().compo
 // classic street lamp
 const LAMPGLOW=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc070,emissiveIntensity:2.2,roughness:0.3});
 const LAMPS=[];
-function lamp(x,z,style){LAMPS.push([x,z,style==="modern"?5.3:3.4]);const base=new THREE.Matrix4().makeTranslation(x,0,z);
+// a street lantern: a cast post, a ladder bar, a frame of thin iron round four panes of glass, a roof with a vent, an oil burner inside
+const BRASSM=()=>BRASSM.m||(BRASSM.m=new THREE.MeshStandardMaterial({color:0x9a7434,roughness:.42,metalness:.6}));
+function lampGeo(){if(lampGeo.g)return lampGeo.g;const cat=L=>{const P=[],N=[],U=[];for(let g of L){g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(u?u.getX(i):0,u?u.getY(i):0)}}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));return g},
+  bar=(a,b,r,k)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),l=d.length(),g=new THREE.CylinderGeometry(r,r,l,k||6);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(A.x+d.x*l/2,A.y+d.y*l/2,A.z+d.z*l/2);return g},cyl=(r1,r0,h,y,k,q)=>{const g=new THREE.CylinderGeometry(r1,r0,h,k||12);if(q)g.rotateY(Math.PI/4);g.translate(0,y,0);return g},bx=(w,h,d,x,y,z)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);return g};
+  const I=[lathe([[.23,0],[.23,.07],[.19,.11],[.18,.34],[.20,.37],[.14,.44],[.095,.50],[.085,.92],[.115,.95],[.115,1.0],[.07,1.05],[.058,2.9],[.085,2.93],[.085,2.98],[.05,3.03],[.045,3.22],[.09,3.30],[.09,3.33],[0,3.33]],16),bar([-.30,2.96,0],[.30,2.96,0],.018),cyl(.028,.028,.05,2.96,8)];for(const s of[-1,1]){const e=new THREE.SphereGeometry(.032,8,6);e.translate(s*.30,2.96,0);I.push(e)}
+  const y0=3.42,y1=3.94,a=.125,b=.20;for(let k=0;k<8;k++){const t=k*Math.PI/4;I.push(bar([Math.cos(t)*.085,1.02,Math.sin(t)*.085].map((v,i)=>i===1?v:v*.72),[Math.cos(t)*.056,2.88,Math.sin(t)*.056],.009,4))}
+  for(const[x,z]of[[1,1],[1,-1],[-1,-1],[-1,1]]){I.push(bar([x*a,y0,z*a],[x*b,y1,z*b],.013),bar([x*.03,3.30,z*.03],[x*a,y0,z*a],.012))}
+  for(const[y,w,t]of[[y0,a,.026],[y1,b,.034]])for(const s of[-1,1])I.push(bx(w*2+t,t,t,0,y,s*w),bx(t,t,w*2+t,s*w,y,0));
+  for(const s of[-1,1]){const m=(a+b)/2,y=(y0+y1)/2;I.push(bar([0,y0,s*a],[0,y1,s*b],.007,4),bar([s*a,y0,0],[s*b,y1,0],.007,4))}
+  I.push(cyl(.10,.33,.16,4.03,4,1),cyl(.075,.075,.09,4.14,10),cyl(.02,.13,.09,4.22,10));{const e=new THREE.SphereGeometry(.035,10,8);e.translate(0,4.29,0);I.push(e)}
+  const gl=new THREE.CylinderGeometry(b*1.414-.008,a*1.414-.008,y1-y0,4,1,true);gl.rotateY(Math.PI/4);gl.translate(0,(y0+y1)/2,0);const fl=new THREE.SphereGeometry(.028,10,8);fl.scale(1,2.1,1);fl.translate(0,3.645,0);
+  return lampGeo.g={iron:cat(I),brass:cat([cyl(.05,.06,.07,3.475,12),cyl(.022,.03,.06,3.54,10),cyl(.034,.034,.012,3.565,12)]),glass:gl.toNonIndexed(),flame:fl,gm:new THREE.MeshStandardMaterial({color:0xcfe0e2,transparent:true,opacity:.20,roughness:.06,metalness:0,side:THREE.DoubleSide,depthWrite:false})}}
+function lamp(x,z,style){LAMPS.push([x,z,style==="modern"?5.3:3.4]);const base=new THREE.Matrix4().makeTranslation(x,0,z);let fl;
   if(style==="modern"){B(new THREE.CylinderGeometry(0.06,0.09,5.5,10),IRON,0,2.75,0,0,0,0,1,1,1,base);bbox(0.9,0.08,0.25,IRON,0.4,5.5,0,0,base);bbox(0.6,0.03,0.18,LAMPGLOW,0.5,5.45,0,0,base)}
-  else{B(lathe([[0.22,0],[0.2,0.25],[0.1,0.4],[0.09,0.9],[0.06,1.0],[0.06,3.2],[0.1,3.3],[0.12,3.4],[0,3.4]],12),IRON,0,0,0,0,0,0,1,1,1,base);
-    B(lathe([[0.12,0],[0.24,0.05],[0.2,0.6],[0.28,0.7],[0.0,0.95]],4),IRON,0,3.4,0,Math.PI/4,0,0,1,1,1,base);B(new THREE.CylinderGeometry(0.17,0.12,0.5,4),LAMPGLOW,0,3.72,0,Math.PI/4,0,0,1,1,1,base)}
+  else{const L=lampGeo();B(L.iron,IRON,0,0,0,0,0,0,1,1,1,base);B(L.brass,BRASSM(),0,0,0,0,0,0,1,1,1,base);const g=new THREE.Mesh(L.glass,L.gm);g.position.set(x,0,z);g.userData.noBatch=g.userData.noMap=1;g.renderOrder=2;g.raycast=()=>{};scene.add(g);fl=new THREE.Mesh(L.flame,LAMPGLOW);fl.position.set(x,0,z);fl.userData.noBatch=1;fl.visible=false;scene.add(fl)}
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.35}));gl.position.set(x+(style==="modern"?0.5:0),style==="modern"?5.4:3.75,z);gl.scale.set(1.6,1.6,1);scene.add(gl);
+  gl.visible=false;setTimeout(()=>{const on=LP.sun[1]<1.6;gl.visible=on;if(fl)fl.visible=on},0);// by day nobody has lit it
   colliders.circ.push([x,z,0.3])}
 
 // ---- distant terrain so the world doesn't end in a flat edge ----

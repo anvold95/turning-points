@@ -24,9 +24,9 @@ const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,leng
     cSk=max(dySk,cSk*.0);cHa=dyHa;
 #endif
     cHa=max(cHa,(1.-smoothstep(.16,.26,mx))*(1.-smoothstep(.0,.06,c.b-c.r)));
-    vec3 dx=dFdx(vIW),dy=dFdy(vIW);
+    // slopes are measured out here, before the loop: inside it a real graphics card may answer anything at all, and the eyes went black
+    vec3 dx=dFdx(vIW),dy=dFdy(vIW),a0_=a;vec2 ex_=dFdx(vEP.xy),ey_=dFdy(vEP.xy);vec3 r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1)<0.?-1.:1.;vec3 Tx=(r1*ex_.x+r2*ey_.x)*dt,Ty=(r1*ex_.y+r2*ey_.y)*dt;{float l1=length(Tx),l2=length(Ty);vec3 up_=abs(N.y)<.95?vec3(0.,1.,0.):vec3(0.,0.,1.);Tx=l1>1e-14?Tx/l1:normalize(cross(up_,N));Ty=l2>1e-14?Ty/l2:cross(N,Tx);}
     for(int i=0;i<2;i++){vec2 q=(vEP.xy-eyE[i].xy)/eyE[i].w;float r=length(q);if(r>2.3||vEN.z<0.)continue;
-     vec2 qx=dFdx(q),qy=dFdy(q);vec3 r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1);vec3 Tx=normalize((r1*qx.x+r2*qy.x)*sign(dt)),Ty=normalize((r1*qx.y+r2*qy.y)*sign(dt));
      float w=(1.-cSk)*smoothstep(.55,.72,mn)*(1.-smoothstep(.12,.22,sa));
      // the white is a ball, not paper: a little blood in the corners, dimmer under the lid and towards the sides
      float ins=1.-smoothstep(.94,1.02,r);float sc=max(w,ins*(1.-cSk));if(sc<.01)continue;
@@ -37,11 +37,12 @@ const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,leng
      vec3 ir=eyC*(.45+1.25*fb*fb*1.5);ir=mix(ir,eyC*vec3(1.7,1.25,.75)*(.6+.8*fb),(1.-smoothstep(co,co+.20,r2_))*.5);
      ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.88*smoothstep(.66,.97,r2_);ir=mix(vec3(.006),ir,smoothstep(.47,.53,r2_));ir*=1.-.72*smoothstep(.0,.85,q.y);
      a=mix(a,mix(wh,ir,ins),sc);cSc=max(cSc,sc);cIr=max(cIr,ins*(1.-cSk));cNe=normalize(N+(Tx*q.x+Ty*q.y)*mix(.16,.42,ins));cSk*=1.-sc;cHa*=1.-sc;}
+    if(!(dot(a,vec3(1.))<1e3&&dot(cNe,cNe)<4.)){a=a0_;cNe=N;cSc=cIr=0.;}
     cHa*=1.-cSk;}
    float cCl=(1.-cSk)*(1.-cHa)*(1.-cSc);
    {float u=(vEP.x+vEP.z*.8)*900.,v=(vEP.y+vEP.z*.25)*900.,wv=sin(u)*sin(v);
     vec3 h=vec3(cn3(vEP*330.)*.00050*cFd+cn3(vEP*95.)*.0006,wv*.00042*cFd+cn3(vEP*vec3(34.,46.,34.))*.0050+cn3(vEP*110.)*.0009,cn3(vEP*vec3(210.,46.,210.))*.0016),mk=vec3(cSk,cCl,cHa);
-    vec3 dx=dFdx(vEP),wx=dFdx(vIW),wy=dFdy(vIW);h*=length(wx)/max(length(dx),1e-6);vec3 r1=cross(wy,N),r2=cross(N,wx);float dt=dot(wx,r1);vec3 gr=sign(dt)*(dot(dFdx(h),mk)*r1+dot(dFdy(h),mk)*r2);N=normalize(abs(dt)*N-gr*.9);if(cSc>.01)N=normalize(mix(N,cNe,cSc));
+    vec3 dx=dFdx(vEP),wx=dFdx(vIW),wy=dFdy(vIW);h*=length(wx)/max(length(dx),1e-6);vec3 r1=cross(wy,N),r2=cross(N,wx);float dt=dot(wx,r1);vec3 gr=sign(dt)*(dot(dFdx(h),mk)*r1+dot(dFdy(h),mk)*r2),n9=abs(dt)*N-gr*.9;float l9=length(n9);if(l9>1e-16&&l9<1e9)N=n9/l9;if(cSc>.01)N=normalize(mix(N,cNe,cSc));
     // blood lies nearer in some places; no skin is one colour
     float mo=cn3(vEP*26.)*.6+cn3(vEP*70.)*.4;a=mix(a,a*mix(vec3(1.10,.93,.88),vec3(.90,.98,1.0),mo)*.90,cSk);{float lk=dot(a,vec3(.3,.59,.11));a=mix(a,mix(vec3(lk),a,.80),cSk);}
     a*=1.+cCl*(wv*.14*cFd+(cn3(vEP*13.)-.5)*.16);a*=1.+cHa*(cn3(vEP*vec3(150.,26.,150.))-.5)*.7;}

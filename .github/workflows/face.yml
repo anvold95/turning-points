@@ -1,0 +1,19 @@
+name: A face on Windows graphics
+on:
+  workflow_dispatch:
+  push: { paths: [".github/workflows/face.yml"] }
+permissions: { contents: write }
+jobs:
+  face:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download apps -p TurningPoints-PC.zip && 7z x TurningPoints-PC.zip -oout > /dev/null
+          cp native/pc/main.js "out/The Turning Points/resources/app/main.js"
+          V=$(node -p "require('./out/The Turning Points/resources/app/package.json').version")
+          timeout 1500 "out/The Turning Points/The Turning Points.exe" --window --face --use-angle=d3d11-warp --ignore-gpu-blocklist 2>&1 | grep -a "FACE\|rror" | head -40
+          ls -la face.png && mv face.png "face_$V.png" && gh release upload apps "face_$V.png" --clobber

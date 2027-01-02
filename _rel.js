@@ -19,7 +19,7 @@ void scan(vec3 P,vec3 n){vec3 a=abs(n);vec2 u;vec3 t,b;if(a.y>a.x&&a.y>a.z){u=P.
 `;
 function relMat(m,q){if(m._rel)return m;m._rel=1;const p=q||RELP[m.name]||RELP.r_stone,wood=m.name==="r_wood"||p[6]?1:0;if(!q){m.vertexColors=true;m.roughness=p[4];m.metalness=p[5];m.envMapIntensity=p[5]?.7:.35;m.userData.noPhoto=1}if(LITE)return m;
   const o=m.onBeforeCompile,k0=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>"";
-  m.onBeforeCompile=(s,r)=>{if(o)o.call(m,s,r);s.uniforms.relA={value:new THREE.Vector4(p[0],p[1],p[2],p[3])};s.uniforms.relW={value:wood};const K=PRO&&SCNK(m.name,m);if(K){Object.assign(s.uniforms,{scA:SCNU.a,scB:SCNU.n,scOn:SCNU.on,scK:{value:new THREE.Vector4(K[0],K[1],K[2],K[3])},scL:{value:K[4]}})}const HK=K?'#define SCAN\n':'';
+  m.onBeforeCompile=(s,r)=>{if(o)o.call(m,s,r);s.uniforms.relA={value:new THREE.Vector4(p[0],p[1],p[2],p[3])};s.uniforms.relW={value:wood};const K=PRO&&(q&&q.k||SCNK(m.name,m));if(K){Object.assign(s.uniforms,{scA:SCNU.a,scB:SCNU.n,scOn:SCNU.on,scK:{value:new THREE.Vector4(K[0],K[1],K[2],K[3])},scL:{value:K[4]}})}const HK=K?'#define SCAN\n':'';
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 relP;").replace("#include <begin_vertex>","#include <begin_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nrelP=(modelMatrix*q).xyz;}");
     s.fragmentShader=HK+(PRO?"#define RELHI\n":"")+s.fragmentShader.replace("#include <common>",`#include <common>
 varying vec3 relP;uniform vec4 relA;uniform float relW;float relH;
@@ -53,7 +53,21 @@ if(scR>=0.)roughnessFactor=clamp(mix(roughnessFactor,scR,.65),.28,1.);
 #ifdef SCAN
 {float fa=1.-smoothstep(.02,.10,length(fwidth(relP)));normal=normalize(normal+(viewMatrix*vec4(scG,0.)).xyz*fa);}
 #endif`)};
-  m.customProgramCacheKey=()=>k0()+"rel2"+(PRO&&SCNK(m.name,m)?"s":"")+(PRO?1:0)+wood;return m}
+  m.customProgramCacheKey=()=>k0()+"rel2"+(PRO&&(q&&q.k||SCNK(m.name,m))?"s":"")+(PRO?1:0)+wood;return m}
 // in the PC version the older walls, columns and roofs get the same grain, rain and wear over their own colour
 const RELO={stone:[.8,.6,.7,.8],stone_light:[.7,.5,.7,.6],limestone:[.8,.6,.7,.8],brick_red:[.7,.4,.5,.4],brick:[.7,.4,.5,.4],marble:[.28,.12,.25,.5],marble_pink:[.28,.12,.25,.5],marble_grey:[.28,.12,.25,.5],plaster:[.8,.2,.9,1.1],tiles:[.6,.3,.7,0],wood:[.25,0,.4,.5,0,0,1],wood_dark:[.25,0,.4,.5,0,0,1],wood_light:[.25,0,.4,.5,0,0,1],clay:[.5,.3,.6,.5],terracotta:[.5,.3,.6,.5],earth_wall:[1.1,.6,1.1,1.1]};
 if(PRO){{const o=canonMat;canonMat=function(m){const r=o(m),p=RELO[r.name];if(p&&!r.transparent)relMat(r,p);return r}}{const o=plaster;plaster=function(c,q){return relMat(o(c,q),RELO.plaster)}}{const o=ashlar;ashlar=function(c,q){return relMat(o(c,q),RELO.stone)}}}
+
+// and the ground of the other towns: trodden earth, grit, flags and snow as they are in the scans, over the colour they have
+const RELG={earth:{p:[1.1,.5,0,0],k:[9,1.9,.95,1.15,5]},mud:{p:[1.1,.5,0,0],k:[9,1.9,.95,1.2,5]},gravel:{p:[.9,.3,0,0],k:[9,1.5,.9,1,1]},paving:{p:[.6,.5,0,0],k:[2,1.9,.75,.75,1]},cobble:{p:[.5,.4,0,0],k:[0,1.1,.7,.7,1]},marble:{p:[.28,.12,0,0],k:[4,2.2,.35,.15,1]},snow:{p:[.3,0,0,0],k:[9,2.3,.50,1.,4]}};
+// the picture on the ground comes late, after the light has been laid on: take that off, and it is laid on again over this
+function relUn(m){if(!m.userData.illu)return;const d=THREE.Material.prototype;if(m.onBeforeCompile.il)m.onBeforeCompile=m.onBeforeCompile.il[0]||d.onBeforeCompile;if(m.customProgramCacheKey.il)m.customProgramCacheKey=m.customProgramCacheKey.il[0]||d.customProgramCacheKey;m.userData.illu=false}
+function relGround(m){if(!PRO||LITE||!m||m._rel||!m.map||!m.isMeshStandardMaterial)return;const g=m.map.isPhoto?RELG[m.map.kind]:ERA.key==="rome"&&m.color.getHex()===0xc6d7ea?RELG.snow:null;if(!g)return;const p=g.p.slice();p.k=g.k;relUn(m);relMat(m,p);m.needsUpdate=true}
+// a trodden way has no ruled edge: it thins out into the grit beside it
+function relEdge(o){let c=o.material;if(!PRO||LITE||o.userData.edg||o.isInstancedMesh||!o.geometry||!c||Array.isArray(c)||!c.map||!c.map.isPhoto||c.transparent||!/earth|gravel/.test(c.map.kind))return;o.userData.edg=1;const g=o.geometry,P=g.attributes.position;if(P.count>24||P.count<3||g.type==="PlaneGeometry")return;o.updateWorldMatrix(true,false);const W=[],id=[];for(let i=0;i<P.count;i++){const v=new THREE.Vector3().fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);let j=W.findIndex(w=>Math.hypot(w.x-v.x,w.z-v.z)<.01);if(j<0){j=W.length;W.push(v)}id.push(j)}
+  if(W[0].y<.012)return;/* the ground itself */const C=new Map(),I=g.index?g.index.array:id.map((_,i)=>i);for(let i=0;i+2<I.length;i+=3)for(let k=0;k<3;k++){const a=id[I[i+k]],b=id[I[i+(k+1)%3]];if(a===b)continue;const q=a<b?a+"_"+b:b+"_"+a;C.set(q,(C.get(q)||0)+1)}
+  const E=[];for(const[q,n]of C)if(n===1){const[a,b]=q.split("_");E.push(new THREE.Vector4(W[a].x,W[a].z,W[b].x,W[b].z))}const n=E.length;if(!n||n>24)return;relGround(c);if(!c._rel)return;
+  c=o.material=c.clone();c._rel=0;c.userData.illu=false;c.userData.illuOwn=c.uuid;c.userData.illuAvg=null;c.onBeforeCompile=THREE.Material.prototype.onBeforeCompile;c.customProgramCacheKey=THREE.Material.prototype.customProgramCacheKey;relGround(c);const k=c.onBeforeCompile,kk=c.customProgramCacheKey.bind(c);c.transparent=true;c.depthWrite=false;o.renderOrder=-1;
+  c.onBeforeCompile=(s,q)=>{k.call(c,s,q);s.uniforms.edE={value:E};s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nuniform vec4 edE["+n+"];").replace("#include <alphamap_fragment>",`#include <alphamap_fragment>
+{float d=1e3;for(int i=0;i<${n};i++){vec2 a=edE[i].xy,b=edE[i].zw-a,p=relP.xz-a;d=min(d,length(p-b*clamp(dot(p,b)/max(dot(b,b),1e-4),0.,1.)));}
+if(d<5.)d+=(relN(vec3(relP.xz*.55,1.))-.5)*2.4+(relN(vec3(relP.xz*2.3,4.))-.5)*1.0+(relN(vec3(relP.xz*9.,7.))-.5)*.5;diffuseColor.a*=smoothstep(.4,2.1,d);}`)};c.customProgramCacheKey=()=>kk()+"|edg"+n;c.needsUpdate=true}

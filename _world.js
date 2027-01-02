@@ -260,7 +260,10 @@ function blobGeo(seed,col){const g=new THREE.IcosahedronGeometry(1,3);const p=g.
   g.setAttribute("color",new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g}
 const TREES=[];let BARK=null;
 function barkMat(){if(BARK)return BARK;const cv=cvs(128,(g,S)=>{g.fillStyle="#6b5038";g.fillRect(0,0,S,S);for(let i=0;i<60;i++){g.fillStyle=["#5a4230","#7a5c40","#4c3826"][i%3];g.fillRect(Math.random()*S,0,rnd(2,6),S)}});BARK=mat(0xffffff,0.95,{map:ctex(cv)});BARK.normalScale=new THREE.Vector2(1.5,1.5);BARK.userData.tile=0.8;return BARK}
-function organicTree(x,z,s,opt){opt=opt||{};const col=opt.col||ERA.leaf||0x5f9e45;const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=Math.random()*6.28;scene.add(g);
+// with full graphics: trees with boughs and leaves (blender/ptree.py), set out together when the town is finished
+const TRQ={};function trPro(k,x,z,s,y,r){(TRQ[k]=TRQ[k]||[]).push([x,y||0,z,Math.random()*6.28,s*(.94+Math.random()*.12),s*(.92+Math.random()*.16),s*(.94+Math.random()*.12)]);if(r)colliders.circ.push([x,z,r]);return{position:{x,y:0,z,set(){}},scale:{setScalar(){}},rotation:{},traverse(){},userData:{}}}
+function trFlush(){/* small round things (curls and beards of the statues) do not need 1300 triangles each */if(PRO){const v=new THREE.Vector3(),G=new THREE.SphereGeometry(1,14,10);scene.updateMatrixWorld(true);scene.traverse(o=>{const g=o.isMesh&&!o.isInstancedMesh&&o.geometry,q=g&&g.type==="SphereGeometry"&&g.parameters;if(q&&q.radius===1&&q.widthSegments>=24&&(q.phiLength===undefined||q.phiLength>6.2)&&(q.thetaLength===undefined||q.thetaLength>3.1)){o.getWorldScale(v);if(Math.max(v.x,v.y,v.z)<.17)o.geometry=G}})}for(const k in TRQ){const L=TRQ[k];delete TRQ[k];instGLB("m/tr_"+k+".glb",L)}}
+function organicTree(x,z,s,opt){opt=opt||{};if(PRO&&!LITE)return trPro(ERA.key==="athens"?"plane":"broad",x,z,s*1.06,0,.45*s);const col=opt.col||ERA.leaf||0x5f9e45;const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=Math.random()*6.28;scene.add(g);
   const bm=barkMat();const t=new THREE.Mesh(lathe([[0.34,0],[0.24,0.3],[0.2,1.2],[0.17,2.2],[0.05,2.6]],10),bm);t.castShadow=true;t.receiveShadow=true;g.add(t);
   for(let k=0;k<3;k++){const a=k/3*6.28+rnd(-.3,.3);const br=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.1,1.3,6),bm);br.position.set(Math.cos(a)*0.35,2.0,Math.sin(a)*0.35);br.rotation.set(Math.sin(a)*0.7,0,-Math.cos(a)*0.7);br.castShadow=true;g.add(br)}
   const lm=leafMat(col);const key=col;if(!BLOBS[key])BLOBS[key]=[0,1,2,3].map(i=>blobGeo(i*13.7,col));
@@ -269,7 +272,7 @@ function organicTree(x,z,s,opt){opt=opt||{};const col=opt.col||ERA.leaf||0x5f9e4
   const core=leafCore(col);for(const [px,py,pz,r0] of parts){const r=r0*0.56;const b=new THREE.Mesh(BLOBS[key][Math.floor(Math.random()*4)],core);b.position.set(px*rnd(.85,1.15),py,pz*rnd(.85,1.15));b.scale.setScalar(r*rnd(0.85,1.1));b.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));b.castShadow=true;b.receiveShadow=true;crown.add(b)}
   crown.scale.setScalar(0.82);LEAFQ.push({x,y:(2.2+0.95)*s,z,r:1.95*s,sy:0.82,sz:s,n:Math.round(760*s),col:new THREE.Color(col).multiplyScalar(1.15)});
   TREES.push({c:crown,ph:Math.random()*6});colliders.circ.push([x,z,0.45*s]);return g}
-function organicCypress(x,z,h){const col=0x3f6b3a;const lm=leafMat(col);if(!BLOBS["c"])BLOBS["c"]=[0,1].map(i=>blobGeo(i*7.1+40,col));
+function organicCypress(x,z,h){if(PRO&&!LITE)return trPro("cypress",x,z,h/6.1,0,.5);const col=0x3f6b3a;const lm=leafMat(col);if(!BLOBS["c"])BLOBS["c"]=[0,1].map(i=>blobGeo(i*7.1+40,col));
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,0.8,6),barkMat());t.position.y=0.4;g.add(t);
   const crown=new THREE.Group();g.add(crown);const n=Math.max(3,Math.round(h/1.3));for(let k=0;k<n;k++){const f=k/(n-1);const r=0.95*(1-f*0.75);const b=new THREE.Mesh(BLOBS["c"][k%2],lm);b.position.y=0.9+f*(h-1.4);b.scale.set(r,r*1.25,r);b.rotation.y=k;b.castShadow=true;crown.add(b)}
   crown.scale.set(0.8,1,0.8);LEAFQ.push({x,y:h/2+0.4,z,r:0.95,sy:(h-1)/2/0.95,sz:0.75,n:Math.round(h*95),col:0x46703e});
@@ -344,7 +347,7 @@ function leafTex(){const c=cvs(256,(g,S)=>{g.clearRect(0,0,S,S);const leaf=(x,y,
     for(let t=0;t<6;t++){const a=t/6*6.283+rnd(-.25,.25),len=rnd(70,108);g.strokeStyle="rgba(96,78,50,.9)";g.lineWidth=2.2;g.beginPath();g.moveTo(S/2,S/2);g.lineTo(S/2+Math.cos(a)*len,S/2+Math.sin(a)*len);g.stroke();
       for(let k=1;k<=6;k++){const f=k/6,x=S/2+Math.cos(a)*len*f,y=S/2+Math.sin(a)*len*f;for(const sd of[-1,1])leaf(x,y,a+Math.PI/2+sd*rnd(0.75,1.2),rnd(26,38)*(1.1-f*0.35),rnd(7,10),rnd(0.72,1))}leaf(S/2+Math.cos(a)*len,S/2+Math.sin(a)*len,a+Math.PI/2,rnd(28,36),9,1)}});
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
-function leafPass(){if(!LEAFQ.length)return;let N=0;for(const q of LEAFQ)N+=q.n;const geo=new THREE.PlaneGeometry(1,1);const ac=new Float32Array(N*3);
+function leafPass(){trFlush();if(!LEAFQ.length)return;let N=0;for(const q of LEAFQ)N+=q.n;const geo=new THREE.PlaneGeometry(1,1);const ac=new Float32Array(N*3);
   const m=new THREE.MeshStandardMaterial({map:leafTex(),alphaTest:0.5,side:THREE.DoubleSide,roughness:0.62,envMapIntensity:0.35});
   m.onBeforeCompile=sh=>{sh.uniforms.wind=WIND;sh.vertexShader="attribute vec3 aCenter;uniform float wind;\n"+sh.vertexShader.replace("#include <beginnormal_vertex>",`vec3 wpos0=(instanceMatrix*vec4(position,1.)).xyz;vec3 wn=normalize(wpos0-aCenter+vec3(0.,0.25,0.));vec3 objectNormal=inverse(mat3(instanceMatrix))*wn;`)
      .replace("#include <begin_vertex>",`#include <begin_vertex>

@@ -2033,7 +2033,8 @@ const HIX=new Set(["c2_abubakr", "c2_bai", "c2_envoy", "c2_hamann", "c2_ibnrushd
 // ======================= CLOSE UP =======================
 // Only where the machine can carry it (the PC version). The town is a grid; what stands in the cells round you is fetched in its finest form, one thing at a time,
 // and thrown away again when you have left. m/hi/NAME.bin: a rounder body on the figure's own bones, single hairs, real eyes. Made in blender/hi_fig.py.
-const FIN={on:PRO&&typeof HIX!=="undefined"?1:0,lo:PRO?0:1,C:12,q:null,D:{},t:0,L:new Map()};
+// Switched off: the figures as they were first made are better than these. ?hi=1 shows them.
+const FIN={on:PRO&&typeof HIX!=="undefined"&&/[?&]hi=1/.test(location.search)?1:0,lo:PRO?0:1,C:12,q:null,D:{},t:0,L:new Map()};
 const finCell=(x,z)=>Math.floor(x/FIN.C)+","+Math.floor(z/FIN.C);
 const finDir=()=>"m/hi/"+(FIN.lo?"lo/":"");
 function finLoad(n){const c=FIN.D[n]||(FIN.D[n]={});c.use=T;return c.p||(c.p=(async()=>{const r=await fetch(finDir()+n+".bin");if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.arrayBuffer(),k=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k))),o=4+k,tx=e=>new Promise((ok,no)=>new THREE.TextureLoader().load(finDir()+n+e+".webp",t=>{t.flipY=true;t.anisotropy=8;if(e!=="_m")t.encoding=THREE.sRGBEncoding;ok(t)},undefined,no));

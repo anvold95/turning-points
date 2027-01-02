@@ -6,14 +6,20 @@ permissions: { contents: write }
 jobs:
   face:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 60 }
       - shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release download apps -p TurningPoints-PC.zip && 7z x TurningPoints-PC.zip -oout > /dev/null
-          cp native/pc/main.js "out/The Turning Points/resources/app/main.js"
-          V=$(node -p "require('./out/The Turning Points/resources/app/package.json').version")
-          timeout 1500 "out/The Turning Points/The Turning Points.exe" --window --face --use-angle=d3d11-warp --ignore-gpu-blocklist 2>&1 | grep -a "FACE\|rror" | head -40
-          ls -la face.png && mv face.png "face_$V.png" && gh release upload apps "face_$V.png" --clobber
+          A="out/The Turning Points"; X="$A/The Turning Points.exe"; cp native/pc/main.js "$A/resources/app/main.js"; F=""
+          for f in "--gl:use-angle=d3d11-warp --gl:ignore-gpu-blocklist" "--gl:use-angle=d3d11-warp --gl:use-gl=angle --gl:ignore-gpu-blocklist --gl:disable-gpu-sandbox --gl:disable-software-rasterizer" "--gl:use-angle=d3d11 --gl:ignore-gpu-blocklist --gl:disable-software-rasterizer --gl:disable-gpu-sandbox" "--gl:use-angle=warp --gl:ignore-gpu-blocklist"; do
+            N=$(timeout 60 "$X" --window --gpuname $f 2>&1 | grep -a "^GPU" | head -1); echo "FACE try [$f] -> $N"; case "$N" in *Direct3D*) F="$f"; break;; esac; done
+          echo "FACE using [$F]"
+          for v in old new; do
+            if [ $v = old ]; then git worktree add ../old d663d45 && (cd ../old && python tools/stage.py "$PWD/g") ; G=../old/g; else python tools/stage.py g; G=g; fi
+            rm -rf "$A/resources/app/game" && cp -r $G "$A/resources/app/game" && ls "$A/resources/app/game" | wc -l
+            timeout 1200 "$X" --window --face $F 2>&1 | grep -a "FACE" | head -20
+            [ -f face.png ] && mv face.png face_$v.png && gh release upload apps face_$v.png --clobber; done; true

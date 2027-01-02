@@ -15,7 +15,7 @@ function kbShape(L){const s=new THREE.Shape();L.forEach((p,i)=>i?s.lineTo(p[0],p
 // PC: the houses of blender/khouse.py. No two neighbours alike; the sort goes by the street: merchants on the market and the Langgasse, warehouses and timber frames by the water
 const KHQ={};function khFlush(){for(const v in KHQ){const L=KHQ[v];delete KHQ[v];instGLB("m/kh_"+v+".glb",L)}}
 function kbHouse(o){if(PRO&&!LITE){const id=KB.n++,q=a=>{const v=Math.sin((id+1)*a+o.x*1.31+o.z*.77)*4375.85;return v-Math.floor(v)},far=Math.hypot(o.x,o.z)>48,S=o.timber?[4,5]:far?[0,1,7,4,6,0,2,5,3]:[1,0,2,6,3,0,7];let v=S[(id*(S.length>7?5:3)+(q(3.7)*1.35|0))%S.length];if(v===KB.pv)v=S[(S.indexOf(v)+1)%S.length];KB.pv=v;const w=o.w,d=o.d||8;
-  (KHQ[v]=KHQ[v]||[]).push([o.x,0,o.z,o.rot||0,w/6.2,.93+q(5.3)*.11,d/7.6]);colliders.circ.push([o.x,o.z,Math.max(w,d)*.5]);
+  HSF.L.push({x:o.x,z:o.z,r:o.rot||0,w,d});(KHQ[v]=KHQ[v]||[]).push([o.x,0,o.z,o.rot||0,w/6.2,.93+q(5.3)*.11,d/7.6]);colliders.circ.push([o.x,o.z,Math.max(w,d)*.5]);
   if(v===1||v===3||v===6)for(const s of[-1,1]){const X=((v===3?-2.58:0)+s*1.31)*.8*w/6.2,Z=4.58*d/7.6,c=Math.cos(o.rot||0),n=Math.sin(o.rot||0);colliders.circ.push([o.x+X*c+Z*n,o.z-X*n+Z*c,.26])}return 9}
  const id=KB.n++,H=(a)=>{const v=Math.sin((id+1)*a+o.x*1.31+o.z*.77)*4375.85;return v-Math.floor(v)},pick=(L,a)=>L[Math.floor(H(a)*L.length*.9999)];
  const far=Math.hypot(o.x,o.z)>48,w=o.w,d=o.d||8,base=new THREE.Matrix4().compose(new THREE.Vector3(o.x,0,o.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o.rot||0,0)),new THREE.Vector3(1,1,1));

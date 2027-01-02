@@ -9,7 +9,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 60 }
       - shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -18,8 +17,6 @@ jobs:
           for f in "--gl:use-angle=d3d11-warp --gl:ignore-gpu-blocklist" "--gl:use-angle=d3d11-warp --gl:use-gl=angle --gl:ignore-gpu-blocklist --gl:disable-gpu-sandbox --gl:disable-software-rasterizer" "--gl:use-angle=d3d11 --gl:ignore-gpu-blocklist --gl:disable-software-rasterizer --gl:disable-gpu-sandbox" "--gl:use-angle=warp --gl:ignore-gpu-blocklist"; do
             N=$(timeout 60 "$X" --window --gpuname $f 2>&1 | grep -a "^GPU" | head -1); echo "FACE try [$f] -> $N"; case "$N" in *Direct3D*) F="$f"; break;; esac; done
           echo "FACE using [$F]"
-          for v in old new; do
-            if [ $v = old ]; then git worktree add ../old d663d45 && (cd ../old && python tools/stage.py "$PWD/g") ; G=../old/g; else python tools/stage.py g; G=g; fi
-            rm -rf "$A/resources/app/game" && cp -r $G "$A/resources/app/game" && ls "$A/resources/app/game" | wc -l
-            timeout 1200 "$X" --window --face $F 2>&1 | grep -a "FACE" | head -20
+          python tools/stage.py g && rm -rf "$A/resources/app/game" && cp -r g "$A/resources/app/game"
+          for v in konigsberg liang; do timeout 1200 "$X" --window --face --page=$v $F 2>&1 | grep -a "FACE" | head -20
             [ -f face.png ] && mv face.png face_$v.png && gh release upload apps face_$v.png --clobber; done; true

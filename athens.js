@@ -343,7 +343,7 @@ put("new_bouleuterion",401,609,TW-Math.PI/2,{w:16.5,d:27,h:.3,cols:[-6.6,-3.96,-
  const [kx,kz]=U(466,672);bldg({x:kx-1.5,z:kz+1.2,rot:-.18,w:4,d:3.6,floors:1,style:"greek",col:0xe0d2b6})}                              // its kitchen
 {const wm=ashlar(0xd3c4a6,{rows:4,cols:5});fence(PP([[349,744],[391,781],[337,837],[308,795],[349,744]]),3,.6,wm);const [x,z]=U(349,790);blk(x-13,x+13,z-13,z+13);   // the Strategeion (?), with its court
  fence(PP([[364,836],[419,775],[503,738],[495,800],[454,862],[396,842]]),1.6,.5,wm)}
-{const [x,z]=U(472,790);placeGLB(PRO?"m/gh_0.glb":"m/ghouse_a.glb",x,0,z,Math.PI/2+.3,.9);wallC(x-1.8,z-2.6,x-1.8,z+2.6,2)}                              // the house of Simon the shoemaker, by the boundary stone
+{const [x,z]=U(472,790);HSF.L.push({x,z,r:Math.PI/2+.3,w:6.62,d:5.83});placeGLB(PRO?"m/gh_0.glb":"m/ghouse_a.glb",x,0,z,Math.PI/2+.3,.9);wallC(x-1.8,z-2.6,x-1.8,z+2.6,2)}                              // the house of Simon the shoemaker, by the boundary stone
 for(const [px,py] of [[508,741],[502,800]]){const [x,z]=U(px,py);const o=mesh(new THREE.BoxGeometry(.36,1.0,.26),M.marble,x,.5,z);o.rotation.y=.2;colliders.circ.push([x,z,.3])}   // horoi: "I am the boundary of the Agora"
 
 // ---- Kolonos Agoraios: the Hephaisteion in its walled precinct ------------------------------------------------------
@@ -377,7 +377,7 @@ put("fountain_se",890,976,2.9266,{w:17.8,d:6,h:.3,cols:[[-2.6,2.5],[0,2.5],[2.6,
 {const wm=ashlar(0xd3c4a6,{rows:5,cols:6});fence(PP([[925,928],[1008,936],[1000,1012],[920,1005],[925,928]]),3.4,.7,wm);const [x,z]=U(963,967);blk(x-14,x+14,z-14,z+14);const [a,b]=U(942,988);bldg({x:a,z:b,rot:.09,w:12,d:9,floors:1,style:"greek",col:0xd8c8a8})}   // the Mint: a walled court with the workshop in one corner
 // ---- the east side -----------------------------------------------------------------------------------------------------
 {const wm=ashlar(0xd9cbb0,{rows:4,cols:6});fence(PP([[900,494],[974,516],[991,450],[873,416],[853,482],[888,491]]),3,.6,wm);const [x,z]=U(922,466);blk(x-19,x+19,z-14,z+14)}   // the law courts
-for(const [a,b,n] of [[[804,366],[874,381],3],[[894,372],[962,396],3]]){const A=U(...a),B2=U(...b),r=-Math.atan2(B2[1]-A[1],B2[0]-A[0]);const E=[[],[]];for(let i=0;i<n;i++){const t=(i+.5)/n,x=A[0]+(B2[0]-A[0])*t,z=A[1]+(B2[1]-A[1])*t,w=Math.hypot(B2[0]-A[0],B2[1]-A[1])/n;E[i%2].push([x,-.05,z,r,w/7.35,.86,.72])}if(PRO){instGLB('m/gh_2.glb',E[0].map(e=>(e=e.slice(),e[6]=.9,e)));instGLB('m/gh_0.glb',E[1].map(e=>(e=e.slice(),e[6]=.9,e)))}else{instGLB('m/ghouse_a.glb',E[0]);instGLB('m/ghouse_c.glb',E[1])}wallC(A[0],A[1],B2[0],B2[1],2.2)}   // the row of shops
+for(const [a,b,n] of [[[804,366],[874,381],3],[[894,372],[962,396],3]]){const A=U(...a),B2=U(...b),r=-Math.atan2(B2[1]-A[1],B2[0]-A[0]);const E=[[],[]];for(let i=0;i<n;i++){const t=(i+.5)/n,x=A[0]+(B2[0]-A[0])*t,z=A[1]+(B2[1]-A[1])*t,w=Math.hypot(B2[0]-A[0],B2[1]-A[1])/n;E[i%2].push([x,-.05,z,r,w/7.35,.86,.72])}if(PRO){E.flat().forEach(e=>HSF.L.push({x:e[0],z:e[2],r:e[3],w:7.36*e[4],d:6.48*.9}));instGLB('m/gh_2.glb',E[0].map(e=>(e=e.slice(),e[6]=.9,e)));instGLB('m/gh_0.glb',E[1].map(e=>(e=e.slice(),e[6]=.9,e)))}else{instGLB('m/ghouse_a.glb',E[0]);instGLB('m/ghouse_c.glb',E[1])}wallC(A[0],A[1],B2[0],B2[1],2.2)}   // the row of shops
 
 // ---- THE TOWN: courtyard houses wall to wall in blocks between the streets of the plan ---------------------------------
 const tree=(x,z,s)=>organicTree(x,z,(s||1)*1.35,{col:[0x6aa53f,0x7cb24a,0x5c9a3e][Math.floor(Math.random()*3)]}),
@@ -392,7 +392,7 @@ const tree=(x,z,s)=>organicTree(x,z,(s||1)*1.35,{col:[0x6aa53f,0x7cb24a,0x5c9a3e
      if(ROADS.some(([p,q])=>{for(let i=0;i<p.length-1;i++)if(segD(x,z,p[i][0],p[i][1],p[i+1][0],p[i+1][1])<q/2+3.7)return true;return false}))continue;
      if(occ(x,z,3.6)||Math.random()<0.06)continue;
      const v=Math.random(),key=v<0.5?"a":v<0.78?"b":"c",f=0.94+Math.random()*0.1,ry=th+(r?0:Math.PI),hy=key==="b"?1:0.9+Math.random()*0.25,hi=polyD(OPEN,x,z)<17&&x>-70&&z<190;
-     (hi?L[key]:L[key+"_lo"]).push([x,-.05,z,ry,f,hy,f]);if(x>-155&&x<132&&z>-82&&z<212)put2.push([x,z,Math.abs(c)*HW+Math.abs(s)*HD,Math.abs(s)*HW+Math.abs(c)*HD]);n++}}
+     const fw=PRO?Math.min(f,.997):f,fd=PRO?Math.min(f,1.005):f;if(PRO&&!HSF.put(x,z,ry,7.36*fw,6.48*fd))continue;(hi?L[key]:L[key+"_lo"]).push([x,-.05,z,ry,fw,hy,fd]);if(x>-155&&x<132&&z>-82&&z<212)put2.push([x,z,Math.abs(c)*HW+Math.abs(s)*HD,Math.abs(s)*HW+Math.abs(c)*HD]);n++}}
  put2.forEach(q=>addBox(q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]));
  if(PRO){const H=[[],[],[],[],[]];for(const k in L)L[k].forEach((e,i)=>H[k[0]==="b"?[1,1,4][i%3]:k[0]==="c"?3:[0,2,0,4,0,1][i%6]].push(e));H.forEach((E,v)=>instGLB("m/gh_"+v+".glb",E))}else for(const k in L){const cells={};L[k].forEach(e=>{const q=k[1]?150:36,c=Math.floor(e[0]/q)+"_"+Math.floor(e[2]/q);(cells[c]=cells[c]||[]).push(e)});for(const c in cells)if(k[1])instGLB("m/ghouse_"+k+".glb",cells[c]);else{instGLB("m/ghouse_"+k+".glb",cells[c],["hi",26]);instGLB("m/ghouse_"+k+"_lo.glb",cells[c],["lo",26])}}window.__TOWN=n}
 

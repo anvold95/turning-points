@@ -13,7 +13,7 @@ function chrUni(m,sh){const n=m.userData.fig,e=EYT[n];let U=m.userData.figU;if(!
 const CHRGL=`#define CHR
 varying vec3 vEP;varying vec3 vEN;uniform vec4 eyE[2];uniform vec3 eyC;
 float cn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 b=fract(sin(a)*43758.5453),c=fract(sin(a+113.)*43758.5453);vec4 d=mix(b,c,f.z);return mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);}
-float cGG(vec3 n,vec3 v,vec3 l,float ro,float f0){vec3 h=normalize(v+l);float a=ro*ro,a2=a*a,nh=max(dot(n,h),0.),nv=max(dot(n,v),.06),nl=max(dot(n,l),0.),d=nh*nh*(a2-1.)+1.,k=a*.5;return nl*a2/(3.14159*d*d)/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*(f0+(1.-f0)*pow(1.-max(dot(v,h),0.),5.));}
+float cGG(vec3 n,vec3 v,vec3 l,float ro,float f0){vec3 h=normalize(v+l);float a=ro*ro,a2=a*a,nh=max(dot(n,h),0.),nv=max(dot(n,v),.06),nl=max(dot(n,l),0.),d=nh*nh*(a2-1.)+1.,k=a*.5;return nl*a2/(3.14159*d*d)/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*(f0+(1.-f0)*pow(1.-clamp(dot(v,h),0.,1.),5.));}
 `;
 const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,length(fwidth(vEP)));vec3 cNe=N;
    {vec3 c=pow(a,vec3(.4545));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn+1e-4,hu=c.r>=mx?60.*(c.g-c.b)/d:90.,sa=d/(mx+1e-4);
@@ -33,9 +33,9 @@ const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,leng
      vec3 wh=mix(vec3(.62,.585,.55),vec3(.56,.40,.36),smoothstep(1.15,2.0,abs(q.x))*.75);wh*=(1.-.45*smoothstep(.35,1.25,q.y))*(1.-.22*smoothstep(1.,2.,r));
      wh*=1.-.05*cn3(vec3(q*5.,2.));
      vec2 vd=vec2(dot(V,Tx),dot(V,Ty)),q2=q-vd*.20*(1.-min(r*r,1.));float r2_=length(q2);vec2 an2=q2/max(r2_,1e-3);
-     float fb=cn3(vec3(an2*9.,r2_*1.6))*.55+cn3(vec3(an2*21.,r2_*2.6+4.))*.45,co=.52+.05*(cn3(vec3(an2*5.,9.))-.5);
+     float fb=cn3(vec3(an2*9.,r2_*1.6))*.55+cn3(vec3(an2*21.,r2_*2.6+4.))*.45,co=.47+.05*(cn3(vec3(an2*5.,9.))-.5);
      vec3 ir=eyC*(.45+1.25*fb*fb*1.5);ir=mix(ir,eyC*vec3(1.7,1.25,.75)*(.6+.8*fb),(1.-smoothstep(co,co+.20,r2_))*.5);
-     ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.88*smoothstep(.66,.97,r2_);ir=mix(vec3(.006),ir,smoothstep(.47,.53,r2_));ir*=1.-.72*smoothstep(.0,.85,q.y);
+     ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.70*smoothstep(.72,1.,r2_);ir=mix(vec3(.006),ir,smoothstep(.42,.48,r2_));ir*=1.-.48*smoothstep(.15,.95,q.y);
      a=mix(a,mix(wh,ir,ins),sc);cSc=max(cSc,sc);cIr=max(cIr,ins*(1.-cSk));cNe=normalize(N+(Tx*q.x+Ty*q.y)*mix(.16,.42,ins));cSk*=1.-sc;cHa*=1.-sc;}
     if(!(dot(a,vec3(1.))<1e3&&dot(cNe,cNe)<4.)){a=a0_;cNe=N;cSc=cIr=0.;}
     cHa*=1.-cSk;}

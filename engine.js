@@ -581,7 +581,7 @@ rg_lucius:["BL",[1,0,-0,-0],[-0.1186,1.0175,0.1529,0.023,0.04,1.0175,0.1527,0.02
 rg_marcus:["DB",[1,0,-0,0],[-0.0894,1.073,0.1542,0.0248,0.0658,1.0719,0.1541,0.0248]],
 rg_waiter:["BR",[1,0,-0,0],[-0.0166,1.0345,0.1392,0.0346,0.184,1.0356,0.1394,0.0357]],
 rg_woman:["BR",[1,0,-0.052,-0],[-0.1881,1.2322,0.2044,0.0316,0.0458,1.2365,0.2095,0.0359]]};
-const EYL={DB:[.060,.026,.011],BR:[.105,.046,.018],AM:[.175,.082,.026],BL:[.085,.145,.205],GR:[.095,.115,.050],GY:[.135,.155,.160]};
+const EYL={DB:[.095,.048,.025],BR:[.155,.077,.035],AM:[.245,.125,.044],BL:[.085,.145,.205],GR:[.095,.115,.050],GY:[.135,.155,.160]};
 const EYOFF=new Set(["rg_socrates","rg_arendt","rg_beauvoir","rg_latour","rg_leguin"]);
 // ---- ILLUSTRATED LOOK: every lit material is drawn like a coloured-pencil / gouache illustration ----
 // Not a filter over a finished image: each surface is shaded by its own flat colour (the texture's average, so photos become
@@ -598,7 +598,7 @@ function chrUni(m,sh){const n=m.userData.fig,e=EYT[n];let U=m.userData.figU;if(!
 const CHRGL=`#define CHR
 varying vec3 vEP;varying vec3 vEN;uniform vec4 eyE[2];uniform vec3 eyC;
 float cn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 b=fract(sin(a)*43758.5453),c=fract(sin(a+113.)*43758.5453);vec4 d=mix(b,c,f.z);return mix(mix(d.x,d.y,f.x),mix(d.z,d.w,f.x),f.y);}
-float cGG(vec3 n,vec3 v,vec3 l,float ro,float f0){vec3 h=normalize(v+l);float a=ro*ro,a2=a*a,nh=max(dot(n,h),0.),nv=max(dot(n,v),.06),nl=max(dot(n,l),0.),d=nh*nh*(a2-1.)+1.,k=a*.5;return nl*a2/(3.14159*d*d)/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*(f0+(1.-f0)*pow(1.-max(dot(v,h),0.),5.));}
+float cGG(vec3 n,vec3 v,vec3 l,float ro,float f0){vec3 h=normalize(v+l);float a=ro*ro,a2=a*a,nh=max(dot(n,h),0.),nv=max(dot(n,v),.06),nl=max(dot(n,l),0.),d=nh*nh*(a2-1.)+1.,k=a*.5;return nl*a2/(3.14159*d*d)/(4.*(nv*(1.-k)+k)*(nl*(1.-k)+k))*(f0+(1.-f0)*pow(1.-clamp(dot(v,h),0.,1.),5.));}
 `;
 const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,length(fwidth(vEP)));vec3 cNe=N;
    {vec3 c=pow(a,vec3(.4545));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn+1e-4,hu=c.r>=mx?60.*(c.g-c.b)/d:90.,sa=d/(mx+1e-4);
@@ -618,9 +618,9 @@ const CHRA=`   float cSk,cHa=0.,cIr=0.,cSc=0.,cFd=1.-smoothstep(.0010,.0030,leng
      vec3 wh=mix(vec3(.62,.585,.55),vec3(.56,.40,.36),smoothstep(1.15,2.0,abs(q.x))*.75);wh*=(1.-.45*smoothstep(.35,1.25,q.y))*(1.-.22*smoothstep(1.,2.,r));
      wh*=1.-.05*cn3(vec3(q*5.,2.));
      vec2 vd=vec2(dot(V,Tx),dot(V,Ty)),q2=q-vd*.20*(1.-min(r*r,1.));float r2_=length(q2);vec2 an2=q2/max(r2_,1e-3);
-     float fb=cn3(vec3(an2*9.,r2_*1.6))*.55+cn3(vec3(an2*21.,r2_*2.6+4.))*.45,co=.52+.05*(cn3(vec3(an2*5.,9.))-.5);
+     float fb=cn3(vec3(an2*9.,r2_*1.6))*.55+cn3(vec3(an2*21.,r2_*2.6+4.))*.45,co=.47+.05*(cn3(vec3(an2*5.,9.))-.5);
      vec3 ir=eyC*(.45+1.25*fb*fb*1.5);ir=mix(ir,eyC*vec3(1.7,1.25,.75)*(.6+.8*fb),(1.-smoothstep(co,co+.20,r2_))*.5);
-     ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.88*smoothstep(.66,.97,r2_);ir=mix(vec3(.006),ir,smoothstep(.47,.53,r2_));ir*=1.-.72*smoothstep(.0,.85,q.y);
+     ir*=1.+.55*smoothstep(-.1,1.,dot(q2,-vec2(dot(mdS,Tx),dot(mdS,Ty)))+.1);ir*=1.-.70*smoothstep(.72,1.,r2_);ir=mix(vec3(.006),ir,smoothstep(.42,.48,r2_));ir*=1.-.48*smoothstep(.15,.95,q.y);
      a=mix(a,mix(wh,ir,ins),sc);cSc=max(cSc,sc);cIr=max(cIr,ins*(1.-cSk));cNe=normalize(N+(Tx*q.x+Ty*q.y)*mix(.16,.42,ins));cSk*=1.-sc;cHa*=1.-sc;}
     if(!(dot(a,vec3(1.))<1e3&&dot(cNe,cNe)<4.)){a=a0_;cNe=N;cSc=cIr=0.;}
     cHa*=1.-cSk;}
@@ -1006,6 +1006,9 @@ function blobGeo(seed,col){const g=new THREE.IcosahedronGeometry(1,3);const p=g.
 const TREES=[];let BARK=null;
 function barkMat(){if(BARK)return BARK;const cv=cvs(128,(g,S)=>{g.fillStyle="#6b5038";g.fillRect(0,0,S,S);for(let i=0;i<60;i++){g.fillStyle=["#5a4230","#7a5c40","#4c3826"][i%3];g.fillRect(Math.random()*S,0,rnd(2,6),S)}});BARK=mat(0xffffff,0.95,{map:ctex(cv)});photo(BARK,"bark",{k:1,tint:0xd8ccbc});BARK.normalScale=new THREE.Vector2(1.5,1.5);BARK.userData.tile=0.8;return BARK}
 // with full graphics: trees with boughs and leaves (blender/ptree.py), set out together when the town is finished
+// houses may stand wall to wall but never inside each other: every one that is set down is remembered with its footprint
+window.HSF={L:[],hit(x,z,r,w,d){const ax=r=>[[Math.cos(r),-Math.sin(r)],[Math.sin(r),Math.cos(r)]],A=ax(r);let worst=0;for(const o of this.L){if(Math.abs(o.x-x)>13||Math.abs(o.z-z)>13)continue;const B=ax(o.r);let m=9;for(const q of[...A,...B]){const p=(X,w,d)=>w/2*Math.abs(X[0][0]*q[0]+X[0][1]*q[1])+d/2*Math.abs(X[1][0]*q[0]+X[1][1]*q[1]);m=Math.min(m,p(A,w,d)+p(B,o.w,o.d)-Math.abs((o.x-x)*q[0]+(o.z-z)*q[1]));if(m<=0)break}if(m>worst)worst=m}return worst},
+ put(x,z,r,w,d,slack){if(this.hit(x,z,r,w,d)>(slack||.1))return false;this.L.push({x,z,r,w,d});return true}};
 const TRQ={},STATQ=[];function statSet(...a){STATQ.push(a)}// statues wait here until the figures can move (_anim.js)
 function trPro(k,x,z,s,y,r){(TRQ[k]=TRQ[k]||[]).push([x,y||0,z,Math.random()*6.28,s*(.94+Math.random()*.12),s*(.92+Math.random()*.16),s*(.94+Math.random()*.12)]);if(r)colliders.circ.push([x,z,r]);return{position:{x,y:0,z,set(){}},scale:{setScalar(){}},rotation:{},traverse(){},userData:{}}}
 function trFlush(){/* small round things (curls and beards of the statues) do not need 1300 triangles each */if(PRO){const v=new THREE.Vector3(),G=new THREE.SphereGeometry(1,14,10);scene.updateMatrixWorld(true);scene.traverse(o=>{const g=o.isMesh&&!o.isInstancedMesh&&o.geometry,q=g&&g.type==="SphereGeometry"&&g.parameters;if(q&&q.radius===1&&q.widthSegments>=24&&(q.phiLength===undefined||q.phiLength>6.2)&&(q.thetaLength===undefined||q.thetaLength>3.1)){o.getWorldScale(v);if(Math.max(v.x,v.y,v.z)<.17)o.geometry=G}})}if(typeof khFlush==="function")khFlush();for(const k in TRQ){const L=TRQ[k];delete TRQ[k];instGLB("m/tr_"+k+".glb",L)}}
@@ -1135,7 +1138,7 @@ function kbShape(L){const s=new THREE.Shape();L.forEach((p,i)=>i?s.lineTo(p[0],p
 // PC: the houses of blender/khouse.py. No two neighbours alike; the sort goes by the street: merchants on the market and the Langgasse, warehouses and timber frames by the water
 const KHQ={};function khFlush(){for(const v in KHQ){const L=KHQ[v];delete KHQ[v];instGLB("m/kh_"+v+".glb",L)}}
 function kbHouse(o){if(PRO&&!LITE){const id=KB.n++,q=a=>{const v=Math.sin((id+1)*a+o.x*1.31+o.z*.77)*4375.85;return v-Math.floor(v)},far=Math.hypot(o.x,o.z)>48,S=o.timber?[4,5]:far?[0,1,7,4,6,0,2,5,3]:[1,0,2,6,3,0,7];let v=S[(id*(S.length>7?5:3)+(q(3.7)*1.35|0))%S.length];if(v===KB.pv)v=S[(S.indexOf(v)+1)%S.length];KB.pv=v;const w=o.w,d=o.d||8;
-  (KHQ[v]=KHQ[v]||[]).push([o.x,0,o.z,o.rot||0,w/6.2,.93+q(5.3)*.11,d/7.6]);colliders.circ.push([o.x,o.z,Math.max(w,d)*.5]);
+  HSF.L.push({x:o.x,z:o.z,r:o.rot||0,w,d});(KHQ[v]=KHQ[v]||[]).push([o.x,0,o.z,o.rot||0,w/6.2,.93+q(5.3)*.11,d/7.6]);colliders.circ.push([o.x,o.z,Math.max(w,d)*.5]);
   if(v===1||v===3||v===6)for(const s of[-1,1]){const X=((v===3?-2.58:0)+s*1.31)*.8*w/6.2,Z=4.58*d/7.6,c=Math.cos(o.rot||0),n=Math.sin(o.rot||0);colliders.circ.push([o.x+X*c+Z*n,o.z-X*n+Z*c,.26])}return 9}
  const id=KB.n++,H=(a)=>{const v=Math.sin((id+1)*a+o.x*1.31+o.z*.77)*4375.85;return v-Math.floor(v)},pick=(L,a)=>L[Math.floor(H(a)*L.length*.9999)];
  const far=Math.hypot(o.x,o.z)>48,w=o.w,d=o.d||8,base=new THREE.Matrix4().compose(new THREE.Vector3(o.x,0,o.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o.rot||0,0)),new THREE.Vector3(1,1,1));
@@ -6185,9 +6188,9 @@ const FAR={athens:{h:{greek:3},n:150,r:[8,120],m:[0x7f9ab8,0x9db4cc],tr:1},
  paris1943:{h:{paris:3,paris2:1},n:210,r:[2,140],m:[0x9fabb6,0xc0cad2],l:[["church",-120,90,1]]},
  jerusalem:{h:{jeru:3,jeru2:3},n:200,r:[3,130],m:[0xb0a084,0xcabfa8],tr:1,l:[["ymca",-70,120,1],["minaret",120,70,.75],["minaret",150,20,.65],["church",100,130,.8]]},
  school:{h:{hut:1,gabled2:1},n:16,r:[60,120],sp:26,m:[0x86a4bc,0xaec4d2],tr:1,l:[["mill",96,-70,1.2],["mill",-110,40,1.1]]}};
-const FARN={cordoba:{r:80,h:[0,1,2,3,4,0,2].map(i=>"m/ch_"+i+".glb"),t:"m/cw_orange.glb",tn:90,ts:2},
- athens:{r:42,h:[0,2,0,4,0,1,3].map(i=>"m/gh_"+i+".glb"),t:"m/tr_olive.glb",tn:110,ts:1.35,roof:[.40,.23,.15]},
- konigsberg:{r:46,h:[0,7,5,1,2,6,4,3].map(i=>"m/kh_"+i+".glb"),t:"m/tr_broad.glb",tn:60,ts:1.3,roof:[.34,.13,.075]}};
+const FARN={cordoba:{fp:[8.6,8],r:80,h:[0,1,2,3,4,0,2].map(i=>"m/ch_"+i+".glb"),t:"m/cw_orange.glb",tn:90,ts:2},
+ athens:{fp:[7.36,6.48],r:42,h:[0,2,0,4,0,1,3].map(i=>"m/gh_"+i+".glb"),t:"m/tr_olive.glb",tn:110,ts:1.35,roof:[.40,.23,.15]},
+ konigsberg:{fp:[6.2,7.6],r:46,h:[0,7,5,1,2,6,4,3].map(i=>"m/kh_"+i+".glb"),t:"m/tr_broad.glb",tn:60,ts:1.3,roof:[.34,.13,.075]}};
 function farGo(){const F=FAR[ERA.key];if(PRO&&FARN[ERA.key]){F.n=950;F.r=[4,235]}const B=ERA.walkBox||[-34,34,-34,34],K=.8;let sd=11;for(const c of ERA.key)sd=(sd*31+c.charCodeAt(0))%2147483647;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   if(PANO.includes(ERA.key))farPano(ERA.key,F);if(!F)return;if(!PANO.includes(ERA.key))ERA.key==="school"?farRange():farRidge(F.m);if(ERA.key==="school")return;scene.updateMatrixWorld(true);
   // what is already there, on a grid of 4
@@ -6198,8 +6201,8 @@ function farGo(){const F=FAR[ERA.key];if(PRO&&FARN[ERA.key]){F.n=950;F.r=[4,235]
   const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),hy=(x,z)=>{if(!ter.length)return 0;rc.set(new THREE.Vector3(x,120,z),dn);let y=0;for(const t of ter){const h=[];THREE.Mesh.prototype.raycast.call(t,rc,h);if(h[0]&&h[0].point.y>y)y=h[0].point.y}return y};
   const free=(x,z,w)=>{for(let u=-w;u<=w;u+=S)for(let v=-w;v<=w;v+=S){const i=Math.floor((x+u+R)/S),j=Math.floor((z+v+R)/S);if(i<0||j<0||i>=N||j>=N||occ[j*N+i])return false}return true},out=(x,z)=>Math.max(B[0]-x,x-B[1],B[2]-z,z-B[3]);
   const L={},T=[];for(const[n,x,z,s]of F.l||[]){(L[n]=L[n]||[]).push([x,hy(x,z)-.4,z,Math.atan2(-x,-z)*0+(Math.abs(x)>Math.abs(z)?(x>0?-1:1)*Math.PI/2:z>0?Math.PI:0),s*K*(n==="eiffel"?.75:1)]);mark(x-12,x+12,z-12,z+12)}
-  const NR=PRO&&FARN[ERA.key],NL={},NT=[];const names=Object.keys(F.h).flatMap(k=>Array(F.h[k]).fill(k)),sp=F.sp||11.5;const C=[];for(let x=B[0]-F.r[1];x<=B[1]+F.r[1];x+=sp)for(let z=B[2]-F.r[1];z<=B[3]+F.r[1];z+=sp){const e=out(x,z);if(e<F.r[0]||e>F.r[1])continue;C.push([x+(rn()-.5)*sp*.3,z+(rn()-.5)*sp*.3,e+rn()*40])}C.sort((a,b)=>a[2]-b[2]);let k=0;
-  for(const[x,z]of C){if(k>=F.n)break;const st=sp<20&&(Math.round(x/sp)%5===0||Math.round(z/sp)%6===0);if(st)continue;if(!free(x,z,4))continue;const y=hy(x,z);if(y>26)continue;const n=names[rn()*names.length|0],face=Math.abs(x)>Math.abs(z)?(x>0?-1:1)*Math.PI/2:z>0?Math.PI:0;if(NR&&out(x,z)<NR.r&&y<.6){const m=NR.h[k%NR.h.length];(NL[m]=NL[m]||[]).push([x,y-.05,z,face+(rn()<.3?Math.PI/2:0),1,1,1]);mark(x-4,x+4,z-4,z+4);k++;continue}(L[n]=L[n]||[]).push([x,y-.5,z,face+(rn()-.5)*(sp>20?1.5:.08)+(rn()<.25?Math.PI/2:0),K*(.9+rn()*.25)]);mark(x-4,x+4,z-4,z+4);k++}
+  const NR=PRO&&FARN[ERA.key],NL={},NT=[];if(NR)for(const[u,l]of window.__IG||[])if(NR.h.includes(u)&&!/kh_/.test(u))for(const e of l)if(!HSF.L.some(o=>Math.abs(o.x-e[0])<.3&&Math.abs(o.z-e[2])<.3))HSF.L.push({x:e[0],z:e[2],r:e[3],w:NR.fp[0]*e[4],d:NR.fp[1]*e[6]});const names=Object.keys(F.h).flatMap(k=>Array(F.h[k]).fill(k)),sp=F.sp||11.5;const C=[];for(let x=B[0]-F.r[1];x<=B[1]+F.r[1];x+=sp)for(let z=B[2]-F.r[1];z<=B[3]+F.r[1];z+=sp){const e=out(x,z);if(e<F.r[0]||e>F.r[1])continue;C.push([x+(rn()-.5)*sp*.3,z+(rn()-.5)*sp*.3,e+rn()*40])}C.sort((a,b)=>a[2]-b[2]);let k=0;
+  for(const[x,z]of C){if(k>=F.n)break;const st=sp<20&&(Math.round(x/sp)%5===0||Math.round(z/sp)%6===0);if(st)continue;if(!free(x,z,4))continue;const y=hy(x,z);if(y>26)continue;const n=names[rn()*names.length|0],face=Math.abs(x)>Math.abs(z)?(x>0?-1:1)*Math.PI/2:z>0?Math.PI:0;if(NR&&out(x,z)<NR.r&&y<.6){const fr=face+(rn()<.3?Math.PI/2:0),D=NR.fp;if(!HSF.put(x,z,fr,D[0],D[1]))continue;const m=NR.h[k%NR.h.length];(NL[m]=NL[m]||[]).push([x,y-.05,z,fr,1,1,1]);mark(x-4,x+4,z-4,z+4);k++;continue}(L[n]=L[n]||[]).push([x,y-.5,z,face+(rn()-.5)*(sp>20?1.5:.08)+(rn()<.25?Math.PI/2:0),K*(.9+rn()*.25)]);mark(x-4,x+4,z-4,z+4);k++}
   if(F.tr)for(let i=0,TQ=NR?900:260,TW=NR?235:150;i<TQ;i++){const x=B[0]-TW+rn()*(B[1]-B[0]+TW*2),z=B[2]-TW+rn()*(B[3]-B[2]+TW*2),e=out(x,z);if(e<34||!free(x,z,0))continue;const y=hy(x,z);if(y>34)continue;if(NR&&NT.length<NR.tn&&y<.6)NT.push([x,y,z,rn()*6.28,NR.ts*(.8+.5*rn()),NR.ts*(.85+.5*rn()),NR.ts*(.8+.5*rn())]);else T.push([x,y,z,.8+rn()*1.1])}for(const n in NL)instGLB(n,NL[n]);if(NT.length)instGLB(NR.t,NT);if(NR)IL.late=1;
   for(const n in L)loadGLB("m/far_"+n+".glb").then(s=>{s.updateMatrixWorld(true);s.traverse(m=>{if(!m.isMesh)return;const I=new THREE.InstancedMesh(m.geometry,farMat(m.material),L[n].length),A=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),c=new THREE.Color();L[n].forEach((e,i)=>{A.compose(new THREE.Vector3(e[0],e[1],e[2]),q.setFromAxisAngle(Y,e[3]),new THREE.Vector3(e[4],e[4],e[4])).multiply(m.matrixWorld);I.setMatrixAt(i,A);const v=.88+((i*7919)%23)/95;I.setColorAt(i,c.setRGB(v,v*(1-((i*31)%7)/90),v*(1-((i*17)%9)/60)))});I.receiveShadow=false;I.castShadow=false;I.frustumCulled=false;I.raycast=()=>{};I.userData.noBatch=1;scene.add(I)})});
   if(T.length){const g=new THREE.IcosahedronGeometry(2.1,1),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),v=1+Math.sin(x*3.1+y*2.3)*.12+Math.sin(z*4.2)*.1;P.setXYZ(i,x*v,y*v+3.1,z*v)}g.computeVertexNormals();const m=mat(NR?0x263619:0x5f9a3e,.9),I=new THREE.InstancedMesh(g,m,T.length),A=new THREE.Matrix4(),c=new THREE.Color();T.forEach((e,i)=>{A.makeScale(e[3],e[3]*(.9+(i%5)*.09),e[3]);A.setPosition(e[0],e[1],e[2]);I.setMatrixAt(i,A);I.setColorAt(i,PRO&&ERA.key!=='cordoba'?c.setHSL(.2+(i%7)*.008,.3,.34+(i%5)*.03):c.setHSL(.24+(i%7)*.008,.5,.75+(i%5)*.05))});I.frustumCulled=false;I.raycast=()=>{};I.userData.noBatch=1;scene.add(I)}}

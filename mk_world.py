@@ -405,7 +405,7 @@ assert s.count(a)==1
 pass
 # ---- illustrated materials ----
 a='var ILLU=(()=>{const q=(location.search.match(/look=(\\w+)/)||[])[1];return q==="painted"?1:2})();'
-s=s.replace(a,open('_illu.js').read().replace('var ILLUU={value:ILLU};','')+a,1)
+s=s.replace(a,open('_eyes.js').read()+open('_illu.js').read().replace('var ILLUU={value:ILLU};','')+a,1)
 s=s.replace('function plaster(col,opt){','var ILLUU={value:ILLU},BURNU={c:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-999,0,.001))},k:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector2())},n:{value:0}};function plaster(col,opt){',1)
 pass
 a='citizenTick(dt);'

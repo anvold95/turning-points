@@ -19,7 +19,9 @@ function dyBox(g){if(g.userData.dy)return g.userData.dy;const P=g.attributes.pos
 const DYT={"man":[9,0.6,1],"woman":[206,0.47,1],"elder":[55,0.32,1],"rome_m":[5,0.56,1],"rome_w":[103,0.28,1],"liang_m":[216,0.31,1],"liang_w":[7,0.52,1],"cordoba_m":[189,0.31,1],"cordoba_w":[15,0.59,1],"konig_m":[145,0.25,1],"konig_w":[216,0.42,1],"p1791_m":[207,0.39,1],"p1791_w":[5,0.59,1],"p1943_m":[-1,0.56,0],"p1943_w":[352,0.34,1],"jeru_m":[-1,0.97,1],"jeru_w":[-1,0.95,1],"today_m":[39,0.93,1],"today_w":[93,0.29,1],"child":[22,0.34,1]};
 const _dyM={};let _dy0=null;function dyMask(n,flip){if(!_dy0){_dy0=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat);_dy0.needsUpdate=true}if(!n||!DYT[n])return _dy0;const k=n+(flip?"|f":"");if(!_dyM[k]){const t=_dyM[k]=new THREE.TextureLoader().load("m/reg_"+n+".webp");t.flipY=!!flip}return _dyM[k]}
 function dyePatch(m,geo,o){o=o||{};const pal=(o.pal||DYP[ERA.key]||DYP.athens).map(c=>{const q=new THREE.Color(c);return new THREE.Vector3(q.r,q.g,q.b)}),R=DYT[o.reg]||[200,.5,0],mk=dyMask(o.reg,m.map&&m.map.flipY);const un={dyM:{value:mk},dyP:{value:pal},dyK:{value:new THREE.Vector3(...(o.k||[.3,.2,.1]))},dyH:{value:o.hair===0?0:1},dyA:{value:o.skin||!R[2]?0:1},dyG:{value:new THREE.Vector2(R[0],R[1])}};const pv=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>"";m.userData.dy=un;m.userData.reg=o.reg;
-  m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,un);const dyC=`uniform sampler2D dyM;uniform vec3 dyP[8];uniform vec3 dyK;uniform float dyH,dyA;uniform vec2 dyG;
+  m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,un);const dyC=`uniform sampler2D dyM;uniform vec3 dyP[8];uniform vec3 dyK;uniform float dyH,dyA;uniform vec2 dyG;float dySk=0.,dyHa=0.;
+#define DYS
+
 vec3 dyHsv(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b)),d=a-b+1e-5,h=a==c.r?mod((c.g-c.b)/d,6.):a==c.g?(c.b-c.r)/d+2.:(c.r-c.g)/d+4.;return vec3(h*60.,d/(a+1e-5),a);}
 vec3 dySkin(float k){k*=5.;vec3 a=vec3(1.,.875,.79),b=vec3(.965,.78,.65),c=vec3(.88,.655,.495),d=vec3(.70,.455,.30),e=vec3(.49,.30,.19),f=vec3(.33,.20,.135);return k<1.?mix(a,b,k):k<2.?mix(b,c,k-1.):k<3.?mix(c,d,k-2.):k<4.?mix(d,e,k-3.):mix(e,f,k-4.);}
 vec3 dyHair(float k){k*=6.;return k<1.?vec3(.125,.082,.06):k<2.?vec3(.22,.13,.085):k<3.?vec3(.39,.24,.14):k<4.?vec3(.60,.26,.12):k<5.?vec3(.84,.66,.38):vec3(.72,.71,.69);}
@@ -27,7 +29,7 @@ vec3 dyPal(float i){int n=int(mod(i,8.)+.01);for(int j=0;j<8;j++)if(j==n)return 
 vec3 dyGo(vec3 l,vec3 k){vec3 vDyR=texture2D(dyM,vUv).rgb;vec3 c=pow(clamp(l,0.,1.),vec3(.4545)),h=dyHsv(c);
  float sk=smoothstep(6.,12.,h.x)*(1.-smoothstep(33.,39.,h.x))*smoothstep(.13,.19,h.y)*(1.-smoothstep(.46,.56,h.y))*smoothstep(.62,.72,h.z)*step(vDyR.z,.5);
  float sm=smoothstep(.35,.65,vDyR.x)*(1.-smoothstep(42.,50.,h.x)*(1.-step(345.,h.x)))*smoothstep(.15,.23,h.y)*smoothstep(.26,.40,h.z);sk=max(sk*step(.12,vDyR.x),sm);
- float ha=dyH*smoothstep(.35,.65,vDyR.y)*(1.-sk);
+ float ha=dyH*smoothstep(.35,.65,vDyR.y)*(1.-sk);dySk=sk;dyHa=smoothstep(.35,.65,vDyR.y)*(1.-sk);
  float dh=abs(h.x-dyG.x);dh=min(dh,360.-dh);float cl=dyA*(1.-ha)*(1.-smoothstep(26.,40.,dh))*smoothstep(.14,.22,h.y);if(dyG.x<0.)cl=dyA*(1.-ha)*(1.-sk);cl*=smoothstep(.35,.65,vDyR.z);
  vec3 r=c;r=mix(r,dySkin(k.x)*clamp(mix(vec3(dot(c,vec3(.3,.59,.11))/.79),c/vec3(.975,.735,.60),.5),.42,1.2),sk);r=mix(r,dyHair(k.y)*clamp(h.z/.16,.8,1.35),ha);
  float n=floor(k.z*13.);r=mix(r,dyPal(n)*clamp(h.z/dyG.y,.45,1.3),cl*step(n,8.5));
